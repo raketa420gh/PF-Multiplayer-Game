@@ -268,6 +268,11 @@ button { font: inherit; color: var(--fg); background: var(--panel); border: 1px 
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<!-- вид поверх блокаута: наборы деталей атласа (CommonJS → module.exports), проходы по геометрии и сцены домов -->
+<script>var module = { exports: {} };</script>
+<script src="../../LevelMockups/Atlas/tools/detail.js"></script>
+<script src="look.js"></script>
+<script src="scenes.js"></script>
 <script>
 /* Геометрия плана: x — запад→восток, z — север→юг, метры. Дома заданы рамками fr(x, z, угол, ширина, глубина): u — вдоль фасада, v — вглубь. */
 const fr = (x = 0, z = 0, a = 0, W = 0, D = 0) => { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), p = (u, v) => [+(x + u * c - v * s).toFixed(2), +(z + u * s + v * c).toFixed(2)];
@@ -996,6 +1001,12 @@ else (() => {
   });
   document.getElementById('fs').addEventListener('click', () => stage.requestFullscreen());
   new ResizeObserver(() => { rnd.setSize(stage.clientWidth, stage.clientHeight, false); cam.aspect = stage.clientWidth / stage.clientHeight; cam.updateProjectionMatrix(); draw(); }).observe(stage);
+
+  // вид (look.js): детали поверх блокаута — только на странице, в выгрузку не идут. #at=…,clean прячет метки и мини-карту для снимков
+  if (location.hash.includes('clean')) { labels.visible = false; document.getElementById('mini').style.display = 'none'; }
+  if (!location.hash.includes('export') && window.HubLook) setTimeout(() => { HubLook({ scene, solids, gy, ground: tg, more: window.HubScenes ? [HubScenes] : [],
+    M: { stone, lime, flag, cobble, rock, rockF, earth, planks, strawF, shingle, timber, wood, brass, iron, steel, bone, cloth, straw, rust, gateM, leather, coal, extra, water, wax, glass, raw, tags, skin, fireM, blueM, mount } });
+    rnd.shadowMap.needsUpdate = true; draw(); });
 
   // выгрузка в игру: #export кладёт в элемент pre#export JSON в координатах Unity (x — восток, z — север, то есть −z плана): меши по TAG (куб, цилиндр, шар или сырая сетка), материалы со средним цветом текстуры,
   // огни, метки ID на полу, точки появления (ближайшее свободное место у метки в том же помещении) и рамка зала E. Читает его HubBlockoutBuilder
