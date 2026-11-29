@@ -459,7 +459,7 @@ const Z = [
         ] },
     ] },
   { id: 'D', s: 'Часовня Упокоения', name: 'Часовня Упокоения', role: 'Сестра Собора · Hub.md §2', tone: '#d8d0bc', lp: [66.4, 33.4], y: LIFT,
-    b: [{ n: 'Часовня', p: DP, w: 'wwwwwwwwwwwwww', h: 8, y: LIFT, m: 'lime', fl: 'flag', top: 'open', roofs: [[DQ([[0, 0], [8, 0], [8, 14.5], [0, 14.5]]), 4.2], [DQ([[-3.5, 7], [11.5, 7], [11.5, 12], [-3.5, 12]]), 3.4]], cone: [FD.p(4, 15.08), DQ([[8.32, 15.08], [6.5, 18.35], [1.5, 18.35], [-.32, 15.08]]), 4.2],
+    b: [{ n: 'Часовня', p: DP, w: 'wwwwwwwwwwwwww', h: 8, y: LIFT, m: 'lime', fl: 'flag', top: 'open', roofs: [[DQ([[0, 0], [8, 0], [8, 14.5], [0, 14.5]]), 4.2, [1]], [DQ([[-3.5, 7], [11.5, 7], [11.5, 12], [-3.5, 12]]), 3.4]], cone: [FD.p(4, 15.08), DQ([[8.32, 15.08], [6.5, 18.35], [1.5, 18.35], [-.32, 15.08]]), 4.2],
         d: [[0, 4, 2.4, 4.4], [1, 2, .8, 4, 2.4], [1, 5, .8, 4, 2.4], [3, 2.5, 1.2, 4.5, 2.2], [6, 1.97, .8, 4.5, 2.2], [7, 2.2, 1, 3, 4.2], [8, 1.97, .8, 4.5, 2.2], [11, 3.3, 1.4, 2.6], [13, 2, .8, 4, 2.4], [13, 5, .8, 4, 2.4]] },
       { n: 'Звонница', p: DT, w: 'wwww', h: 12.5, y: LIFT, m: 'lime', fl: 'flag', d: [[0, 2, 2.4, 4.4], [2, 2, 2.4, 4.4]] }],
     look: 'Церковь Собора на мысу у восточной стены, в плане крест 15 × 18 м. Стоит на паперти в три ступени: белёная известь поверх имперского камня, контрфорсы, узкие высокие окна. Звонница над порталом — 21 м, выше привратного зала; её видно из любой точки двора. Портал смотрит через весь двор прямо на Большие весы. Внутри неф 8 м под открытыми стропилами, десятки свечей, запах воска и трав.',
@@ -712,13 +712,14 @@ else (() => {
     g.rotateX(PI / 2); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, uv.getY(i) / 3); add(g, m, 0, y, 0); };
   const arch = (p, w, top, a, th, m) => { const r = w / 2, s = new T.Shape(); s.moveTo(-r, 0); s.lineTo(-r, r); s.lineTo(r, r); s.lineTo(r, 0); s.absarc(0, 0, r, 0, PI, false);
     const g = new T.ExtrudeGeometry(s, { depth: th, bevelEnabled: false, curveSegments: 12 }); g.translate(0, 0, -th / 2); rot(add(g, m, p[0], top - r, p[1]), a).userData.nc = 1; };   // nc — в игре без коллизии: пазухи арки не цепляют голову в узком проёме
-  const gable = (q, y, rise, wm) => { const len = i => Math.hypot(q[(i + 1) % 4][0] - q[i][0], q[(i + 1) % 4][1] - q[i][1]), k = len(0) + len(2) <= len(1) + len(3) ? 0 : 1;
+  const gable = (q, y, rise, wm, no = []) => {   // no — торцы без щипца (0 — у base[0..1], 1 — у base[2..3]): за щипцом другая кровля
+    const len = i => Math.hypot(q[(i + 1) % 4][0] - q[i][0], q[(i + 1) % 4][1] - q[i][1]), k = len(0) + len(2) <= len(1) + len(3) ? 0 : 1;
     const c = q.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]), base = [0, 1, 2, 3].map(i => q[(i + k) % 4]), ex = base.map(p => [p[0] + (p[0] - c[0]) * .08, p[1] + (p[1] - c[1]) * .08]);
     const V = (p, h) => [p[0], y + h, p[1]], mk = (tri, m, dir) => { const g = new T.BufferGeometry(), pos = tri.flat(), uv = []; for (let i = 0; i < pos.length; i += 3) uv.push((pos[i] * dir[0] + pos[i + 2] * dir[1]) / 2, pos[i + 1] / 1.5);
       g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); add(g, m, 0, 0, 0); };
     const [a, b, cc, d] = ex.map(p => V(p, 0)), m1 = V(lerp(ex[0], ex[1], .5), rise), m2 = V(lerp(ex[2], ex[3], .5), rise), rl = Math.hypot(m2[0] - m1[0], m2[2] - m1[2]), rd = [(m2[0] - m1[0]) / rl, (m2[2] - m1[2]) / rl];
     mk([b, cc, m2, b, m2, m1, d, a, m1, d, m1, m2], shingle, rd);
-    const [A, B, C, D] = base.map(p => V(p, 0)); mk([A, B, V(lerp(base[0], base[1], .5), rise), C, D, V(lerp(base[2], base[3], .5), rise)], wm, [rd[1], -rd[0]]); };
+    const [A, B, C, D] = base.map(p => V(p, 0)); mk([[A, B, V(lerp(base[0], base[1], .5), rise)], [C, D, V(lerp(base[2], base[3], .5), rise)]].filter((t, i) => !no.includes(i)).flat(), wm, [rd[1], -rd[0]]); };
   const fig = (x, z, m) => { cyl(x, z, .26, 1.45, m, 0, 1); ball(x, 1.62, z, .17, skin); };
   const dummy = (F, u, v, m) => { rc(F, u, v, .09, 1.2, wood, 0, 1); rb(F, u - .28, v - .15, .56, .3, .75, m, .85); const [x, z] = F.p(u, v); ball(x, 1.8, z, .16, m); rb(F, u - .6, v - .05, 1.2, .1, .1, wood, 1.42); };
 
@@ -793,7 +794,7 @@ else (() => {
     }
     slab(b.p, z.id === 'B' ? 0 : y0 + .015, .2, FLM[b.fl], z.id === 'B' ? [FURO] : []);   // во дворе — дыра под борозду I9
     if (z.id !== 'B' && b.top !== 'open') slab(b.p, H + .3, .3, b.top === 'rock' ? rock : timber);
-    (b.roofs || (b.g ? [[(b.gq || [0, 1, 2, 3]).map(i => b.p[i]), b.g]] : [])).forEach(([q, r]) => gable(q, H + (b.top === 'open' ? 0 : .3), r, WM[b.m]));
+    (b.roofs || (b.g ? [[(b.gq || [0, 1, 2, 3]).map(i => b.p[i]), b.g]] : [])).forEach(([q, r, no]) => gable(q, H + (b.top === 'open' ? 0 : .3), r, WM[b.m], no));
     // b.cone — кровля апсиды: веер скатов от конца конька (вершина на высоте конька) к карнизу апсиды; без неё над апсидой было небо
     if (b.cone) { const [A, q, r] = b.cone, y = H + (b.top === 'open' ? 0 : .3), pos = [], uv = []; q.slice(1).forEach((p, i) => pos.push(A[0], y + r, A[1], q[i][0], y, q[i][1], p[0], y, p[1]));
       for (let i = 0; i < pos.length; i += 3) uv.push((pos[i] + pos[i + 2]) / 2, pos[i + 1] / 1.5);
@@ -869,7 +870,7 @@ else (() => {
       limb(hip, knee, .088, .066); limb(knee, ank, .064, .046); add(new T.BoxGeometry(.11, .08, .27), marble, ank[0], .04, ank[2] + .06); }
     add(new T.CylinderGeometry(.19, .27, .34, 18, 1, true), cape, 0, .86, 0); add(new T.CylinderGeometry(.2, .2, .07, 18), marble, 0, 1.04, 0);
     const torso = add(new T.LatheGeometry([[.17, 0], [.19, .08], [.21, .2], [.235, .33], [.245, .42], [.23, .47], [.12, .5], [0, .5]].map(([x, y]) => new T.Vector2(x, y)), 18), marble, 0, 1.03, 0); torso.scale.z = .72;
-    for (const k of [1, -1]) { add(new T.SphereGeometry(.13, 14, 8, 0, 2 * PI, 0, PI / 2), marble, k * .25, 1.44, 0).scale.set(1.1, .7, 1.05); limb([k * .24, 1.46, 0], [k * .25, 1.17, .14], .056, .048); limb([k * .25, 1.17, .14], [k * .05, 1, .29], .046, .04); }
+    for (const k of [1, -1]) { add(new T.SphereGeometry(.13, 14, 8, 0, 2 * PI, 0, PI / 2), marble, k * .25, 1.44, 0).scale.set(1.1, .7, 1.05); add(new T.CircleGeometry(.13, 14).rotateX(PI / 2), marble, k * .25, 1.44, 0).scale.set(1.1, 1, 1.05); limb([k * .24, 1.46, 0], [k * .25, 1.17, .14], .056, .048); limb([k * .25, 1.17, .14], [k * .05, 1, .29], .046, .04); }
     add(new T.BoxGeometry(.075, .9, .014), marble, 0, .47, .31); add(new T.BoxGeometry(.34, .035, .045), marble, 0, .93, .31); ball(0, 1.08, .31, .036, marble);
     { const g = new T.CylinderGeometry(.27, .46, 1.5, 36, 4, true, PI / 2, PI), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (.5 - p.getY(i) / 1.5) * .12 * Math.sin(Math.atan2(p.getX(i), p.getZ(i)) * 11); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); add(g, cape, 0, .75, -.02); }   // складки к подолу глубже
     add(new T.CylinderGeometry(.06, .075, .06, 12), marble, 0, 1.56, 0); [[0, 0, .05], [.025, .02, .035], [-.03, -.015, .03]].forEach(([x, z, r]) => ico(x, 1.59, z, r, fresh).scale.y = .6);

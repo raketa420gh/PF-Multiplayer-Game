@@ -298,7 +298,7 @@ window.HubLook = (() => {
 
     // ---------- крыши: черепица по одной, конёк, причелины, концы стропил; щипцы кладкой или досками ----------
     for (const z of Z) for (const b of z.b || []) { const y0 = b.y || 0, H = b.h + y0, open = b.top === 'open';
-      for (const [q, rise] of b.roofs || (b.g ? [[(b.gq || [0, 1, 2, 3]).map(i => b.p[i]), b.g]] : [])) {
+      for (const [q, rise, no = []] of b.roofs || (b.g ? [[(b.gq || [0, 1, 2, 3]).map(i => b.p[i]), b.g]] : [])) {
         const y = H + (open ? 0 : .3), ln = i => Math.hypot(q[(i + 1) % 4][0] - q[i][0], q[(i + 1) % 4][1] - q[i][1]), k = ln(0) + ln(2) <= ln(1) + ln(3) ? 0 : 1;
         const c = q.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]), base = [0, 1, 2, 3].map(i => q[(i + k) % 4]), ex = base.map(p => [p[0] + (p[0] - c[0]) * .08, p[1] + (p[1] - c[1]) * .08]);
         const V = (p, h) => [p[0], y + h, p[1]], md = (a, bb) => [(a[0] + bb[0]) / 2, (a[1] + bb[1]) / 2], m1 = V(md(ex[0], ex[1]), rise), m2 = V(md(ex[2], ex[3]), rise);
@@ -323,7 +323,7 @@ window.HubLook = (() => {
         // причелины по наклонным краям щипцов
         for (const [a, bb] of [[V(ex[0], 0), m1], [V(ex[1], 0), m1], [V(ex[2], 0), m2], [V(ex[3], 0), m2]]) beam('timber', add(a, [0, .02, 0]), add(bb, [0, .06, 0]), .05, .24);
         // щипцы: треугольник над стеной, снаружи всегда, изнутри — только под открытой кровлей
-        for (const [A, Bp] of [[base[0], base[1]], [base[2], base[3]]]) { const tt = norm([Bp[0] - A[0], Bp[1] - A[1]]); let nO = [tt[1], -tt[0]]; const mdl = md(A, Bp);
+        for (const [A, Bp] of [[base[0], base[1]], [base[2], base[3]]].filter((e, i) => !no.includes(i))) { const tt = norm([Bp[0] - A[0], Bp[1] - A[1]]); let nO = [tt[1], -tt[0]]; const mdl = md(A, Bp);
           if (inPoly(mdl[0] + nO[0] * .5, mdl[1] + nO[1] * .5, b.p)) nO = mul(nO, -1);
           for (const N of open ? [nO, mul(nO, -1)] : [nO]) { const off = (b.m === 'wood' ? .02 : .18), o1 = [A[0] + N[0] * off, A[1] + N[1] * off], o2 = [Bp[0] + N[0] * off, Bp[1] + N[1] * off];
             if (!inPoly(md(o1, o2)[0] + N[0] * .4, md(o1, o2)[1] + N[1] * .4, P)) continue;
@@ -421,8 +421,8 @@ window.HubLook = (() => {
       for (let s = R(.2, 1); s < e.L; s += R(1, 2.2)) { const p = e.at(s);
         if (near(p[0], p[1], 1.6) || inPoly(p[0], p[1], AH) || p[0] > 29 && p[0] < 52 && p[1] < 16) continue;
         const wet = damp(p[0], 0, p[1]);
-        if (chance(.75)) { const k = R(.45, 1.5), x = p[0] + n[0] * R(-.3, .35), z = p[1] + n[1] * R(-.3, .35); put('crag', x, -k * .3, z, k * R(1, 1.7), k * R(.7, 1.2), k * R(.8, 1.3), { ry: R(0, 360), pitch: J(12), roll: J(12) });
-          if (chance(wet + .15)) put('moss', x + J(.2), k * .85, z + J(.2), k * R(.6, 1), R(.04, .08), k * R(.5, .9), { ry: R(0, 180), round: true }); }
+        if (chance(.75)) { const k = R(.45, 1.5), x = p[0] + n[0] * R(-.3, .35), z = p[1] + n[1] * R(-.3, .35), h = k * R(.7, 1.2); put('crag', x, -k * .3, z, k * R(1, 1.7), h, k * R(.8, 1.3), { ry: R(0, 360), pitch: J(12), roll: J(12) });
+          if (chance(wet + .15)) put('moss', x, h - k * .3 - .05, z, k * R(.5, .8), R(.06, .09), k * R(.4, .7), { ry: R(0, 180), round: true }); }
         if (chance(.5)) for (let i = 0, c = Math.round(R(1, 3)), d = R(.4, .9); i < c; i++, d += R(.7, 1.5)) lump(p[0] - n[0] * d + t[0] * J(.5), p[1] - n[1] * d + t[1] * J(.5), R(.7, 1.4));
         if (chance(.35)) W.rubble(p[0] + n[0] * .6, -(p[1] + n[1] * .6), R(.5, 1.1), Math.round(R(5, 12)), { m: 'rock', pile: .35 });
         if (chance(.5)) tuft(p[0] + n[0] * R(.3, .9), p[1] + n[1] * R(.3, .9)); } }
@@ -453,9 +453,12 @@ window.HubLook = (() => {
         return; }
       for (let i = 0, c = lvl === 0 ? 3 : chance(.25) ? 3 : 2; i < c; i++) grow(q, norm(add(bend(d, R(.4, .85)), [0, lvl < 3 ? .25 : .1, 0])), L * R(.62, .78), r * R(.55, .68), lvl + 1);
       if (lvl < 2 && chance(.6)) grow(q, norm(add(d, [J(.1), .15, J(.1)])), L * .8, r * .72, lvl + 1); };
-    for (let x = -6; x < 80; x += 3.4) for (let z = 50; z < 100; z += 3.4) { const px = x + J(1.6), pz = z + J(1.6), d = dPoly(px, pz, P);
-      if (inPoly(px, pz, P) || d < 3.5 || d > 32 || Math.abs(px - 43.3 - (pz - 67) * .08) < 4.5 || vn(px / 11, 3, pz / 11) < .22 || !chance(.85 - d / 50)) continue;
-      const g = ground(px, pz); if (g > -7) grow([px, g - .3, pz], norm([J(.12), 1, J(.12)]), R(5.2, 7), R(.3, .44), 0); }
+    // по одному дереву через ~3.6 м вдоль всей южной стены (рёбра P[31..37]), отступ от стены случайный — без рощ
+    for (let i = 31; i < 38; i++) { const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      let n = [-t[1], t[0]]; if (inPoly(m[0] + n[0], m[1] + n[1], P)) n = mul(n, -1);
+      for (let s = R(.5, 2.5); s < L; s += R(3.2, 4)) { const o = R(4, 24), px = a[0] + t[0] * s + n[0] * o + J(1), pz = a[1] + t[1] * s + n[1] * o + J(1);
+        if (inPoly(px, pz, P) || dPoly(px, pz, P) < 3.5 || Math.abs(px - 43.3 - (pz - 67) * .08) < 4.5) continue;
+        const g = ground(px, pz); if (g > -7) grow([px, g - .3, pz], norm([J(.12), 1, J(.12)]), R(5.2, 7), R(.3, .44), 0); } }
     // снег: выше 0.44 высоты горы, граница рвётся шумом, на отвесах только присыпка
     const Gc = ctx.ground.attributes.color, Gn = ctx.ground.attributes.normal; let top = 0; for (let i = 0; i < G.count; i++) top = Math.max(top, G.getY(i));
     // поверх побелённых вершин — шапка отдельной сеткой: светится сама и туманится вдвое слабее, иначе на сотне метров дымка делает снег серым
