@@ -25,7 +25,7 @@ window.HubLook = (() => {
     blood: { color: '#3d1512', tile: .6, jitter: .2, paint: 'plain' }, wet: { color: '#2c3c45', tile: .6, jitter: .06, paint: 'plain', metal: .75 },
     wax: { color: '#d8cfb0', tile: .4, jitter: .12, paint: 'plain' }, lime: { color: '#c4bdad', tile: 1.6, world: true, jitter: .07, paint: 'face' },
     slate: { color: '#55575d', tile: .8, jitter: .2, paint: 'plain' }, shake: { color: '#6e5c49', tile: .8, jitter: .3, paint: 'grain' },
-    crag: { color: '#ffffff', tile: 3.2, jitter: .1, paint: 'rock' }, earth: { color: '#5c4b3a', tile: 1.3, world: true, jitter: .15, paint: 'face' }, block: { color: '#8f8a80', tile: 1.4, jitter: .16, paint: 'face' }, mortar: { color: '#4a463f', tile: 2, world: true, jitter: 0, paint: 'dirt' }, grass: { color: '#6b6a3c', tile: .5, jitter: .3, paint: 'grain' }
+    crag: { color: '#ffffff', tile: 3.2, jitter: .1, paint: 'rock' }, bark: { color: '#4d453c', tile: 1.1, jitter: .22, paint: 'grain' }, crow: { color: '#151517', tile: .5, jitter: .1, paint: 'plain' }, earth: { color: '#5c4b3a', tile: 1.3, world: true, jitter: .15, paint: 'face' }, block: { color: '#8f8a80', tile: 1.4, jitter: .16, paint: 'face' }, mortar: { color: '#4a463f', tile: 2, world: true, jitter: 0, paint: 'dirt' }, grass: { color: '#6b6a3c', tile: .5, jitter: .3, paint: 'grain' }
   };
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const texCache = {};
@@ -330,6 +330,20 @@ window.HubLook = (() => {
             const f = faceOf(o1, o2, N, 0), Lh = f.L / 2, clip = (u, yy) => yy - y <= rise * (1 - Math.abs(u - Lh) / Lh) - .04;
             if (b.m === 'lime') plaster(f, y, y + rise, { clip }); else if (b.m === 'wood' || b.w.includes('t')) boardsOn(f, y, y + rise, { clip, posts: false }); else course(f, y, y + rise, { clip }); } }
       } }
+    // кровля апсиды (b.cone): сланец рядами по каждому скату веера, свинец по рёбрам, карнизный брус, под открытой кровлей стропила сходятся к вершине
+    for (const z of Z) for (const b of z.b || []) if (b.cone) { const [A2, q, rise] = b.cone, y = b.h + (b.y || 0) + (b.top === 'open' ? 0 : .3), Ap = [A2[0], y + rise, A2[1]], tl = 4 * DEG;
+      q.slice(1).forEach((p1, i) => { const E0 = [q[i][0], y, q[i][1]], E1 = [p1[0], y, p1[1]], Uv = norm(add(E1, mul(E0, -1))), Le = len(add(E1, mul(E0, -1))), toA = add(Ap, mul(E0, -1));
+        const Sv = norm(add(toA, mul(Uv, -dot(toA, Uv)))), Ls = dot(toA, Sv), uA = dot(toA, Uv); let Nv = norm(cross(Uv, Sv)); if (Nv[1] < 0) Nv = mul(Nv, -1);
+        const Zs = add(mul(Sv, Math.cos(tl)), mul(Nv, -Math.sin(tl))), Ys = add(mul(Nv, Math.cos(tl)), mul(Sv, Math.sin(tl)));
+        for (let s = -.02; s < Ls - .08; s += .24) { const sl = Math.min(.46, Ls - s + .04), t = Math.min(1, (s + sl / 2) / Ls), lo = uA * t, hi = Le + (uA - Le) * t;
+          for (let u = lo - R(0, .2); u < hi;) { const w = R(.26, .4), a = Math.max(lo, u), c = Math.min(hi, u + w), ww = c - a - .015; u += w;
+            if (ww < .06 || chance(.022)) continue;
+            const P0 = add(add(add(E0, mul(Uv, (a + c) / 2)), mul(Sv, s + sl / 2)), mul(Nv, .012 + Math.sin(tl) * sl / 2));
+            TONE = chance(.04) ? 1.35 : 1; piece('slate', P0, ww, .025, sl, Uv, Ys, Zs); TONE = 1;
+            if (chance(.06)) piece('moss', add(P0, mul(Ys, .024)), ww * R(.5, .9), R(.015, .03), sl * R(.4, .7), Uv, Ys, Zs, true); } }
+        if (i < q.length - 2) beam('lead', add(E1, mul(Nv, .04)), add(Ap, mul(Nv, .04)), .24, .05);
+        beam('timber', add(E0, mul(Nv, -.08)), add(E1, mul(Nv, -.08)), .05, .2);
+        if (b.top === 'open') for (let u = .3; u < Le - .1; u += .62) { const a = add(add(E0, mul(Uv, u)), mul(Nv, -.16)); beam('timber', a, add(Ap, mul(Nv, -.16)), .1, .15); } }); }
     ctx.M.shingle.color.set(0x2a241e);
     // потолок под закрытой крышей: доски по низу плиты, поперёк длинной стороны дома
     for (const z of Z) for (const b of z.b || []) { if (z.id === 'B' || b.top) continue; const Fr = [FK, FC, FS, FQ, FE, FF, FG, FH].find(F => F.poly === b.p); if (!Fr) continue;
@@ -425,6 +439,65 @@ window.HubLook = (() => {
       if (chance(.22)) { TONE = R(.75, 1.1); put(chance(.5) ? 'crag' : 'stone', px, y - .06, pz, R(.12, .4) * k, R(.08, .25) * k, R(.12, .35) * k, { ry: R(0, 360), pitch: J(30), roll: J(30) }); TONE = 1; }
       else if (chance(.25)) put('pebble', px, y - .01, pz, R(.05, .12), R(.03, .05), R(.05, .1), { ry: R(0, 180), pitch: J(20), roll: J(20) });
       if (r < w * .6 && d > 1 && chance(.05)) { const s = R(.5, 1.1); put('crag', px, y - s * .35, pz, s * R(1, 1.5), s, s * R(.8, 1.3), { ry: R(0, 360), pitch: J(15), roll: J(15) }); } }
+
+    // ---------- окрестности: голые деревья за южной стеной (кроны над стеной видно со двора), снег на вершинах, туман у вершин, вороны ----------
+    const perch = [], twig = (a, b, r) => { const Y = norm(add(b, mul(a, -1))), X = Math.abs(Y[1]) > .98 ? [1, 0, 0] : norm(cross(Y, [0, 1, 0])), Zv = cross(X, Y), L = len(add(b, mul(a, -1)));
+      piece('bark', a, r * 2, L + (r > .045 ? r * .5 : 0), r * 2, X, Y, Zv, r > .045); };
+    const bend = (d, a) => { const b1 = norm(cross(d, Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0])), b2 = cross(d, b1), f = R(0, 6.283); return norm(add(mul(d, Math.cos(a)), mul(add(mul(b1, Math.cos(f)), mul(b2, Math.sin(f))), Math.sin(a)))); };
+    /// ветвь: несколько изогнутых звеньев, на конце 2–3 ветви тоньше и короче; у кончиков пучок прутьев; горизонтальные сучья — насесты ворон
+    const grow = (p, d, L, r, lvl) => { const n = lvl < 2 ? 3 : lvl < 4 ? 2 : 1; let q = p;
+      for (let i = 0; i < n; i++) { d = norm(add(d, [J(.22), lvl ? .02 : .08, J(.22)])); const e = add(q, mul(d, L / n)); twig(q, e, r * (1 - .1 * i)); q = e; }
+      if (lvl > 1 && lvl < 4 && Math.abs(d[1]) < .75) perch.push([q, d]);
+      if (lvl === 5) { for (let i = 0, c = 1 + (rnd() * 2 | 0); i < c; i++) twig(q, add(q, mul(bend(d, R(.3, .8)), R(.3, .7))), .012);
+
+        return; }
+      for (let i = 0, c = lvl === 0 ? 3 : chance(.25) ? 3 : 2; i < c; i++) grow(q, norm(add(bend(d, R(.4, .85)), [0, lvl < 3 ? .25 : .1, 0])), L * R(.62, .78), r * R(.55, .68), lvl + 1);
+      if (lvl < 2 && chance(.6)) grow(q, norm(add(d, [J(.1), .15, J(.1)])), L * .8, r * .72, lvl + 1); };
+    for (let x = -6; x < 80; x += 3.4) for (let z = 50; z < 100; z += 3.4) { const px = x + J(1.6), pz = z + J(1.6), d = dPoly(px, pz, P);
+      if (inPoly(px, pz, P) || d < 3.5 || d > 32 || Math.abs(px - 43.3 - (pz - 67) * .08) < 4.5 || vn(px / 11, 3, pz / 11) < .22 || !chance(.85 - d / 50)) continue;
+      const g = ground(px, pz); if (g > -7) grow([px, g - .3, pz], norm([J(.12), 1, J(.12)]), R(5.2, 7), R(.3, .44), 0); }
+    // снег: выше 0.44 высоты горы, граница рвётся шумом, на отвесах только присыпка
+    const Gc = ctx.ground.attributes.color, Gn = ctx.ground.attributes.normal; let top = 0; for (let i = 0; i < G.count; i++) top = Math.max(top, G.getY(i));
+    // поверх побелённых вершин — шапка отдельной сеткой: светится сама и туманится вдвое слабее, иначе на сотне метров дымка делает снег серым
+    const snow = new Float32Array(G.count), sP = [], sI = [], gi = ctx.ground.index.array;
+    for (let i = 0; i < G.count; i++) { const h = G.getY(i) + 14 * (vn(G.getX(i) / 14, 1, G.getZ(i) / 14) - .5), s = snow[i] = Math.min(1, Math.max(0, (h - top * .44) / 8)) * Math.min(1, Math.max(.3, (Gn.getY(i) - .05) / .35));
+      if (s) Gc.setXYZ(i, ...[.95, .97, 1.02].map((v, k) => Gc.array[i * 3 + k] + (v - Gc.array[i * 3 + k]) * s)); }
+    Gc.needsUpdate = true;
+    for (let q = 0; q < gi.length; q += 3) if (snow[gi[q]] + snow[gi[q + 1]] + snow[gi[q + 2]] > 1.1) for (let e = 0; e < 3; e++) { const i = gi[q + e]; sI.push(sP.length / 3); sP.push(G.getX(i) + Gn.getX(i) * .08, G.getY(i) + Gn.getY(i) * .08, G.getZ(i) + Gn.getZ(i) * .08); }
+    { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(sP, 3)); g.computeVertexNormals();
+      const m = new T.MeshLambertMaterial({ color: 0xdfe3ea, emissive: 0x5d6068, flatShading: true }); m.onBeforeCompile = sh => sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\ngl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, .45 * smoothstep(fogNear, fogFar, vFogDepth));\n#endif');
+      const sm = new T.Mesh(g, m); sm.receiveShadow = true; scene.add(sm); }
+    // туман: мягкие клочья над верхней половиной горы, медленно плывут
+    const fogT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g2 = c.getContext('2d');
+      for (let i = 0; i < 14; i++) { const x = 64 + J(30), y = 64 + J(14), r = R(18, 40), gr = g2.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 128, 128); }
+
+      return new T.CanvasTexture(c); })(), mist = [];
+    for (let x = -30; x < 118; x += 6) for (let z = -78; z < 10; z += 6) { const px = x + J(3), pz = z + J(3), g = ground(px, pz); if (g < top * .36 || !chance(.75)) continue;
+      const s = new T.Sprite(new T.SpriteMaterial({ map: fogT, color: 0xb4b7c0, transparent: true, opacity: R(.4, .7), depthWrite: false })), w = R(28, 52);
+      s.scale.set(w, w * R(.35, .5), 1); s.position.set(px, g + R(3, 14), pz + R(0, 8)); scene.add(s); mist.push([s, px, R(0, 6.3)]); }
+    // вороны: сидят стаями на зубцах стены, на башнях, на коньке часовни, на сучьях; хвост вниз, клюв, лапы
+    const crow = (p, a, k = R(1.15, 1.35)) => { const f = [Math.cos(a), 0, Math.sin(a)], X = [-f[2], 0, f[0]], up = [0, 1, 0], t = R(15, 30) * DEG, Zb = add(mul(f, Math.cos(t)), mul(up, Math.sin(t))), Yb = add(mul(up, Math.cos(t)), mul(f, -Math.sin(t))), o = (u, v) => add(add(p, mul(f, u * k)), [0, v * k, 0]);
+      piece('crow', o(0, .04), .12 * k, .13 * k, .3 * k, X, Yb, Zb); piece('crow', o(.15, .15), .085 * k, .09 * k, .1 * k, X, up, f); piece('crow', o(.22, .17), .022 * k, .028 * k, .07 * k, X, up, f);
+      piece('crow', o(-.2, .07), .09 * k, .015 * k, .17 * k, X, Yb, Zb); for (const sd of [-1, 1]) piece('crow', add(o(0, 0), mul(X, .03 * sd * k)), .012, .05 * k, .012, X, up, f); };
+    const WB = Z.flatMap(q => q.b || []).find(b => b.p === P), WE = edges(WB).filter(e => e.k === 'c' || e.k === 'p');
+    for (let n = 0; n < 9; n++) { const e = pick(WE), s0 = R(1, e.L - 1), n2 = [-(e.c[1] - e.a[1]) / e.L, (e.c[0] - e.a[0]) / e.L];
+      for (let i = 0, c = Math.round(R(3, 8)); i < c; i++) { const s = s0 + J(3.5); if (s < .3 || s > e.L - .3 || e.ops.some(o => s > o[0] - 1 && s < o[1] + 1)) continue;
+        const m = .5 + Math.round((s - .5) / 1.7) * 1.7, onM = Math.abs(s - m) < .3, p = e.at(onM ? m + J(.15) : s), l = J(.2);
+        crow([p[0] + n2[0] * l, onM ? WB.h + .8 : WB.h, p[1] + n2[1] * l], R(0, 6.283)); } }
+    TOWERS.forEach(([x, z]) => { for (let i = 0; i < 8; i++) if (chance(.4)) crow([x + Math.cos(i * Math.PI / 4) * 2, 10.4, z + Math.sin(i * Math.PI / 4) * 2], R(0, 6.283)); });
+    for (let i = 0; i < 5; i++) { const p = FD.p(4, R(1, 13)); crow([p[0], 8 + LIFT + 4.2 + .1, p[1]], FD.a + Math.PI / 2 * (chance(.5) ? 1 : -1) + J(.5)); }
+    for (let i = 0; i < Math.min(14, perch.length); i++) { const [q, d] = perch.splice(rnd() * perch.length | 0, 1)[0]; crow(q, Math.atan2(d[2], d[0]) + Math.PI / 2 * (chance(.5) ? 1 : -1)); }
+    // стаи в небе: кружат над деревьями за воротами, над часовней, у горы; крылья то машут, то планируют
+    const flyM = new T.MeshStandardMaterial({ color: 0x141416, roughness: .8 }), BX = (w, h, d, x, y, z, par) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), flyM); m.position.set(x, y, z); par.add(m); return m; }, flocks = [], wings = [];
+    [[38, 76, 18, 12, .16], [68, 40, 24, 9, -.2], [34, -16, 44, 14, .12], [10, 64, 21, 7, -.18]].forEach(([cx, cz, cy, n, w]) => { const g = new T.Group(); g.position.set(cx, cy, cz); scene.add(g); flocks.push([g, w]);
+      for (let i = 0; i < n; i++) { const b = new T.Group(), r = R(4, 14), a = R(0, 6.283); b.position.set(Math.cos(a) * r, J(3), Math.sin(a) * r); b.rotation.y = w > 0 ? Math.PI - a : -a; b.rotation.z = J(.25); b.scale.setScalar(R(1.1, 1.4)); g.add(b);
+        BX(.14, .12, .4, 0, 0, 0, b); BX(.1, .1, .12, 0, .03, .25, b); BX(.14, .02, .18, 0, 0, -.28, b);
+        const pv = [-1, 1].map(sd => { const q = new T.Group(); q.position.x = .06 * sd; b.add(q); BX(.6, .02, .22, .3 * sd, 0, 0, q); return q; }); wings.push([...pv, R(0, 6.3), R(7, 10)]); } });
+    const tA = performance.now(), anim = () => { const t = (performance.now() - tA) / 1000;
+      flocks.forEach(([g, w]) => g.rotation.y = t * w);
+      wings.forEach(([L, Rw, ph, k]) => { const f = Math.sin(t * .6 + ph) > -.3 ? .15 + .55 * Math.sin(t * k + ph) : .12; L.rotation.z = -f; Rw.rotation.z = f; });
+      mist.forEach(([s, x0, ph]) => s.position.x = x0 + 4 * Math.sin(t * .04 + ph)); requestAnimationFrame(anim); };
+    anim();
 
     console.log(`[look] стены и крыши: ${count} деталей, ${(performance.now() - t0).toFixed(0)} мс`);
     ctx.detail = { piece, beam, put, inFrame, faceOf, Dof, W, R, J, chance, pick, rnd, damp, soot, ground, dRock, rockE, inBox, free, inHouse, matOf, paint, MATS, TONE: v => TONE = v, course, plaster, boardsOn, add, mul, norm, cross, dot, len };
