@@ -372,7 +372,7 @@ window.HubLook = (() => {
     const nearWall = (x, z) => Math.min(dRock(x, z), ...homes.map(b => dPoly(x, z, b.p)), dPoly(x, z, P));
     const tuft = (x, z, y = 0, n = 7, m = 'grass') => { for (let i = 0; i < n; i++) put(m, x + J(.12), y - .01, z + J(.12), R(.01, .02), R(.07, .24), .02, { ry: R(0, 180), pitch: J(28), roll: J(28) }); };
     for (let x = -2; x < 87; x += .8) for (let z = 8; z < 66; z += .8) { const px = x + J(.35), pz = z + J(.35);
-      if (!inPoly(px, pz, P) || inHouse(px, pz) || inPoly(px, pz, ROCK) || dPoly(px, pz, P) < .5) continue;
+      if (!inPoly(px, pz, P) || inHouse(px, pz) || inPoly(px, pz, ROCK) || inPoly(px, pz, FURO) || dPoly(px, pz, P) < .5) continue;
       const wet = damp(px, 0, pz), dw = nearWall(px, pz), dp = dPath(px, pz), r = rnd();
       if (inBox([px, .03, pz])) continue;
       if (dp < .75) continue;
@@ -385,7 +385,7 @@ window.HubLook = (() => {
     paths.forEach(l => l.reduce((a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], ry = Math.atan2(t[0], -t[1]) / DEG;
       for (let s = 0; s < L - .2;) { const h = R(.45, .7), cut = R(-.25, .25); s += h;
         for (const [o, w] of [[-.65, .65 + cut], [cut, .65 - cut]]) { const c = o + w / 2, x = a[0] + t[0] * (s - h / 2) - t[1] * c, z = a[1] + t[1] * (s - h / 2) + t[0] * c, roll = rnd();
-          if (inHouse(x, z) || inBox([x, .05, z]) || roll < .04) continue;
+          if (inHouse(x, z) || inBox([x, .05, z]) || inPoly(x, z, FURO) || roll < .04) continue;
           TONE = R(.82, 1.12); put('slab', x, -.02, z, h - R(.025, .04), R(.045, .06), w - R(.025, .04), { ry: ry + 90 + J(2.5), roll: J(roll > .9 ? 2.5 : .7), pitch: J(roll > .9 ? 2.5 : .7) }); TONE = 1;
           if (chance(damp(x, 0, z) * .5)) put('moss', x + t[0] * h / 2, .015, z + t[1] * h / 2, R(.15, .4), .012, .05, { ry: ry + 90 + J(10) }); } }
       return b; }));
@@ -416,7 +416,15 @@ window.HubLook = (() => {
       if (inPoly(px, pz, PT) || px > 30 && px < 51 && pz < 15) continue;
       const d = dPoly(px, pz, PT), g = ground(px, pz); if (d < 1 || d > 34 || g < .4 || !chance(.32)) continue;
       if (d < 6) lump(px, pz, R(.6, 1.2)); }
-    W.crag(48.4, -41.6, 4.2, 3.6, 2.4, 20, { n: 30, moss: .5, m: 'crag' });
+    // I9: по кромке борозды булыжник вывернут на ребро, по дну щебень и камни, в воронке у горы глыбы
+    FURO.forEach((a, i) => { const b = FURO[(i + 1) % FURO.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ry = Math.atan2(b[0] - a[0], -(b[1] - a[1])) / DEG;
+      for (let s = R(0, .3); s < L; s += R(.25, .5)) { const x = a[0] + (b[0] - a[0]) * s / L + J(.15), z = a[1] + (b[1] - a[1]) * s / L + J(.15); if (inPoly(x, z, ROCK) || chance(.25)) continue;
+        TONE = R(.8, 1.15); put('stone', x, -.12, z, R(.18, .3), R(.06, .09), R(.16, .26), { ry: ry + J(30), pitch: J(55), roll: J(55) }); TONE = 1; } });
+    for (let x = 46; x < 61; x += .5) for (let z = 10; z < 42; z += .5) { const px = x + J(.25), pz = z + J(.25); if (!inPoly(px, pz, FURO) || inPoly(px, pz, ROCK)) continue;
+      const [r, w, d] = furAt(px, pz), y = furY(px, pz), k = d > 1 ? 1.6 : 1;
+      if (chance(.22)) { TONE = R(.75, 1.1); put(chance(.5) ? 'crag' : 'stone', px, y - .06, pz, R(.12, .4) * k, R(.08, .25) * k, R(.12, .35) * k, { ry: R(0, 360), pitch: J(30), roll: J(30) }); TONE = 1; }
+      else if (chance(.25)) put('pebble', px, y - .01, pz, R(.05, .12), R(.03, .05), R(.05, .1), { ry: R(0, 180), pitch: J(20), roll: J(20) });
+      if (r < w * .6 && d > 1 && chance(.05)) { const s = R(.5, 1.1); put('crag', px, y - s * .35, pz, s * R(1, 1.5), s, s * R(.8, 1.3), { ry: R(0, 360), pitch: J(15), roll: J(15) }); } }
 
     console.log(`[look] стены и крыши: ${count} деталей, ${(performance.now() - t0).toFixed(0)} мс`);
     ctx.detail = { piece, beam, put, inFrame, faceOf, Dof, W, R, J, chance, pick, rnd, damp, soot, ground, dRock, rockE, inBox, free, inHouse, matOf, paint, MATS, TONE: v => TONE = v, course, plaster, boardsOn, add, mul, norm, cross, dot, len };
