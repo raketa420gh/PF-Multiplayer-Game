@@ -140,7 +140,7 @@ D.inv = {
   bag: [it('Arrows', 0, 0, 1, 3, { count: 20 }), it('CampfireKit', 1, 0, 2, 2), it('GoldCoinBag', 3, 0, 2, 2, { rarity: 'Uncommon' }), it('GoldChalice', 5, 0, 1, 2), it('Emerald', 6, 0, 1, 1, { rarity: 'Rare' }), it('ThrowingKnife', 0, 5, 1, 1, { count: 4 })],
   other: { title: 'Small Oak Chest', rows: 5,
     items: [it('VikingSword', 0, 0, 1, 3, { rarity: 'Rare' }), it('PearlNecklace', 1, 0, 1, 1, { rarity: 'Epic' }), it('SilverChalice', 2, 0, 1, 2), it('PotionofInvisibility', 3, 0), it(null, 4, 0, 2, 2, { hidden: .4, name: '?' }), it(null, 6, 0, 1, 3, { hidden: 0, name: '?' }), it(null, 3, 2, 1, 1, { hidden: 0, name: '?' })] },
-  tooltip: { pos: V(1236, -380), h: 230, text: `<color=${rar.Rare}><b>Viking Sword</b></color>  <size=80%>Rare Weapon</size>\nOne-handed Sword\nClass: Mercenary, Knave\nDamage 31  (Slash)\n<color=#8fd>+2 Strength</color>\n<color=#6cf>+3% Action Speed</color>\n<color=#6cf>+5 Armor Rating</color>\n<i><size=80%>Broad blade, short grip.</size></i>\n<size=80%>Value 80g   Sells for 20g   1x3</size>` },
+  tooltip: { pos: V(1236, -262), h: 230, text: `<color=${rar.Rare}><b>Viking Sword</b></color>  <size=80%>Rare Weapon</size>\nOne-handed Sword\nClass: Mercenary, Knave\nDamage 31  (Slash)\n<color=#8fd>+2 Strength</color>\n<color=#6cf>+3% Action Speed</color>\n<color=#6cf>+5 Armor Rating</color>\n<i><size=80%>Broad blade, short grip.</size></i>\n<size=80%>Value 80g   Sells for 20g   1x3</size>` },
 };
 
 // Swing hint (BattleEditorUtility.CreateSwingHint): an arrow along the swing, centred on the crosshair.
