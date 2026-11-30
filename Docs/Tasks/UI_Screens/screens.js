@@ -350,12 +350,12 @@ function equipSlot(parent, slot, label, x, y, w, h, item) {
 const EQUIP_SLOTS = [
   ['Weapon1Main', '', 0, 24, 76, 186], ['Weapon1Off', '', 78, 24, 76, 186], ['Weapon2Main', '', 453, 24, 76, 186], ['Weapon2Off', '', 531, 24, 76, 186],
   // Armour slots = their bag footprint at 54 per cell: head / feet / hands 2×2, chest / legs / cloak 2×3, neck / rings 1×1.
-  // Centred column head → chest + cloak (pair centred over the legs) → legs, 22 px gaps; neck right of the head;
-  // hands / feet 30 px either side of the legs on their bottom edge, two rings (10 px apart) 10 px above each.
-  ['Head', 'Head', 250, 66, 108, 108], ['Chest', 'Chest', 185, 196, 108, 162], ['Back', 'Cloak', 315, 196, 108, 162],
-  ['Legs', 'Legs', 250, 380, 108, 162], ['Necklace', 'Neck', 380, 93, 54, 54],
-  ['Hands', 'Hands', 112, 434, 108, 108], ['Ring1', 'Ring', 107, 370, 54, 54], ['Ring2', 'Ring', 171, 370, 54, 54],
-  ['Feet', 'Feet', 388, 434, 108, 108], ['Ring3', 'Ring', 383, 370, 54, 54], ['Ring4', 'Ring', 447, 370, 54, 54],
+  // Centred column head → chest + cloak (pair centred over the legs) → legs, 18 px gaps; neck right of the head;
+  // hands / feet either side of the legs on their bottom edge, two rings above each.
+  ['Head', 'Head', 250, 88, 108, 108], ['Chest', 'Chest', 187, 214, 108, 162], ['Back', 'Cloak', 313, 214, 108, 162],
+  ['Legs', 'Legs', 250, 394, 108, 162], ['Necklace', 'Neck', 376, 115, 54, 54],
+  ['Hands', 'Hands', 124, 448, 108, 108], ['Ring1', 'Ring', 121, 388, 54, 54], ['Ring2', 'Ring', 181, 388, 54, 54],
+  ['Feet', 'Feet', 376, 448, 108, 108], ['Ring3', 'Ring', 373, 388, 54, 54], ['Ring4', 'Ring', 433, 388, 54, 54],
   ['Pouch1', 'Bag', 0, 226, 78, 78], ['Pouch2', 'Bag', 529, 226, 78, 78],
   ['Utility1', '', 0, 334, 78, 74], ['Utility2', '', 0, 410, 78, 74], ['Utility3', '', 0, 486, 78, 74],
   ['Utility4', '', 529, 334, 78, 74], ['Utility5', '', 529, 410, 78, 74], ['Utility6', '', 529, 486, 78, 74],
