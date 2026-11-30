@@ -19,12 +19,19 @@ function itemView(parent, x, y, w, h, it, o = {}) {
   if (it.hidden !== undefined) {
     const hid = rect('Hidden', r, CENTER, V(0, 0), V(0, 0), { stretch: 0 });
     img('RingBack', hid, CENTER, V(0, 0), V(38, 38), [0, 0, 0, .55], { sprite: 'Knob' });
-    img('Ring', hid, CENTER, V(0, 0), V(38, 38), [.85, .72, .45, .9], { sprite: 'Knob', fill: it.hidden, radial: true });
-    img('RingCore', hid, CENTER, V(0, 0), V(31, 31), [.09, .08, .07, 1], { sprite: 'Knob' });
+    arc('Ring', hid, CENTER, V(0, 0), 38, [.85, .72, .45, .9], it.hidden, 3);
     img('Eye', hid, CENTER, V(0, 0), V(26, 26), [.8, .76, .66, 1], { sprite: 'Eye' });
   }
   if (o.dim) r.el.style.opacity = .45;
   return r;
+}
+
+// Progress ring as an outline, not a filled pie: faint full track + the arc clockwise from 12 o'clock.
+function arc(name, parent, anchor, pos, d, color, fill, w = 4) {
+  const n = rect(name, parent, anchor, pos, V(d, d)), r = (d - w) / 2, L = 2 * Math.PI * r, c = `cx="${d / 2}" cy="${d / 2}" r="${r}" fill="none" stroke-width="${w}"`;
+  n.el.innerHTML = `<svg width="${d}" height="${d}" style="position:absolute;left:0;top:0;transform:rotate(-90deg)"><circle ${c} stroke="${rgba([...color.slice(0, 3), .22])}"/>`
+    + `<circle ${c} stroke="${rgba(color)}" stroke-linecap="round" stroke-dasharray="${L * fill} ${L}"/></svg>`;
+  return n;
 }
 
 // Belt pouch of n cells = a 2-wide block under the backpack (4 → 2×2).
@@ -41,23 +48,26 @@ function grid(parent, name, pos, w, h, items, pouch = 0, cell = CELL) {
 
 // Polygon wheel (H5, O1): an n-gon cut into n sectors by divider strips, sector i centred at 90° - i·360°/n.
 // look(i) → { fill, stroke, glow }; the whole sector is the slot frame and lights up on hover / selection.
-function polyWheel(parent, R, r, n, look, back) {
-  const box = rect('Polygon', parent, CENTER, V(0, 0), V(2 * R, 2 * R)), step = 2 * Math.PI / n, g = 8;
+// No outer frame: every sector is the same trapezoid with an equal 12 px gap to its neighbours; fill and stroke fade
+// from the colour at the centre to transparent at the rim (radial gradient over the whole wheel).
+let wheelIds = 0;
+function polyWheel(parent, R, r, n, look) {
+  const box = rect('Polygon', parent, CENTER, V(0, 0), V(2 * R, 2 * R)), step = 2 * Math.PI / n, g = 12;
   const pt = (d, a, s = 0) => `${R + d * Math.cos(a) + (s ? g / 2 * Math.cos(s) : 0)},${R - d * Math.sin(a) - (s ? g / 2 * Math.sin(s) : 0)}`;
   const ring = d => Array.from({ length: n }, (_, i) => pt(d, Math.PI / 2 - (i - .5) * step)).join(' ');
-  let svg = `<svg width="${2 * R}" height="${2 * R}" style="position:absolute;left:0;top:0;overflow:visible">`
-    + `<polygon points="${ring(R + 10)}" fill="${rgba(back)}" stroke="${rgba([...LINE.slice(0, 3), .6])}" stroke-width="2" stroke-linejoin="round"/>`;
+  const fade = (c, k) => { const id = 'wg' + wheelIds++; return [id, `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${R}" cy="${R}" r="${R}">`
+    + `<stop offset="${r / R}" stop-color="${rgba([...c.slice(0, 3), 1])}" stop-opacity="${Math.min(1, c[3] * k)}"/><stop offset="1" stop-color="${rgba([...c.slice(0, 3), 1])}" stop-opacity="0"/></radialGradient>`]; };
+  let defs = '', body = '';
   for (let i = 0; i < n; i++) {
-    const s = Math.PI / 2 - i * step, a1 = s + step / 2, a2 = s - step / 2, L = look(i);
+    const s = Math.PI / 2 - i * step, a1 = s + step / 2, a2 = s - step / 2, L = look(i), [fi, fd] = fade(L.fill, 1.6), [si, sd] = fade(L.stroke, 1.2);
     const pts = [pt(R, a1, a1 - Math.PI / 2), pt(R, a2, a2 + Math.PI / 2), pt(r, a2, a2 + Math.PI / 2), pt(r, a1, a1 - Math.PI / 2)].join(' ');
-    svg += `<polygon points="${pts}" fill="${rgba(L.fill)}" stroke="${rgba(L.stroke)}" stroke-width="${L.glow ? 3 : 2}" stroke-linejoin="round"`
-      + (L.glow ? ` style="filter:drop-shadow(0 0 12px ${rgba(L.glow)})"` : '') + '/>';
-    const [x1, y1] = pt(r - 8, a1).split(','), [x2, y2] = pt(R + 10, a1).split(',');
-    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${rgba([.85, .72, .45, .75])}" stroke-width="2"/>`;
+    defs += fd + sd;
+    body += `<polygon points="${pts}" fill="url(#${fi})" stroke="url(#${si})" stroke-width="${L.glow ? 3 : 2}" stroke-linejoin="round"`
+      + (L.glow ? ` style="filter:drop-shadow(0 0 10px ${rgba(L.glow)})"` : '') + '/>';
   }
-  svg += `<polygon points="${ring(r - 8)}" fill="${rgba([.08, .07, .06, .95])}" stroke="${rgba(LINE)}" stroke-width="2" stroke-linejoin="round"/>`;
-  box.el.innerHTML = svg + '</svg>';
-  const d = (R + r) / 2 * Math.cos(step / 2);
+  body += `<polygon points="${ring(r - g / Math.cos(step / 2))}" fill="${rgba([.08, .07, .06, .95])}" stroke="${rgba(LINE)}" stroke-width="2" stroke-linejoin="round"/>`;
+  box.el.innerHTML = `<svg width="${2 * R}" height="${2 * R}" style="position:absolute;left:0;top:0;overflow:visible"><defs>${defs}</defs>${body}</svg>`;
+  const d = (r + (R - r) * .62) * Math.cos(step / 2);
   return i => V(d * Math.cos(Math.PI / 2 - i * step), d * Math.sin(Math.PI / 2 - i * step));
 }
 const SECTOR = { fill: [.08, .07, .06, .85], stroke: LINE }, SECTOR_ON = { fill: [.85, .66, .3, .32], stroke: COL.gold, glow: [1, .8, .4, .85] };
@@ -188,12 +198,12 @@ function scales(parent, anchor, pos, size) {
 
 // ---------- HUD ----------
 function abilitySlot(parent, anchor, position, key, s = {}) {
-  const slot = rect('Ability' + key, parent, anchor, position, V(56, 56));
-  img('Frame', slot, CENTER, V(0, 0), V(60, 60), COL.frame);
-  img('Back', slot, CENTER, V(0, 0), V(56, 56), COL.panelLight);
-  if (s.icon) img('Icon', slot, CENTER, V(0, 0), V(50, 50), COL.white, { src: s.icon });
-  if (s.glyph) txt('Glyph', slot, CENTER, V(0, 0), V(56, 56), 22, 'Center', s.glyph, { bold: true });
-  if (s.cd) img('Cooldown', slot, CENTER, V(0, 0), V(56, 56), [0, 0, 0, .7], { sprite: 'Knob', fill: s.cd, radial: true });
+  const slot = rect('Ability' + key, parent, anchor, position, V(72, 72));
+  img('Frame', slot, CENTER, V(0, 0), V(76, 76), COL.frame);
+  img('Back', slot, CENTER, V(0, 0), V(72, 72), COL.panelLight);
+  if (s.icon) img('Icon', slot, CENTER, V(0, 0), V(64, 64), COL.white, { src: s.icon });
+  if (s.glyph) txt('Glyph', slot, CENTER, V(0, 0), V(72, 72), 26, 'Center', s.glyph, { bold: true });
+  if (s.cd) img('Cooldown', slot, CENTER, V(0, 0), V(72, 72), [0, 0, 0, .7], { sprite: 'Knob', fill: s.cd, radial: true });
   img('KeyBack', slot, TOP, V(0, 14), V(24, 16), [.1, .08, .06, .9], { pivot: BOTTOM });
   txt('Key', slot, TOP, V(0, 14), V(30, 16), 12, 'Center', key, { pivot: BOTTOM, color: [1, .9, .6, 1] });
   if (s.charges) txt('Charges', slot, BOTTOMRIGHT, V(-4, 2), V(40, 16), 13, 'BottomRight', s.charges, { pivot: BOTTOMRIGHT });
@@ -220,7 +230,7 @@ function buildHud(root, o = {}) {
 
   img('Crosshair', hud, CENTER, V(0, 0), V(4, 4), [1, 1, 1, .75]);
   if (o.prompt) {
-    img('PromptRing', hud, CENTER, V(0, 0), V(60, 60), [1, .9, .6, .9], { sprite: 'Knob', fill: .62, radial: true });
+    arc('PromptRing', hud, CENTER, V(0, 0), 60, [1, .9, .6, .9], .62, 4);
     txt('Prompt', hud, CENTER, V(0, -58), V(700, 30), 20, 'Center', h.prompt);
   }
   if (o.cast) {
@@ -236,15 +246,17 @@ function buildHud(root, o = {}) {
   img('RecoverableFill', hud, BOTTOM, V(0, 40), V(452, 22), [.75, .1, .08, .35], { fill: h.recoverable });
   img('HealthFill', hud, BOTTOM, V(0, 40), V(452, 22), [.75, .1, .08, 1], { fill: h.health });
   txt('HealthText', hud, BOTTOM, V(0, 40), V(452, 22), 15, 'Center', h.healthText);
-  txt('Name', hud, BOTTOM, V(0, 70), V(600, 22), 17, 'Center', h.name, { color: [.92, .88, .78, 1] });
-  img('RestRing', hud, BOTTOM, V(-150, 74), V(26, 26), [.6, .6, .6, .9], { sprite: 'Knob', fill: 1, radial: true });
-  txt('RestKey', hud, BOTTOM, V(-124, 74), V(30, 20), 12, 'Center', 'G');
-  abilitySlot(hud, BOTTOM, V(-272, 44), 'Q', h.q);
-  abilitySlot(hud, BOTTOM, V(272, 44), 'E', h.e);
-  txt('Readied', hud, BOTTOM, V(0, 156), V(800, 28), 15, 'Center', o.readied ? h.readied : '');
+  // Name line clear of the bar: name 88–110, rest ring at the left end of the bar, effects 124–166, readied 176–204.
+  txt('Name', hud, BOTTOM, V(0, 88), V(600, 22), 17, 'Center', h.name, { color: [.92, .88, .78, 1] });
+  arc('RestRing', hud, BOTTOM, V(-212, 86), 24, [.6, .6, .6, .9], 1, 3);
+  txt('RestKey', hud, BOTTOM, V(-212, 86), V(24, 24), 11, 'Center', 'G');
+  // Q / E 72 px, a size up from the 44 px belt slots.
+  abilitySlot(hud, BOTTOM, V(-290, 36), 'Q', h.q);
+  abilitySlot(hud, BOTTOM, V(290, 36), 'E', h.e);
+  txt('Readied', hud, BOTTOM, V(0, 176), V(800, 28), 15, 'Center', o.readied ? h.readied : '');
   // Belt 3 left of Q, belt 4 right of E.
-  for (let i = 0; i < 6; i++) beltSlot(hud, BOTTOM, V((i < 3 ? -440 : 336) + i % 3 * 52, 50), String(3 + Math.floor(i / 3)), h.belt[i]);
-  const fx = rect('Effects', hud, BOTTOM, V(0, 106), V(h.effects.length * 46, 42));
+  for (let i = 0; i < 6; i++) beltSlot(hud, BOTTOM, V((i < 3 ? -460 : 356) + i % 3 * 52, 50), String(3 + Math.floor(i / 3)), h.belt[i]);
+  const fx = rect('Effects', hud, BOTTOM, V(0, 124), V(h.effects.length * 46, 42));
   h.effects.forEach((e, i) => {
     const c = rect('Effect' + i, fx, LEFT, V(i * 46 + 2, 0), V(42, 42), { pivot: LEFT });
     img('Frame', c, CENTER, V(0, 0), V(42, 42), e.debuff ? [.55, .16, .12, 1] : COL.frame);
@@ -337,9 +349,12 @@ function equipSlot(parent, slot, label, x, y, w, h, item) {
 
 const EQUIP_SLOTS = [
   ['Weapon1Main', '', 0, 24, 76, 186], ['Weapon1Off', '', 78, 24, 76, 186], ['Weapon2Main', '', 453, 24, 76, 186], ['Weapon2Off', '', 531, 24, 76, 186],
-  ['Head', 'Head', 255, 32, 98, 96], ['Necklace', 'Neck', 365, 76, 52, 52], ['Chest', 'Chest', 238, 144, 132, 176], ['Back', 'Cloak', 384, 225, 96, 96],
-  ['Pouch1', 'Bag', 0, 226, 78, 78], ['Pouch2', 'Bag', 529, 226, 78, 78], ['Ring1', 'Ring', 172, 338, 52, 52], ['Legs', 'Legs', 238, 336, 132, 180],
-  ['Ring2', 'Ring', 384, 338, 52, 52], ['Hands', 'Hands', 126, 404, 97, 96], ['Feet', 'Feet', 384, 404, 97, 96],
+  // Armour slots = their bag footprint at 54 per cell: head / legs / feet / hands 2×2, chest / cloak 2×3, neck / rings 1×1.
+  // Centre column head → chest → legs → feet; left: neck, hands, two rings; right: cloak, two rings.
+  ['Head', 'Head', 250, 24, 108, 108], ['Chest', 'Chest', 250, 140, 108, 162], ['Legs', 'Legs', 250, 310, 108, 108], ['Feet', 'Feet', 250, 426, 108, 108],
+  ['Necklace', 'Neck', 137, 230, 54, 54], ['Hands', 'Hands', 110, 292, 108, 108], ['Ring1', 'Ring', 107, 408, 54, 54], ['Ring2', 'Ring', 167, 408, 54, 54],
+  ['Back', 'Cloak', 390, 230, 108, 162], ['Ring3', 'Ring', 387, 408, 54, 54], ['Ring4', 'Ring', 447, 408, 54, 54],
+  ['Pouch1', 'Bag', 0, 226, 78, 78], ['Pouch2', 'Bag', 529, 226, 78, 78],
   ['Utility1', '', 0, 334, 78, 74], ['Utility2', '', 0, 410, 78, 74], ['Utility3', '', 0, 486, 78, 74],
   ['Utility4', '', 529, 334, 78, 74], ['Utility5', '', 529, 410, 78, 74], ['Utility6', '', 529, 486, 78, 74],
 ];
@@ -419,10 +434,8 @@ function hubPages(root, title, build) {
   const bar = rect('TopBar', panel, TOP, V(0, 0), V(0, 82), { xStretch: true });
   img('Back', bar, CENTER, V(0, 0), V(0, 0), [0, 0, 0, .94], { stretch: 0 });
   img('Rule', bar, BOTTOM, V(0, 0), V(0, 2), COL.frame, { xStretch: true });
-  txt('Title', bar, LEFT, V(150, 0), V(900, 60), 30, 'MidlineLeft', title, { color: COL.gold });
+  txt('Title', bar, LEFT, V(40, 0), V(900, 60), 30, 'MidlineLeft', title, { color: COL.gold });
   txt('Close', bar, RIGHT, V(-30, 0), V(300, 60), 18, 'MidlineRight', '[Esc] Close', { color: COL.textDim });
-  const sh = img('Rank', bar, TOPLEFT, V(26, 0), V(88, 110), COL.white, { sprite: 'Shield' });
-  txt('Text', sh, CENTER, V(0, 10), V(88, 70), 15, 'Center', D.rank, { color: [.16, .1, .03, 1], bold: true, lineSpacing: -30 });
 }
 
 // A hub page as a see-through window over the world (Party Board, Book of Descents).
@@ -434,10 +447,9 @@ function hubWindow(root, title, size, build) {
   const bar = rect('TopBar', w, TOP, V(0, 0), V(0, 64), { xStretch: true });
   img('Back', bar, CENTER, V(0, 0), V(0, 0), [0, 0, 0, .45], { stretch: 0 });
   img('Rule', bar, BOTTOM, V(0, 0), V(0, 2), COL.frame, { xStretch: true });
-  txt('Title', bar, LEFT, V(112, 0), V(800, 50), 28, 'MidlineLeft', title, { color: COL.gold });
+  txt('Title', bar, LEFT, V(28, 0), V(800, 50), 28, 'MidlineLeft', title, { color: COL.gold });
   txt('Close', bar, RIGHT, V(-24, 0), V(300, 50), 17, 'MidlineRight', '[Esc] Close', { color: COL.textDim });
-  const sh = img('Rank', bar, TOPLEFT, V(20, 12), V(72, 90), COL.white, { sprite: 'Shield' });
-  txt('Text', sh, CENTER, V(0, 8), V(72, 60), 13, 'Center', D.rank, { color: [.16, .1, .03, 1], bold: true, lineSpacing: -30 });
+
   return w;
 }
 
@@ -474,17 +486,20 @@ function buildDescent(w) {
   const L = rect('MapPage', w, TOP, V(-300, -86), V(540, 560));
   txt('Label', L, TOP, V(0, 0), V(540, 24), 15, 'Center', 'MAP', dim);
   const pic = img('Picture', L, TOP, V(0, -32), V(500, 260), COL.frame);
-  const clip = rect('Clip', pic, CENTER, V(0, 0), V(0, 0), { stretch: 2 }); clip.el.style.overflow = 'hidden'; clip.el.style.filter = 'sepia(.3) brightness(.85)';
-  floorTiles(rect('Floor', clip, CENTER, V(0, 0), V(496, 496)), 3, D.minimap.slice(9));
+  // Placeholder for the map's key art (picture icon + caption) until the art exists.
+  const art = rect('Art', pic, CENTER, V(0, 0), V(0, 0), { stretch: 2 });
+  art.el.style.background = 'radial-gradient(ellipse at 50% 35%, #3a2f22, #120e0a 80%)';
+  art.el.innerHTML = '<svg viewBox="0 0 120 90" width="120" height="90" style="position:absolute;left:188px;top:66px;opacity:.45" fill="none" stroke="#d9b873" stroke-width="3" stroke-linejoin="round">'
+    + '<rect x="4" y="4" width="112" height="82" rx="6"/><circle cx="82" cy="28" r="9"/><path d="M10 78L42 40L64 64L78 52L110 78Z" fill="#d9b873" fill-opacity=".35"/></svg>';
+  txt('Note', art, BOTTOM, V(0, 50), V(400, 20), 13, 'Center', 'map art (placeholder)', { color: [.6, .55, .45, .7], italic: true });
   ['Prev', 'Next'].forEach((n, i) => btn(n, pic, i ? RIGHT : LEFT, V(0, 0), V(40, 64), i ? '›' : '‹', { pivot: CENTER, fs: 34, color: [0, 0, 0, .75], textColor: COL.gold }));
   txt('Title', L, TOP, V(0, -306), V(500, 36), 28, 'Center', b.mapTitle, { color: COL.gold, bold: true });
   txt('Info', L, TOP, V(0, -350), V(500, 100), 16, 'Top', b.mapInfo, { color: [.75, .71, .62, 1] });
-  txt('Portals', L, TOP, V(0, -424), V(500, 24), 15, 'Center', b.portals, { color: [.45, .7, .95, 1] });
 
   const R = rect('RunPage', w, TOP, V(300, -86), V(540, 560));
   txt('Label', R, TOP, V(0, 0), V(540, 24), 15, 'Center', 'QUEUE', dim);
-  ['Solo', 'Duo', 'Trio'].forEach((q, i) => {
-    const on = i === b.queue, t = btn('Queue' + q, R, TOP, V((i - 1) * 170, -32), V(160, 48), q, { fs: 21, color: on ? [.3, .24, .14, .97] : COL.panelLight, textColor: on ? COL.gold : COL.text });
+  ['Solo', 'Trio'].forEach((q, i) => {
+    const on = i === b.queue, t = btn('Queue' + q, R, TOP, V((i - .5) * 170, -32), V(160, 48), q, { fs: 21, color: on ? [.3, .24, .14, .97] : COL.panelLight, textColor: on ? COL.gold : COL.text });
     if (on) t.el.style.boxShadow = `inset 0 0 0 2px ${rgba(COL.gold)}`;
   });
   txt('QueueNote', R, TOP, V(0, -88), V(540, 22), 14, 'Center', b.queueNote, { color: COL.textDim });
@@ -557,7 +572,7 @@ function buildSpells(page) {
     const ring = rect('Wheel' + (w + 1), g, TOP, V((w * 2 - 1) * 205, -600), V(520, 520), { pivot: CENTER, scale: .78 });
     if (k.wheelInactive[w]) ring.el.style.opacity = .35;
     const slots = k.wheels[w], at = polyWheel(ring, 250, 96, k.wheelSize, i => i === k.wheelHover[w] ? SECTOR_ON
-      : slots[i] && slots[i].icon ? { ...SECTOR, stroke: slots[i].frame || LINE } : SECTOR, [0, 0, 0, .45]);
+      : slots[i] && slots[i].icon ? { ...SECTOR, stroke: slots[i].frame || LINE } : SECTOR);
     txt('Numeral', ring, CENTER, V(0, 18), V(140, 50), 38, 'Center', w ? 'II' : 'I', { color: COL.gold, bold: true });
     txt('Title', ring, CENTER, V(0, -22), V(150, 36), 13, 'Center', k.wheelTitles[w], { color: COL.text });
     for (let i = 0; i < k.wheelSize; i++) {
@@ -600,7 +615,7 @@ function buildMerchants(lobby) {
 function buildWheelHud(root) {
   const w = D.wheel, p = rect('SpellWheel', root, CENTER, V(0, 0), V(500, 500));
   txt('Title', p, TOP, V(0, 0), V(400, 30), 20, 'Center', w.title, { pivot: TOP, color: COL.gold });
-  const at = polyWheel(p, 220, 72, w.slots.length, i => i === w.selected ? SECTOR_ON : SECTOR, [0, 0, 0, .45]);
+  const at = polyWheel(p, 220, 72, w.slots.length, i => i === w.selected ? SECTOR_ON : SECTOR);
   const slots = rect('Slots', p, CENTER, V(0, 0), V(0, 0));
   w.slots.forEach((s, i) => {
     const r = rect('Slot', slots, CENTER, at(i), V(104, 84));
@@ -709,20 +724,20 @@ const SCREENS = [
     } },
   { group: 'Хаб «Устье»', id: 'H2', name: 'Доска отряда', world: true, meta: 'HubScene · <code>HubBoardView</code> (режим Party) — полупрозрачное окно поверх хаба: ты в центре, по бокам слоты с «+» (пригласить), Leave Party под тобой',
     build: r => hubWindow(r, `${D.titles.board}  <size=60%><color=#9a9283>${D.board.partyCode}</color></size>`, V(1240, 860), buildParty) },
-  { group: 'Хаб «Устье»', id: 'H3', name: 'Книга спусков', world: true, meta: 'HubScene · <code>HubBoardView</code> (режим Descent) — полупрозрачная книга: слева карта, справа очередь, отряд и Start; внизу только dev-кнопки',
+  { group: 'Хаб «Устье»', id: 'H3', name: 'Книга спусков', world: true, meta: 'HubScene · <code>HubBoardView</code> (режим Descent) — полупрозрачная книга: слева арт карты (заглушка), справа очередь Solo / Trio, отряд и Start; внизу только dev-кнопки',
     build: r => hubWindow(r, D.titles.descent, V(1200, 720), buildDescent) },
   { group: 'Хаб «Устье»', id: 'H4', name: 'Перки и навыки', meta: 'HubScene · <code>SkillsView</code> · лист атрибутов (список статов под гексаграммой листается: Offense / Defense / Speed / Other), кукла в арке, пул класса',
     build: r => hubPages(r, D.titles.skills, p => buildSkills(p, 'perks')) },
-  { group: 'Хаб «Устье»', id: 'H5', name: 'Колёса заклинаний', meta: 'HubScene · <code>SpellsView</code> — вкладка Spell Wheels страницы навыков (класс с заклинаниями) · колесо — пятиугольник из секторов с разделителями, рамка слота = сектор, под курсором светится весь сектор',
+  { group: 'Хаб «Устье»', id: 'H5', name: 'Колёса заклинаний', meta: 'HubScene · <code>SpellsView</code> — вкладка Spell Wheels страницы навыков (класс с заклинаниями) · колесо — пятиугольник из секторов без внешней рамки, зазоры между секторами одинаковые, заливка — градиент от центра в прозрачность, под курсором светится весь сектор',
     build: r => hubPages(r, D.titles.skills, p => buildSkills(p, 'wheels')) },
-  { group: 'Хаб «Устье»', id: 'H6', name: 'Снаряжение и сундук', meta: 'HubScene · <code>InventoryView</code> (LayoutLobbyStash) + <code>StashPagesView</code> · все ячейки 50 px, сумка на поясе 2×2 · сундук напротив рюкзака: 100 ячеек (10×10), окно на 7 строк листается, страницы — закладки слева',
+  { group: 'Хаб «Устье»', id: 'H6', name: 'Снаряжение и сундук', meta: 'HubScene · <code>InventoryView</code> (LayoutLobbyStash) + <code>StashPagesView</code> · все ячейки 50 px, слоты брони = их размер в сумке, 4 кольца · сумка на поясе 2×2 · сундук напротив рюкзака: 100 ячеек (10×10), окно на 7 строк листается, страницы — закладки слева',
     build: r => hubPages(r, D.titles.kit, p => buildInventory(p, false, D.kit)) },
   { group: 'Хаб «Устье»', id: 'H7', name: 'Торговец', meta: 'HubScene · <code>MerchantsView</code> — один торговец на страницу',
     build: r => hubPages(r, D.titles.merchant, p => buildMerchants(p)) },
 
   { group: 'Подземелье', id: 'D1', name: 'Загрузка', meta: 'DungeonScene · <code>LoadingView</code>',
     build: r => buildLoading(r, D.loadingTitles.dungeon, D.loadingStatus[1], .72) },
-  { group: 'Подземелье', id: 'D2', name: 'HUD', world: true, meta: 'DungeonScene · <code>DungeonHudView</code> · компас, здоровье, Q/E, пояс, оружие, миникарта, таймер, рой',
+  { group: 'Подземелье', id: 'D2', name: 'HUD', world: true, meta: 'DungeonScene · <code>DungeonHudView</code> · компас, здоровье, Q/E крупнее слотов пояса, пояс, оружие, миникарта, таймер, рой',
     build: r => buildHud(r, { prompt: true, swarm: true, readied: true }) },
   { group: 'Подземелье', id: 'D3', name: 'HUD — бой', world: true, meta: 'Тот же HUD: каст, полоса босса, прицел дальнего оружия, красная виньетка урона, кулдауны',
     build: r => buildHud(r, { cast: true, boss: true, aim: true, hurt: true, swing: true }) },

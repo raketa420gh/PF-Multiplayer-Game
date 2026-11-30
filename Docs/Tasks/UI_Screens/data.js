@@ -81,9 +81,8 @@ const D = {
     partyCode: '#4172',
     // Slot order on the board: left, you (centre), right; null = open slot.
     members: [{ name: 'Ysolde', lv: 3, cls: 'Librarian', leader: true }, { name: 'Grimwald', lv: 7, cls: 'Mercenary', me: true, xp: 'XP 340/600', gear: '412 Gear Value' }, null],
-    queue: 2, queueNote: 'Party of up to 3 · open slots stay empty',
+    queue: 1, queueNote: 'Party of up to 3 · open slots stay empty',
     mapTitle: 'The Tangled Catacombs', mapInfo: '7x7 rooms laid out anew every run around the Great Hall · dark crypts, skeletons, trapped corridors · 15 min',
-    portals: 'Blue portals at 7:00 · 10:00 · 12:00 · 14:30',
     notice: 'The party leader starts the run',
   },
   skills: {
