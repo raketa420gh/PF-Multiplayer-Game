@@ -122,6 +122,19 @@ namespace Game.Scripts.Editor.Dungeon
             new() { Key = "wet", Tint = new Color(0.12f, 0.15f, 0.16f), Smoothness = 0.93f },
             new() { Key = "fungus", Texture = "white_plaster_rough_01", Tile = 0.4f, Tint = new Color(0.84f, 0.8f, 0.64f), Emission = new Color(0.16f, 0.15f, 0.07f) },
             new() { Key = "ossarite", Texture = "white_plaster_rough_01", Tile = 0.4f, Tint = new Color(0.66f, 0.85f, 1f), Emission = new Color(0.25f, 0.62f, 1f) * 1.6f },
+            // the hub's look (Docs/02_Gameplay/HubMockup/look.js): single blocks of the courses, joints, whitewash, roofing, trees, crows
+            new() { Key = "block", Texture = "rock_surface", Tile = 1.2f, Tint = new Color(0.8f, 0.78f, 0.74f) },
+            new() { Key = "mortar", Texture = "concrete_floor_worn_001", Tile = 2f, Tint = new Color(0.45f, 0.43f, 0.4f), IsWorld = true },
+            new() { Key = "lime", Texture = "white_plaster_rough_01", Tile = 2f, Tint = new Color(0.96f, 0.93f, 0.86f), IsWorld = true },
+            new() { Key = "shake", Texture = "rough_wood", Tile = 0.8f, Tint = new Color(0.62f, 0.52f, 0.42f) },
+            new() { Key = "slate", Texture = "rock_surface", Tile = 0.8f, Tint = new Color(0.42f, 0.44f, 0.48f), Smoothness = 1.2f },
+            new() { Key = "crag", Texture = "rock_wall_02", Tile = 2.5f, Tint = new Color(0.82f, 0.8f, 0.78f), IsRough = true },
+            new() { Key = "earth", Texture = "dirt_floor", Tile = 2f, Tint = new Color(0.74f, 0.66f, 0.56f), IsRough = true },
+            new() { Key = "bark", Texture = "bark_brown_02", Tile = 0.8f, Tint = new Color(0.66f, 0.62f, 0.58f) },
+            new() { Key = "grass", Texture = "wood_chips", Tile = 0.5f, Tint = new Color(0.72f, 0.72f, 0.42f) },
+            new() { Key = "brass", Texture = "rust_coarse_01", Tile = 0.7f, Tint = new Color(1f, 0.82f, 0.48f) },
+            new() { Key = "wax", Tint = new Color(0.85f, 0.81f, 0.69f), Smoothness = 0.5f },
+            new() { Key = "crow", Tint = new Color(0.05f, 0.05f, 0.06f), Smoothness = 0.4f },
             new() { Key = "ember", Tint = new Color(1f, 0.54f, 0.23f), Emission = new Color(1f, 0.35f, 0.08f) * 3f },
             new() { Key = "rune", Tint = new Color(0.7f, 0.55f, 1f), Emission = new Color(0.48f, 0.24f, 1f) * 2f },
             new() { Key = "acid", Tint = new Color(0.55f, 1f, 0.42f), Emission = new Color(0.24f, 1f, 0.16f) * 2f }
@@ -218,7 +231,7 @@ namespace Game.Scripts.Editor.Dungeon
             List<Piece> kept = pieces.Where(piece => !s_doorLeaf.Contains(piece.Name)
                 && !(piece.Owner == "light" && !s_lampMarks.Contains(piece.Name))
                 && !(piece.Owner != null && modelled.Contains(piece.Owner))).ToList();
-            Build(room, root, kept);
+            Build(room, root, Write(kept));
             Debug.Log($"{room}: {kept.Count} of {pieces.Count} detail pieces");
         }
 
@@ -297,10 +310,12 @@ namespace Game.Scripts.Editor.Dungeon
 
         // ---------- meshes ----------
 
-        /// The pieces go to <room>.catdetail (CatacombDetailImporter makes the meshes of it on import, so they stay out of the
-        /// repository), the room gets a renderer per mesh.
-        private static void Build(string room, Transform root, List<Piece> pieces)
+        /// Pieces packed elsewhere (the hub's export writes its .catdetail itself) under root/Detail.
+        public static void Build(string room, Transform root, byte[] data)
         {
+            if (s_materials.Count == 0)
+                BuildMaterials();
+
             Transform old = root.Find(Root);
 
             if (old != null)
@@ -310,9 +325,18 @@ namespace Game.Scripts.Editor.Dungeon
             detail.SetParent(root, false);
             string path = $"{MeshesFolder}/{room}.{CatacombDetailImporter.Extension}";
             BattleEditorUtility.EnsureFolder(MeshesFolder);
-            File.WriteAllBytes(path, Write(pieces));
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
 
+            if (!File.Exists(path) || !File.ReadAllBytes(path).SequenceEqual(data))
+                File.WriteAllBytes(path, data);
+
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            BuildChunks(path, detail);
+        }
+
+        /// The room gets a renderer per mesh of its .catdetail (CatacombDetailImporter makes the meshes on import, so they stay
+        /// out of the repository).
+        private static void BuildChunks(string path, Transform detail)
+        {
             foreach (Mesh mesh in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().Where(mesh => mesh.name.Contains('|')).OrderBy(mesh => mesh.name, StringComparer.Ordinal))
             {
                 string[] parts = mesh.name.Split('|');

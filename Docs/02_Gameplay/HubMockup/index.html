@@ -1088,11 +1088,16 @@ else (() => {
   document.getElementById('fs').addEventListener('click', () => stage.requestFullscreen());
   new ResizeObserver(() => { rnd.setSize(stage.clientWidth, stage.clientHeight, false); cam.aspect = stage.clientWidth / stage.clientHeight; cam.updateProjectionMatrix(); draw(); }).observe(stage);
 
-  // вид (look.js): детали поверх блокаута — только на странице, в выгрузку не идут. #at=…,clean прячет метки и мини-карту для снимков
+  // вид (look.js): детали поверх блокаута. На странице — меши после загрузки; на #export — сразу, до выгрузки: рельеф горы уходит в игру смещённым,
+  // а детали — списком (pre#look, tools/export.js пакует его в .catdetail). #at=…,clean прячет метки и мини-карту для снимков
   if (location.hash.includes('clean')) { labels.visible = false; document.getElementById('mini').style.display = 'none'; }
-  if (!location.hash.includes('export') && window.HubLook) setTimeout(() => { HubLook({ scene, solids, gy, ground: tg, more: window.HubScenes ? [HubScenes] : [],
-    M: { stone, lime, flag, cobble, rock, rockF, earth, planks, strawF, shingle, timber, wood, brass, iron, steel, bone, cloth, straw, rust, gateM, leather, coal, extra, water, wax, glass, raw, tags, skin, fireM, blueM, mount } });
-    rnd.shadowMap.needsUpdate = true; draw(); });
+  const dressHub = () => { const c = { scene, solids, gy, ground: tg, more: window.HubScenes ? [HubScenes] : [], export: location.hash.includes('export'),
+    M: { stone, lime, flag, cobble, rock, rockF, earth, planks, strawF, shingle, timber, wood, brass, iron, steel, bone, cloth, straw, rust, gateM, leather, coal, extra, water, wax, glass, raw, tags, skin, fireM, blueM, mount } };
+    HubLook(c);
+
+    return c.pieces; };
+  const pieces = window.HubLook && location.hash.includes('export') ? dressHub() : null;
+  if (window.HubLook && !pieces) setTimeout(() => { dressHub(); rnd.shadowMap.needsUpdate = true; draw(); });
 
   // выгрузка в игру: #export кладёт в элемент pre#export JSON в координатах Unity (x — восток, z — север, то есть −z плана): меши по TAG (куб, цилиндр, шар или сырая сетка), материалы со средним цветом текстуры,
   // огни, метки ID на полу, точки появления (ближайшее свободное место у метки в том же помещении) и рамка зала E. Читает его HubBlockoutBuilder
@@ -1119,6 +1124,7 @@ else (() => {
       else { e.k = 'raw'; e.g = geos.length; const a = g.attributes.position, v = [], ix = g.index ? [...g.index.array] : [...Array(a.count).keys()]; for (let i = 0; i < a.count; i++) v.push(...U(a.getX(i), a.getY(i), a.getZ(i)));
         for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]]; geos.push({ v, i: ix, flat: +(!g.index || !!o.material.flatShading) }); }
       if (o.userData.nc) e.nc = 1;
+      if (!o.visible) e.hid = 1;
 
       e.s = s.map(r3); meshes.push(e); });
     const rooms = Z.flatMap(q => q.id === 'B' ? [] : q.b || []), home = (x, z) => rooms.find(b => inPoly(x, z, b.p)), clear = (x, z) => solids.every(s => dSeg(x, z, s[0], s[1], s[2], s[3]) > s[4] + .6);
@@ -1128,7 +1134,12 @@ else (() => {
     const spawns = {}; for (const t of targets) if (['F1', 'G2', 'A4', 'D2'].includes(t.id)) { const [x, q] = stand([t.x, t.z]); spawns[t.id] = { p: U(x, gy(x, q), q), yaw: r3(Math.atan2(39 - x, q - 30) * 180 / PI) }; }
     const [hx, hz2] = FE.p(6.5, 9.5), pre = document.createElement('pre'); pre.id = 'export';
     pre.textContent = JSON.stringify({ meshes, geos, mats: Object.entries(mats).map(([n, m]) => ({ n, ...m })), lights, spawns: Object.entries(spawns).map(([id, s]) => ({ id, ...s })), markers: targets.map(t => ({ id: t.id, n: t.n, p: U(t.x, gy(t.x, t.z), t.z) })), hall: { p: U(hx, 0, hz2), yaw: r3(FE.a * 180 / PI), s: [13, 6, 19] } });
-    document.body.append(pre); }
+    document.body.append(pre);
+    if (pieces) { const look = document.createElement('pre'), M4 = new T.Matrix4(), V = a => new T.Vector3(a[0], a[1], -a[2]).normalize();
+      look.id = 'look'; look.textContent = JSON.stringify(pieces.map(([m, P, w, h, d, X, Y, Z, round]) => { const x = V(X), y = V(Y), q = new T.Quaternion().setFromRotationMatrix(M4.makeBasis(x, y, new T.Vector3().crossVectors(x, y)));
+
+        return [m, ...U(P[0], P[1], P[2]), ...[w, h, d].map(v => r3(Math.abs(v))), ...[q.x, q.y, q.z, q.w].map(v => +v.toFixed(5)), +round]; }));
+      document.body.append(look); } }
 
   function rails(s) { pl(s).reduce((a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L * .6, (b[0] - a[0]) / L * .6];
     [1, -1].forEach(k => seg([a[0] + n[0] * k, a[1] + n[1] * k], [b[0] + n[0] * k, b[1] + n[1] * k], .02, .1, .08, iron));

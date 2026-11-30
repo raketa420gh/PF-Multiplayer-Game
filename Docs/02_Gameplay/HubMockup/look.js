@@ -95,7 +95,7 @@ window.HubLook = (() => {
     tri(M.mount, 'rock', 6); tri(M.rock, 'rock', 1.6); tri(M.rockF, 'rock', 1.6);
 
     // ---------- сборка: детали одного материала — один меш ----------
-    const B = new Map(); let TONE = 1, count = 0;
+    const B = new Map(), OUT = ctx.export ? [] : null; let TONE = 1, count = 0;
     const bat = k => { if (!B.has(k)) B.set(k, { p: [], n: [], u: [], c: [], i: [] }); return B.get(k); };
     const vert = (b, p, n, uv, tone) => { b.p.push(p[0], p[1], p[2]); b.n.push(n[0], n[1], n[2]); b.u.push(uv[0], uv[1]); b.c.push(tone, tone, tone); return b.p.length / 3 - 1; };
     const face = (b, i0, i1, i2, n, i3) => { const P = i => [b.p[i * 3], b.p[i * 3 + 1], b.p[i * 3 + 2]], c = cross(add(P(i1), mul(P(i0), -1)), add(P(i2), mul(P(i0), -1)));
@@ -104,6 +104,7 @@ window.HubLook = (() => {
     /// Деталь: P — середина низа, w × h × d по осям X, Y, Z (единичные, мировые); round — цилиндр вдоль Y
     const piece = (m, P, w, h, d, X, Y, Z, round) => {
       const def = MATS[m] || MATS.wood, b = bat(MATS[m] ? m : 'wood'), tone = Math.max(.05, TONE * (1 + (rnd() - .5) * 2 * def.jitter)), sh = rnd(), k = 1 / def.tile, C = add(P, mul(Y, h / 2)); count++;
+      if (OUT) { OUT.push([MATS[m] ? m : 'wood', P, w, h, d, X, Y, Z, !!round]); return; }
       if (round) { const N = w + d > .5 ? 12 : 8, ring = [];
         for (let i = 0; i <= N; i++) { const a = i / N * 2 * Math.PI, dir = add(mul(X, Math.cos(a)), mul(Z, Math.sin(a))), q = add(P, add(mul(X, Math.cos(a) * w / 2), mul(Z, Math.sin(a) * d / 2))), s = i / N * Math.PI * (w + d) / 2 * k + sh;
           ring.push([vert(b, q, dir, def.world ? wuv(q, dir, k) : [s, sh * 7], tone), vert(b, add(q, mul(Y, h)), dir, def.world ? wuv(add(q, mul(Y, h)), dir, k) : [s, h * k + sh * 7], tone)]); }
@@ -469,7 +470,7 @@ window.HubLook = (() => {
     for (let q = 0; q < gi.length; q += 3) if (snow[gi[q]] + snow[gi[q + 1]] + snow[gi[q + 2]] > 1.1) for (let e = 0; e < 3; e++) { const i = gi[q + e]; sI.push(sP.length / 3); sP.push(G.getX(i) + Gn.getX(i) * .08, G.getY(i) + Gn.getY(i) * .08, G.getZ(i) + Gn.getZ(i) * .08); }
     { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(sP, 3)); g.computeVertexNormals();
       const m = new T.MeshLambertMaterial({ color: 0xdfe3ea, emissive: 0x5d6068, flatShading: true }); m.onBeforeCompile = sh => sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\ngl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, .45 * smoothstep(fogNear, fogFar, vFogDepth));\n#endif');
-      const sm = new T.Mesh(g, m); sm.receiveShadow = true; scene.add(sm); }
+      const sm = new T.Mesh(g, m); sm.receiveShadow = true; sm.userData.t = 'I1'; scene.add(sm); }
     // туман: мягкие клочья над верхней половиной горы, медленно плывут
     const fogT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g2 = c.getContext('2d');
       for (let i = 0; i < 14; i++) { const x = 64 + J(30), y = 64 + J(14), r = R(18, 40), gr = g2.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 128, 128); }
@@ -500,12 +501,15 @@ window.HubLook = (() => {
       flocks.forEach(([g, w]) => g.rotation.y = t * w);
       wings.forEach(([L, Rw, ph, k]) => { const f = Math.sin(t * .6 + ph) > -.3 ? .15 + .55 * Math.sin(t * k + ph) : .12; L.rotation.z = -f; Rw.rotation.z = f; });
       mist.forEach(([s, x0, ph]) => s.position.x = x0 + 4 * Math.sin(t * .04 + ph)); requestAnimationFrame(anim); };
-    anim();
+    if (OUT) flocks.forEach(([g]) => scene.remove(g)); else anim();
 
     console.log(`[look] стены и крыши: ${count} деталей, ${(performance.now() - t0).toFixed(0)} мс`);
     ctx.detail = { piece, beam, put, inFrame, faceOf, Dof, W, R, J, chance, pick, rnd, damp, soot, ground, dRock, rockE, inBox, free, inHouse, matOf, paint, MATS, TONE: v => TONE = v, course, plaster, boardsOn, add, mul, norm, cross, dot, len };
     (ctx.more || []).forEach(fn => fn(ctx.detail, ctx));
-    // сборка мешей
+    // сборка мешей; в выгрузке — список деталей (ctx.pieces), меши не строятся
+    if (OUT) { ctx.pieces = OUT; console.log(`[look] выгрузка: ${OUT.length} деталей`);
+
+      return; }
     let verts = 0;
     for (const [k, b] of B) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(b.n, 3));
       g.setAttribute('uv', new T.Float32BufferAttribute(b.u, 2)); g.setAttribute('color', new T.Float32BufferAttribute(b.c, 3)); g.setIndex(b.p.length / 3 > 65535 ? new T.Uint32BufferAttribute(b.i, 1) : new T.Uint16BufferAttribute(b.i, 1));

@@ -131,7 +131,11 @@ namespace Game.Scripts.Editor.Dungeon
             BuildAcidMoat();
             BuildSpikeTrap();
             BuildBladeTrap();
-            GreatHallContentBuilder.Build(loot["Treasury"]);
+            // The hall's mockup page was retired with the per-room pages (adeeb237): its built pieces stay as they are.
+            if (System.IO.File.Exists(GreatHallLayout.MockupPath))
+                GreatHallContentBuilder.Build(loot["Treasury"]);
+            else
+                Debug.LogWarning($"{GreatHallLayout.MockupPath} is gone: Great Hall pieces kept as built");
 
             AssetDatabase.SaveAssets();
             Debug.Log($"[{nameof(DungeonContentBuilder)}] Dungeon content built");

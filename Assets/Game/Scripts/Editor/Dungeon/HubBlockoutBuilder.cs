@@ -40,6 +40,8 @@ namespace Game.Scripts.Editor.Dungeon
             public int g;
             /// Seen but not felt: the spandrels of an arch would catch a head in a narrow doorway.
             public int nc;
+            /// Felt but not seen: the look covers it (earth strips under the paving).
+            public int hid;
         }
 
         [Serializable]
@@ -96,10 +98,18 @@ namespace Game.Scripts.Editor.Dungeon
         public const string Dummies = "Dummies";
         public const string FencingHall = "FencingHall";
         private const string JsonPath = "Docs/02_Gameplay/HubMockup/export/hub.json";
+        /// The mockup's look (look.js pieces), written by the same export.
+        private const string LookName = "Hub";
         private const string MeshesPath = DungeonMeshBuilder.Folder + "/HubBlockout.asset";
         private const string MaterialsFolder = "Assets/Game/Materials/Hub";
         /// Pieces smaller than this neither stop a body nor cast a shadow.
         private const float ClutterSize = 0.3f;
+        /// Blockout paints of the mockup that its look textures → surface of CatacombDetailBuilder (world-mapped, Poly Haven).
+        private static readonly Dictionary<string, string> s_surfaces = new()
+        {
+            { "stone", "stone" }, { "flag", "stone" }, { "cobble", "cobble" }, { "earth", "earth" }, { "strawF", "straw" }, { "planks", "planks" },
+            { "wood", "wood" }, { "timber", "timber" }, { "lime", "lime" }, { "rock", "rock" }, { "rockF", "rock" }, { "mount", "rock" }
+        };
         /// three.js candela to a URP point light: the Lambert 1/π, a little under for the brighter grade of the game.
         private const float LightScale = 0.6f / Mathf.PI;
 
@@ -212,6 +222,11 @@ namespace Game.Scripts.Editor.Dungeon
             foreach (string id in s_dummies)
                 BattleEditorUtility.CreateChild(id, dummies, ToVector(markers[id].p)).transform.localRotation = Quaternion.Euler(0f, data.hall.yaw + 180f, 0f);
 
+            string lookPath = $"{CatacombDetailBuilder.MeshesFolder}/{LookName}.{CatacombDetailImporter.Extension}";
+
+            if (File.Exists(lookPath))
+                CatacombDetailBuilder.Build(LookName, root.transform, File.ReadAllBytes(lookPath));
+
             GameObject hall = BattleEditorUtility.CreateChild(FencingHall, root.transform, ToVector(data.hall.p));
             hall.transform.localRotation = Quaternion.Euler(0f, data.hall.yaw, 0f);
             // Only the box is read (HubDirector.IsInHall). Switched off: a live trigger on the Ignore Raycast layer is standing water to a body and slows it.
@@ -252,6 +267,7 @@ namespace Game.Scripts.Editor.Dungeon
             MeshRenderer renderer = go.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.lightProbeUsage = LightProbeUsage.Off;
+            renderer.enabled = piece.hid == 0;
             Mesh mesh = go.GetComponent<MeshFilter>().sharedMesh;
             Vector3 size = Vector3.Scale(mesh.bounds.size, go.transform.localScale);
             bool isClutter = Mathf.Max(size.x, size.y, size.z) < ClutterSize || material.IsKeywordEnabled("_EMISSION");
@@ -357,6 +373,11 @@ namespace Game.Scripts.Editor.Dungeon
 
         private static Material CreateMaterial(Paint paint)
         {
+            Material surface = s_surfaces.TryGetValue(paint.n, out string key) ? CatacombDetailBuilder.Block(key) : null;
+
+            if (surface != null)
+                return surface;
+
             Color color = new Color(paint.c[0], paint.c[1], paint.c[2], paint.a);
 
             if (paint.a < 1f)
