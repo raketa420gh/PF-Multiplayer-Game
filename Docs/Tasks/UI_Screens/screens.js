@@ -623,11 +623,14 @@ function buildWheelHud(root) {
   const at = polyWheel(p, 220, 72, w.slots.length, i => i === w.selected ? SECTOR_ON : SECTOR);
   const slots = rect('Slots', p, CENTER, V(0, 0), V(0, 0));
   w.slots.forEach((s, i) => {
-    const r = rect('Slot', slots, CENTER, at(i), V(104, 84));
-    if (s.icon) img('Icon', r, CENTER, V(0, 20), V(40, 40), COL.white, { src: s.icon });
-    txt('Name', r, BOTTOM, V(0, 4), V(100, 44), 12, 'Center', s.name, { pivot: BOTTOM, color: s.charges === 0 ? COL.textDim : COL.white });
-    const bar = img('Bar', r, BOTTOM, V(0, -8), V(96, 7), [0, 0, 0, .8]);
-    img('Fill', bar, CENTER, V(0, 0), V(94, 5), COL.gold, { sprite: 'UISprite', fill: s.fill });
+    const [name, info] = s.name.split('\n'), p0 = at(i), r = img('Slot', slots, CENTER, V(p0[0], p0[1] + 10), V(68, 68), [.05, .045, .04, .92]);
+    r.el.style.boxShadow = `inset 0 0 0 2px ${rgba(i === w.selected ? COL.gold : LINE)}`;
+    if (s.charges === 0) r.el.style.opacity = .5;
+    if (s.icon) img('Icon', r, CENTER, V(0, 0), V(60, 60), COL.white, { src: s.icon });
+    if (info) txt('Info', r, BOTTOMRIGHT, V(-4, 6), V(60, 16), 12, 'BottomRight', info.replace(/<\/?size[^>]*>/g, ''), { color: COL.white, bold: true });
+    const bar = img('Bar', r, BOTTOM, V(0, 2), V(64, 4), [0, 0, 0, .8]);
+    img('Fill', bar, CENTER, V(0, 0), V(64, 4), COL.gold, { sprite: 'UISprite', fill: s.fill });
+    txt('Name', r, BOTTOM, V(0, -20), V(130, 18), 12, 'Center', name, { color: s.charges === 0 ? COL.textDim : COL.white });
   });
   img('Cursor', p, CENTER, w.cursor, V(14, 14), COL.gold, { sprite: 'Knob' });
   txt('Center', p, CENTER, V(0, 0), V(110, 40), 16, 'Center', w.center);
