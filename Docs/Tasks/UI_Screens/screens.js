@@ -27,11 +27,13 @@ function itemView(parent, x, y, w, h, it, o = {}) {
   return r;
 }
 
+// Belt pouch of n cells = a 2-wide block under the backpack (4 → 2×2).
 function grid(parent, name, pos, w, h, items, pouch = 0, cell = CELL) {
-  const g = rect(name, parent, TOPLEFT, pos, V(w * cell, h * cell + (pouch ? cell + 12 : 0)));
+  const pw = Math.min(2, pouch), ph = pouch ? Math.ceil(pouch / pw) : 0;
+  const g = rect(name, parent, TOPLEFT, pos, V(w * cell, h * cell + (ph ? ph * cell + 12 : 0)));
   const cells = rect('Cells', g, TOPLEFT, V(0, 0), V(0, 0)), its = rect('Items', g, TOPLEFT, V(0, 0), V(0, 0));
   const cy = y => y * cell + (y >= h ? 12 : 0);
-  for (let y = 0; y < h + (pouch ? 1 : 0); y++) for (let x = 0; x < (y < h ? w : pouch); x++)
+  for (let y = 0; y < h + ph; y++) for (let x = 0; x < (y < h ? w : pw); x++)
     img('Cell', cells, TOPLEFT, V(x * cell + 1, -cy(y) - 1), V(cell - 2, cell - 2), [.16, .14, .11, .85]);
   for (const it of items) itemView(its, it.x * cell, cy(it.y), (it.w || 1) * cell, (it.h || 1) * cell, it);
   return g;
@@ -351,53 +353,56 @@ function dollPlaceholder(parent, name, anchor, pos, size, o = {}) {
   return r;
 }
 
+// H6 and D4 share one layout: stats 480 | doll 200 + equipment 440 over the bag 650 | stash / container 680.
+// Bag cells 44, stash / container cells 66. H6: stash 10×10 scrolled under book tabs; D4: container at the bottom, tooltip above it.
 function buildInventory(root, fullscreen, st) {
   const panel = rect((fullscreen ? 'Inventory' : 'Kit') + 'Panel', root, CENTER, V(0, fullscreen ? 0 : -60), V(1920, 1080));
   if (fullscreen) img('Back', panel, CENTER, V(0, 0), V(0, 0), [.02, .02, .02, .82], { stretch: 0 });
-  // Hub kit (H6): stats 480 | doll + equipment over the bag 670 | stash 690, cells x1.5, every panel filled edge to edge.
-  const R = {}, cell = fullscreen ? CELL : CELL * 1.5;
-  if (fullscreen) R.doll = rect('Doll', panel, TOPLEFT, V(40, -40), V(460, 980));
-  else R.doll = rect('Doll', panel, TOPLEFT, V(520, -36), V(200, 440));
-  img('Back', R.doll, CENTER, V(0, 0), V(0, 0), COL.panel, { stretch: 0 });
-  if (fullscreen) { img('ArchFrame', R.doll, TOP, V(0, -20), V(360, 400), COL.frame); dollPlaceholder(R.doll, 'Preview', TOP, V(0, -24), V(352, 392)); }
-  else { img('ArchFrame', R.doll, TOP, V(0, -10), V(184, 384), COL.frame); dollPlaceholder(R.doll, 'Preview', TOP, V(0, -14), V(176, 376)); }
-  txt('Title', R.doll, TOP, V(0, fullscreen ? -428 : -402), V(fullscreen ? 400 : 196, 30), fullscreen ? 24 : 20, 'Center', st.title, { color: COL.gold });
-  if (fullscreen) buildStats(R.doll, V(0, -462), 460, 105, true, 180);
-  else { const sheet = img('Stats', panel, TOPLEFT, V(20, -36), V(480, 964), COL.white, { sprite: 'Panel' }); buildStats(sheet, V(0, -34), 480, 120, false, 550); }
+  const T = fullscreen ? -58 : -36, H = 964, big = CELL * 1.5;
+  const sheet = img('Stats', panel, TOPLEFT, V(20, T), V(480, H), COL.white, { sprite: 'Panel' });
+  buildStats(sheet, V(0, -34), 480, 120, false, 550);
 
-  const eq = fullscreen ? rect('Equipment', panel, TOPLEFT, V(530, -40), V(640, 500)) : rect('Equipment', panel, TOPLEFT, V(730, -36), V(460, 440));
-  if (!fullscreen) eq.eqScale = .755;
+  const doll = rect('Doll', panel, TOPLEFT, V(520, T), V(200, 440));
+  img('Back', doll, CENTER, V(0, 0), V(0, 0), COL.panel, { stretch: 0 });
+  img('ArchFrame', doll, TOP, V(0, -10), V(184, 384), COL.frame); dollPlaceholder(doll, 'Preview', TOP, V(0, -14), V(176, 376));
+  txt('Title', doll, TOP, V(0, -402), V(196, 30), 20, 'Center', st.title, { color: COL.gold });
+
+  const eq = rect('Equipment', panel, TOPLEFT, V(730, T), V(440, 440)); eq.eqScale = 440 / EQUIP_WIDTH;
   img('Back', eq, CENTER, V(0, 0), V(0, 0), COL.panel, { stretch: 0 });
   [['1', 0, 0], ['2', 453, 0], ['3', 0, 310], ['4', 529, 310]].forEach(([n, x, y]) => equipHeader(eq, n, x, y, n === '1' || n === '2' ? 154 : 78));
   EQUIP_SLOTS.forEach(([s, l, x, y, w, h]) => equipSlot(eq, s, l, x, y, w, h, st.equip[s]));
 
-  const bag = fullscreen ? rect('BagPanel', panel, TOPLEFT, V(530, -560), V(640, 36 + CELL * 6 + 28))
-    : rect('BagPanel', panel, TOPLEFT, V(520, -486), V(670, 514));
+  const bag = rect('BagPanel', panel, TOPLEFT, V(520, T - 450), V(650, H - 450));
   img('Back', bag, CENTER, V(0, 0), V(0, 0), COL.panel, { stretch: 0 });
   txt('BagTitle', bag, TOPLEFT, V(16, -8), V(300, 24), 16, 'MidlineLeft', 'Backpack', { pivot: TOPLEFT, color: COL.gold });
-  grid(bag, 'Bag', fullscreen ? V(100, -36) : V(5, -40), 10, 5, st.bag, st.pouch, cell);
-  txt('Value', bag, TOPRIGHT, V(fullscreen ? -16 : -112, -8), V(300, 24), 14, 'MidlineRight', st.value, { pivot: TOPRIGHT });
-  btn('Sort', bag, TOPRIGHT, fullscreen ? V(-16, -34) : V(-12, -7), V(84, 26), 'Sort', { pivot: TOPRIGHT });
-  if (!fullscreen) txt('Hints', bag, BOTTOM, V(0, 4), V(656, 56), 12, 'Center',
-    '[Drag] move   [R Click] equip / unequip   [Shift + L Click] to the stash and back   [Ctrl + Drag] split a stack\nA belt pouch opens its cells under the backpack; it comes off only while they are empty', { color: COL.textDim });
+  txt('Value', bag, TOPRIGHT, V(-112, -8), V(300, 24), 14, 'MidlineRight', st.value, { pivot: TOPRIGHT });
+  btn('Sort', bag, TOPRIGHT, V(-12, -7), V(84, 26), 'Sort', { pivot: TOPRIGHT });
+  grid(bag, 'Bag', V((650 - 10 * CELL) / 2, -48), 10, 5, st.bag, st.pouch);
+  txt('Hints', bag, BOTTOM, V(0, 8), V(630, 56), 12, 'Center', fullscreen
+    ? '[Drag] move   [R Click] equip / use / unequip   [Shift + L Click] quick transfer\n[Ctrl + Drag] split stack   [Drag outside] drop   ·   eye = not searched yet'
+    : '[Drag] move   [R Click] equip / unequip   [Shift + L Click] to the stash and back   [Ctrl + Drag] split a stack\nA belt pouch opens its cells under the backpack; it comes off only while they are empty', { color: COL.textDim });
 
-  if (st.other) {
-    const other = fullscreen ? rect('OtherPanel', panel, TOPLEFT, V(1200, -40), V(680, 440)) : rect('OtherPanel', panel, TOPLEFT, V(1210, -36), V(690, 964));
-    img('Back', other, CENTER, V(0, 0), V(0, 0), COL.panel, { stretch: 0 });
-    txt('Title', other, TOPLEFT, V(16, -10), V(400, 30), 20, 'MidlineLeft', st.other.title, { pivot: TOPLEFT, color: COL.gold });
-    grid(other, 'Other', fullscreen ? V(16, -50) : V(15, -50), 10, st.other.rows, st.other.items, 0, cell);
-    if (fullscreen) btn('TakeAll', other, TOPRIGHT, V(-16, -12), V(140, 32), 'Take all', { pivot: TOPRIGHT });
-    else {
-      const py = -50 - st.other.rows * cell - 12;
-      for (let i = 0; i < 3; i++) btn('Page' + (i + 1), other, TOPLEFT, V(15 + i * 150, py), V(142, 34), `Page ${i + 1}`, { pivot: TOPLEFT, color: i === 0 ? [.3, .24, .14, .95] : COL.panelLight });
-      txt('Coins', other, TOPRIGHT, V(-15, py), V(150, 34), 18, 'MidlineRight', st.other.coins, { pivot: TOPRIGHT, color: COL.gold });
-      const sell = img('Sell', other, BOTTOM, V(0, 15), V(660, 160), [.12, .09, .05, .95]);
-      img('Frame', sell, TOP, V(0, 0), V(660, 2), COL.frame);
-      txt('Text', sell, CENTER, V(0, 0), V(0, 0), 20, 'Center', st.other.sell, { stretch: 8, color: [.85, .8, .7, 1] });
-    }
+  const o = st.other, oh = fullscreen ? 50 + o.rows * big + 15 : H;
+  const other = rect('OtherPanel', panel, TOPLEFT, V(1220, T - H + oh), V(680, oh));
+  img('Back', other, CENTER, V(0, 0), V(0, 0), COL.panel, { stretch: 0 });
+  txt('Title', other, TOPLEFT, V(16, -10), V(400, 30), 20, 'MidlineLeft', o.title, { pivot: TOPLEFT, color: COL.gold });
+  if (fullscreen) {
+    btn('TakeAll', other, TOPRIGHT, V(-10, -10), V(140, 32), 'Take all', { pivot: TOPRIGHT });
+    grid(other, 'Other', V(10, -50), 10, o.rows, o.items, 0, big);
+  } else {
+    // Book tabs: page bookmarks sticking out of the stash's left edge, the open one merges with the panel.
+    o.pages.forEach((p, i) => {
+      const on = i === o.page, tab = img('Tab' + (i + 1), other, TOPLEFT, V(0, -60 - i * 104), V(on ? 46 : 40, 96), on ? COL.panel : COL.panelLight, { pivot: TOPRIGHT });
+      if (on) img('Accent', tab, LEFT, V(0, 0), V(3, 96), COL.gold, { pivot: LEFT });
+      txt('Label', tab, CENTER, V(0, 0), V(30, 90), 20, 'Center', p, { color: on ? COL.gold : COL.textDim, bold: true });
+    });
+    txt('Coins', other, TOPRIGHT, V(-15, -10), V(200, 30), 18, 'MidlineRight', o.coins, { pivot: TOPRIGHT, color: COL.gold });
+    const vh = 7 * big + 8, vp = rect('Viewport', other, TOPLEFT, V(10, -50), V(670, vh)); vp.el.classList.add('scroll');
+    grid(vp, 'Other', V(0, 0), 10, o.rows, o.items, 0, big);
+    img('Frame', other, TOPLEFT, V(10, -54 - vh), V(660, 2), COL.frame, { pivot: TOPLEFT });
+    txt('Used', other, TOPLEFT, V(16, -62 - vh), V(400, 26), 15, 'MidlineLeft', o.used, { pivot: TOPLEFT, color: COL.textDim });
+    txt('Hints', other, TOPLEFT, V(16, -96 - vh), V(648, 120), 14, 'TopLeft', o.hint, { pivot: TOPLEFT, color: COL.textDim });
   }
-  if (fullscreen) txt('Hints', panel, TOP, V(0, -6), V(1400, 24), 13, 'Center',
-    '[Drag] move   [R Click] equip / use / unequip   [Shift + L Click] quick transfer   [Ctrl + Drag] split stack   [Drag outside] drop   ·   eye = not searched yet', { pivot: TOP, color: [.8, .75, .65, 1] });
   if (st.tooltip) {
     const t = rect('Tooltip', panel, TOPLEFT, st.tooltip.pos, V(380, st.tooltip.h || 240));
     img('Back', t, CENTER, V(0, 0), V(0, 0), [.03, .03, .03, .96], { stretch: 0 });
@@ -711,7 +716,7 @@ const SCREENS = [
     build: r => hubPages(r, D.titles.skills, p => buildSkills(p, 'perks')) },
   { group: 'Хаб «Устье»', id: 'H5', name: 'Колёса заклинаний', meta: 'HubScene · <code>SpellsView</code> — вкладка Spell Wheels страницы навыков (класс с заклинаниями) · колесо — пятиугольник из секторов с разделителями, рамка слота = сектор, под курсором светится весь сектор',
     build: r => hubPages(r, D.titles.skills, p => buildSkills(p, 'wheels')) },
-  { group: 'Хаб «Устье»', id: 'H6', name: 'Снаряжение и сундук', meta: 'HubScene · <code>InventoryView</code> (LayoutLobbyStash) + <code>StashPagesView</code> · ячейки 66 px (×1.5), сундук 690 px, рюкзак во всю ширину своей панели',
+  { group: 'Хаб «Устье»', id: 'H6', name: 'Снаряжение и сундук', meta: 'HubScene · <code>InventoryView</code> (LayoutLobbyStash) + <code>StashPagesView</code> · рюкзак 44 px, сумка на поясе 2×2 · сундук: 100 ячеек по 66 px (10×10), окно на 7 строк листается, страницы — закладки слева',
     build: r => hubPages(r, D.titles.kit, p => buildInventory(p, false, D.kit)) },
   { group: 'Хаб «Устье»', id: 'H7', name: 'Торговец', meta: 'HubScene · <code>MerchantsView</code> — один торговец на страницу',
     build: r => hubPages(r, D.titles.merchant, p => buildMerchants(p)) },
@@ -722,7 +727,7 @@ const SCREENS = [
     build: r => buildHud(r, { prompt: true, swarm: true, readied: true }) },
   { group: 'Подземелье', id: 'D3', name: 'HUD — бой', world: true, meta: 'Тот же HUD: каст, полоса босса, прицел дальнего оружия, красная виньетка урона, кулдауны',
     build: r => buildHud(r, { cast: true, boss: true, aim: true, hurt: true, swing: true }) },
-  { group: 'Подземелье', id: 'D4', name: 'Инвентарь + контейнер', meta: 'DungeonScene · <code>InventoryView</code> на весь экран (Tab), справа открытый контейнер, тултип предмета',
+  { group: 'Подземелье', id: 'D4', name: 'Инвентарь + контейнер', meta: 'DungeonScene · <code>InventoryView</code> на весь экран (Tab) — раскладка как у H6: статы | кукла + снаряжение над рюкзаком | контейнер внизу справа, тултип над ним',
     build: r => { const w = img('World', r, CENTER, V(0, 0), V(0, 0), COL.black, { stretch: 0 }); w.el.className += ' world'; buildInventory(r, true, D.inv); } },
   { group: 'Подземелье', id: 'D5', name: 'Карта этажа', world: true, meta: 'DungeonScene · <code>MapView</code> (M)',
     build: r => buildMap(r) },

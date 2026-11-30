@@ -25,9 +25,9 @@ const D = {
   // Stat list under the hexagram: sections in order, every stat in exactly one.
   listGroups: [
     ['Offense', ['PhysicalPower', 'PhysicalDamage', 'MagicalPower', 'MagicalDamage']],
-    ['Defense', ['Health', 'ArmorRating', 'PhysicalReduction', 'MagicResistance', 'MagicalReduction', 'ProjectileReduction', 'FlatReduction', 'DebuffReduction']],
+    ['Defense', ['Health', 'ArmorRating', 'PhysicalReduction', 'MagicResistance', 'MagicalReduction', 'ProjectileReduction', 'FlatReduction']],
     ['Speed', ['MoveSpeed', 'ActionSpeed', 'CastSpeed', 'InteractionSpeed']],
-    ['Other', ['BonusCharges', 'CooldownSpeed', 'BuffDuration', 'PhysicalHealing', 'MagicalHealing', 'BonusHealing', 'MagicalInteraction', 'Perception', 'Handling']],
+    ['Other', ['DebuffReduction', 'BonusCharges', 'CooldownSpeed', 'BuffDuration', 'PhysicalHealing', 'MagicalHealing', 'BonusHealing', 'MagicalInteraction', 'Perception', 'Handling']],
   ],
   values: {
     Strength: neu(18), Vitality: neu(20), Spirit: neu(9), Knowledge: neu(8), Agility: neu(14), Dexterity: neu(16),
@@ -129,7 +129,8 @@ const EQUIP = {
 D.kit = {
   title: 'Mercenary · Kit', equip: EQUIP, value: 'Gear value 412g', pouch: 4,
   bag: [it('Arrows', 0, 0, 1, 3, { count: 20 }), it('CampfireKit', 1, 0, 2, 2), it('PotionofProtection', 3, 0), it('Bandage', 3, 1, 1, 1, { count: 2 }), it('GoldCoins', 4, 0, 1, 1, { count: 37 }), it('SurgicalKit', 5, 0, 2, 1), it('ThrowingKnife', 0, 5, 1, 1, { count: 4 })],
-  other: { title: 'Stash · page 1', rows: 10, coins: '120 gold', sell: 'Drop an item here to sell it',
+  other: { title: 'Stash · page I', rows: 10, coins: '120 gold', pages: ['I', 'II', 'III'], page: 0, used: '38 / 100 cells used',
+    hint: 'Purchases from merchants land on the first page with room.\nShift + L Click moves an item between the stash and the backpack.',
     items: [it('BattleAxe', 0, 0, 2, 4), it('Crossbow', 2, 0, 2, 3), it('CrossbowBolts', 4, 0, 1, 3, { count: 15 }), it('GreatBascinet', 5, 0, 2, 2, { rarity: 'Rare' }), it('PlateHarness', 7, 0, 2, 3, { rarity: 'Epic' }),
       it('MagicStaff', 9, 0, 1, 4), it('Zweihander', 2, 3, 1, 5, { rarity: 'Uncommon' }), it('GoldCrown', 5, 2, 2, 2, { rarity: 'Legendary' }), it('Ruby', 7, 3), it('Sapphire', 8, 3), it('GoldIngot', 4, 4),
       it('PotionofHealing', 0, 6, 1, 1, { count: 3 }), it('TrollsBlood', 1, 6), it('SimpleCloth', 0, 8), it('ThickLeather', 1, 8), it('MetalIngot', 3, 8)] },
@@ -139,7 +140,7 @@ D.inv = {
   bag: [it('Arrows', 0, 0, 1, 3, { count: 20 }), it('CampfireKit', 1, 0, 2, 2), it('GoldCoinBag', 3, 0, 2, 2, { rarity: 'Uncommon' }), it('GoldChalice', 5, 0, 1, 2), it('Emerald', 6, 0, 1, 1, { rarity: 'Rare' }), it('ThrowingKnife', 0, 5, 1, 1, { count: 4 })],
   other: { title: 'Small Oak Chest', rows: 5,
     items: [it('VikingSword', 0, 0, 1, 3, { rarity: 'Rare' }), it('PearlNecklace', 1, 0, 1, 1, { rarity: 'Epic' }), it('SilverChalice', 2, 0, 1, 2), it('PotionofInvisibility', 3, 0), it(null, 4, 0, 2, 2, { hidden: .4, name: '?' }), it(null, 6, 0, 1, 3, { hidden: 0, name: '?' }), it(null, 3, 2, 1, 1, { hidden: 0, name: '?' })] },
-  tooltip: { pos: V(1214, -500), h: 230, text: `<color=${rar.Rare}><b>Viking Sword</b></color>  <size=80%>Rare Weapon</size>\nOne-handed Sword\nClass: Mercenary, Knave\nDamage 31  (Slash)\n<color=#8fd>+2 Strength</color>\n<color=#6cf>+3% Action Speed</color>\n<color=#6cf>+5 Armor Rating</color>\n<i><size=80%>Broad blade, short grip.</size></i>\n<size=80%>Value 80g   Sells for 20g   1x3</size>` },
+  tooltip: { pos: V(1236, -380), h: 230, text: `<color=${rar.Rare}><b>Viking Sword</b></color>  <size=80%>Rare Weapon</size>\nOne-handed Sword\nClass: Mercenary, Knave\nDamage 31  (Slash)\n<color=#8fd>+2 Strength</color>\n<color=#6cf>+3% Action Speed</color>\n<color=#6cf>+5 Armor Rating</color>\n<i><size=80%>Broad blade, short grip.</size></i>\n<size=80%>Value 80g   Sells for 20g   1x3</size>` },
 };
 
 // Swing hint (BattleEditorUtility.CreateSwingHint): an arrow along the swing, centred on the crosshair.
