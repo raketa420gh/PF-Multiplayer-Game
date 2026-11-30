@@ -22,9 +22,13 @@ const D = {
   edge: ['PhysicalHealing', 'MagicalHealing', 'MagicalInteraction', 'Perception', 'InteractionSpeed', 'Handling'],
   own: { Strength: ['PhysicalPower', 'PhysicalDamage'], Vitality: ['Health'], Spirit: ['MagicalPower', 'MagicalDamage'], Knowledge: ['CastSpeed', 'BonusCharges'], Agility: ['MoveSpeed'], Dexterity: ['ActionSpeed'] },
   result: { PhysicalPower: 'PhysicalDamage', MagicalPower: 'MagicalDamage', ArmorRating: 'PhysicalReduction', MagicResistance: 'MagicalReduction' },
-  listTop: ['Health', 'MoveSpeed', 'ActionSpeed', 'CastSpeed', 'BonusCharges', 'CooldownSpeed', 'BuffDuration'],
-  listDamage: ['PhysicalPower', 'PhysicalDamage', 'MagicalPower', 'MagicalDamage'],
-  listDefense: ['ArmorRating', 'PhysicalReduction', 'MagicResistance', 'MagicalReduction', 'ProjectileReduction', 'FlatReduction', 'DebuffReduction', 'BonusHealing'],
+  // Stat list under the hexagram: sections in order, every stat in exactly one.
+  listGroups: [
+    ['Offense', ['PhysicalPower', 'PhysicalDamage', 'MagicalPower', 'MagicalDamage']],
+    ['Defense', ['Health', 'ArmorRating', 'PhysicalReduction', 'MagicResistance', 'MagicalReduction', 'ProjectileReduction', 'FlatReduction', 'DebuffReduction']],
+    ['Speed', ['MoveSpeed', 'ActionSpeed', 'CastSpeed', 'InteractionSpeed']],
+    ['Other', ['BonusCharges', 'CooldownSpeed', 'BuffDuration', 'PhysicalHealing', 'MagicalHealing', 'BonusHealing', 'MagicalInteraction', 'Perception', 'Handling']],
+  ],
   values: {
     Strength: neu(18), Vitality: neu(20), Spirit: neu(9), Knowledge: neu(8), Agility: neu(14), Dexterity: neu(16),
     Health: neu(128), MoveSpeed: bad(291), ActionSpeed: good('+4%'), CastSpeed: bad('-6%'), BonusCharges: neu('+0'), CooldownSpeed: neu('0%'), BuffDuration: neu('0%'),
@@ -80,7 +84,7 @@ const D = {
     queue: 2, queueNote: 'Party of up to 3 · open slots stay empty',
     mapTitle: 'The Tangled Catacombs', mapInfo: '7x7 rooms laid out anew every run around the Great Hall · dark crypts, skeletons, trapped corridors · 15 min',
     portals: 'Blue portals at 7:00 · 10:00 · 12:00 · 14:30',
-    notice: 'The party leader starts the run', result: 'Loot 184g  ·  kills 6  ·  XP +142',
+    notice: 'The party leader starts the run',
   },
   skills: {
     subclassText: 'Hardest to kill, deals less. Shield only.', subclass: 0,
@@ -91,7 +95,7 @@ const D = {
     skills: [{ icon: A('Aegis'), badge: 'Q' }, { icon: P('Banner'), badge: 'E' }, { icon: P('BattleOrder') }, { icon: P('Charge!') }].map(s => ({ ...s, sprite: 'Square', size: 88 })),
     spells: ['Fireball', 'ChainLightning', 'DarkBolt', 'Curse', 'Blessing', 'Absolution', 'CircleofIntercession'].map(n => ({ icon: P(n), sprite: 'Square', size: 88 })),
     tooltip: '<b>Counterblow</b>\nA block right before a hit opens the attacker: your next swing within 1s deals +20% damage.\n<size=80%><color=#9a927f></color></size>',
-    wheelSize: 5, wheelTitles: ['Spell Memory (Q)', 'Second Memory (E)'], wheelInactive: [false, true],
+    wheelSize: 5, wheelTitles: ['Spell Memory (Q)', 'Second Memory (E)'], wheelInactive: [false, true], wheelHover: [1, -1],
     wheels: [[{ icon: P('Fireball'), frame: hex('#FFDB8C') }, { icon: P('ChainLightning'), frame: hex('#FFDB8C') }, { icon: P('DarkBolt'), frame: hex('#FFDB8C') }, {}, {}], [{}, {}, {}, {}, {}]],
   },
   merchant: {
@@ -104,7 +108,7 @@ const D = {
     status: '<color=#C7E633>Bought Arming Sword: look in the stash</color>',
   },
   wheel: {
-    title: 'Spell Memory', radius: 150, selected: 0, cursor: V(0, 120), center: 'Fireball',
+    title: 'Spell Memory', radius: 150, selected: 0, cursor: V(26, 96), center: 'Fireball',
     slots: [{ name: 'Fireball\n<size=70%>3/4</size>', icon: P('Fireball'), fill: .75 }, { name: 'Chain Lightning\n<size=70%>1/2</size>', icon: P('ChainLightning'), fill: .5 },
       { name: 'Dark Bolt\n<size=70%>12s cd</size>', icon: P('DarkBolt'), fill: .3 }, { name: 'Curse\n<size=70%>0/2</size>', icon: P('Curse'), fill: 0, charges: 0 }, { name: 'Weapon', fill: 1 }],
   },

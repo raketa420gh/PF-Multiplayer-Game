@@ -27,15 +27,38 @@ function itemView(parent, x, y, w, h, it, o = {}) {
   return r;
 }
 
-function grid(parent, name, pos, w, h, items, pouch = 0) {
-  const g = rect(name, parent, TOPLEFT, pos, V(w * CELL, h * CELL + (pouch ? CELL + 12 : 0)));
+function grid(parent, name, pos, w, h, items, pouch = 0, cell = CELL) {
+  const g = rect(name, parent, TOPLEFT, pos, V(w * cell, h * cell + (pouch ? cell + 12 : 0)));
   const cells = rect('Cells', g, TOPLEFT, V(0, 0), V(0, 0)), its = rect('Items', g, TOPLEFT, V(0, 0), V(0, 0));
-  const cy = y => y * CELL + (y >= h ? 12 : 0);
+  const cy = y => y * cell + (y >= h ? 12 : 0);
   for (let y = 0; y < h + (pouch ? 1 : 0); y++) for (let x = 0; x < (y < h ? w : pouch); x++)
-    img('Cell', cells, TOPLEFT, V(x * CELL + 1, -cy(y) - 1), V(CELL - 2, CELL - 2), [.16, .14, .11, .85]);
-  for (const it of items) itemView(its, it.x * CELL, cy(it.y), (it.w || 1) * CELL, (it.h || 1) * CELL, it);
+    img('Cell', cells, TOPLEFT, V(x * cell + 1, -cy(y) - 1), V(cell - 2, cell - 2), [.16, .14, .11, .85]);
+  for (const it of items) itemView(its, it.x * cell, cy(it.y), (it.w || 1) * cell, (it.h || 1) * cell, it);
   return g;
 }
+
+// Polygon wheel (H5, O1): an n-gon cut into n sectors by divider strips, sector i centred at 90° - i·360°/n.
+// look(i) → { fill, stroke, glow }; the whole sector is the slot frame and lights up on hover / selection.
+function polyWheel(parent, R, r, n, look, back) {
+  const box = rect('Polygon', parent, CENTER, V(0, 0), V(2 * R, 2 * R)), step = 2 * Math.PI / n, g = 8;
+  const pt = (d, a, s = 0) => `${R + d * Math.cos(a) + (s ? g / 2 * Math.cos(s) : 0)},${R - d * Math.sin(a) - (s ? g / 2 * Math.sin(s) : 0)}`;
+  const ring = d => Array.from({ length: n }, (_, i) => pt(d, Math.PI / 2 - (i - .5) * step)).join(' ');
+  let svg = `<svg width="${2 * R}" height="${2 * R}" style="position:absolute;left:0;top:0;overflow:visible">`
+    + `<polygon points="${ring(R + 10)}" fill="${rgba(back)}" stroke="${rgba([...LINE.slice(0, 3), .6])}" stroke-width="2" stroke-linejoin="round"/>`;
+  for (let i = 0; i < n; i++) {
+    const s = Math.PI / 2 - i * step, a1 = s + step / 2, a2 = s - step / 2, L = look(i);
+    const pts = [pt(R, a1, a1 - Math.PI / 2), pt(R, a2, a2 + Math.PI / 2), pt(r, a2, a2 + Math.PI / 2), pt(r, a1, a1 - Math.PI / 2)].join(' ');
+    svg += `<polygon points="${pts}" fill="${rgba(L.fill)}" stroke="${rgba(L.stroke)}" stroke-width="${L.glow ? 3 : 2}" stroke-linejoin="round"`
+      + (L.glow ? ` style="filter:drop-shadow(0 0 12px ${rgba(L.glow)})"` : '') + '/>';
+    const [x1, y1] = pt(r - 8, a1).split(','), [x2, y2] = pt(R + 10, a1).split(',');
+    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${rgba([.85, .72, .45, .75])}" stroke-width="2"/>`;
+  }
+  svg += `<polygon points="${ring(r - 8)}" fill="${rgba([.08, .07, .06, .95])}" stroke="${rgba(LINE)}" stroke-width="2" stroke-linejoin="round"/>`;
+  box.el.innerHTML = svg + '</svg>';
+  const d = (R + r) / 2 * Math.cos(step / 2);
+  return i => V(d * Math.cos(Math.PI / 2 - i * step), d * Math.sin(Math.PI / 2 - i * step));
+}
+const SECTOR = { fill: [.08, .07, .06, .85], stroke: LINE }, SECTOR_ON = { fill: [.85, .66, .3, .32], stroke: COL.gold, glow: [1, .8, .4, .85] };
 
 function hexChart(parent, radius, values) {
   const n = rect('Chart', parent, CENTER, V(0, 0), V(2 * radius, 2 * radius));
@@ -49,7 +72,7 @@ function hexChart(parent, radius, values) {
 }
 
 // BuildStats: hexagram with attribute badges and stat dots on its sides, then the list.
-function buildStats(parent, position, width, radius, compact, withList = true) {
+function buildStats(parent, position, width, radius, compact, listHeight = 0) {
   const chartHeight = 2 * radius + 116;
   const root = rect('StatSheet', parent, TOP, position, V(width, chartHeight));
   const chartRoot = rect('Hexagram', root, TOP, V(0, -chartHeight * .5), V(0, 0), { pivot: CENTER });
@@ -69,19 +92,21 @@ function buildStats(parent, position, width, radius, compact, withList = true) {
   }
   D.attributes.forEach((s, i) => statNode(chartRoot, s, corner(i), badge, compact ? 17 : 19, compact ? 14 : 15));
 
-  if (!withList) return root;
-  const list = [];
-  const add = (...ids) => ids.forEach(s => list.push({ s }));
-  add(...D.listTop); D.edge.forEach(e => e && add(e));
-  list.push({ h: 'Damage' }); add(...D.listDamage); list.push({ h: 'Defense' }); add(...D.listDefense);
-  const cols = compact ? 2 : 1, rows = Math.ceil(list.length / cols), rowH = compact ? 17 : 23, ts = compact ? 12 : 15;
-  const colW = (width - 40 - (cols - 1) * 16) / cols;
+  if (!listHeight) return root;
+  // Sectioned list in a scrolled viewport between the hexagram and the bottom of the sheet.
+  const list = D.listGroups.flatMap(([h, ids]) => [{ h }, ...ids.map(s => ({ s }))]);
+  // Two columns (compact) split at the section header nearest the middle, so a section never breaks across columns.
+  const cols = compact ? 2 : 1, rowH = compact ? 17 : 23, ts = compact ? 12 : 15;
+  const split = cols < 2 ? list.length : list.reduce((b, e, i) => e.h && Math.abs(i - list.length / 2) < Math.abs(b - list.length / 2) ? i : b, 0);
+  const rows = Math.max(split, list.length - split), colW = (width - 40 - (cols - 1) * 16) / cols;
+  const vp = rect('Viewport', root, TOP, V(0, -chartHeight - 4), V(width, listHeight), { pivot: TOP }); vp.el.classList.add('scroll');
+  const content = rect('Content', vp, TOP, V(0, 0), V(width, rows * rowH + 6));
   list.forEach((e, i) => {
-    const p = V(-width * .5 + 20 + Math.floor(i / rows) * (colW + 16), -chartHeight - 4 - i % rows * rowH);
-    if (e.h) return txt(e.h, root, TOP, p, V(colW, rowH), ts, 'MidlineLeft', e.h.toUpperCase(), { pivot: TOPLEFT, color: COL.gold, bold: true });
+    const col = i < split ? 0 : 1, p = V(-width * .5 + 20 + col * (colW + 16), -(i - col * split) * rowH - 2);
+    if (e.h) return txt(e.h, content, TOP, p, V(colW, rowH), ts, 'MidlineLeft', e.h.toUpperCase(), { pivot: TOPLEFT, color: COL.gold, bold: true });
     const prev = list[i - 1], indent = prev && prev.s && D.result[prev.s] === e.s ? ts : 0;
-    if (D.result[e.s]) statLink(root, e.s, p, V(colW, rowH), ts);
-    statRow(root, e.s, V(p[0] + indent, p[1]), V(colW - indent, rowH), ts);
+    if (D.result[e.s]) statLink(content, e.s, p, V(colW, rowH), ts);
+    statRow(content, e.s, V(p[0] + indent, p[1]), V(colW - indent, rowH), ts);
   });
   return root;
 }
@@ -292,7 +317,8 @@ function swingHint(hud) {
 
 // ---------- inventory ----------
 function equipRect(name, parent, x, y, w, h) {
-  return rect(name, parent, TOP, V((x - EQUIP_WIDTH * .5) * EQUIP_SCALE, (-y - EQUIP_TOP) * EQUIP_SCALE), V(w * EQUIP_SCALE, h * EQUIP_SCALE), { pivot: TOPLEFT });
+  const k = parent.eqScale || EQUIP_SCALE;
+  return rect(name, parent, TOP, V((x - EQUIP_WIDTH * .5) * k, (-y - EQUIP_TOP) * k), V(w * k, h * k), { pivot: TOPLEFT });
 }
 function equipHeader(parent, number, x, y, width) {
   const r = equipRect('Header' + number, parent, x, y, width, 20); paint(r, [.16, .13, .1, .95], {});
@@ -328,42 +354,45 @@ function dollPlaceholder(parent, name, anchor, pos, size, o = {}) {
 function buildInventory(root, fullscreen, st) {
   const panel = rect((fullscreen ? 'Inventory' : 'Kit') + 'Panel', root, CENTER, V(0, fullscreen ? 0 : -60), V(1920, 1080));
   if (fullscreen) img('Back', panel, CENTER, V(0, 0), V(0, 0), [.02, .02, .02, .82], { stretch: 0 });
-  const R = {};
+  // Hub kit (H6): stats 480 | doll + equipment over the bag 670 | stash 690, cells x1.5, every panel filled edge to edge.
+  const R = {}, cell = fullscreen ? CELL : CELL * 1.5;
   if (fullscreen) R.doll = rect('Doll', panel, TOPLEFT, V(40, -40), V(460, 980));
-  else R.doll = rect('Doll', panel, TOP, V(-390, -36), V(240, 490), { pivot: TOPLEFT });
+  else R.doll = rect('Doll', panel, TOPLEFT, V(520, -36), V(200, 440));
   img('Back', R.doll, CENTER, V(0, 0), V(0, 0), COL.panel, { stretch: 0 });
   if (fullscreen) { img('ArchFrame', R.doll, TOP, V(0, -20), V(360, 400), COL.frame); dollPlaceholder(R.doll, 'Preview', TOP, V(0, -24), V(352, 392)); }
-  else { img('ArchFrame', R.doll, TOP, V(0, -14), V(224, 420), COL.frame); dollPlaceholder(R.doll, 'Preview', TOP, V(0, -18), V(216, 412)); }
-  txt('Title', R.doll, TOP, V(0, fullscreen ? -428 : -442), V(fullscreen ? 400 : 236, 30), 24, 'Center', st.title, { color: COL.gold });
-  if (fullscreen) buildStats(R.doll, V(0, -462), 460, 105, true);
-  else { const sheet = img('Stats', panel, TOPLEFT, V(20, -36), V(530, 964), COL.white, { sprite: 'Panel' }); buildStats(sheet, V(0, -34), 530, 130, false); }
+  else { img('ArchFrame', R.doll, TOP, V(0, -10), V(184, 384), COL.frame); dollPlaceholder(R.doll, 'Preview', TOP, V(0, -14), V(176, 376)); }
+  txt('Title', R.doll, TOP, V(0, fullscreen ? -428 : -402), V(fullscreen ? 400 : 196, 30), fullscreen ? 24 : 20, 'Center', st.title, { color: COL.gold });
+  if (fullscreen) buildStats(R.doll, V(0, -462), 460, 105, true, 180);
+  else { const sheet = img('Stats', panel, TOPLEFT, V(20, -36), V(480, 964), COL.white, { sprite: 'Panel' }); buildStats(sheet, V(0, -34), 480, 120, false, 550); }
 
-  const eq = fullscreen ? rect('Equipment', panel, TOPLEFT, V(530, -40), V(640, 500)) : rect('Equipment', panel, TOP, V(-140, -36), V(600, 490), { pivot: TOPLEFT });
+  const eq = fullscreen ? rect('Equipment', panel, TOPLEFT, V(530, -40), V(640, 500)) : rect('Equipment', panel, TOPLEFT, V(730, -36), V(460, 440));
+  if (!fullscreen) eq.eqScale = .755;
   img('Back', eq, CENTER, V(0, 0), V(0, 0), COL.panel, { stretch: 0 });
   [['1', 0, 0], ['2', 453, 0], ['3', 0, 310], ['4', 529, 310]].forEach(([n, x, y]) => equipHeader(eq, n, x, y, n === '1' || n === '2' ? 154 : 78));
   EQUIP_SLOTS.forEach(([s, l, x, y, w, h]) => equipSlot(eq, s, l, x, y, w, h, st.equip[s]));
 
   const bag = fullscreen ? rect('BagPanel', panel, TOPLEFT, V(530, -560), V(640, 36 + CELL * 6 + 28))
-    : rect('BagPanel', panel, TOP, V(-390, -536), V(850, 1000 - 46 - 490), { pivot: TOPLEFT });
+    : rect('BagPanel', panel, TOPLEFT, V(520, -486), V(670, 514));
   img('Back', bag, CENTER, V(0, 0), V(0, 0), COL.panel, { stretch: 0 });
   txt('BagTitle', bag, TOPLEFT, V(16, -8), V(300, 24), 16, 'MidlineLeft', 'Backpack', { pivot: TOPLEFT, color: COL.gold });
-  grid(bag, 'Bag', fullscreen ? V(100, -36) : V(205, -70), 10, 5, st.bag, st.pouch);
-  txt('Value', bag, TOPRIGHT, V(-16, -8), V(300, 24), 14, 'MidlineRight', st.value, { pivot: TOPRIGHT });
-  btn('Sort', bag, TOPRIGHT, V(-16, -34), V(80, 26), 'Sort', { pivot: TOPRIGHT });
-  if (!fullscreen) txt('Hints', bag, BOTTOM, V(0, 16), V(820, 44), 13, 'Center',
+  grid(bag, 'Bag', fullscreen ? V(100, -36) : V(5, -40), 10, 5, st.bag, st.pouch, cell);
+  txt('Value', bag, TOPRIGHT, V(fullscreen ? -16 : -112, -8), V(300, 24), 14, 'MidlineRight', st.value, { pivot: TOPRIGHT });
+  btn('Sort', bag, TOPRIGHT, fullscreen ? V(-16, -34) : V(-12, -7), V(84, 26), 'Sort', { pivot: TOPRIGHT });
+  if (!fullscreen) txt('Hints', bag, BOTTOM, V(0, 4), V(656, 56), 12, 'Center',
     '[Drag] move   [R Click] equip / unequip   [Shift + L Click] to the stash and back   [Ctrl + Drag] split a stack\nA belt pouch opens its cells under the backpack; it comes off only while they are empty', { color: COL.textDim });
 
   if (st.other) {
-    const other = fullscreen ? rect('OtherPanel', panel, TOPLEFT, V(1200, -40), V(680, 440)) : rect('OtherPanel', panel, TOPRIGHT, V(-20, -36), V(470, 964));
+    const other = fullscreen ? rect('OtherPanel', panel, TOPLEFT, V(1200, -40), V(680, 440)) : rect('OtherPanel', panel, TOPLEFT, V(1210, -36), V(690, 964));
     img('Back', other, CENTER, V(0, 0), V(0, 0), COL.panel, { stretch: 0 });
     txt('Title', other, TOPLEFT, V(16, -10), V(400, 30), 20, 'MidlineLeft', st.other.title, { pivot: TOPLEFT, color: COL.gold });
-    grid(other, 'Other', fullscreen ? V(16, -50) : V(15, -50), 10, st.other.rows, st.other.items);
+    grid(other, 'Other', fullscreen ? V(16, -50) : V(15, -50), 10, st.other.rows, st.other.items, 0, cell);
     if (fullscreen) btn('TakeAll', other, TOPRIGHT, V(-16, -12), V(140, 32), 'Take all', { pivot: TOPRIGHT });
     else {
-      for (let i = 0; i < 3; i++) btn('Page' + (i + 1), other, TOPLEFT, V(15 + i * 150, -504), V(142, 34), `Page ${i + 1}`, { pivot: TOPLEFT, color: i === 0 ? [.3, .24, .14, .95] : COL.panelLight });
-      txt('Coins', other, TOPRIGHT, V(-15, -504), V(150, 34), 18, 'MidlineRight', st.other.coins, { pivot: TOPRIGHT, color: COL.gold });
-      const sell = img('Sell', other, BOTTOM, V(0, 15), V(440, 140), [.12, .09, .05, .95]);
-      img('Frame', sell, TOP, V(0, 0), V(440, 2), COL.frame);
+      const py = -50 - st.other.rows * cell - 12;
+      for (let i = 0; i < 3; i++) btn('Page' + (i + 1), other, TOPLEFT, V(15 + i * 150, py), V(142, 34), `Page ${i + 1}`, { pivot: TOPLEFT, color: i === 0 ? [.3, .24, .14, .95] : COL.panelLight });
+      txt('Coins', other, TOPRIGHT, V(-15, py), V(150, 34), 18, 'MidlineRight', st.other.coins, { pivot: TOPRIGHT, color: COL.gold });
+      const sell = img('Sell', other, BOTTOM, V(0, 15), V(660, 160), [.12, .09, .05, .95]);
+      img('Frame', sell, TOP, V(0, 0), V(660, 2), COL.frame);
       txt('Text', sell, CENTER, V(0, 0), V(0, 0), 20, 'Center', st.other.sell, { stretch: 8, color: [.85, .8, .7, 1] });
     }
   }
@@ -434,7 +463,7 @@ function buildParty(w) {
   txt('Notice', w, BOTTOM, V(0, 26), V(900, 30), 18, 'Center', b.notice, { color: [1, .78, .45, 1] });
 }
 
-// Book of Descents: map page on the left, run page on the right, a thin footer for the character switch and dev buttons.
+// Book of Descents: map page on the left, run page on the right, a thin footer for the dev buttons.
 function buildDescent(w) {
   const b = D.board, dim = { color: COL.textDim, bold: true };
   img('Spine', w, TOP, V(0, -90), V(2, 540), [.45, .36, .22, .6]);
@@ -461,14 +490,10 @@ function buildDescent(w) {
     c.el.style.boxShadow = `inset 0 0 0 1px ${rgba(m && m.me ? COL.gold : COL.frame)}`;
     txt('Text', c, CENTER, V(0, 0), V(0, 0), 17, 'Center', m ? memberText(m) : '<color=#6f6a5f>+  Open</color>', { stretch: 4 });
   });
-  txt('ResultLabel', R, TOP, V(0, -262), V(540, 24), 15, 'Center', 'LAST RUN', dim);
-  const res = img('Result', R, TOP, V(0, -292), V(500, 44), [0, 0, 0, .5]);
-  txt('Text', res, CENTER, V(0, 0), V(0, 0), 17, 'Center', b.result, { stretch: 0, color: COL.text });
   txt('Notice', R, BOTTOM, V(0, 108), V(540, 28), 17, 'Center', b.notice, { color: [1, .78, .45, 1] });
   btn('Start', R, BOTTOM, V(0, 0), V(500, 92), 'Start', { fs: 40, bold: true, color: [.3, .22, .1, .97], textColor: COL.gold }).el.style.boxShadow = `inset 0 0 0 2px ${rgba(COL.gold)}`;
 
   img('FooterRule', w, BOTTOM, V(0, 58), V(1160, 1), [.45, .36, .22, .6]);
-  btn('Characters', w, BOTTOMLEFT, V(20, 12), V(210, 34), 'Change Character', { fs: 15 });
   ['Wipe Save', 'Squire Kit', 'Max Level'].forEach((t, i) => btn(t.replace(' ', ''), w, BOTTOMRIGHT, V(-20 - i * 128, 12), V(120, 34), t, { fs: 14, color: [.22, .1, .07, .9], textColor: [.9, .75, .65, 1] }));
   txt('Dev', w, BOTTOMRIGHT, V(-20 - 3 * 128, 12), V(60, 34), 13, 'MidlineRight', 'DEV', dim);
 }
@@ -476,7 +501,7 @@ function buildDescent(w) {
 function buildSkills(lobby, mode) {
   const k = D.skills, page = rect('Skills', lobby, CENTER, V(0, 0), V(0, 0), { stretch: 0 });
   const sheet = img('Stats', page, TOPLEFT, V(20, -96), V(530, 964), COL.white, { sprite: 'Panel' });
-  buildStats(sheet, V(0, -34), 530, 130, false);
+  buildStats(sheet, V(0, -34), 530, 130, false, 530);
   const bar = rect('Tabs', page, TOP, V(0, -104), V(620, 40));
   ['Perks and Skills', 'Spell Wheels'].forEach((m, i) => {
     const on = (mode === 'wheels') === (i === 1);
@@ -527,16 +552,13 @@ function buildSpells(page) {
   for (let w = 0; w < 2; w++) {
     const ring = rect('Wheel' + (w + 1), g, TOP, V((w * 2 - 1) * 205, -600), V(520, 520), { pivot: CENTER, scale: .78 });
     if (k.wheelInactive[w]) ring.el.style.opacity = .35;
-    img('Disc', ring, CENTER, V(0, 0), V(500, 500), [0, 0, 0, .45], { sprite: 'Knob' });
-    img('Rim', ring, CENTER, V(0, 0), V(500, 500), [...LINE.slice(0, 3), .5], { sprite: 'Circle' });
-    img('Track', ring, CENTER, V(0, 0), V(340, 340), [...LINE.slice(0, 3), .15], { sprite: 'Circle' });
-    img('Hub', ring, CENTER, V(0, 0), V(150, 150), [.08, .07, .06, .95], { sprite: 'Knob' });
-    img('HubRim', ring, CENTER, V(0, 0), V(150, 150), LINE, { sprite: 'Circle' });
-    txt('Numeral', ring, CENTER, V(0, 16), V(140, 50), 38, 'Center', w ? 'II' : 'I', { color: COL.gold, bold: true });
-    txt('Title', ring, CENTER, V(0, -26), V(130, 36), 13, 'Center', k.wheelTitles[w], { color: COL.text });
+    const slots = k.wheels[w], at = polyWheel(ring, 250, 96, k.wheelSize, i => i === k.wheelHover[w] ? SECTOR_ON
+      : slots[i] && slots[i].icon ? { ...SECTOR, stroke: slots[i].frame || LINE } : SECTOR, [0, 0, 0, .45]);
+    txt('Numeral', ring, CENTER, V(0, 18), V(140, 50), 38, 'Center', w ? 'II' : 'I', { color: COL.gold, bold: true });
+    txt('Title', ring, CENTER, V(0, -22), V(150, 36), 13, 'Center', k.wheelTitles[w], { color: COL.text });
     for (let i = 0; i < k.wheelSize; i++) {
-      const a = Math.PI / 2 - i * 2 * Math.PI / k.wheelSize;
-      abilityIcon('Slot' + i, ring, CENTER, V(170 * Math.cos(a), 170 * Math.sin(a)), 'Square', 88, k.wheels[w][i] || {});
+      const s = rect('Slot' + i, ring, CENTER, at(i), V(80, 80));
+      if (slots[i] && slots[i].icon) img('Icon', s, CENTER, V(0, 0), V(76, 76), COL.white, { src: slots[i].icon });
     }
     if (k.wheelInactive[w]) txt('Inactive' + (w + 1), g, TOP, V((w * 2 - 1) * 205, -600), V(320, 50), 28, 'Center', 'INACTIVE', { pivot: CENTER, color: COL.textDim, bold: true });
   }
@@ -573,21 +595,18 @@ function buildMerchants(lobby) {
 // ---------- overlays ----------
 function buildWheelHud(root) {
   const w = D.wheel, p = rect('SpellWheel', root, CENTER, V(0, 0), V(500, 500));
-  img('Dim', p, CENTER, V(0, 0), V(420, 420), [0, 0, 0, .45], { sprite: 'Knob' });
   txt('Title', p, TOP, V(0, 0), V(400, 30), 20, 'Center', w.title, { pivot: TOP, color: COL.gold });
-  img('CenterBack', p, CENTER, V(0, 0), V(100, 100), [.08, .07, .06, .9], { sprite: 'Knob' });
+  const at = polyWheel(p, 220, 72, w.slots.length, i => i === w.selected ? SECTOR_ON : SECTOR, [0, 0, 0, .45]);
   const slots = rect('Slots', p, CENTER, V(0, 0), V(0, 0));
   w.slots.forEach((s, i) => {
-    const a = Math.PI / 2 - i * 2 * Math.PI / w.slots.length, sel = i === w.selected;
-    const r = img('Slot', slots, CENTER, V(w.radius * Math.cos(a), w.radius * Math.sin(a)), V(104, 84), sel ? [.6, .45, .15, .95] : [.08, .07, .06, .9], { sprite: 'UISprite' });
-    if (sel) r.el.style.boxShadow = `0 0 0 2px ${rgba(COL.gold)}`;
-    if (s.icon) img('Icon', r, CENTER, V(0, 20), V(38, 38), COL.white, { src: s.icon });
+    const r = rect('Slot', slots, CENTER, at(i), V(104, 84));
+    if (s.icon) img('Icon', r, CENTER, V(0, 20), V(40, 40), COL.white, { src: s.icon });
     txt('Name', r, BOTTOM, V(0, 4), V(100, 44), 12, 'Center', s.name, { pivot: BOTTOM, color: s.charges === 0 ? COL.textDim : COL.white });
     const bar = img('Bar', r, BOTTOM, V(0, -8), V(96, 7), [0, 0, 0, .8]);
     img('Fill', bar, CENTER, V(0, 0), V(94, 5), COL.gold, { sprite: 'UISprite', fill: s.fill });
   });
   img('Cursor', p, CENTER, w.cursor, V(14, 14), COL.gold, { sprite: 'Knob' });
-  txt('Center', p, CENTER, V(0, 0), V(200, 40), 16, 'Center', w.center);
+  txt('Center', p, CENTER, V(0, 0), V(110, 40), 16, 'Center', w.center);
 }
 
 function buildResult(root, r) {
@@ -686,13 +705,13 @@ const SCREENS = [
     } },
   { group: 'Хаб «Устье»', id: 'H2', name: 'Доска отряда', world: true, meta: 'HubScene · <code>HubBoardView</code> (режим Party) — полупрозрачное окно поверх хаба: ты в центре, по бокам слоты с «+» (пригласить), Leave Party под тобой',
     build: r => hubWindow(r, `${D.titles.board}  <size=60%><color=#9a9283>${D.board.partyCode}</color></size>`, V(1240, 860), buildParty) },
-  { group: 'Хаб «Устье»', id: 'H3', name: 'Книга спусков', world: true, meta: 'HubScene · <code>HubBoardView</code> (режим Descent) — полупрозрачная книга: слева карта, справа очередь, отряд, итог прошлого забега и Start; внизу смена персонажа и dev',
+  { group: 'Хаб «Устье»', id: 'H3', name: 'Книга спусков', world: true, meta: 'HubScene · <code>HubBoardView</code> (режим Descent) — полупрозрачная книга: слева карта, справа очередь, отряд и Start; внизу только dev-кнопки',
     build: r => hubWindow(r, D.titles.descent, V(1200, 720), buildDescent) },
-  { group: 'Хаб «Устье»', id: 'H4', name: 'Перки и навыки', meta: 'HubScene · <code>SkillsView</code> · лист атрибутов, кукла в арке, пул класса',
+  { group: 'Хаб «Устье»', id: 'H4', name: 'Перки и навыки', meta: 'HubScene · <code>SkillsView</code> · лист атрибутов (список статов под гексаграммой листается: Offense / Defense / Speed / Other), кукла в арке, пул класса',
     build: r => hubPages(r, D.titles.skills, p => buildSkills(p, 'perks')) },
-  { group: 'Хаб «Устье»', id: 'H5', name: 'Колёса заклинаний', meta: 'HubScene · <code>SpellsView</code> — вкладка Spell Wheels страницы навыков (класс с заклинаниями)',
+  { group: 'Хаб «Устье»', id: 'H5', name: 'Колёса заклинаний', meta: 'HubScene · <code>SpellsView</code> — вкладка Spell Wheels страницы навыков (класс с заклинаниями) · колесо — пятиугольник из секторов с разделителями, рамка слота = сектор, под курсором светится весь сектор',
     build: r => hubPages(r, D.titles.skills, p => buildSkills(p, 'wheels')) },
-  { group: 'Хаб «Устье»', id: 'H6', name: 'Снаряжение и сундук', meta: 'HubScene · <code>InventoryView</code> (LayoutLobbyStash) + <code>StashPagesView</code>',
+  { group: 'Хаб «Устье»', id: 'H6', name: 'Снаряжение и сундук', meta: 'HubScene · <code>InventoryView</code> (LayoutLobbyStash) + <code>StashPagesView</code> · ячейки 66 px (×1.5), сундук 690 px, рюкзак во всю ширину своей панели',
     build: r => hubPages(r, D.titles.kit, p => buildInventory(p, false, D.kit)) },
   { group: 'Хаб «Устье»', id: 'H7', name: 'Торговец', meta: 'HubScene · <code>MerchantsView</code> — один торговец на страницу',
     build: r => hubPages(r, D.titles.merchant, p => buildMerchants(p)) },
@@ -712,7 +731,7 @@ const SCREENS = [
   { group: 'Подземелье', id: 'D7', name: 'Итог — погиб', world: true, meta: 'DungeonScene · <code>ResultView</code>',
     build: r => buildResult(r, D.result.died) },
 
-  { group: 'Общие оверлеи', id: 'O1', name: 'Колесо заклинаний', world: true, meta: 'Hub + Dungeon · <code>SpellWheelView</code> — удержание Q/E у класса с заклинаниями',
+  { group: 'Общие оверлеи', id: 'O1', name: 'Колесо заклинаний', world: true, meta: 'Hub + Dungeon · <code>SpellWheelView</code> — удержание Q/E у класса с заклинаниями · пятиугольник из секторов, выбранный сектор светится целиком',
     build: r => { buildHud(r, { hub: true }); buildWheelHud(r); } },
   { group: 'Общие оверлеи', id: 'O2', name: 'Меню паузы', world: true, meta: 'Hub + Dungeon · <code>PauseMenuView</code> (Esc)',
     build: r => buildPause(r, false) },
