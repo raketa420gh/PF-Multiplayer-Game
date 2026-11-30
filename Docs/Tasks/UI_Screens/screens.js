@@ -349,11 +349,12 @@ function equipSlot(parent, slot, label, x, y, w, h, item) {
 
 const EQUIP_SLOTS = [
   ['Weapon1Main', '', 0, 24, 76, 186], ['Weapon1Off', '', 78, 24, 76, 186], ['Weapon2Main', '', 453, 24, 76, 186], ['Weapon2Off', '', 531, 24, 76, 186],
-  // Armour slots = their bag footprint at 54 per cell: head / legs / feet / hands 2×2, chest / cloak 2×3, neck / rings 1×1.
-  // Centre column head → chest → legs → feet; left: neck, hands, two rings; right: cloak, two rings.
-  ['Head', 'Head', 250, 24, 108, 108], ['Chest', 'Chest', 250, 140, 108, 162], ['Legs', 'Legs', 250, 310, 108, 108], ['Feet', 'Feet', 250, 426, 108, 108],
-  ['Necklace', 'Neck', 137, 230, 54, 54], ['Hands', 'Hands', 110, 292, 108, 108], ['Ring1', 'Ring', 107, 408, 54, 54], ['Ring2', 'Ring', 167, 408, 54, 54],
-  ['Back', 'Cloak', 390, 230, 108, 162], ['Ring3', 'Ring', 387, 408, 54, 54], ['Ring4', 'Ring', 447, 408, 54, 54],
+  // Armour slots = their bag footprint at 54 per cell: head / feet / hands 2×2, chest / legs / cloak 2×3, neck / rings 1×1.
+  // Centre column head → chest → legs, neck left of the head, hands left of the legs; right column cloak → 2 + 2 rings → feet.
+  ['Head', 'Head', 220, 24, 108, 108], ['Chest', 'Chest', 220, 140, 108, 162], ['Legs', 'Legs', 220, 310, 108, 162],
+  ['Necklace', 'Neck', 160, 51, 54, 54], ['Hands', 'Hands', 104, 337, 108, 108], ['Back', 'Cloak', 336, 140, 108, 162],
+  ['Ring1', 'Ring', 333, 310, 54, 54], ['Ring2', 'Ring', 393, 310, 54, 54], ['Ring3', 'Ring', 333, 372, 54, 54], ['Ring4', 'Ring', 393, 372, 54, 54],
+  ['Feet', 'Feet', 336, 434, 108, 108],
   ['Pouch1', 'Bag', 0, 226, 78, 78], ['Pouch2', 'Bag', 529, 226, 78, 78],
   ['Utility1', '', 0, 334, 78, 74], ['Utility2', '', 0, 410, 78, 74], ['Utility3', '', 0, 486, 78, 74],
   ['Utility4', '', 529, 334, 78, 74], ['Utility5', '', 529, 410, 78, 74], ['Utility6', '', 529, 486, 78, 74],
@@ -369,7 +370,7 @@ function dollPlaceholder(parent, name, anchor, pos, size, o = {}) {
 }
 
 // H6 and D4 share one layout: stats 480 | doll 200 + equipment 440 over the bag 650 | stash / container 680.
-// Every grid has 50 px cells; the stash / container panel sits level with the bag. H6: stash 10×10 scrolled under book tabs; D4: tooltip above the container.
+// Every grid has 50 px cells. H6: full-height stash 10×10 under book tabs; D4: container level with the bag, tooltip above it.
 function buildInventory(root, fullscreen, st) {
   const panel = rect((fullscreen ? 'Inventory' : 'Kit') + 'Panel', root, CENTER, V(0, fullscreen ? 0 : -60), V(1920, 1080));
   if (fullscreen) img('Back', panel, CENTER, V(0, 0), V(0, 0), [.02, .02, .02, .82], { stretch: 0 });
@@ -397,7 +398,8 @@ function buildInventory(root, fullscreen, st) {
     ? '[Drag] move   [R Click] equip / use / unequip   [Shift + L Click] quick transfer\n[Ctrl + Drag] split stack   [Drag outside] drop   ·   eye = not searched yet'
     : '[Drag] move   [R Click] equip / unequip   [Shift + L Click] to the stash and back   [Ctrl + Drag] split a stack\nA belt pouch opens its cells under the backpack; it comes off only while they are empty', { color: COL.textDim });
 
-  const o = st.other, other = rect('OtherPanel', panel, TOPLEFT, V(1220, T - 450), V(680, H - 450));
+  // D4 container sits level with the bag (tooltip above it); the H6 stash runs the full height.
+  const o = st.other, oy = fullscreen ? 450 : 0, other = rect('OtherPanel', panel, TOPLEFT, V(1220, T - oy), V(680, H - oy));
   img('Back', other, CENTER, V(0, 0), V(0, 0), COL.panel, { stretch: 0 });
   txt('Title', other, TOPLEFT, V(16, -10), V(400, 30), 20, 'MidlineLeft', o.title, { pivot: TOPLEFT, color: COL.gold });
   if (fullscreen) {
@@ -411,7 +413,7 @@ function buildInventory(root, fullscreen, st) {
       txt('Label', tab, CENTER, V(0, 0), V(30, 90), 20, 'Center', p, { color: on ? COL.gold : COL.textDim, bold: true });
     });
     txt('Coins', other, TOPRIGHT, V(-15, -10), V(200, 30), 18, 'MidlineRight', o.coins, { pivot: TOPRIGHT, color: COL.gold });
-    const vh = 7 * CELL + 8, vp = rect('Viewport', other, TOPLEFT, V(gx, -50), V(10 * CELL + 14, vh)); vp.el.classList.add('scroll');
+    const vh = Math.min(o.rows, Math.floor((H - 220) / CELL)) * CELL + 8, vp = rect('Viewport', other, TOPLEFT, V(gx, -50), V(10 * CELL + 14, vh)); vp.el.classList.add('scroll');
     grid(vp, 'Other', V(0, 0), 10, o.rows, o.items);
     img('Frame', other, TOPLEFT, V(10, -54 - vh), V(660, 2), COL.frame, { pivot: TOPLEFT });
     txt('Used', other, TOPLEFT, V(16, -62 - vh), V(400, 26), 15, 'MidlineLeft', o.used, { pivot: TOPLEFT, color: COL.textDim });
