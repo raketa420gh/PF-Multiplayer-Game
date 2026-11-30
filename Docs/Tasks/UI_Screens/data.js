@@ -112,8 +112,8 @@ const D = {
       { name: 'Dark Bolt\n<size=70%>12s cd</size>', icon: P('DarkBolt'), fill: .3 }, { name: 'Curse\n<size=70%>0/2</size>', icon: P('Curse'), fill: 0, charges: 0 }, { name: 'Weapon', fill: 1 }],
   },
   result: {
-    escaped: { title: 'ESCAPED', color: hex('#66CCFF'), details: 'Loot value 184g\nKills 6\nExperience +142' },
-    died: { title: 'YOU DIED', color: hex('#E63326'), details: 'Your body and everything on it stays in the dungeon.\nKills 2\nExperience +38' },
+    escaped: { title: 'ESCAPED', color: hex('#66CCFF') },
+    died: { title: 'YOU DIED', color: hex('#E63326') },
   },
   pause: { volume: 'Volume 80%', volumeValue: .8, sensitivity: 'Mouse sensitivity 1.25', sensitivityValue: .4 },
   help: '<b>Controls</b>\nWASD move · Shift walk (quiet) · Space jump · Ctrl/C crouch (duck under swings)\nLMB attack / draw · RMB block, or hold and release to cast a readied spell · 1 / 2 weapon sets · X put the weapon away · Tab inventory\n3 / 4 belt item in hand (press again for the next of three), LMB use, RMB put away · F interact (hold; chests and corpses open at once) · Q / E skills · G rest · M map · H help\nCasters need a staff, spellbook or crystal ball in hand; bards need an instrument. Rest at a campfire to recover charges.',

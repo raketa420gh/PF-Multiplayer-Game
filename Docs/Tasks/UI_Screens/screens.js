@@ -61,9 +61,10 @@ function polyWheel(parent, R, r, n, look) {
   for (let i = 0; i < n; i++) {
     const s = Math.PI / 2 - i * step, a1 = s + step / 2, a2 = s - step / 2, L = look(i), [fi, fd] = fade(L.fill, 1.6), [si, sd] = fade(L.stroke, 1.2);
     const pts = [pt(R, a1, a1 - Math.PI / 2), pt(R, a2, a2 + Math.PI / 2), pt(r, a2, a2 + Math.PI / 2), pt(r, a1, a1 - Math.PI / 2)].join(' ');
+    const edge = [pt(R, a1, a1 - Math.PI / 2), pt(r, a1, a1 - Math.PI / 2), pt(r, a2, a2 + Math.PI / 2), pt(R, a2, a2 + Math.PI / 2)].join(' ');
     defs += fd + sd;
-    body += `<polygon points="${pts}" fill="url(#${fi})" stroke="url(#${si})" stroke-width="${L.glow ? 3 : 2}" stroke-linejoin="round"`
-      + (L.glow ? ` style="filter:drop-shadow(0 0 10px ${rgba(L.glow)})"` : '') + '/>';
+    body += `<g${L.glow ? ` style="filter:drop-shadow(0 0 10px ${rgba(L.glow)})"` : ''}><polygon points="${pts}" fill="url(#${fi})"/>`
+      + `<polyline points="${edge}" fill="none" stroke="url(#${si})" stroke-width="${L.glow ? 3 : 2}" stroke-linejoin="round"/></g>`;
   }
   body += `<polygon points="${ring(r - g / Math.cos(step / 2))}" fill="${rgba([.08, .07, .06, .95])}" stroke="${rgba(LINE)}" stroke-width="2" stroke-linejoin="round"/>`;
   box.el.innerHTML = `<svg width="${2 * R}" height="${2 * R}" style="position:absolute;left:0;top:0;overflow:visible"><defs>${defs}</defs>${body}</svg>`;
@@ -579,7 +580,8 @@ function buildSpells(page) {
     txt('Numeral', ring, CENTER, V(0, 18), V(140, 50), 38, 'Center', w ? 'II' : 'I', { color: COL.gold, bold: true });
     txt('Title', ring, CENTER, V(0, -22), V(150, 36), 13, 'Center', k.wheelTitles[w], { color: COL.text });
     for (let i = 0; i < k.wheelSize; i++) {
-      const s = rect('Slot' + i, ring, CENTER, at(i), V(80, 80));
+      const s = img('Slot' + i, ring, CENTER, at(i), V(84, 84), [.05, .045, .04, .92]);
+      s.el.style.boxShadow = `inset 0 0 0 2px ${rgba(slots[i] && slots[i].icon && slots[i].frame || LINE)}`;
       if (slots[i] && slots[i].icon) img('Icon', s, CENTER, V(0, 0), V(76, 76), COL.white, { src: slots[i].icon });
     }
     if (k.wheelInactive[w]) txt('Inactive' + (w + 1), g, TOP, V((w * 2 - 1) * 205, -600), V(320, 50), 28, 'Center', 'INACTIVE', { pivot: CENTER, color: COL.textDim, bold: true });
@@ -631,12 +633,32 @@ function buildWheelHud(root) {
   txt('Center', p, CENTER, V(0, 0), V(110, 40), 16, 'Center', w.center);
 }
 
-function buildResult(root, r) {
+// Ornamental rule above / below the result title: fading line, end ticks, diamond in the middle.
+function ornament(parent, y, w, c, flip) {
+  const n = rect('Ornament', parent, CENTER, V(0, y), V(w, 24)), m = w / 2, k = flip ? -1 : 1, col = rgba([...c.slice(0, 3), 1]), id = 'orn' + wheelIds++;
+  n.el.innerHTML = `<svg width="${w}" height="24" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="${id}">`
+    + `<stop offset="0" stop-color="${col}" stop-opacity="0"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`
+    + `<path d="M0 12H${w}M${m - 120} 12v${k * 8}M${m + 120} 12v${k * 8}" stroke="url(#${id})" stroke-width="2" fill="none"/>`
+    + `<path d="M${m - 60} 12H${m + 60}" stroke="${col}" stroke-width="1" transform="translate(0 ${k * 6})" opacity=".7"/>`
+    + `<polygon points="${m},2 ${m + 10},12 ${m},22 ${m - 10},12" fill="${rgba([.06, .05, .04, 1])}" stroke="${col}" stroke-width="2"/>`
+    + `<polygon points="${m},8 ${m + 4},12 ${m},16 ${m - 4},12" fill="${col}"/></svg>`;
+}
+
+function buildResult(root, r, details) {
   const p = rect('Result', root, CENTER, V(0, 0), V(0, 0), { stretch: 0 });
   img('Back', p, CENTER, V(0, 0), V(0, 0), [0, 0, 0, .85], { stretch: 0 });
-  txt('Title', p, CENTER, V(0, 120), V(1000, 100), 72, 'Center', r.title, { bold: true, color: r.color });
-  txt('Details', p, CENTER, V(0, 0), V(900, 140), 24, 'Center', r.details);
-  btn('Return', p, CENTER, V(0, -130), V(300, 54), 'Return to the hub');
+  ornament(p, 196, 760, r.color, false);
+  const t = txt('Title', p, CENTER, V(0, 120), V(1200, 110), 84, 'Center', r.title, { bold: true, color: r.color });
+  Object.assign(t.el.style, { fontFamily: '"Trajan Pro", "Cinzel", Georgia, "Times New Roman", serif', letterSpacing: '16px', paddingLeft: '16px', textShadow: `0 0 28px ${rgba([...r.color.slice(0, 3), .55])}, 0 3px 0 #000` });
+  ornament(p, 44, 760, r.color, true);
+  btn('Details', p, CENTER, V(0, -40), V(300, 48), 'Show details', { color: [.05, .045, .04, .9], textColor: COL.text }).el.style.boxShadow = `inset 0 0 0 1px ${rgba(LINE)}`;
+  btn('Return', p, CENTER, V(0, -104), V(300, 54), 'Return to the hub');
+  if (!details) return;
+
+  const w = img('DetailsWindow', p, CENTER, V(0, -40), V(900, 560), COL.white, { sprite: 'Panel' });
+  txt('Title', w, TOP, V(0, -30), V(600, 36), 26, 'Center', 'Run Details', { color: COL.gold, bold: true });
+  txt('Stub', w, CENTER, V(0, 0), V(700, 120), 20, 'Center', 'Placeholder — the contents of this window are not decided yet', { color: COL.textDim, italic: true });
+  btn('Close', w, BOTTOM, V(0, 40), V(200, 44), 'Close');
 }
 
 function buildPause(root, settings) {
@@ -752,6 +774,8 @@ const SCREENS = [
     build: r => buildResult(r, D.result.escaped) },
   { group: 'Подземелье', id: 'D7', name: 'Итог — погиб', world: true, meta: 'DungeonScene · <code>ResultView</code>',
     build: r => buildResult(r, D.result.died) },
+  { group: 'Подземелье', id: 'D8', name: 'Итог — подробности', world: true, meta: 'DungeonScene · <code>ResultView</code> → Show details · заглушка, содержимое окна не решено',
+    build: r => buildResult(r, D.result.escaped, true) },
 
   { group: 'Общие оверлеи', id: 'O1', name: 'Колесо заклинаний', world: true, meta: 'Hub + Dungeon · <code>SpellWheelView</code> — удержание Q/E у класса с заклинаниями · пятиугольник из секторов, выбранный сектор светится целиком',
     build: r => { buildHud(r, { hub: true }); buildWheelHud(r); } },
