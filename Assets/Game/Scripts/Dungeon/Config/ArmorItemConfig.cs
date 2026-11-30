@@ -45,7 +45,7 @@ namespace Game.Scripts.Dungeon
         public override bool CanEquip(EquipSlot slot)
         {
             if (_slot == EquipSlot.Ring1)
-                return slot is EquipSlot.Ring1 or EquipSlot.Ring2;
+                return slot is EquipSlot.Ring1 or EquipSlot.Ring2 or EquipSlot.Ring3 or EquipSlot.Ring4;
 
             return slot == _slot;
         }

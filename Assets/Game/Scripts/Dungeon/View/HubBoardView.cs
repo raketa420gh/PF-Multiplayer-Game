@@ -17,8 +17,7 @@ namespace Game.Scripts.Dungeon
         {
             public string Title;
             public string Info;
-            [Tooltip("Blue line under the info: when the portals open")]
-            public string Portals;
+            [Tooltip("Key art of the map; none = the placeholder")]
             public Texture Picture;
             [Tooltip("Scene the Start button travels to")]
             public string Scene;
@@ -70,9 +69,6 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Tooltip("Title of the party window, then of the descent one")]
         private TMP_Text[] _titleTexts;
 
-        [SerializeField]
-        private TMP_Text[] _rankTexts;
-
         [SerializeField, Tooltip("Left, you (middle), right")]
         private MemberSlot[] _slots;
 
@@ -98,12 +94,12 @@ namespace Game.Scripts.Dungeon
         private TMP_Text _mapInfoText;
 
         [SerializeField]
-        private TMP_Text _mapPortalsText;
-
-        [SerializeField]
         private RawImage _mapImage;
 
-        [SerializeField, Tooltip("Solo, Duo, Trio")]
+        [SerializeField, Tooltip("Shown while the map has no art")]
+        private GameObject _mapPlaceholder;
+
+        [SerializeField, Tooltip("Solo, Trio (no Duo queue on the servers)")]
         private QueueButton[] _queueButtons;
 
         [SerializeField]
@@ -136,12 +132,6 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Tooltip("Dev: lifts the character to the level cap")]
         private Button _maxLevelButton;
 
-        [SerializeField]
-        private Button _charactersButton;
-
-        [SerializeField]
-        private TMP_Text _resultText;
-
         private static QueueMode s_queue = QueueMode.Solo;
         private readonly PlayerSessionComponent[] _members = new PlayerSessionComponent[3];
         private readonly PlayerSessionComponent[] _shownMembers = new PlayerSessionComponent[3];
@@ -159,11 +149,8 @@ namespace Game.Scripts.Dungeon
             _resetKitButton.onClick.AddListener(() => { Click(); _session?.RpcResetKit(); });
             _wipeButton.onClick.AddListener(Wipe);
             _maxLevelButton.onClick.AddListener(() => { Click(); _session?.RpcMaxLevel(); });
-            _charactersButton.onClick.AddListener(ToCharacters);
             _queueButtons[0].Button.onClick.AddListener(() => { Click(); s_queue = QueueMode.Solo; });
-            _queueButtons[2].Button.onClick.AddListener(() => { Click(); s_queue = QueueMode.Trio; });
-            // No Duo queue on the servers yet.
-            _queueButtons[1].Button.interactable = false;
+            _queueButtons[1].Button.onClick.AddListener(() => { Click(); s_queue = QueueMode.Trio; });
             _joinPartyButton.onClick.AddListener(JoinParty);
             _leavePartyButton.onClick.AddListener(LeaveParty);
 
@@ -188,21 +175,12 @@ namespace Game.Scripts.Dungeon
             RefreshParty();
             _titleTexts[0].text = PartyService.IsInParty ? $"{_title}  <size=60%><color=#9a9283>#{PartyService.Code}</color></size>" : _title;
             _titleTexts[1].text = _title;
-
-            foreach (TMP_Text rank in _rankTexts)
-                rank.text = $"Lv\n<size=170%>{_session.Level}</size>";
         }
 
         public void Bind(PlayerSessionComponent session)
         {
             _session = session;
             Array.Clear(_shownMembers, 0, _shownMembers.Length);
-
-            if (session == null)
-                return;
-
-            bool hasRun = session.LastRunValue > 0 || session.LastRunKills > 0 || session.LastRunExperience > 0;
-            _resultText.text = hasRun ? $"Loot {session.LastRunValue}g  ·  kills {session.LastRunKills}  ·  XP +{session.LastRunExperience}" : "<color=#6f6a5f>No runs yet</color>";
         }
 
         public void SetMode(bool isParty, string title)
@@ -303,7 +281,7 @@ namespace Game.Scripts.Dungeon
             for (int i = 0; i < _queueButtons.Length; i++)
             {
                 QueueButton button = _queueButtons[i];
-                bool isOn = i == (s_queue == QueueMode.Solo ? 0 : 2);
+                bool isOn = i == (s_queue == QueueMode.Solo ? 0 : 1);
                 button.Button.gameObject.SetActive(hasQueue);
                 button.Button.image.color = isOn ? new Color(0.3f, 0.24f, 0.14f, 0.97f) : new Color(0.12f, 0.1f, 0.08f, 0.95f);
                 button.Label.color = isOn ? new Color(0.85f, 0.72f, 0.45f) : button.Button.interactable ? new Color(0.95f, 0.93f, 0.88f) : new Color(0.43f, 0.41f, 0.37f);
@@ -372,8 +350,9 @@ namespace Game.Scripts.Dungeon
             _destination = index;
             _mapTitleText.text = destination.Title;
             _mapInfoText.text = destination.Info;
-            _mapPortalsText.text = destination.Portals;
             _mapImage.texture = destination.Picture;
+            _mapImage.enabled = destination.Picture != null;
+            _mapPlaceholder.SetActive(destination.Picture == null);
         }
 
         private void StartRun()
@@ -398,17 +377,6 @@ namespace Game.Scripts.Dungeon
             return _destinations[_destination].IsTest ? QueueMode.Test : s_queue;
         }
 
-        /// Back to the character select; the class of a character is fixed when it is created.
-        private void ToCharacters()
-        {
-            Click();
-
-            if (_session == null)
-                return;
-
-            _session.SaveLocal();
-            SceneTravel.Load(_session.Runner, SceneTravel.CharacterSelectScene, SceneTravel.CharacterSelectTitle);
-        }
 
         private void Wipe()
         {

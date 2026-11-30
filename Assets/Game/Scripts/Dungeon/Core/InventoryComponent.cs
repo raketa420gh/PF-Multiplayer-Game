@@ -9,13 +9,15 @@ namespace Game.Scripts.Dungeon
     {
         public const int Capacity = 100;
         public const int EquipmentCapacity = (int)EquipSlot.Count;
+        /// The pouch cells under the bag form a block this many cells wide (a pouch of 4 = 2×2).
+        public const int PouchWidth = 2;
 
         public event Action OnChanged;
 
         public int Width => _width;
-        /// Rows of the bag itself; the pouch cells follow in rows of their own (see Rows).
+        /// Rows of the bag itself; the pouch cells follow in a PouchWidth-wide block under it (see Rows).
         public int Height => _height;
-        public int Rows => _height + (PouchCells + _width - 1) / _width;
+        public int Rows => _height + (PouchCells + PouchWidth - 1) / PouchWidth;
         /// Bag cells the worn belt pouches add.
         public int PouchCells
         {
@@ -103,6 +105,17 @@ namespace Game.Scripts.Dungeon
             return count;
         }
 
+        /// Bag cells the items cover.
+        public int CountUsedCells()
+        {
+            int cells = 0;
+
+            for (int i = 0; i < Capacity; i++)
+                cells += !_bag[i].IsEmpty && GetConfig(_bag[i]) is { } config ? config.Width * config.Height : 0;
+
+            return cells;
+        }
+
         public int TotalValue()
         {
             int value = 0;
@@ -146,7 +159,7 @@ namespace Game.Scripts.Dungeon
 
         public bool IsCellOpen(int x, int y, int pouchCells)
         {
-            return x >= 0 && y >= 0 && x < _width && (y < _height || (y - _height) * _width + x < pouchCells);
+            return x >= 0 && y >= 0 && x < _width && (y < _height || (x < PouchWidth && (y - _height) * PouchWidth + x < pouchCells));
         }
 
         /// An item lies either in the bag or in the pouch cells, never across both.

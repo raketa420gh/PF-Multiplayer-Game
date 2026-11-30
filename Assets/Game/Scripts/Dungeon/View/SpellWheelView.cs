@@ -6,7 +6,8 @@ using UnityEngine.UI;
 namespace Game.Scripts.Dungeon
 {
     /// Radial menu held open with the memory skill key: moving the mouse to a sector readies that spell at once, a form is taken on release.
-    /// A wheel opened with a centre zone selects it while the cursor stays in the middle.
+    /// A wheel opened with a centre zone selects it while the cursor stays in the middle. The wheel is a polygon of sectors with a
+    /// square cell in each; the selected sector lights up whole.
     public sealed class SpellWheelView : DisplayableView
     {
         public const int Center = -2;
@@ -20,28 +21,34 @@ namespace Game.Scripts.Dungeon
         private RectTransform _slotsRoot;
 
         [SerializeField]
+        private WheelGraphic _wheel;
+
+        [SerializeField]
         private TMP_Text _titleText;
 
         [SerializeField]
         private TMP_Text _centerText;
 
         [SerializeField]
-        private Image _centerBack;
-
-        [SerializeField]
         private RectTransform _cursorMark;
 
-        [SerializeField]
+        [SerializeField, Tooltip("How far the cursor mark goes from the centre")]
         private float _radius = 150f;
 
         [SerializeField]
         private float _deadZone = 50f;
 
-        private static readonly Color s_selected = new(0.6f, 0.45f, 0.15f, 0.95f);
-        private static readonly Color s_idle = new(0.08f, 0.07f, 0.06f, 0.9f);
+        [SerializeField, Tooltip("Cells sit this much above their sector's centre, the name goes under them")]
+        private float _slotLift = 10f;
+
+        [SerializeField]
+        private Color _selectedFrame = new(0.85f, 0.72f, 0.45f);
+
+        [SerializeField]
+        private Color _idleFrame = new(0.6f, 0.57f, 0.5f);
 
         private readonly List<RectTransform> _slots = new();
-        private readonly List<Image> _backgrounds = new();
+        private readonly List<Image> _frames = new();
         private readonly List<Image> _bars = new();
         private readonly List<string> _names = new();
         private Vector2 _cursor;
@@ -55,15 +62,15 @@ namespace Game.Scripts.Dungeon
             _cursor = Vector2.zero;
             _cursorMark.anchoredPosition = _cursor;
             _centerName = centerName;
-            _centerBack.enabled = centerName != null;
             _selected = centerName != null ? Center : -1;
             _names.Clear();
+            _wheel.SetCount(entries.Count);
 
             while (_slots.Count < entries.Count)
             {
                 RectTransform slot = Instantiate(_slotPrefab, _slotsRoot);
                 _slots.Add(slot);
-                _backgrounds.Add(slot.GetComponent<Image>());
+                _frames.Add(slot.Find("Frame").GetComponent<Image>());
                 _bars.Add(slot.Find("Bar/Fill").GetComponent<Image>());
             }
 
@@ -75,16 +82,15 @@ namespace Game.Scripts.Dungeon
                 if (!isUsed)
                     continue;
 
-                float angle = (i / (float)entries.Count) * Mathf.PI * 2f;
-                _slots[i].anchoredPosition = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * _radius;
+                _slots[i].anchoredPosition = _wheel.SlotPosition(i) + new Vector2(0f, _slotLift);
                 TMP_Text glyph = _slots[i].Find("Glyph").GetComponent<TMP_Text>();
-                TMP_Text name = _slots[i].Find("Name").GetComponent<TMP_Text>();
                 Image icon = _slots[i].Find("Icon").GetComponent<Image>();
                 icon.enabled = entries[i].icon != null;
                 icon.sprite = entries[i].icon;
                 glyph.text = entries[i].icon != null ? string.Empty : entries[i].glyph;
                 glyph.color = entries[i].color;
-                name.text = entries[i].name + (string.IsNullOrEmpty(entries[i].detail) ? string.Empty : $"\n<size=70%>{entries[i].detail}</size>");
+                _slots[i].Find("Name").GetComponent<TMP_Text>().text = entries[i].name;
+                _slots[i].Find("Info").GetComponent<TMP_Text>().text = entries[i].detail ?? string.Empty;
                 _names.Add(entries[i].name);
                 SetFill(i, -1f);
             }
@@ -92,7 +98,7 @@ namespace Game.Scripts.Dungeon
             Highlight();
         }
 
-        /// Bar under the slot: how full its charges are, a resting spell filling toward the next one; a negative fill hides it.
+        /// Bar on the cell's bottom edge: how full its charges are, a resting spell filling toward the next one; a negative fill hides it.
         public void SetFill(int index, float fill)
         {
             Transform bar = _bars[index].transform.parent;
@@ -135,10 +141,10 @@ namespace Game.Scripts.Dungeon
 
         private void Highlight()
         {
-            for (int i = 0; i < _backgrounds.Count; i++)
-                _backgrounds[i].color = i == _selected ? s_selected : s_idle;
+            for (int i = 0; i < _frames.Count; i++)
+                _frames[i].color = i == _selected ? _selectedFrame : _idleFrame;
 
-            _centerBack.color = _selected == Center ? s_selected : s_idle;
+            _wheel.Select(_selected == Center ? WheelGraphic.Hub : _selected);
             _centerText.text = _selected >= 0 && _selected < _names.Count ? _names[_selected] : _centerName ?? "Move to choose";
         }
     }

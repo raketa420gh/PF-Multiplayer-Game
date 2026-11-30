@@ -28,9 +28,6 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private TMP_Text _titleText;
 
-        [SerializeField]
-        private TMP_Text _rankText;
-
         [SerializeField, Tooltip("Opaque back and top bar of the full-screen pages; the board windows leave the hub in sight")]
         private GameObject[] _chrome;
 
@@ -56,7 +53,6 @@ namespace Game.Scripts.Dungeon
             // The body is rebuilt with every change of the build: the sheet follows the one that walks now.
             AdventurerComponent adventurer = _session.Adventurer;
             _inventory.SetMove(adventurer != null ? adventurer.Fighter.Move : null);
-            _rankText.text = $"Lv\n<size=170%>{_session.Level}</size>";
         }
 
         public void Bind(PlayerSessionComponent session)

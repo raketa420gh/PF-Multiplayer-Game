@@ -22,6 +22,12 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Tooltip("SpellWheelSize slots per wheel, wheel I first")]
         private AbilityIconView[] _wheelSlots;
 
+        [SerializeField, Tooltip("Polygon of each wheel, wheel I first: the sector under the cursor lights up")]
+        private WheelGraphic[] _wheelGraphics;
+
+        [SerializeField]
+        private Color _usedSectorStroke = new(1f, 0.86f, 0.55f);
+
         [SerializeField, Tooltip("Name of the skill that opens each wheel")]
         private TMP_Text[] _wheelTitles;
 
@@ -169,6 +175,7 @@ namespace Game.Scripts.Dungeon
                     _wheelSlots[slot].Clear();
 
                 _wheelSlots[slot].SetSelected(isUsed);
+                _wheelGraphics[slot / ClassConfig.SpellWheelSize].SetStroke(slot % ClassConfig.SpellWheelSize, isUsed ? _usedSectorStroke : Color.clear);
             }
 
             foreach (AbilityIconView icon in _spellIcons)
@@ -220,6 +227,11 @@ namespace Game.Scripts.Dungeon
 
         private void OnHovered(AbilityIconView icon, bool isHovered)
         {
+            int slot = Array.IndexOf(_wheelSlots, icon);
+
+            if (slot >= 0)
+                _wheelGraphics[slot / ClassConfig.SpellWheelSize].Select(isHovered ? slot % ClassConfig.SpellWheelSize : -1);
+
             bool isShown = isHovered && _dragged == null && !string.IsNullOrEmpty(icon.Tooltip);
             _tooltip.gameObject.SetActive(isShown);
 

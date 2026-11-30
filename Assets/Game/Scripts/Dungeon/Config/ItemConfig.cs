@@ -49,6 +49,9 @@ namespace Game.Scripts.Dungeon
         /// Belt pouches: each opens its cells in a row of their own under the bag.
         Pouch1,
         Pouch2,
+        /// Rings 3 and 4 came after the pouches, so saved slot indices of the older slots stay valid.
+        Ring3,
+        Ring4,
         Count
     }
 

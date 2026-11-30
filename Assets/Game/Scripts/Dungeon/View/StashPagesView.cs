@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Game.Scripts.Dungeon
 {
-    /// Page tabs and the sell counter under the stash of the hub: a click on a tab opens that page, an item dropped on a tab moves
+    /// Page tabs (book bookmarks on the stash's left edge) and the sell counter of the hub stash: a click on a tab opens that page, an item dropped on a tab moves
     /// to that page, an item dropped on the counter is sold for coins that land in the stash. The station decides what is shown:
     /// the character's own pages, the page shared by the account, the appraiser's counter or no stash at all.
     public sealed class StashPagesView : MonoBehaviour
@@ -28,21 +28,38 @@ namespace Game.Scripts.Dungeon
         private TMP_Text _coinsText;
 
         [SerializeField]
+        private TMP_Text _usedText;
+
+        [SerializeField]
+        private TMP_Text _hintText;
+
+        [SerializeField]
         private Color _activeTab = new(0.6f, 0.45f, 0.15f);
 
         [SerializeField]
         private Color _idleTab = new(0.16f, 0.14f, 0.12f);
 
+        [SerializeField]
+        private Color _activeLabel = new(0.85f, 0.72f, 0.45f);
+
+        [SerializeField]
+        private Color _idleLabel = new(0.62f, 0.58f, 0.5f);
+
+        [SerializeField, Tooltip("Width of the open tab; the others are narrower by 6 px")]
+        private float _activeTabWidth = 46f;
+
         private const string SellHint = "Drop an item here to sell it";
 
+        private static readonly string[] s_numerals = { "I", "II", "III", "IV", "V" };
         private PlayerSessionComponent _session;
+        private int _page;
 
         private void Awake()
         {
             for (int i = 0; i < _tabs.Length; i++)
             {
                 int page = i;
-                _tabs[i].GetComponentInChildren<TMP_Text>().text = $"Page {page + 1}";
+                _tabs[i].GetComponentInChildren<TMP_Text>().text = Numeral(page);
                 _tabs[i].onClick.AddListener(() => OnTabClicked(page));
                 _tabs[i].GetComponent<ItemDropZone>().OnDropped += item => MoveToPage(item, page);
             }
@@ -55,8 +72,12 @@ namespace Game.Scripts.Dungeon
 
         private void Update()
         {
-            if (_session != null && _session.Object != null && _session.Object.IsValid)
-                _coinsText.text = $"{_session.Coins} gold";
+            if (_session == null || _session.Object == null || !_session.Object.IsValid)
+                return;
+
+            _coinsText.text = $"{_session.Coins} gold";
+            InventoryComponent stash = _session.Stashes[_page];
+            _usedText.text = $"{stash.CountUsedCells()} / {stash.Width * stash.Height} cells used";
         }
 
         public void Bind(PlayerSessionComponent session)
@@ -68,6 +89,7 @@ namespace Game.Scripts.Dungeon
         {
             bool isShared = station == HubStation.SharedStash;
             _sellZone.gameObject.SetActive(station == HubStation.Appraiser);
+            _hintText.gameObject.SetActive(station != HubStation.Appraiser);
 
             for (int i = 0; i < _tabs.Length; i++)
                 _tabs[i].gameObject.SetActive(!isShared && i < PlayerSessionComponent.SharedStashPage);
@@ -80,10 +102,22 @@ namespace Game.Scripts.Dungeon
 
         private void Select(int page)
         {
-            _inventory.SetOther(_session.Stashes[page], page == PlayerSessionComponent.SharedStashPage ? "Shared chest" : $"Stash · page {page + 1}");
+            _page = page;
+            _inventory.SetOther(_session.Stashes[page], page == PlayerSessionComponent.SharedStashPage ? "Shared chest" : $"Stash · page {Numeral(page)}");
 
             for (int i = 0; i < _tabs.Length; i++)
-                _tabs[i].image.color = i == page ? _activeTab : _idleTab;
+            {
+                bool isOpen = i == page;
+                _tabs[i].image.color = isOpen ? _activeTab : _idleTab;
+                ((RectTransform)_tabs[i].transform).sizeDelta = new Vector2(isOpen ? _activeTabWidth : _activeTabWidth - 6f, ((RectTransform)_tabs[i].transform).sizeDelta.y);
+                _tabs[i].transform.Find("Accent").gameObject.SetActive(isOpen);
+                _tabs[i].GetComponentInChildren<TMP_Text>().color = isOpen ? _activeLabel : _idleLabel;
+            }
+        }
+
+        private static string Numeral(int page)
+        {
+            return page < s_numerals.Length ? s_numerals[page] : (page + 1).ToString();
         }
 
         private void MoveToPage(ItemView item, int page)

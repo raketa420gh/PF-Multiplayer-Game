@@ -42,7 +42,7 @@ namespace Game.Scripts.Dungeon
         private GameObject _hiddenRoot;
 
         [SerializeField]
-        private Image _searchFill;
+        private ArcGraphic _searchFill;
 
         private static readonly Color s_hiddenFrame = new(0.35f, 0.31f, 0.25f);
         private ItemStack _stack;
@@ -75,7 +75,7 @@ namespace Game.Scripts.Dungeon
             bool isHidden = stack.IsHidden;
             bool hasIcon = config.Icon != null;
             _hiddenRoot.SetActive(isHidden);
-            _searchFill.fillAmount = 0f;
+            _searchFill.SetFill(0f);
             _background.color = hasIcon || isHidden ? new Color(0.09f, 0.08f, 0.07f, 0.95f) : config.IconColor * new Color(0.45f, 0.45f, 0.45f, 1f);
             _frame.color = isHidden ? s_hiddenFrame : owner.Database.GetRarityColor(stack.RarityValue);
             _icon.enabled = hasIcon && !isHidden;
@@ -95,7 +95,7 @@ namespace Game.Scripts.Dungeon
 
         public void SetSearchProgress(float progress)
         {
-            _searchFill.fillAmount = progress;
+            _searchFill.SetFill(progress);
         }
 
         public void OnBeginDrag(PointerEventData eventData)

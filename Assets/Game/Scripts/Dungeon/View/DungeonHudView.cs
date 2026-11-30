@@ -101,7 +101,7 @@ namespace Game.Scripts.Dungeon
         private TMP_Text _promptText;
 
         [SerializeField]
-        private Image _promptRing;
+        private ArcGraphic _promptRing;
 
         [SerializeField]
         private Image _castBar;
@@ -438,13 +438,13 @@ namespace Game.Scripts.Dungeon
             if (target == null && !isInteracting)
             {
                 _promptText.text = string.Empty;
-                _promptRing.fillAmount = 0f;
+                _promptRing.SetFill(0f);
 
                 return;
             }
 
             _promptText.text = target != null ? (target.IsAvailable ? $"[F] {target.Prompt}" : target.Prompt) : "[F] Cancel";
-            _promptRing.fillAmount = adventurer.InteractProgress;
+            _promptRing.SetFill(adventurer.InteractProgress);
         }
 
         private void UpdateAbilities(AdventurerComponent adventurer)

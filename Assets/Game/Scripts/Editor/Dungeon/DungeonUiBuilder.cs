@@ -14,10 +14,11 @@ namespace Game.Scripts.Editor.Dungeon
     internal static class DungeonUiBuilder
     {
         public const string PreviewLayer = "Preview";
-        private const float Cell = 44f;
+        private const float Cell = 50f;
         /// The equipment sheet is laid out in the pixels of the Dark and Darker reference (607 x 560), scaled to fit 600 x 490.
-        private const float EquipScale = 0.83f;
         private const float EquipWidth = 607f;
+        /// The 607 px sheet of Dark and Darker drawn 440 px wide.
+        private const float EquipScale = 440f / EquipWidth;
         private const float EquipTop = 14f;
         private const string HelpText =
             "<b>Controls</b>\n" +
@@ -195,7 +196,7 @@ namespace Game.Scripts.Editor.Dungeon
             Vector2 top = new Vector2(0.5f, 1f);
             Image sheet = CreateImage("Class", createPage, top, new Vector2(0f, -236f), new Vector2(560f, 560f), Color.white);
             sheet.sprite = DungeonUiSpriteBuilder.Load("Panel");
-            StatsView classStats = BuildStats(sheet.rectTransform, new Vector2(0f, -24f), 560f, 115f, true, createPage, out RectTransform statsTooltip, false);
+            StatsView classStats = BuildStats(sheet.rectTransform, new Vector2(0f, -24f), 560f, 115f, true, createPage, out RectTransform statsTooltip);
             statsTooltip.SetAsLastSibling();
             CreateImage("Rule", sheet.rectTransform, top, new Vector2(0f, -386f), new Vector2(420f, 2f), s_frame);
             TMP_Text description = CreateText("Description", sheet.rectTransform, top, new Vector2(0f, -404f), new Vector2(480f, 140f), 19f, TextAlignmentOptions.Top);
@@ -469,10 +470,7 @@ namespace Game.Scripts.Editor.Dungeon
             Stretch(hidden, 0f);
             Image ringBack = CreateImage("RingBack", hidden, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38f, 38f), new Color(0f, 0f, 0f, 0.55f));
             ringBack.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
-            Image searchFill = CreateImage("Ring", hidden, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38f, 38f), new Color(0.85f, 0.72f, 0.45f, 0.9f));
-            MakeRadial(searchFill);
-            Image ringCore = CreateImage("RingCore", hidden, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(31f, 31f), new Color(0.09f, 0.08f, 0.07f));
-            ringCore.sprite = ringBack.sprite;
+            ArcGraphic searchFill = CreateArc("Ring", hidden, new Vector2(0.5f, 0.5f), Vector2.zero, 38f, new Color(0.85f, 0.72f, 0.45f, 0.9f), 0f, 3f);
             Image eye = CreateImage("Eye", hidden, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(26f, 26f), new Color(0.8f, 0.76f, 0.66f));
             eye.sprite = DungeonUiSpriteBuilder.Load("Eye");
             hidden.gameObject.SetActive(false);
@@ -546,8 +544,7 @@ namespace Game.Scripts.Editor.Dungeon
             CreateImage("Crosshair", hud, center, Vector2.zero, new Vector2(4f, 4f), new Color(1f, 1f, 1f, 0.75f));
             AimCrosshairView aimCrosshair = BuildAimCrosshair(hud);
             BattleEditorUtility.CreateSwingHint(hud, inputs.Context.Battle);
-            Image ring = CreateImage("PromptRing", hud, center, Vector2.zero, new Vector2(60f, 60f), new Color(1f, 0.9f, 0.6f, 0.9f));
-            MakeRadial(ring);
+            ArcGraphic ring = CreateArc("PromptRing", hud, center, Vector2.zero, 60f, new Color(1f, 0.9f, 0.6f, 0.9f), 0f, 4f);
             TMP_Text prompt = CreateText("Prompt", hud, center, new Vector2(0f, -58f), new Vector2(700f, 30f), 20f, TextAlignmentOptions.Center);
 
             RectTransform castRoot = CreateRect("CastBar", hud, bottom, new Vector2(0f, 190f), new Vector2(240f, 60f));
@@ -571,28 +568,28 @@ namespace Game.Scripts.Editor.Dungeon
             Image healthFill = CreateImage("HealthFill", hud, bottom, new Vector2(0f, 40f), new Vector2(452f, 22f), new Color(0.75f, 0.1f, 0.08f));
             MakeFilled(healthFill);
             TMP_Text healthText = CreateText("HealthText", hud, bottom, new Vector2(0f, 40f), new Vector2(452f, 22f), 15f, TextAlignmentOptions.Center);
-            TMP_Text nameText = CreateText("Name", hud, bottom, new Vector2(0f, 70f), new Vector2(600f, 22f), 17f, TextAlignmentOptions.Center);
+            // Name line clear of the bar: name 88–110, rest ring at the left end of the bar, effects 124–166, readied 176–204.
+            TMP_Text nameText = CreateText("Name", hud, bottom, new Vector2(0f, 88f), new Vector2(600f, 22f), 17f, TextAlignmentOptions.Center);
             nameText.color = new Color(0.92f, 0.88f, 0.78f);
-            Image restRing = CreateImage("RestRing", hud, bottom, new Vector2(-150f, 74f), new Vector2(26f, 26f), new Color(0.6f, 0.6f, 0.6f, 0.9f));
-            MakeRadial(restRing);
-            restRing.fillAmount = 1f;
-            TMP_Text restKey = CreateText("RestKey", hud, bottom, new Vector2(-124f, 74f), new Vector2(30f, 20f), 12f, TextAlignmentOptions.Center);
+            CreateArc("RestRing", hud, bottom, new Vector2(-212f, 86f), 24f, new Color(0.6f, 0.6f, 0.6f, 0.9f), 1f, 3f);
+            TMP_Text restKey = CreateText("RestKey", hud, bottom, new Vector2(-212f, 86f), new Vector2(24f, 24f), 11f, TextAlignmentOptions.Center);
             restKey.text = "G";
 
+            // Q / E 72 px, a size up from the 44 px belt slots.
             List<(GameObject, Image, TMP_Text, TMP_Text, TMP_Text, Image)> skills = new();
-            skills.Add(AbilitySlot(hud, bottom, new Vector2(-272f, 44f), "Q"));
-            skills.Add(AbilitySlot(hud, bottom, new Vector2(272f, 44f), "E"));
+            skills.Add(AbilitySlot(hud, bottom, new Vector2(-290f, 36f), "Q"));
+            skills.Add(AbilitySlot(hud, bottom, new Vector2(290f, 36f), "E"));
             List<(GameObject, Image, TMP_Text, TMP_Text, TMP_Text, Image)> spells = new();
-            TMP_Text readied = CreateText("Readied", hud, bottom, new Vector2(0f, 156f), new Vector2(800f, 28f), 15f, TextAlignmentOptions.Center);
+            TMP_Text readied = CreateText("Readied", hud, bottom, new Vector2(0f, 176f), new Vector2(800f, 28f), 15f, TextAlignmentOptions.Center);
 
             // Two belt groups of three: key 3 cycles the group left of Q, key 4 the one right of E.
             List<(GameObject, Image, TMP_Text, TMP_Text, Image, Image)> belt = new();
 
             for (int i = 0; i < 6; i++)
-                belt.Add(BeltSlot(hud, bottom, new Vector2((i < 3 ? -440f : 336f) + i % 3 * 52f, 50f), (3 + i / 3).ToString()));
+                belt.Add(BeltSlot(hud, bottom, new Vector2((i < 3 ? -460f : 356f) + i % 3 * 52f, 50f), (3 + i / 3).ToString()));
 
             // Effect icons in a centred row over the health bar; the class resource and the resting line above the readied spell.
-            RectTransform effectRow = CreateRect("Effects", hud, bottom, new Vector2(0f, 106f), new Vector2(StatusEffectComponent.Capacity * 46f, 42f));
+            RectTransform effectRow = CreateRect("Effects", hud, bottom, new Vector2(0f, 124f), new Vector2(StatusEffectComponent.Capacity * 46f, 42f));
             HorizontalLayoutGroup effectLayout = effectRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             effectLayout.spacing = 4f;
             effectLayout.childAlignment = TextAnchor.MiddleCenter;
@@ -613,7 +610,7 @@ namespace Game.Scripts.Editor.Dungeon
                 cell.gameObject.SetActive(false);
             }
 
-            TMP_Text effects = CreateText("Status", hud, bottom, new Vector2(0f, 186f), new Vector2(800f, 22f), 13f, TextAlignmentOptions.Bottom);
+            TMP_Text effects = CreateText("Status", hud, bottom, new Vector2(0f, 206f), new Vector2(800f, 22f), 13f, TextAlignmentOptions.Bottom);
             effects.color = new Color(0.8f, 0.95f, 1f);
 
             // Weapon sets 1 and 2 bottom right, centred over the weapon name: a key square with the tall box of the set's weapons above.
@@ -851,13 +848,13 @@ namespace Game.Scripts.Editor.Dungeon
 
         private static (GameObject, Image, TMP_Text, TMP_Text, TMP_Text, Image) AbilitySlot(RectTransform parent, Vector2 anchor, Vector2 position, string key)
         {
-            RectTransform slot = CreateRect("Ability" + key, parent, anchor, position, new Vector2(56f, 56f));
-            CreateImage("Back", slot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(56f, 56f), s_panelLight);
-            CreateImage("Frame", slot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(60f, 60f), s_frame).transform.SetAsFirstSibling();
-            Image icon = CreateIcon(slot, 50f);
-            TMP_Text glyph = CreateText("Glyph", slot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(56f, 56f), 22f, TextAlignmentOptions.Center);
+            RectTransform slot = CreateRect("Ability" + key, parent, anchor, position, new Vector2(72f, 72f));
+            CreateImage("Back", slot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(72f, 72f), s_panelLight);
+            CreateImage("Frame", slot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(76f, 76f), s_frame).transform.SetAsFirstSibling();
+            Image icon = CreateIcon(slot, 64f);
+            TMP_Text glyph = CreateText("Glyph", slot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(72f, 72f), 26f, TextAlignmentOptions.Center);
             glyph.fontStyle = FontStyles.Bold;
-            Image cooldown = CreateImage("Cooldown", slot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(56f, 56f), new Color(0f, 0f, 0f, 0.7f));
+            Image cooldown = CreateImage("Cooldown", slot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(72f, 72f), new Color(0f, 0f, 0f, 0.7f));
             MakeRadial(cooldown);
             TMP_Text keyText = CreateText("Key", slot, new Vector2(0.5f, 1f), new Vector2(0f, 14f), new Vector2(30f, 16f), 12f, TextAlignmentOptions.Center);
             keyText.rectTransform.pivot = new Vector2(0.5f, 0f);
@@ -905,38 +902,30 @@ namespace Game.Scripts.Editor.Dungeon
                 Stretch(back.rectTransform, 0f);
             }
 
-            // Left: character doll in an arch frame plus attributes. In the lobby the attributes take the sheet of the Skills page
-            // and the doll tops the center column, over the equipment.
-            RectTransform dollPanel = fullscreen
-                ? CreateRect("Doll", panel, new Vector2(0f, 1f), new Vector2(40f, -40f), new Vector2(460f, 980f))
-                : CreateRect("Doll", panel, new Vector2(0f, 1f), new Vector2(565f, -36f), new Vector2(620f, 464f));
+            // H6 and D4 share one layout: stats 480 | doll 200 + equipment 440 over the backpack 650 | stash / container 680.
+            // Every grid has the same cells; the stash runs the full height, a container sits level with the backpack.
+            Vector2 topLeft = new Vector2(0f, 1f);
+            float top = fullscreen ? -58f : -36f;
+            const float height = 964f;
+            Image sheet = CreateImage("Stats", panel, topLeft, new Vector2(20f, top), new Vector2(480f, height), Color.white);
+            sheet.sprite = DungeonUiSpriteBuilder.Load("Panel");
+            StatsView stats = BuildStats(sheet.rectTransform, new Vector2(0f, -34f), 480f, 120f, false, panel, out RectTransform statsTooltip, 550f);
+
+            RectTransform dollPanel = CreateRect("Doll", panel, topLeft, new Vector2(520f, top), new Vector2(200f, 440f));
             CreateImage("Back", dollPanel, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, s_panel).rectTransform.StretchFill();
-            CreateImage("ArchFrame", dollPanel, new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(360f, 400f), s_frame).rectTransform.pivot = new Vector2(0.5f, 1f);
-            RawImage previewImage = CreateRect("Preview", dollPanel, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(352f, 392f)).gameObject.AddComponent<RawImage>();
-            previewImage.rectTransform.pivot = new Vector2(0.5f, 1f);
+            CreateImage("ArchFrame", dollPanel, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(184f, 384f), s_frame);
+            RawImage previewImage = CreateRect("Preview", dollPanel, new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(176f, 376f)).gameObject.AddComponent<RawImage>();
             previewImage.color = Color.white;
-            preview = BuildPreview(previewImage, inputs, previewIndex, 352, 392, out _);
-            TMP_Text titleText = CreateText("Title", dollPanel, new Vector2(0.5f, 1f), new Vector2(0f, -428f), new Vector2(400f, 30f), 24f, TextAlignmentOptions.Center);
-            titleText.rectTransform.pivot = new Vector2(0.5f, 1f);
+            preview = BuildPreview(previewImage, inputs, previewIndex, 176, 376, out _);
+            TMP_Text titleText = CreateText("Title", dollPanel, new Vector2(0.5f, 1f), new Vector2(0f, -402f), new Vector2(196f, 30f), 20f, TextAlignmentOptions.Center);
             titleText.color = s_gold;
-            RectTransform statsTooltip;
-            StatsView stats;
 
-            if (fullscreen)
-                stats = BuildStats(dollPanel, new Vector2(0f, -462f), 460f, 105f, true, panel, out statsTooltip);
-            else
-            {
-                Image sheet = CreateImage("Stats", panel, new Vector2(0f, 1f), new Vector2(20f, -36f), new Vector2(530f, 964f), Color.white);
-                sheet.sprite = DungeonUiSpriteBuilder.Load("Panel");
-                stats = BuildStats(sheet.rectTransform, new Vector2(0f, -34f), 530f, 130f, false, panel, out statsTooltip);
-            }
-
-            // Center: equipment sunburst and backpack.
-            RectTransform equipPanel = CreateRect("Equipment", panel, new Vector2(0f, 1f), new Vector2(530f, -40f), new Vector2(640f, 500f));
-            equipPanel.pivot = new Vector2(0f, 1f);
+            RectTransform equipPanel = CreateRect("Equipment", panel, topLeft, new Vector2(730f, top), new Vector2(440f, 440f));
             CreateImage("Back", equipPanel, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, s_panel).rectTransform.StretchFill();
             // The sheet of Dark and Darker in its pixels (EquipScale): weapon sets 1 and 2 in the top corners, each a pair of hands
-            // side by side (a two-handed weapon spans both); the bags over the utility columns 3 and 4; rings beside the legs.
+            // side by side (a two-handed weapon spans both); the bags over the utility columns 3 and 4. Armour slots = their bag
+            // footprint at 54 per cell: a centred column head → chest + cloak (a pair over the legs) → legs, neck right of the head,
+            // hands / feet either side of the legs on their bottom edge with two rings above each.
             foreach ((string number, float x, float y) in new[] { ("1", 0f, 0f), ("2", 453f, 0f), ("3", 0f, 310f), ("4", 529f, 310f) })
                 Header(equipPanel, number, x, y, number is "1" or "2" ? 154f : 78f);
 
@@ -946,17 +935,19 @@ namespace Game.Scripts.Editor.Dungeon
                 Slot(equipPanel, EquipSlot.Weapon1Off, "", 78f, 24f, 76f, 186f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Weapon2Main, "", 453f, 24f, 76f, 186f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Weapon2Off, "", 531f, 24f, 76f, 186f, itemPrefab),
-                Slot(equipPanel, EquipSlot.Head, "Head", 255f, 32f, 98f, 96f, itemPrefab),
-                Slot(equipPanel, EquipSlot.Necklace, "Neck", 365f, 76f, 52f, 52f, itemPrefab),
-                Slot(equipPanel, EquipSlot.Chest, "Chest", 238f, 144f, 132f, 176f, itemPrefab),
-                Slot(equipPanel, EquipSlot.Back, "Cloak", 384f, 225f, 96f, 96f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Head, "Head", 250f, 88f, 108f, 108f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Chest, "Chest", 187f, 214f, 108f, 162f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Back, "Cloak", 313f, 214f, 108f, 162f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Legs, "Legs", 250f, 394f, 108f, 162f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Necklace, "Neck", 376f, 115f, 54f, 54f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Hands, "Hands", 124f, 448f, 108f, 108f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Ring1, "Ring", 121f, 388f, 54f, 54f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Ring2, "Ring", 181f, 388f, 54f, 54f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Feet, "Feet", 376f, 448f, 108f, 108f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Ring3, "Ring", 373f, 388f, 54f, 54f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Ring4, "Ring", 433f, 388f, 54f, 54f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Pouch1, "Bag", 0f, 226f, 78f, 78f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Pouch2, "Bag", 529f, 226f, 78f, 78f, itemPrefab),
-                Slot(equipPanel, EquipSlot.Ring1, "Ring", 172f, 338f, 52f, 52f, itemPrefab),
-                Slot(equipPanel, EquipSlot.Legs, "Legs", 238f, 336f, 132f, 180f, itemPrefab),
-                Slot(equipPanel, EquipSlot.Ring2, "Ring", 384f, 338f, 52f, 52f, itemPrefab),
-                Slot(equipPanel, EquipSlot.Hands, "Hands", 126f, 404f, 97f, 96f, itemPrefab),
-                Slot(equipPanel, EquipSlot.Feet, "Feet", 384f, 404f, 97f, 96f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Utility1, "", 0f, 334f, 78f, 74f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Utility2, "", 0f, 410f, 78f, 74f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Utility3, "", 0f, 486f, 78f, 74f, itemPrefab),
@@ -965,35 +956,30 @@ namespace Game.Scripts.Editor.Dungeon
                 Slot(equipPanel, EquipSlot.Utility6, "", 529f, 486f, 78f, 74f, itemPrefab)
             };
 
-            // Five rows of the bag and a row of pouch cells under them.
-            RectTransform bagPanel = CreateRect("BagPanel", panel, new Vector2(0f, 1f), new Vector2(530f, -560f), new Vector2(640f, 36f + Cell * 6f + 28f));
-            bagPanel.pivot = new Vector2(0f, 1f);
+            // Five rows of the backpack and the 2-wide block of pouch cells under them, the controls hint at the bottom.
+            RectTransform bagPanel = CreateRect("BagPanel", panel, topLeft, new Vector2(520f, top - 450f), new Vector2(650f, height - 450f));
             CreateImage("Back", bagPanel, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, s_panel).rectTransform.StretchFill();
-            TMP_Text bagTitle = CreateText("BagTitle", bagPanel, new Vector2(0f, 1f), new Vector2(16f, -8f), new Vector2(300f, 24f), 16f, TextAlignmentOptions.MidlineLeft);
-            bagTitle.rectTransform.pivot = new Vector2(0f, 1f);
+            TMP_Text bagTitle = CreateText("BagTitle", bagPanel, topLeft, new Vector2(16f, -8f), new Vector2(300f, 24f), 16f, TextAlignmentOptions.MidlineLeft);
             bagTitle.text = "Backpack";
             bagTitle.color = s_gold;
-            ItemGridView bag = Grid(bagPanel, "Bag", new Vector2(100f, -36f), itemPrefab, cellPrefab);
-            TMP_Text valueText = CreateText("Value", bagPanel, new Vector2(1f, 1f), new Vector2(-16f, -8f), new Vector2(300f, 24f), 14f, TextAlignmentOptions.MidlineRight);
-            valueText.rectTransform.pivot = new Vector2(1f, 1f);
+            ItemGridView bag = Grid(bagPanel, "Bag", new Vector2((650f - Cell * 10f) * 0.5f, -48f), itemPrefab, cellPrefab);
+            TMP_Text valueText = CreateText("Value", bagPanel, Vector2.one, new Vector2(-112f, -8f), new Vector2(300f, 24f), 14f, TextAlignmentOptions.MidlineRight);
+            Button sort = CreateButton("Sort", bagPanel, Vector2.one, new Vector2(-12f, -7f), new Vector2(84f, 26f), "Sort");
+            TMP_Text hints = CreateText("Hints", bagPanel, new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(630f, 56f), 12f, TextAlignmentOptions.Center);
+            hints.text = fullscreen
+                ? "[Drag] move   [R Click] equip / use / unequip   [Shift + L Click] quick transfer\n[Ctrl + Drag] split stack   [Drag outside] drop   ·   eye = not searched yet"
+                : "[Drag] move   [R Click] equip / unequip   [Shift + L Click] to the stash and back   [Ctrl + Drag] split a stack\n" +
+                  "A belt pouch opens its cells under the backpack; it comes off only while they are empty";
+            hints.color = s_textDim;
 
-            // Right: other container / stash and tooltip.
-            RectTransform otherPanel = CreateRect("OtherPanel", panel, new Vector2(0f, 1f), new Vector2(1200f, -40f), new Vector2(680f, 440f));
-            otherPanel.pivot = new Vector2(0f, 1f);
+            // Right: the container level with the backpack (the tooltip shows above it) or the full-height stash.
+            float otherTop = fullscreen ? 450f : 0f;
+            RectTransform otherPanel = CreateRect("OtherPanel", panel, topLeft, new Vector2(1220f, top - otherTop), new Vector2(680f, height - otherTop));
             CreateImage("Back", otherPanel, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, s_panel).rectTransform.StretchFill();
-            TMP_Text otherTitle = CreateText("Title", otherPanel, new Vector2(0f, 1f), new Vector2(16f, -10f), new Vector2(400f, 30f), 20f, TextAlignmentOptions.MidlineLeft);
-            otherTitle.rectTransform.pivot = new Vector2(0f, 1f);
+            TMP_Text otherTitle = CreateText("Title", otherPanel, topLeft, new Vector2(16f, -10f), new Vector2(400f, 30f), 20f, TextAlignmentOptions.MidlineLeft);
             otherTitle.color = s_gold;
-            ItemGridView other = Grid(otherPanel, "Other", new Vector2(16f, -50f), itemPrefab, cellPrefab);
-            Button takeAll = CreateButton("TakeAll", otherPanel, new Vector2(1f, 1f), new Vector2(-16f, -12f), new Vector2(140f, 32f), "Take all");
-            ((RectTransform)takeAll.transform).pivot = new Vector2(1f, 1f);
-            Button sort = CreateButton("Sort", bagPanel, new Vector2(1f, 1f), new Vector2(-16f, -34f), new Vector2(80f, 26f), "Sort");
-            ((RectTransform)sort.transform).pivot = new Vector2(1f, 1f);
-
-            TMP_Text hints = CreateText("Hints", panel, new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(1400f, 24f), 13f, TextAlignmentOptions.Center);
-            hints.rectTransform.pivot = new Vector2(0.5f, 1f);
-            hints.text = "[Drag] move   [R Click] equip / use / unequip   [Shift + L Click] quick transfer   [Ctrl + Drag] split stack   [Drag outside] drop   ·   eye = not searched yet";
-            hints.color = new Color(0.8f, 0.75f, 0.65f);
+            ItemGridView other = Grid(otherPanel, "Other", new Vector2((680f - Cell * 10f) * 0.5f, -50f), itemPrefab, cellPrefab);
+            Button takeAll = CreateButton("TakeAll", otherPanel, Vector2.one, new Vector2(-10f, -10f), new Vector2(140f, 32f), "Take all");
 
             statsTooltip.SetAsLastSibling();
             RectTransform tooltip = CreateRect("Tooltip", panel, new Vector2(0f, 1f), Vector2.zero, new Vector2(380f, 240f));
@@ -1177,7 +1163,7 @@ namespace Game.Scripts.Editor.Dungeon
 
             MerchantsView merchants = BuildMerchants(panel);
 
-            // Top bar: rank shield and the name of the station that opened the page.
+            // Top bar: the name of the station that opened the page.
             RectTransform bar = CreateRect("TopBar", panel, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 82f));
             bar.anchorMin = new Vector2(0f, 1f);
             bar.anchorMax = Vector2.one;
@@ -1186,18 +1172,11 @@ namespace Game.Scripts.Editor.Dungeon
             rule.anchorMin = Vector2.zero;
             rule.anchorMax = new Vector2(1f, 0f);
 
-            TMP_Text title = CreateText("Title", bar, new Vector2(0f, 0.5f), new Vector2(150f, 0f), new Vector2(900f, 60f), 30f, TextAlignmentOptions.MidlineLeft);
+            TMP_Text title = CreateText("Title", bar, new Vector2(0f, 0.5f), new Vector2(40f, 0f), new Vector2(900f, 60f), 30f, TextAlignmentOptions.MidlineLeft);
             title.color = s_gold;
             TMP_Text close = CreateText("Close", bar, new Vector2(1f, 0.5f), new Vector2(-30f, 0f), new Vector2(300f, 60f), 18f, TextAlignmentOptions.MidlineRight);
             close.text = "[Esc] Close";
             close.color = s_textDim;
-
-            Image shield = CreateImage("Rank", bar, new Vector2(0f, 1f), new Vector2(26f, 0f), new Vector2(88f, 110f), Color.white);
-            shield.sprite = DungeonUiSpriteBuilder.Load("Shield");
-            TMP_Text rank = CreateText("Text", shield.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(88f, 70f), 15f, TextAlignmentOptions.Center);
-            rank.color = new Color(0.16f, 0.1f, 0.03f);
-            rank.fontStyle = FontStyles.Bold;
-            rank.lineSpacing = -30f;
 
             HubPagesView view = panel.gameObject.AddComponent<HubPagesView>();
             SerializedObject so = new SerializedObject(view);
@@ -1208,73 +1187,20 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_titleText", title);
             BattleEditorUtility.Set(so, "_merchants", merchants);
             BattleEditorUtility.Set(so, "_stashPages", stashPages);
-            BattleEditorUtility.Set(so, "_rankText", rank);
             BattleEditorUtility.Set(so, "_chrome", new[] { back.gameObject, bar.gameObject });
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return view;
         }
 
-        /// Kit page of the hub over the whole screen under the top bar: the attribute sheet where the Skills page has it, the doll
-        /// with the equipment beside it and the backpack under both in the middle, the stash on the right edge.
+        /// Kit page of the hub: the same layout as the dungeon inventory, lowered under the top bar.
         private static void LayoutLobbyStash(InventoryView inventory)
         {
-            Vector2 top = new Vector2(0.5f, 1f);
-            Vector2 topLeft = new Vector2(0f, 1f);
-            Vector2 topRight = Vector2.one;
-            RectTransform panel = (RectTransform)inventory.transform;
-            panel.anchorMin = Vector2.zero;
-            panel.anchorMax = Vector2.one;
-            panel.pivot = top;
-            // Lowered by the top bar as a whole, so its centre (the drag ghost's origin) stays where it was.
-            panel.offsetMin = new Vector2(0f, -60f);
-            panel.offsetMax = new Vector2(0f, -60f);
-            panel.Find("Hints").gameObject.SetActive(false);
-
-            // The middle column spans from the sheet (20 + 530 + 20) to the stash (470 + 20 + 10 from the right edge).
-            const float middleLeft = 35f - 425f;
-            const float height = 490f;
-            RectTransform doll = (RectTransform)panel.Find("Doll");
-            Place(doll, top, topLeft, new Vector2(middleLeft, -36f), new Vector2(240f, height));
-            Place((RectTransform)doll.Find("ArchFrame"), top, top, new Vector2(0f, -14f), new Vector2(224f, 420f));
-            RawImage preview = doll.Find("Preview").GetComponent<RawImage>();
-            Place(preview.rectTransform, top, top, new Vector2(0f, -18f), new Vector2(216f, 412f));
-            ResizeTexture((RenderTexture)preview.texture, 216, 412);
-            Place((RectTransform)doll.Find("Title"), top, top, new Vector2(0f, -442f), new Vector2(236f, 30f));
-
-            RectTransform equipment = (RectTransform)panel.Find("Equipment");
-            Place(equipment, top, topLeft, new Vector2(middleLeft + 250f, -36f), new Vector2(600f, height));
-
-            RectTransform bagPanel = (RectTransform)panel.Find("BagPanel");
-            Place(bagPanel, top, topLeft, new Vector2(middleLeft, -36f - height - 10f), new Vector2(850f, 1000f - 46f - height));
-            bagPanel.Find("Bag").GetComponent<ItemGridView>().Rect.anchoredPosition = new Vector2(205f, -70f);
-            TMP_Text hints = CreateText("Hints", bagPanel, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(820f, 44f), 13f, TextAlignmentOptions.Center);
-            hints.text = "[Drag] move   [R Click] equip / unequip   [Shift + L Click] to the stash and back   [Ctrl + Drag] split a stack\n" +
-                "A belt pouch opens its cells under the backpack; it comes off only while they are empty";
-            hints.color = s_textDim;
-
-            RectTransform other = (RectTransform)panel.Find("OtherPanel");
-            Place(other, topRight, topRight, new Vector2(-20f, -36f), new Vector2(470f, 964f));
-            ((RectTransform)other.Find("Other")).anchoredPosition = new Vector2(15f, -50f);
+            ((RectTransform)inventory.transform).anchoredPosition = new Vector2(0f, -60f);
         }
 
-        private static void Place(RectTransform rect, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
-        {
-            rect.anchorMin = rect.anchorMax = anchor;
-            rect.pivot = pivot;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-        }
-
-        private static void ResizeTexture(RenderTexture texture, int width, int height)
-        {
-            texture.Release();
-            texture.width = width;
-            texture.height = height;
-            EditorUtility.SetDirty(texture);
-        }
-
-        /// Stash page tabs under the stash grid and the sell counter at the bottom of the stash panel.
+        /// Stash pages as book tabs sticking out of the stash's left edge (the open one merges with the panel), the used cells and
+        /// a hint under the grid, the sell counter at the bottom of the stash panel (appraiser only).
         private static StashPagesView BuildStashPages(InventoryView inventory)
         {
             Transform other = inventory.transform.Find("OtherPanel");
@@ -1283,25 +1209,41 @@ namespace Game.Scripts.Editor.Dungeon
 
             for (int i = 0; i < tabs.Length; i++)
             {
-                tabs[i] = CreateButton("Page" + (i + 1), other, topLeft, new Vector2(15f + i * 150f, -504f), new Vector2(142f, 34f), $"Page {i + 1}");
-                ((RectTransform)tabs[i].transform).pivot = topLeft;
+                tabs[i] = CreateButton("Tab" + (i + 1), other, topLeft, new Vector2(0f, -60f - i * 104f), new Vector2(40f, 96f), string.Empty);
+                ((RectTransform)tabs[i].transform).pivot = Vector2.one;
                 tabs[i].gameObject.AddComponent<ItemDropZone>();
+                Image accent = CreateImage("Accent", tabs[i].transform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(3f, 96f), s_gold);
+                accent.gameObject.SetActive(false);
+                TMP_Text label = tabs[i].GetComponentInChildren<TMP_Text>();
+                label.fontSize = 20f;
+                label.fontStyle = FontStyles.Bold;
             }
 
-            TMP_Text coins = CreateText("Coins", other, new Vector2(1f, 1f), new Vector2(-15f, -504f), new Vector2(150f, 34f), 18f, TextAlignmentOptions.MidlineRight);
-            coins.rectTransform.pivot = new Vector2(1f, 1f);
+            TMP_Text coins = CreateText("Coins", other, Vector2.one, new Vector2(-15f, -10f), new Vector2(200f, 30f), 18f, TextAlignmentOptions.MidlineRight);
             coins.color = s_gold;
 
-            Image counter = CreateImage("Sell", other, new Vector2(0.5f, 0f), new Vector2(0f, 15f), new Vector2(440f, 140f), new Color(0.12f, 0.09f, 0.05f, 0.95f));
+            // Under the 10 rows of the grid: a rule, the used cells, the hint.
+            float gridBottom = 50f + Cell * 10f + 8f;
+            CreateImage("Frame", other, topLeft, new Vector2(10f, -gridBottom - 4f), new Vector2(660f, 2f), s_frame);
+            TMP_Text used = CreateText("Used", other, topLeft, new Vector2(16f, -gridBottom - 12f), new Vector2(400f, 26f), 15f, TextAlignmentOptions.MidlineLeft);
+            used.color = s_textDim;
+            TMP_Text hint = CreateText("Hints", other, topLeft, new Vector2(16f, -gridBottom - 46f), new Vector2(648f, 120f), 14f, TextAlignmentOptions.TopLeft);
+            hint.text = "Purchases from merchants land on the first page with room.\nShift + L Click moves an item between the stash and the backpack.";
+            hint.color = s_textDim;
+
+            Image counter = CreateImage("Sell", other, new Vector2(0.5f, 0f), new Vector2(0f, 15f), new Vector2(640f, 140f), new Color(0.12f, 0.09f, 0.05f, 0.95f));
             counter.raycastTarget = true;
             ItemDropZone sellZone = counter.gameObject.AddComponent<ItemDropZone>();
-            CreateImage("Frame", counter.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(440f, 2f), s_frame).rectTransform.pivot = new Vector2(0.5f, 1f);
+            CreateImage("Frame", counter.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(640f, 2f), s_frame);
             TMP_Text sellText = CreateText("Text", counter.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 20f, TextAlignmentOptions.Center);
             Stretch(sellText.rectTransform, 8f);
             sellText.color = new Color(0.85f, 0.8f, 0.7f);
 
-            Button unload = CreateButton("UnloadAll", inventory.transform.Find("BagPanel"), new Vector2(1f, 1f), new Vector2(-104f, -34f), new Vector2(120f, 26f), "Unload all");
-            ((RectTransform)unload.transform).pivot = new Vector2(1f, 1f);
+            // The stash has no Take all (Shift + L Click and Unload all do the moving); backpack header: value · Unload all · Sort.
+            other.Find("TakeAll").gameObject.SetActive(false);
+            Transform bagPanel = inventory.transform.Find("BagPanel");
+            Button unload = CreateButton("UnloadAll", bagPanel, Vector2.one, new Vector2(-102f, -7f), new Vector2(120f, 26f), "Unload all");
+            ((RectTransform)bagPanel.Find("Value")).anchoredPosition = new Vector2(-232f, -8f);
 
             StashPagesView view = other.gameObject.AddComponent<StashPagesView>();
             SerializedObject so = new SerializedObject(view);
@@ -1311,6 +1253,12 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_sellZone", sellZone);
             BattleEditorUtility.Set(so, "_sellText", sellText);
             BattleEditorUtility.Set(so, "_coinsText", coins);
+            BattleEditorUtility.Set(so, "_usedText", used);
+            BattleEditorUtility.Set(so, "_hintText", hint);
+            BattleEditorUtility.Set(so, "_activeTab", s_panel);
+            BattleEditorUtility.Set(so, "_idleTab", s_panelLight);
+            BattleEditorUtility.Set(so, "_activeLabel", s_gold);
+            BattleEditorUtility.Set(so, "_idleLabel", s_textDim);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return view;
@@ -1318,14 +1266,12 @@ namespace Game.Scripts.Editor.Dungeon
 
         /// The party board and the book of descents as see-through windows over the hub (one shown at a time). The board: three
         /// full-height slots with the members' dolls, you in the middle, a big "+" in an open side slot, Leave Party or the join
-        /// code under you. The book: the map page with ‹ › on the left; queue, party, last run and Start on the right; a footer
-        /// with the character switch and the dev tools.
+        /// code under you. The book: the map art with ‹ › on the left; queue, party and Start on the right; a footer with the dev tools.
         private static HubBoardView BuildHubBoard(RectTransform lobby, Inputs inputs)
         {
             Vector2 center = new Vector2(0.5f, 0.5f);
             Vector2 top = new Vector2(0.5f, 1f);
             Vector2 bottom = new Vector2(0.5f, 0f);
-            Vector2 bottomLeft = Vector2.zero;
             Vector2 bottomRight = new Vector2(1f, 0f);
             Color notice = new Color(1f, 0.78f, 0.45f);
             Color veil = new Color(0.45f, 0.36f, 0.22f, 0.6f);
@@ -1355,7 +1301,7 @@ namespace Game.Scripts.Editor.Dungeon
             }
 
             // Party board.
-            RectTransform party = HubWindow(page, "Party", new Vector2(1240f, 860f), out TMP_Text partyTitle, out TMP_Text partyRank);
+            RectTransform party = HubWindow(page, "Party", new Vector2(1240f, 860f), out TMP_Text partyTitle);
             List<(Image back, Image[] border, CharacterPreviewView preview, GameObject band, TMP_Text name, GameObject leader, Button invite)> slots = new();
 
             for (int i = 0; i < 3; i++)
@@ -1400,7 +1346,7 @@ namespace Game.Scripts.Editor.Dungeon
             partyNotice.color = notice;
 
             // Book of descents: the map page.
-            RectTransform descent = HubWindow(page, "Descent", new Vector2(1200f, 720f), out TMP_Text descentTitle, out TMP_Text descentRank);
+            RectTransform descent = HubWindow(page, "Descent", new Vector2(1200f, 720f), out TMP_Text descentTitle);
             CreateImage("Spine", descent, top, new Vector2(0f, -90f), new Vector2(2f, 540f), veil);
             RectTransform mapPage = CreateRect("MapPage", descent, top, new Vector2(-300f, -86f), new Vector2(540f, 560f));
             Label("Label", mapPage, Vector2.zero, new Vector2(540f, 24f), "MAP");
@@ -1411,8 +1357,19 @@ namespace Game.Scripts.Editor.Dungeon
             RawImage mapImage = CreateRect("Floor", clip, center, Vector2.zero, Vector2.zero).gameObject.AddComponent<RawImage>();
             mapImage.rectTransform.StretchFill();
             mapImage.raycastTarget = false;
-            mapImage.uvRect = new Rect(0f, 0.242f, 1f, 0.516f);
             mapImage.color = new Color(0.8f, 0.75f, 0.65f);
+            // Placeholder for the map's key art until it exists: a dark vignette, a picture frame and a caption.
+            Image art = CreateImage("Art", clip, center, Vector2.zero, Vector2.zero, new Color(0.2f, 0.16f, 0.11f));
+            art.rectTransform.StretchFill();
+            Image artShade = CreateImage("Shade", art.rectTransform, center, Vector2.zero, Vector2.zero, Color.white);
+            artShade.rectTransform.StretchFill();
+            artShade.sprite = DungeonUiSpriteBuilder.Load("Vignette");
+            RectTransform artFrame = CreateRect("Frame", art.rectTransform, center, new Vector2(0f, 14f), new Vector2(112f, 82f));
+            Border(artFrame, 3f, new Color(0.85f, 0.72f, 0.45f, 0.45f));
+            TMP_Text artNote = CreateText("Note", art.rectTransform, bottom, new Vector2(0f, 40f), new Vector2(400f, 20f), 13f, TextAlignmentOptions.Center);
+            artNote.text = "map art (placeholder)";
+            artNote.color = new Color(0.6f, 0.55f, 0.45f, 0.7f);
+            artNote.fontStyle = FontStyles.Italic;
             Button[] arrows = new Button[2];
 
             for (int i = 0; i < 2; i++)
@@ -1428,18 +1385,16 @@ namespace Game.Scripts.Editor.Dungeon
             mapTitle.fontStyle = FontStyles.Bold;
             TMP_Text mapInfo = CreateText("Info", mapPage, top, new Vector2(0f, -350f), new Vector2(500f, 100f), 16f, TextAlignmentOptions.Top);
             mapInfo.color = new Color(0.75f, 0.71f, 0.62f);
-            TMP_Text mapPortals = CreateText("Portals", mapPage, top, new Vector2(0f, -424f), new Vector2(500f, 24f), 15f, TextAlignmentOptions.Center);
-            mapPortals.color = new Color(0.45f, 0.7f, 0.95f);
 
             // The run page.
             RectTransform runPage = CreateRect("RunPage", descent, top, new Vector2(300f, -86f), new Vector2(540f, 560f));
             Label("Label", runPage, Vector2.zero, new Vector2(540f, 24f), "QUEUE");
             List<(Button button, TMP_Text label, GameObject mark)> queues = new();
-            string[] queueNames = { "Solo", "Duo", "Trio" };
+            string[] queueNames = { "Solo", "Trio" };
 
             for (int i = 0; i < queueNames.Length; i++)
             {
-                Button queue = Styled("Queue" + queueNames[i], runPage, top, new Vector2((i - 1) * 170f, -32f), new Vector2(160f, 48f), queueNames[i], 21f, s_panelLight, s_text);
+                Button queue = Styled("Queue" + queueNames[i], runPage, top, new Vector2((i - 0.5f) * 170f, -32f), new Vector2(160f, 48f), queueNames[i], 21f, s_panelLight, s_text);
                 queues.Add((queue, queue.GetComponentInChildren<TMP_Text>(), Border((RectTransform)queue.transform, 2f, s_gold)[0].transform.parent.gameObject));
             }
 
@@ -1457,20 +1412,14 @@ namespace Game.Scripts.Editor.Dungeon
                 chips.Add((chip, text));
             }
 
-            Label("ResultLabel", runPage, new Vector2(0f, -262f), new Vector2(540f, 24f), "LAST RUN");
-            Image resultBack = CreateImage("Result", runPage, top, new Vector2(0f, -292f), new Vector2(500f, 44f), new Color(0f, 0f, 0f, 0.5f));
-            TMP_Text result = CreateText("Text", resultBack.rectTransform, center, Vector2.zero, Vector2.zero, 17f, TextAlignmentOptions.Center);
-            result.rectTransform.StretchFill();
-            result.color = s_text;
             TMP_Text descentNotice = CreateText("Notice", runPage, bottom, new Vector2(0f, 108f), new Vector2(540f, 28f), 17f, TextAlignmentOptions.Center);
             descentNotice.color = notice;
             Button start = Styled("Start", runPage, bottom, Vector2.zero, new Vector2(500f, 92f), "Start", 40f, new Color(0.3f, 0.22f, 0.1f, 0.97f), s_gold);
             start.GetComponentInChildren<TMP_Text>().fontStyle = FontStyles.Bold;
             Border((RectTransform)start.transform, 2f, s_gold);
 
-            // Footer: the character switch on the left, the dev tools on the right.
+            // Footer: the dev tools on the right.
             CreateImage("FooterRule", descent, bottom, new Vector2(0f, 58f), new Vector2(1160f, 1f), veil);
-            Button characters = Styled("Characters", descent, bottomLeft, new Vector2(20f, 12f), new Vector2(210f, 34f), "Change Character", 15f, s_panelLight, s_text);
             Color devBack = new Color(0.22f, 0.1f, 0.07f, 0.9f);
             Color devText = new Color(0.9f, 0.75f, 0.65f);
             Button wipe = Styled("WipeSave", descent, bottomRight, new Vector2(-20f, 12f), new Vector2(120f, 34f), "Wipe Save", 14f, devBack, devText);
@@ -1484,13 +1433,13 @@ namespace Game.Scripts.Editor.Dungeon
             party.Find("TopBar").SetAsLastSibling();
             descent.Find("TopBar").SetAsLastSibling();
 
-            Texture floorMap = inputs.FloorMaps.Length > 0 ? inputs.FloorMaps[0] : null;
-            (string title, string info, string portals, Texture picture, string scene, bool isTest)[] destinations =
+            // No map has its key art yet: every destination shows the placeholder.
+            (string title, string info, Texture picture, string scene, bool isTest)[] destinations =
             {
                 ("The Tangled Catacombs", "7x7 rooms laid out anew every run around the Great Hall · dark crypts, skeletons, trapped corridors · 15 min",
-                    "Blue portals at 7:00 · 10:00 · 12:00 · 14:30", floorMap, SceneTravel.DungeonScene, false),
+                    null, SceneTravel.DungeonScene, false),
                 ("Dungeon Test", "The Arena with one chest of each kind and Miners Row next door, no monsters · F2 calls monsters in to test mechanics",
-                    string.Empty, floorMap, SceneTravel.DungeonScene, true)
+                    null, SceneTravel.DungeonScene, true)
             };
 
             HubBoardView view = page.gameObject.AddComponent<HubBoardView>();
@@ -1499,14 +1448,13 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_partyWindow", party.gameObject);
             BattleEditorUtility.Set(so, "_descentWindow", descent.gameObject);
             BattleEditorUtility.Set(so, "_titleTexts", new[] { partyTitle, descentTitle });
-            BattleEditorUtility.Set(so, "_rankTexts", new[] { partyRank, descentRank });
             BattleEditorUtility.Set(so, "_partyLabelText", partyLabel);
             BattleEditorUtility.Set(so, "_prevMapButton", arrows[0]);
             BattleEditorUtility.Set(so, "_nextMapButton", arrows[1]);
             BattleEditorUtility.Set(so, "_mapTitleText", mapTitle);
             BattleEditorUtility.Set(so, "_mapInfoText", mapInfo);
-            BattleEditorUtility.Set(so, "_mapPortalsText", mapPortals);
             BattleEditorUtility.Set(so, "_mapImage", mapImage);
+            BattleEditorUtility.Set(so, "_mapPlaceholder", art.gameObject);
             BattleEditorUtility.Set(so, "_queueNoteText", queueNote);
             BattleEditorUtility.Set(so, "_startButton", start);
             BattleEditorUtility.Set(so, "_joinPartyButton", joinParty);
@@ -1516,8 +1464,6 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_resetKitButton", reset);
             BattleEditorUtility.Set(so, "_wipeButton", wipe);
             BattleEditorUtility.Set(so, "_maxLevelButton", maxLevel);
-            BattleEditorUtility.Set(so, "_charactersButton", characters);
-            BattleEditorUtility.Set(so, "_resultText", result);
             so.FindProperty("_slots").arraySize = slots.Count;
 
             for (int i = 0; i < slots.Count; i++)
@@ -1555,7 +1501,6 @@ namespace Game.Scripts.Editor.Dungeon
             {
                 BattleEditorUtility.Set(so, $"_destinations.Array.data[{i}].Title", destinations[i].title);
                 BattleEditorUtility.Set(so, $"_destinations.Array.data[{i}].Info", destinations[i].info);
-                BattleEditorUtility.Set(so, $"_destinations.Array.data[{i}].Portals", destinations[i].portals);
                 BattleEditorUtility.Set(so, $"_destinations.Array.data[{i}].Picture", destinations[i].picture);
                 BattleEditorUtility.Set(so, $"_destinations.Array.data[{i}].Scene", destinations[i].scene);
                 BattleEditorUtility.Set(so, $"_destinations.Array.data[{i}].IsTest", destinations[i].isTest);
@@ -1566,9 +1511,9 @@ namespace Game.Scripts.Editor.Dungeon
             return view;
         }
 
-        /// See-through window of the hub board, centred on the screen: a framed dark glass with its own top bar (rank shield,
-        /// title, close hint). The bar is built first; callers move it over their content.
-        private static RectTransform HubWindow(RectTransform parent, string name, Vector2 size, out TMP_Text title, out TMP_Text rank)
+        /// See-through window of the hub board, centred on the screen: a framed dark glass with its own top bar (title, close hint).
+        /// The bar is built first; callers move it over their content.
+        private static RectTransform HubWindow(RectTransform parent, string name, Vector2 size, out TMP_Text title)
         {
             Image window = CreateImage(name, parent, new Vector2(0.5f, 0.5f), Vector2.zero, size, new Color(0.03f, 0.025f, 0.02f, 0.78f));
             window.raycastTarget = true;
@@ -1582,17 +1527,11 @@ namespace Game.Scripts.Editor.Dungeon
             RectTransform rule = CreateImage("Rule", bar, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 2f), s_frame).rectTransform;
             rule.anchorMin = Vector2.zero;
             rule.anchorMax = new Vector2(1f, 0f);
-            title = CreateText("Title", bar, new Vector2(0f, 0.5f), new Vector2(112f, 0f), new Vector2(800f, 50f), 28f, TextAlignmentOptions.MidlineLeft);
+            title = CreateText("Title", bar, new Vector2(0f, 0.5f), new Vector2(28f, 0f), new Vector2(800f, 50f), 28f, TextAlignmentOptions.MidlineLeft);
             title.color = s_gold;
             TMP_Text close = CreateText("Close", bar, new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(300f, 50f), 17f, TextAlignmentOptions.MidlineRight);
             close.text = "[Esc] Close";
             close.color = s_textDim;
-            Image shield = CreateImage("Rank", bar, new Vector2(0f, 1f), new Vector2(20f, 12f), new Vector2(72f, 90f), Color.white);
-            shield.sprite = DungeonUiSpriteBuilder.Load("Shield");
-            rank = CreateText("Text", shield.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(72f, 60f), 13f, TextAlignmentOptions.Center);
-            rank.color = new Color(0.16f, 0.1f, 0.03f);
-            rank.fontStyle = FontStyles.Bold;
-            rank.lineSpacing = -30f;
 
             return rect;
         }
@@ -1688,7 +1627,7 @@ namespace Game.Scripts.Editor.Dungeon
 
             Image sheet = CreateImage("Stats", page, new Vector2(0f, 1f), new Vector2(20f, -96f), new Vector2(530f, 964f), Color.white);
             sheet.sprite = DungeonUiSpriteBuilder.Load("Panel");
-            StatsView stats = BuildStats(sheet.rectTransform, new Vector2(0f, -34f), 530f, 130f, false, page, out RectTransform statsTooltip);
+            StatsView stats = BuildStats(sheet.rectTransform, new Vector2(0f, -34f), 530f, 130f, false, page, out RectTransform statsTooltip, 530f);
 
             // The title is a pair of tabs: the doll with the equipped perks and skills, or the spell wheels of a spell class.
             string[] modes = { "Perks and Skills", "Spell Wheels" };
@@ -1835,9 +1774,6 @@ namespace Game.Scripts.Editor.Dungeon
         {
             Vector2 center = new Vector2(0.5f, 0.5f);
             Vector2 top = new Vector2(0.5f, 1f);
-            Color line = new Color(0.6f, 0.57f, 0.5f);
-            Sprite disc = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
-            Sprite circle = DungeonUiSpriteBuilder.Load("Circle");
             RectTransform page = CreateRect("Spells", skills, center, Vector2.zero, Vector2.zero);
             Stretch(page, 0f);
             RectTransform group = CreateRect("Wheels", page, center, Vector2.zero, Vector2.zero);
@@ -1851,6 +1787,7 @@ namespace Game.Scripts.Editor.Dungeon
             TMP_Text[] wheelTitles = new TMP_Text[ClassConfig.WheelCount];
             GameObject[] inactiveLabels = new GameObject[ClassConfig.WheelCount];
             AbilityIconView[] slots = new AbilityIconView[ClassConfig.WheelCount * ClassConfig.SpellWheelSize];
+            WheelGraphic[] polygons = new WheelGraphic[ClassConfig.WheelCount];
 
             for (int wheel = 0; wheel < wheels.Length; wheel++)
             {
@@ -1859,25 +1796,18 @@ namespace Game.Scripts.Editor.Dungeon
                 ring.pivot = center;
                 ring.localScale = Vector3.one * 0.78f;
                 ring.gameObject.AddComponent<CanvasGroup>();
-                CreateImage("Disc", ring, center, Vector2.zero, new Vector2(500f, 500f), new Color(0f, 0f, 0f, 0.45f)).sprite = disc;
-                CreateImage("Rim", ring, center, Vector2.zero, new Vector2(500f, 500f), new Color(line.r, line.g, line.b, 0.5f)).sprite = circle;
-                CreateImage("Track", ring, center, Vector2.zero, new Vector2(340f, 340f), new Color(line.r, line.g, line.b, 0.15f)).sprite = circle;
-                CreateImage("Hub", ring, center, Vector2.zero, new Vector2(150f, 150f), new Color(0.08f, 0.07f, 0.06f, 0.95f)).sprite = disc;
-                CreateImage("HubRim", ring, center, Vector2.zero, new Vector2(150f, 150f), line).sprite = circle;
-                TMP_Text numeral = CreateText("Numeral", ring, center, new Vector2(0f, 16f), new Vector2(140f, 50f), 38f, TextAlignmentOptions.Center);
+                // A pentagon of sectors around the hub; the hovered sector lights up whole.
+                polygons[wheel] = CreateWheel(ring, 250f, 96f, ClassConfig.SpellWheelSize);
+                TMP_Text numeral = CreateText("Numeral", ring, center, new Vector2(0f, 18f), new Vector2(140f, 50f), 38f, TextAlignmentOptions.Center);
                 numeral.text = wheel == 0 ? "I" : "II";
                 numeral.color = s_gold;
                 numeral.fontStyle = FontStyles.Bold;
-                wheelTitles[wheel] = CreateText("Title", ring, center, new Vector2(0f, -26f), new Vector2(130f, 36f), 13f, TextAlignmentOptions.Center);
+                wheelTitles[wheel] = CreateText("Title", ring, center, new Vector2(0f, -22f), new Vector2(150f, 36f), 13f, TextAlignmentOptions.Center);
                 wheelTitles[wheel].color = s_text;
 
-                // Slots go clockwise from the top.
+                // Square slot cells in the sectors, clockwise from the top.
                 for (int i = 0; i < ClassConfig.SpellWheelSize; i++)
-                {
-                    float angle = Mathf.PI * 0.5f - i * 2f * Mathf.PI / ClassConfig.SpellWheelSize;
-                    Vector2 position = 170f * new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                    slots[wheel * ClassConfig.SpellWheelSize + i] = AbilityIcon("Slot" + i, ring, center, position, "Square", 88f);
-                }
+                    slots[wheel * ClassConfig.SpellWheelSize + i] = AbilityIcon("Slot" + i, ring, center, polygons[wheel].SlotPosition(i), "Square", 84f);
 
                 wheels[wheel] = ring.gameObject;
                 TMP_Text inactive = CreateText("Inactive" + (wheel + 1), group, top, ring.anchoredPosition, new Vector2(320f, 50f), 28f, TextAlignmentOptions.Center);
@@ -1908,6 +1838,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_sectionRoot", spellRoot.parent.gameObject);
             BattleEditorUtility.Set(so, "_wheels", wheels);
             BattleEditorUtility.Set(so, "_wheelSlots", slots);
+            BattleEditorUtility.Set(so, "_wheelGraphics", polygons);
             BattleEditorUtility.Set(so, "_wheelTitles", wheelTitles);
             BattleEditorUtility.Set(so, "_inactiveLabels", inactiveLabels);
             BattleEditorUtility.Set(so, "_tooltip", tooltip);
@@ -1921,7 +1852,7 @@ namespace Game.Scripts.Editor.Dungeon
         /// Dark and Darker style list of all of them below. The tooltip opens beside the sheet (hence the width of the panel it sits on) and is created under
         /// the given parent so the caller can keep it above the other panels.
         private static StatsView BuildStats(Transform parent, Vector2 position, float width, float radius, bool isCompact, Transform tooltipParent,
-            out RectTransform tooltip, bool hasList = true)
+            out RectTransform tooltip, float listHeight = 0f)
         {
             Vector2 center = new Vector2(0.5f, 0.5f);
             Vector2 top = new Vector2(0.5f, 1f);
@@ -1974,36 +1905,68 @@ namespace Game.Scripts.Editor.Dungeon
             for (int i = 0; i < StatSheet.AttributeCount; i++)
                 labels.Add(StatNode(chartRoot, (StatId)i, Corner(i), "Diamond", badge, isCompact ? 17f : 19f, isCompact ? 14f : 15f));
 
-            // The list: Health first, then everything else, the damage and defense groups at the bottom; every flat stat stands
-            // right above the share it turns into.
-            void Add(params StatId[] stats) => list.AddRange(System.Array.ConvertAll(stats, stat => (stat, (string)null)));
+            // The list in a scrolled viewport under the hexagram, in sections; every stat in exactly one, a flat stat right above
+            // the share it turns into.
+            void Add(string header, params StatId[] stats)
+            {
+                list.Add((default, header));
+                list.AddRange(System.Array.ConvertAll(stats, stat => (stat, (string)null)));
+            }
 
-            Add(StatId.Health, StatId.MoveSpeed, StatId.ActionSpeed, StatId.CastSpeed, StatId.BonusCharges, StatId.CooldownSpeed, StatId.BuffDuration);
+            Add("Offense", StatId.PhysicalPower, StatId.PhysicalDamage, StatId.MagicalPower, StatId.MagicalDamage);
+            Add("Defense", StatId.Health, StatId.ArmorRating, StatId.PhysicalReduction, StatId.MagicResistance, StatId.MagicalReduction,
+                StatId.ProjectileReduction, StatId.FlatReduction);
+            Add("Speed", StatId.MoveSpeed, StatId.ActionSpeed, StatId.CastSpeed, StatId.InteractionSpeed);
+            Add("Other", StatId.DebuffReduction, StatId.BonusCharges, StatId.CooldownSpeed, StatId.BuffDuration, StatId.PhysicalHealing,
+                StatId.MagicalHealing, StatId.BonusHealing, StatId.MagicalInteraction, StatId.Perception, StatId.Handling);
 
-            for (int i = 0; i < StatSheet.AttributeCount; i++)
-                Add(StatSheet.Edge(i));
-
-            list.Add((default, "Damage"));
-            Add(StatId.PhysicalPower, StatId.PhysicalDamage, StatId.MagicalPower, StatId.MagicalDamage);
-            list.Add((default, "Defense"));
-            Add(StatId.ArmorRating, StatId.PhysicalReduction, StatId.MagicResistance, StatId.MagicalReduction, StatId.ProjectileReduction, StatId.FlatReduction,
-                StatId.DebuffReduction, StatId.BonusHealing);
-            if (!hasList)
+            if (listHeight <= 0f)
                 list.Clear();
 
+            // Two columns (compact) split at the section header nearest the middle, so a section never breaks across columns.
             int columns = isCompact ? 2 : 1;
-            int rows = (list.Count + columns - 1) / columns;
+            int split = list.Count;
+
+            if (columns > 1)
+            {
+                split = 0;
+
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (list[i].header != null && Mathf.Abs(i - list.Count * 0.5f) < Mathf.Abs(split - list.Count * 0.5f))
+                        split = i;
+                }
+            }
+
+            int rows = Mathf.Max(split, list.Count - split);
             float rowHeight = isCompact ? 17f : 23f;
             float textSize = isCompact ? 12f : 15f;
             float columnWidth = (width - 40f - (columns - 1) * 16f) / columns;
+            RectTransform content = root;
+
+            if (list.Count > 0)
+            {
+                RectTransform viewport = CreateRect("Viewport", root, top, new Vector2(0f, -chartHeight - 4f), new Vector2(width, listHeight));
+                viewport.gameObject.AddComponent<RectMask2D>();
+                viewport.gameObject.AddComponent<Image>().color = Color.clear;
+                content = CreateRect("Content", viewport, top, Vector2.zero, new Vector2(width, rows * rowHeight + 6f));
+                ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
+                scroll.viewport = viewport;
+                scroll.content = content;
+                scroll.horizontal = false;
+                scroll.movementType = ScrollRect.MovementType.Clamped;
+                scroll.scrollSensitivity = 30f;
+            }
+
             for (int i = 0; i < list.Count; i++)
             {
-                Vector2 rowPosition = new Vector2(-width * 0.5f + 20f + i / rows * (columnWidth + 16f), -chartHeight - 4f - i % rows * rowHeight);
+                int column = i < split ? 0 : 1;
+                Vector2 rowPosition = new Vector2(-width * 0.5f + 20f + column * (columnWidth + 16f), -(i - column * split) * rowHeight - 2f);
                 (StatId stat, string header) = list[i];
 
                 if (header != null)
                 {
-                    TMP_Text group = CreateText(header, root, top, rowPosition, new Vector2(columnWidth, rowHeight), textSize, TextAlignmentOptions.MidlineLeft);
+                    TMP_Text group = CreateText(header, content, top, rowPosition, new Vector2(columnWidth, rowHeight), textSize, TextAlignmentOptions.MidlineLeft);
                     group.rectTransform.pivot = new Vector2(0f, 1f);
                     group.text = header.ToUpperInvariant();
                     group.color = s_gold;
@@ -2015,9 +1978,9 @@ namespace Game.Scripts.Editor.Dungeon
                 float indent = i > 0 && StatSheet.TryGetResult(list[i - 1].stat, out StatId result) && result == stat && list[i - 1].header == null ? textSize : 0f;
 
                 if (StatSheet.TryGetResult(stat, out _))
-                    StatLink(root, stat, rowPosition, new Vector2(columnWidth, rowHeight), textSize);
+                    StatLink(content, stat, rowPosition, new Vector2(columnWidth, rowHeight), textSize);
 
-                labels.Add(StatRow(root, stat, rowPosition + new Vector2(indent, 0f), new Vector2(columnWidth - indent, rowHeight), textSize));
+                labels.Add(StatRow(content, stat, rowPosition + new Vector2(indent, 0f), new Vector2(columnWidth - indent, rowHeight), textSize));
             }
 
             tooltip = CreateRect("StatTooltip", tooltipParent, center, Vector2.zero, new Vector2(380f, 100f));
@@ -2290,73 +2253,103 @@ namespace Game.Scripts.Editor.Dungeon
             return view;
         }
 
+        /// Spell wheel overlay: a pentagon of sectors (count set when it opens) with a square cell in each: charges in the corner,
+        /// the fill bar on the cell's bottom edge, the name under the cell; the selected sector glows and its cell gets a gold frame.
         private static SpellWheelView BuildWheel(Transform root)
         {
-            RectTransform panel = CreateRect("SpellWheel", root, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(500f, 500f));
-            Image dim = CreateImage("Dim", panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(420f, 420f), new Color(0f, 0f, 0f, 0.45f));
-            dim.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
-            TMP_Text title = CreateText("Title", panel, new Vector2(0.5f, 1f), new Vector2(0f, 0f), new Vector2(400f, 30f), 20f, TextAlignmentOptions.Center);
-            title.rectTransform.pivot = new Vector2(0.5f, 1f);
+            Vector2 center = new Vector2(0.5f, 0.5f);
+            Vector2 bottom = new Vector2(0.5f, 0f);
+            Sprite knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            RectTransform panel = CreateRect("SpellWheel", root, center, Vector2.zero, new Vector2(500f, 500f));
+            TMP_Text title = CreateText("Title", panel, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(400f, 30f), 20f, TextAlignmentOptions.Center);
             title.color = s_gold;
-            Image centerBack = CreateImage("CenterBack", panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100f, 100f), new Color(0.08f, 0.07f, 0.06f, 0.9f));
-            centerBack.sprite = dim.sprite;
-            RectTransform slotsRoot = CreateRect("Slots", panel, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            Image cursor = CreateImage("Cursor", panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(14f, 14f), s_gold);
-            cursor.sprite = dim.sprite;
-            cursor.raycastTarget = false;
-            TMP_Text centerText = CreateText("Center", panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200f, 40f), 16f, TextAlignmentOptions.Center);
+            WheelGraphic wheel = CreateWheel(panel, 220f, 72f, 5);
+            RectTransform slotsRoot = CreateRect("Slots", panel, center, Vector2.zero, Vector2.zero);
+            Image cursor = CreateImage("Cursor", panel, center, Vector2.zero, new Vector2(14f, 14f), s_gold);
+            cursor.sprite = knob;
+            TMP_Text centerText = CreateText("Center", panel, center, Vector2.zero, new Vector2(110f, 40f), 16f, TextAlignmentOptions.Center);
 
-            RectTransform slot = CreateRect("Slot", panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(104f, 84f));
-            Image slotBack = slot.gameObject.AddComponent<Image>();
-            slotBack.color = new Color(0.08f, 0.07f, 0.06f, 0.9f);
-            slotBack.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            slotBack.type = Image.Type.Sliced;
-            TMP_Text glyph = CreateText("Glyph", slot, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(100f, 34f), 24f, TextAlignmentOptions.Center);
-            glyph.rectTransform.pivot = new Vector2(0.5f, 1f);
+            Image slot = CreateImage("Slot", panel, center, Vector2.zero, new Vector2(68f, 68f), new Color(0.05f, 0.045f, 0.04f, 0.92f));
+            Image frame = CreateImage("Frame", slot.rectTransform, center, Vector2.zero, new Vector2(68f, 68f), new Color(0.6f, 0.57f, 0.5f));
+            frame.sprite = DungeonUiSpriteBuilder.Load("Square");
+            CreateIcon(slot.rectTransform, 60f);
+            TMP_Text glyph = CreateText("Glyph", slot.rectTransform, center, Vector2.zero, new Vector2(64f, 40f), 24f, TextAlignmentOptions.Center);
             glyph.fontStyle = FontStyles.Bold;
-            CreateIcon(slot, 38f).rectTransform.anchoredPosition = new Vector2(0f, 20f);
-            TMP_Text name = CreateText("Name", slot, new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(100f, 44f), 12f, TextAlignmentOptions.Center);
-            name.rectTransform.pivot = new Vector2(0.5f, 0f);
-            // Charge bar under the slot.
-            Image bar = CreateImage("Bar", slot, new Vector2(0.5f, 0f), new Vector2(0f, -8f), new Vector2(96f, 7f), new Color(0f, 0f, 0f, 0.8f));
-            Image fill = CreateImage("Fill", bar.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(94f, 5f), s_gold);
-            fill.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
+            TMP_Text info = CreateText("Info", slot.rectTransform, new Vector2(1f, 0f), new Vector2(-4f, 6f), new Vector2(60f, 16f), 12f, TextAlignmentOptions.BottomRight);
+            info.fontStyle = FontStyles.Bold;
+            Image bar = CreateImage("Bar", slot.rectTransform, bottom, new Vector2(0f, 2f), new Vector2(64f, 4f), new Color(0f, 0f, 0f, 0.8f));
+            Image fill = CreateImage("Fill", bar.rectTransform, center, Vector2.zero, new Vector2(64f, 4f), s_gold);
+            MakeFilled(fill);
+            TMP_Text name = CreateText("Name", slot.rectTransform, bottom, new Vector2(0f, -20f), new Vector2(130f, 18f), 12f, TextAlignmentOptions.Center);
+            name.color = Color.white;
             slot.gameObject.SetActive(false);
 
             SpellWheelView view = panel.gameObject.AddComponent<SpellWheelView>();
             SerializedObject so = new SerializedObject(view);
-            BattleEditorUtility.Set(so, "_slotPrefab", slot);
+            BattleEditorUtility.Set(so, "_slotPrefab", slot.rectTransform);
             BattleEditorUtility.Set(so, "_slotsRoot", slotsRoot);
+            BattleEditorUtility.Set(so, "_wheel", wheel);
             BattleEditorUtility.Set(so, "_titleText", title);
             BattleEditorUtility.Set(so, "_centerText", centerText);
-            BattleEditorUtility.Set(so, "_centerBack", centerBack);
             BattleEditorUtility.Set(so, "_cursorMark", cursor.rectTransform);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return view;
         }
 
+        /// Run result: the title (letter-spaced, glowing) between two ornamental rules, Show details and Return to the hub;
+        /// Show details opens the Run Details window, a stub until its contents are decided.
         private static ResultView BuildResult(Transform root)
         {
-            RectTransform panel = CreateRect("Result", root, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            Vector2 center = new Vector2(0.5f, 0.5f);
+            RectTransform panel = CreateRect("Result", root, center, Vector2.zero, Vector2.zero);
             Stretch(panel, 0f);
-            Image back = CreateImage("Back", panel, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.85f));
-            Stretch(back.rectTransform, 0f);
-            TMP_Text title = CreateText("Title", panel, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(1000f, 100f), 72f, TextAlignmentOptions.Center);
+            CreateImage("Back", panel, center, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.85f)).rectTransform.StretchFill();
+            OrnamentGraphic[] ornaments = { CreateOrnament(panel, 196f, false), CreateOrnament(panel, 44f, true) };
+            TMP_Text title = CreateText("Title", panel, center, new Vector2(0f, 120f), new Vector2(1200f, 110f), 84f, TextAlignmentOptions.Center);
             title.fontStyle = FontStyles.Bold;
-            TMP_Text details = CreateText("Details", panel, new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(900f, 140f), 24f, TextAlignmentOptions.Center);
-            Button back2 = CreateButton("Return", panel, new Vector2(0.5f, 0.5f), new Vector2(0f, -130f), new Vector2(300f, 54f), "Return to the hub");
+            title.characterSpacing = 30f;
+
+            Button details = CreateButton("Details", panel, center, new Vector2(0f, -40f), new Vector2(300f, 48f), "Show details");
+            details.image.color = new Color(0.05f, 0.045f, 0.04f, 0.9f);
+            Border((RectTransform)details.transform, 1f, new Color(0.6f, 0.57f, 0.5f));
+            Button back = CreateButton("Return", panel, center, new Vector2(0f, -104f), new Vector2(300f, 54f), "Return to the hub");
+
+            Image window = CreateImage("DetailsWindow", panel, center, new Vector2(0f, -40f), new Vector2(900f, 560f), Color.white);
+            window.sprite = DungeonUiSpriteBuilder.Load("Panel");
+            window.raycastTarget = true;
+            TMP_Text windowTitle = CreateText("Title", window.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(600f, 36f), 26f, TextAlignmentOptions.Center);
+            windowTitle.text = "Run Details";
+            windowTitle.color = s_gold;
+            windowTitle.fontStyle = FontStyles.Bold;
+            TMP_Text stub = CreateText("Stub", window.rectTransform, center, Vector2.zero, new Vector2(700f, 120f), 20f, TextAlignmentOptions.Center);
+            stub.text = "Placeholder — the contents of this window are not decided yet";
+            stub.color = s_textDim;
+            stub.fontStyle = FontStyles.Italic;
+            Button close = CreateButton("Close", window.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(200f, 44f), "Close");
+            RunDetailsView runDetails = window.gameObject.AddComponent<RunDetailsView>();
+            BattleEditorUtility.Set(runDetails, "_closeButton", close);
 
             ResultView view = panel.gameObject.AddComponent<ResultView>();
             SerializedObject so = new SerializedObject(view);
             BattleEditorUtility.Set(so, "_titleText", title);
-            BattleEditorUtility.Set(so, "_detailsText", details);
-            BattleEditorUtility.Set(so, "_returnButton", back2);
+            BattleEditorUtility.Set(so, "_ornaments", ornaments);
+            BattleEditorUtility.Set(so, "_detailsButton", details);
+            BattleEditorUtility.Set(so, "_details", runDetails);
+            BattleEditorUtility.Set(so, "_returnButton", back);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return view;
+        }
+
+        /// Ornamental rule 760 px wide at the given height over the centre; flipped = the rule under a title.
+        private static OrnamentGraphic CreateOrnament(Transform parent, float y, bool isFlipped)
+        {
+            OrnamentGraphic ornament = CreateRect("Ornament", parent, new Vector2(0.5f, 0.5f), new Vector2(0f, y), new Vector2(760f, 24f)).gameObject.AddComponent<OrnamentGraphic>();
+            ornament.raycastTarget = false;
+            ornament.Setup(isFlipped);
+
+            return ornament;
         }
 
         /// Escape menu: Resume / Settings, and the settings page with the master volume slider.
@@ -2546,6 +2539,31 @@ namespace Game.Scripts.Editor.Dungeon
             icon.enabled = false;
 
             return icon;
+        }
+
+        /// Polygon spell wheel of the given outer / inner radius and sector count, centred in the parent.
+        private static WheelGraphic CreateWheel(Transform parent, float outer, float inner, int count)
+        {
+            WheelGraphic wheel = CreateRect("Polygon", parent, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * outer * 2f).gameObject.AddComponent<WheelGraphic>();
+            wheel.raycastTarget = false;
+            SerializedObject so = new SerializedObject(wheel);
+            BattleEditorUtility.Set(so, "_outer", outer);
+            BattleEditorUtility.Set(so, "_inner", inner);
+            BattleEditorUtility.Set(so, "_count", count);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            return wheel;
+        }
+
+        /// Outline progress ring (diameter, line thickness, fill clockwise from 12 o'clock).
+        private static ArcGraphic CreateArc(string name, Transform parent, Vector2 anchor, Vector2 position, float diameter, Color color, float fill, float thickness)
+        {
+            ArcGraphic arc = CreateRect(name, parent, anchor, position, new Vector2(diameter, diameter)).gameObject.AddComponent<ArcGraphic>();
+            arc.color = color;
+            arc.raycastTarget = false;
+            arc.Setup(thickness, fill);
+
+            return arc;
         }
 
         private static void MakeFilled(Image image)
