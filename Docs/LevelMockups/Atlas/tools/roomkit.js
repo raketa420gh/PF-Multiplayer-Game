@@ -37,10 +37,11 @@ class Level {
 }
 
 class Room {
-  /// opts.mats: материалы скалы яруса и его пола, { rock, floor }.
+  /// opts.mats: материалы скалы яруса и его пола, { rock, floor }. opts.maxY — своя высота зала вместо MAX_Y, opts.jump — в комнате есть
+  /// путь прыжками по платформам (проверка связывает их, см. validate.js).
   constructor(name, opts = {}) {
     this.name = name; this.corner = !!opts.corner; this.items = []; this.levels = []; this.counters = {}; this.text = null;
-    this.expected = opts.expect || {}; this.m = undefined; this.mats = opts.mats || {};
+    this.expected = opts.expect || {}; this.m = undefined; this.mats = opts.mats || {}; this.maxY = opts.maxY || MAX_Y; this.jump = !!opts.jump;
   }
   /// Материал (вид в атласе, поле m) для всего, что добавит fn: rock, stone, brick, cobble, planks, wood, moss, dirt, iron, cloth…
   mat(m, fn) { const prev = this.m; this.m = m; fn(); this.m = prev; return this; }

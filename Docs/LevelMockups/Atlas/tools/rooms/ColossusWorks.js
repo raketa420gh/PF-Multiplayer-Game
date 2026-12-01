@@ -1,84 +1,127 @@
-// Новая: недостроенный колосс императора на всю высоту 24 м в строительных лесах, полости в ноге, животе и голове.
+// Новая: колосс императора в 41,6 м под сводом 44 м. Фигура по канону восьми голов из курсов тёсаного камня: правая нога полая, вход
+// с пятки, внутри подъём прыжками по настилам до головы; снаружи леса из настилов-платформ, у недостроенной левой руки их больше.
 const { subtract, rect } = require('../roomkit');
-const P = 3.2, B = 10, HT = 20, HTop = 23.6; // верх постамента, пол живота, пол и темя головы
-// Настилы лесов [ярус, x1, z1, x2, z2]: по ним build ставит стойки, dress кладёт доски и леера.
-const DECKS = [[5, -14.6, 2, -10.8, 4], [5, -10.8, -8, -8.8, 8], [5, -8.8, 6, 10.8, 8], [5, 8.8, -2, 10.8, 6], [5, 10.8, -2, 14.4, 0],
-  [B, -12.6, -6, -9, -4], [B, -10.8, -4, -9, 4], [B, -10.8, 4, 12.6, 6], [B, 9, -4, 10.8, 4], [B, 10.8, 2, 12.6, 4],
-  [15, -12.6, -6, 12.6, -4], [HT, -12.6, 2, -10.8, 3.5], [HT, -12.6, 3.5, 2.2, 5.2]];
-// Недотёсанные заготовки [x1, y1, z1, x2, y2, z2]: левое предплечье, левая половина лица.
-const RAW = [[7, 11, -6.4, 8.85, 12.8, -1], [0.2, 18.6, -3.8, 1.95, 23.4, -3.1]];
+const P = 3.2, HOP = 0.8, CEIL = 44, DEG = Math.PI / 180, SEG = 12, STD = 0.34, TH_LEG = 0.45, TH_BODY = 0.5, TH_HEAD = 0.4;
+// Полы внутри: таз, настил в поясе, грудь, голова — на высотах настилов подъёма (шаг HOP от постамента).
+const F1 = P + 24 * HOP, F1B = P + 30 * HOP, F2 = P + 34 * HOP, FH = P + 43 * HOP;
+// Профили тела [y, ширина по x, глубина по z, x центра, z центра], между строками линейно. Фигура лицом на юг, её правая сторона — запад:
+// у ноги и руки x центра задан для левой (восточной), правая зеркальна.
+const LEG = [[3.2, 3.5, 3.9, 2.8, 0.5], [5.6, 3.4, 3.8, 2.8, 0.5], [8, 4.1, 4.6, 2.75, 0.7], [9.2, 4.2, 4.7, 2.7, 0.7], [11.6, 3.5, 3.8, 2.6, 0.3], [12.8, 3.7, 4.1, 2.55, 0.05], [14, 3.6, 4, 2.5, -0.05], [18, 4.2, 4.8, 2.25, -0.1], [21.2, 4.2, 5.1, 2.1, 0], [22.4, 4.2, 5.1, 2.1, 0]];
+const TORSO = [[22.4, 8.4, 5.5, 0, 0], [23.6, 8.6, 5.8, 0, 0.1], [25.6, 7.6, 5, 0, 0], [27.2, 6.6, 4.6, 0, -0.1], [28.8, 7.8, 5, 0, -0.2], [31, 9.2, 5.8, 0, -0.3], [32.8, 9.4, 5.6, 0, -0.2], [33.6, 8.8, 5.2, 0, 0], [34.4, 7.2, 4.6, 0, 0.3], [35.2, 5.4, 4.2, 0, 0.5]];
+const NECK = [[35.2, 3.5, 3.7, 0, 0.6], [36.8, 3.3, 3.5, 0, 0.6]];
+const HEAD = [[36.8, 3, 4.2, 0, 0.2], [37.4, 3.4, 4.4, 0, 0.1], [38, 3.6, 4.5, 0, 0.05], [38.6, 3.8, 4.6, 0, 0], [40.4, 3.8, 4.6, 0, 0.05], [41, 3.4, 4.2, 0, 0.1], [41.6, 2.4, 3, 0, 0.1]];
+const ARM = [[18.8, 2, 2.6, 6.2, -1], [19.6, 2.3, 2.9, 6.2, -1], [21.2, 2.2, 2.8, 6.15, -0.9], [21.8, 1.9, 2.2, 6.15, -0.6], [23.6, 2.6, 2.9, 6.1, -0.4], [25.4, 2.3, 2.6, 6.05, -0.2], [26.4, 2.4, 2.8, 6.05, -0.1], [27.4, 2.5, 2.9, 6.05, 0], [29.6, 3, 3.4, 6, 0], [31, 2.8, 3.2, 5.85, 0], [31.6, 3.2, 3.6, 5.65, 0], [33.2, 3.5, 3.9, 5.35, 0], [34.4, 3, 3.4, 5.05, 0.1], [35, 2, 2.6, 4.75, 0.2]];
+// Подол из ремней поверх бёдер: только вид.
+const KILT = [[20.2, 9, 5.7, 0, 0], [24.6, 8.8, 5.95, 0, 0.05]];
+const lerp = (a, b, t) => a + (b - a) * t;
+const prof = (tab, y, side = 1) => {
+  let i = 0; while (i < tab.length - 2 && y > tab[i + 1][0]) i++;
+  const a = tab[i], b = tab[i + 1], t = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0])));
+  return { wx: lerp(a[1], b[1], t), wz: lerp(a[2], b[2], t), cx: side * lerp(a[3], b[3], t), cz: lerp(a[4], b[4], t) };
+};
+// Шахта подъёма [x1, z1, x2, z2] на высоте y: в правой ноге, в западной половине торса, от плеч — под шеей и в шее.
+const NECK_BOX = (() => { const q = prof(NECK, 36), hx = 0.88 * (q.wx / 2 - TH_HEAD), hz = 0.88 * (q.wz / 2 - TH_HEAD); return [-hx, q.cz - hz, hx, q.cz + hz]; })();
+const shaft = y => {
+  if (y < F1) { const q = prof(LEG, y, -1), hx = 0.88 * (q.wx / 2 - TH_LEG), hz = 0.88 * (q.wz / 2 - TH_LEG); return [q.cx - hx, q.cz - hz, q.cx + hx, q.cz + hz]; }
+  if (y > P + 36.5 * HOP) return NECK_BOX;
+  const q = prof(TORSO, y), x1 = -0.9 * (q.wx / 2 - TH_BODY), hz = 0.88 * (q.wz / 2 - TH_BODY);
+  return [x1, q.cz - hz, Math.max(-0.5, x1 + 2.6), q.cz + hz];
+};
+// Настил подъёма i (верх на P + i·HOP): четверть шахты по кругу ЮЗ → ЮВ → СВ → СЗ. 37-й тянется на запад до 36-го.
+const quadBox = i => {
+  let [x1, z1, x2, z2] = shaft(P + i * HOP - 0.1);
+  const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2, east = i % 4 === 2 || i % 4 === 3, north = i % 4 === 0 || i % 4 === 3;
+  if (i === 37) { const b = shaft(P + 36 * HOP - 0.1); x1 = (b[0] + b[2]) / 2; }
+  return [east ? mx : x1, north ? mz : z1, east ? x2 : mx, north ? z2 : mz];
+};
+const LAST = 42;
+const ovalOf = (q, k = 0.97) => [[0.92, 0.38], [0.71, 0.71], [0.38, 0.92]].map(([a, b]) => rect(q.cx - q.wx / 2 * a * k, q.cz - q.wz / 2 * b * k, q.cx + q.wx / 2 * a * k, q.cz + q.wz / 2 * b * k));
+const quad = i => {
+  const y = P + i * HOP, [x1, z1, x2, z2] = quadBox(i), [tab, th, side] = y < F1 + 0.01 ? [LEG, TH_LEG, -1] : i >= 40 ? [NECK, TH_HEAD, 1] : [TORSO, TH_BODY, 1], q = prof(tab, y - 0.1, side);
+  return subtract(rect(x1, z1, x2, z2), [], ovalOf({ ...q, wx: q.wx - 2 * th + 0.4, wz: q.wz - 2 * th + 0.4 }, 1));
+};
+// Сырой торец недостроенного левого плеча [x1, y1, z1, x2, y2, z2].
+const RAW = [[4.9, 28.8, -1.2, 7.1, 29.6, 1.2]];
 const isRaw = o => RAW.some(([x1, y1, z1, x2, , z2]) => Math.abs(o.p[0] - (x1 + x2) / 2) < 0.01 && Math.abs(o.p[1] - y1) < 0.01 && Math.abs(o.p[2] - (z1 + z2) / 2) < 0.01);
-const STD = 0.34; // сечение стойки лесов
+// Леса. Восток: кольцо из шести пролётов 2,4 м, два западных — общий настил, виток 4 м. Запад: кольцо из четырёх, виток 3,2 м.
+const EX = [8.3, 10.7, 13.1], EZ = [-3.6, -1.2, 1.2, 3.6], ER = [[8.3, -3.6], [8.3, -1.2], [8.3, 1.2], [10.7, 1.2], [10.7, -1.2], [10.7, -3.6]], EL = [3.2, 3.2, 4, 4.8, 5.6, 6.4], ETOP = 35.2;
+// Барабан локтя на стреле: x, низ, z. Готовая кисть на полу: x, z, поворот.
+const DRUM = [6.5, 25.6, -3.5];
+const HAND = [2.6, -12.2, 20];
+const WX = [-13.1, -10.7, -8.3], WZ = [-1.2, 1.2, 3.6], WR = [[-10.7, -1.2], [-13.1, -1.2], [-13.1, 1.2], [-10.7, 1.2]], WTOP = 25 * HOP;
 
-exports.options = {};
+exports.options = { maxY: CEIL, jump: true };
 exports.build = r => {
-  r.desc('Зал 24 м, посреди него недостроенный колосс императора лицом на юг: постамент 3,2 м, ноги в сапогах, торс в панцире шире пояса, наплечники, правая рука держит меч остриём в постамент, левое предплечье ещё сырой блок, голова до +23,6 с недобитой левой половиной лица. Вокруг леса на 5, 10, 15 и 20 м со стойками снаружи настилов: на +5 с запада и востока, на запад выше по маршу на +10, дальше кругом через север на восток, марш на +15 вдоль груди, на запад и марш на +20, откуда мостки за спиной ведут в голову с лучшей добычей. Левая нога полая: вход с постамента с юга, лестница в два марша поднимается в камеру в животе с сундуком, пролом в спине выводит её на леса +10. На постамент — парадный марш с юга и рабочий с востока. На полу каменоломня: блоки, кран, мастерская Левия с навесом, артель каменщиков, контора десятника, навес тёсчиков и стоянка жильщиков.');
-  r.level(0, 24).carve(-16.8, -16.8, 16.8, 16.8);
+  r.desc('Зал 44 м, посреди него колосс императора в 41,6 м лицом на юг: постамент 3,2 м, ноги в поножах, подол из ремней, мускульный панцирь, правая рука опущена и держит меч остриём в постамент, левая недостроена и обрывается у локтя, голова в венце с высеченным лицом. Вход один: в пятке правой ноги с севера. Внутри по настилам прыжками вверх: голень и бедро, таз с тайником, настил в поясе, камера в груди со сторожем, шея и голова с лучшей добычей, где через зрачки виден зал. Маршей на лесах нет: настилы стоят уступами по 0,8 м, по ним прыгают. Восточная башня у недостроенной руки поднимается кольцом до плеча на +35, с неё мостки на плечо; западная ниже, до кисти на +20; за спиной их связывают мостки. На постамент — парадный марш с юга и нижний настил восточной башни. На полу каменоломня: готовая кисть на катках, барабаны руки, мастерская Левия, артель каменщиков, контора десятника, навес тёсчиков и стоянка жильщиков.');
+  r.level(0, CEIL).carve(-16.8, -16.8, 16.8, 16.8);
   const box = (x1, y1, z1, x2, y2, z2, ry) => r.block((x1 + x2) / 2, (z1 + z2) / 2, x2 - x1, z2 - z1, { y: y1, h: y2 - y1, ry });
-  const slabs = (area, y, holes) => subtract(area, holes).forEach(q => r.slab(q.x1, q.z1, q.x2, q.z2, y));
+  const steps = (a, b, h) => { const out = []; for (let i = 0; a + i * h < b - 1e-6; i++) out.push([a + i * h, Math.min(b, a + (i + 1) * h)]); return out; };
+  const pairs = list => list.slice(0, -1).map((y, i) => [y, list[i + 1]]);
+  // Курс камня: сплошной барабан-эллипс или кольцо из SEG стенок с вершинами на том же эллипсе (skip — пропущенные грани, от востока к северу).
+  const drum = (q, y1, y2) => r.add('column', 'Wall Column', [q.cx, y1, q.cz], [q.wx, y2 - y1, q.wz], { round: true });
+  const shell = (q, y1, y2, th, skip = []) => {
+    const pt = i => [q.cx + q.wx / 2 * Math.cos(i * 2 * Math.PI / SEG), q.cz + q.wz / 2 * Math.sin(i * 2 * Math.PI / SEG)];
+    for (let i = 0; i < SEG; i++) {
+      if (skip.includes(i)) continue;
+      const [x0, z0] = pt(i), [x1, z1] = pt(i + 1), len = Math.hypot(x1 - x0, z1 - z0), tx = (x1 - x0) / len, tz = (z1 - z0) / len, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+      const out = tz * (mx - q.cx) - tx * (mz - q.cz) > 0 ? 1 : -1;
+      r.block(mx - out * tz * th / 2, mz + out * tx * th / 2, len + 0.1, th, { y: y1, h: y2 - y1, ry: Math.round(Math.atan2(-tz, tx) / DEG * 100) / 100 });
+    }
+  };
+  // Прямоугольники, вписанные в эллипс курса: пол камеры и крышка плеч.
+  const cover = (q, holes = [], x1 = -99) => subtract(rect(Math.max(x1, q.cx - q.wx / 2), q.cz - q.wz / 2, q.cx + q.wx / 2, q.cz + q.wz / 2), holes, ovalOf(q));
+  const inner = (tab, y, th) => { const q = prof(tab, y); return { ...q, wx: q.wx - 2 * th, wz: q.wz - 2 * th }; };
+  const plank = (x1, z1, x2, z2, y) => r.add('floor', 'Floor', [(x1 + x2) / 2, y - 0.2, (z1 + z2) / 2], [Math.abs(x2 - x1), 0.2, Math.abs(z2 - z1)]);
 
-  // ---------- Статуя: лицом на юг ----------
+  // ---------- Статуя ----------
   r.platform(-8, -6, 8, 6, P);
   r.stairs(-3.4, -7.9, 4, 3.8, P, 0);                                    // парадный подъём с юга
-  r.stairs(9.9, -4.9, 1.8, 3.8, P, 270);                                 // рабочий подъём с востока
-  // Восьмигранные массы: прямоугольник со срезанными углами (c — срез угла SW, SE, NW, NE); кольцо — то же стенками толщины th.
-  const Q = Math.SQRT2, cs = c => (Array.isArray(c) ? c : [c, c, c, c]);
-  const corners = (x1, z1, x2, z2, c) => [[-1, -1, c[0]], [1, -1, c[1]], [-1, 1, c[2]], [1, 1, c[3]]].filter(q => q[2] > 0).map(([sx, sz, k]) => ({ sx, sz, k, mx: (sx > 0 ? x2 : x1) - sx * k / 2, mz: (sz > 0 ? z2 : z1) - sz * k / 2, ry: sx * sz > 0 ? 45 : -45 }));
-  const oct = (x1, y1, z1, x2, y2, z2, c) => {
-    c = cs(c); const w = Math.max(c[0], c[2]), e = Math.max(c[1], c[3]), s = Math.max(c[0], c[1]), n = Math.max(c[2], c[3]);
-    box(x1, y1, z1 + s, x2, y2, z2 - n); box(x1 + w, y1, z1, x2 - e, y2, z2);
-    for (const q of corners(x1, z1, x2, z2, c)) { const d = q.k / Q + 0.04; r.block(q.mx - q.sx * d / 2 / Q, q.mz - q.sz * d / 2 / Q, q.k * Q, d, { y: y1, h: y2 - y1, ry: q.ry }); }
-  };
-  const ring = (x1, y1, z1, x2, y2, z2, c, th, { S = [], N = [], yN = y1 } = {}) => {
-    c = cs(c); const o = { th, y: y1, h: y2 - y1 }, d = { ...o, door: false };
-    r.doorWall(x1 + c[0], z1 + th / 2, x2 - c[1], z1 + th / 2, S, d); r.doorWall(x1 + c[2], z2 - th / 2, x2 - c[3], z2 - th / 2, N, { ...d, y: yN, h: y2 - yN });
-    r.wall(x1 + th / 2, z1 + c[0], x1 + th / 2, z2 - c[2], o); r.wall(x2 - th / 2, z1 + c[1], x2 - th / 2, z2 - c[3], o);
-    for (const q of corners(x1, z1, x2, z2, c)) r.block(q.mx - q.sx * th / 2 / Q, q.mz - q.sz * th / 2 / Q, q.k * Q + 0.1, th, { y: y1, h: y2 - y1, ry: q.ry });
-  };
-  // Правая нога (запад): сапог носком вперёд, круглые голень и колено, бедро под подолом.
-  box(-5.5, P, -4.3, -1.9, P + 1.1, 0.8); r.column(-3.7, -0.5, { s: 3, y: P + 1.1, h: 3.6, round: true }); r.column(-3.7, -0.6, { s: 3.6, y: P + 4.7, h: 1.4, round: true }); oct(-5.8, 7.9, -3.3, -1.6, 9.4, 2.6, 0.8);
-  // Левая нога (восток): полая восьмигранная, вход с постамента с юга; сапог западнее входа.
-  const T = 0.6, Top = 9.4;
-  ring(1.1, P, -3.9, 6.9, Top, 3.9, [0.9, 0.9, 0.6, 0.6], T, { S: [5.1] });
-  r.stairs(5.1, 0.4, 1.8, 4, 3.4, 0, P);
-  r.slab(2, 2.4, 6, 3.3, 6.6);
-  r.stairs(2.9, 0.4, 1.8, 4, 3.4, 180, 6.6);
-  box(1.5, P, -4.7, 4.3, P + 1, -3.9);
-  // Живот: камера, западнее цельный камень, пролом в спине на леса.
-  slabs(rect(1.7, -3.3, 6.3, 3.3), B, [rect(2, -1.6, 3.8, 2.4)]);
-  oct(-5.5, 9.4, -3.6, 1.4, B, 3.6, [0.6, 0, 0.6, 0]);
-  r.slab(-1.4, -3.3, 1.7, 3.3, B); r.slab(-0.8, 3.3, 1.6, 4, B);
-  ring(-2, Top, -3.9, 6.9, 13.4, 3.9, [0, 0.6, 0, 0.6], T, { N: [0.4], yN: B }); r.block(4, 3.6, 5.2, 0.6, { y: Top, h: B - Top });
-  oct(-5.2, Top, -3.6, -2, 13.4, 3.6, [0.9, 0, 0.9, 0]);
-  r.chest('LargeOakChest', -0.8, -2.2, { y: B, ry: 0 }); r.chest('Urn', 5.6, -2.6, { y: B }); r.prop('Кости', 3.8, -2.4, 1.4, 1, 0.2, { y: B }); r.candle(-0.6, -0.6, B); r.monster('Skull', 0.6, 0.6, { y: B, ry: 90 });
-  // Грудь в панцире шире пояса, наплечники, трапеция, круглая шея.
-  oct(-6.6, 13.4, -4.1, 7.2, 16.2, 3.9, 1.4);
-  box(-9.2, 14.2, -3.2, -6.6, 16.6, 2.8); box(7.2, 14.2, -3.2, 9.8, 16.6, 2.8);
-  oct(-4.6, 16.2, -2.8, 4.8, 17, 2.4, 1); r.column(0, -0.3, { s: 3.4, y: 17, h: 1.6, round: true });
-  // Правая рука: плечо вниз, предплечье вперёд, кулак на эфесе меча, клинок остриём в постамент.
-  r.column(-7.8, -0.4, { s: 2.4, y: 10.4, h: 3.8, round: true });
-  box(-8.8, 9.2, -5, -6.8, 10.6, -1); box(-8.9, 8.6, -5.9, -6.7, 10.4, -4.4);
-  box(-8, 7.6, -5.4, -7.6, 8.6, -4.9); box(-8.05, 7.2, -6.5, -7.55, 7.6, -3.8); box(-7.95, P, -5.55, -7.65, 7.2, -4.75);
-  // Левая рука: плечо и вынесенное вперёд предплечье — сырой блок.
-  r.column(7.85, -0.4, { s: 2, y: 11, h: 3.2, round: true }); box(...RAW[0]);
-  // Голова: челюсть, пол, стены, северный проём, темя; лицо — бровь, нос, губы, ухо, левая половина сырая.
-  oct(-2.9, 18.6, -3.1, 2.9, HT, 2.9, 1); r.slab(-2.3, -2.5, 2.3, 2.3, HT); r.slab(0, 2.3, 1.9, 2.9, HT);
-  ring(-2.9, HT, -3.1, 2.9, HTop - 0.5, 2.9, 1, 0.6, { N: [1] });
-  oct(-3.1, HTop - 0.5, -3.3, 3.1, HTop, 3.1, 1.1);
-  box(-1.9, 21.5, -3.5, 0.2, 22, -3.1); box(-0.7, 20.2, -3.95, 0.2, 21.6, -3.1); box(-1.4, 18.6, -3.45, 0.2, 19.7, -3.1); box(-3.2, 20.3, -1.2, -2.9, 21.9, 0.2);
-  box(...RAW[1]);
-  r.chest('GoldenChest', -1.4, -1.5, { y: HT, ry: 45 }); r.chest('GoldPile', -1.8, 0.4, { y: HT }); r.chest('GoldPile', 1.4, -1.7, { y: HT });
-  r.trap('Spike', 1, 1.1, { y: HT }); r.trap('Vent', -0.3, 0.1, { y: HT }); r.trap('Spike', 1.3, -0.3, { y: HT }); r.brazier(-1.8, 1.8, HT); r.monster('Warrior', 0.2, -1, { y: HT, ry: 0 });
+  // Ступни: подъём и носок перед щиколоткой.
+  for (const s of [-1, 1]) { box(s * 2.8 - 1.6, P, -2.6, s * 2.8 + 1.6, P + 1.5, -0.9); box(s * 2.8 - 1.7, P, -4.1, s * 2.8 + 1.7, P + 0.9, -2.6); }
+  // Ноги: правая (запад) полая, вход в пятке с севера на два курса; левая сплошная.
+  for (const [y1, y2] of steps(P, F1, 1.2)) { shell(prof(LEG, (y1 + y2) / 2, -1), y1, y2, TH_LEG, y1 < P + 2.3 ? [2, 3] : []); drum(prof(LEG, (y1 + y2) / 2), y1, y2); }
+  box(-0.6, 21.2, -2.2, 0.6, F1, 2.2);
+  // Торс: бёдра, талия, грудь, плечи; над плечами крышка с отверстием шеи.
+  for (const [y1, y2] of pairs([22.4, 23.6, 24.8, 26, 27.2, 28.4, 29.6, 30.8, 32, 33.2, 33.6, 34, 34.4, 34.8, 35.2])) shell(prof(TORSO, (y1 + y2) / 2), y1, y2, TH_BODY);
+  for (const a of cover(prof(TORSO, 35), [rect(-1.35, -0.85, 1.35, 2.05)])) box(a.x1, 34.9, a.z1, a.x2, 35.2, a.z2);
+  // Шея и голова: кольца до темени, курс глаз с двумя щелями зрачков по сторонам переносицы, темя сплошное.
+  for (const [y1, y2] of pairs([35.2, 36, 36.8])) shell(prof(NECK, (y1 + y2) / 2), y1, y2, TH_HEAD);
+  for (const [y1, y2] of pairs([36.8, 37.4, 38, 38.6, 39.1, 39.5, 40.1, 40.7, 41.1])) shell(prof(HEAD, (y1 + y2) / 2), y1, y2, TH_HEAD, y1 === 39.1 ? [8, 9] : []);
+  for (const [y1, y2] of pairs([41.1, 41.35, 41.6])) drum(prof(HEAD, (y1 + y2) / 2), y1, y2);
+  box(-0.5, 36.8, -1.85, 0.5, 37.1, -1.45); box(-1, 36.8, -1.5, 1, 37.1, -1);
+  { const q = prof(HEAD, 39.3); box(-0.4, 39.1, q.cz - q.wz / 2, 0.4, 39.5, q.cz - q.wz / 2 + 0.45); }
+  // Руки: правая опущена, кулак на рукояти меча; левая — плечо до середины, ниже сырой торец.
+  for (const [y1, y2] of pairs([18.8, 19.6, 20.4, 21.2, 21.8, 22.6, 23.6, 24.6, 25.4, 26.4, 27.4, 28.4, 29.6, 30.6, 31.4, 32.4, 33.2, 33.8, 34.4, 35])) { drum(prof(ARM, (y1 + y2) / 2, -1), y1, y2); if (y1 >= 29.6) drum(prof(ARM, (y1 + y2) / 2), y1, y2); }
+  box(...RAW[0]);
+  box(-6.65, P, -2.22, -5.75, 18.3, -1.98); box(-7.7, 18.3, -2.4, -4.7, 18.8, -1.8); r.column(-6.2, -2.1, { s: 0.9, y: 21.3, h: 0.9, round: true });
+  // Барабан локтя висит на стреле перед недостроенной рукой.
+  r.add('column', 'Wall Column', [DRUM[0], DRUM[1], DRUM[2]], [2.4, 1.2, 2.8], { round: true });
 
-  // ---------- Леса: настилы, марши, мостик в голову ----------
-  for (const [y, x1, z1, x2, z2] of DECKS) r.slab(x1, z1, x2, z2, y);
-  r.slab(0.2, 2.9, 1.8, 3.5, HT);
-  r.stairs(-13.7, -1, 1.8, 6, 5, 0);                                     // запад 0 → 5
-  r.stairs(-11.7, -1, 1.8, 6, 5, 180, 5);                                // запад 5 → 10
-  r.stairs(-11.7, -1, 1.8, 6, 5, 0, 15);                                 // запад 15 → 20
-  r.stairs(13.5, 3, 1.8, 6, 5, 180);                                     // восток 0 → 5
-  r.stairs(11.7, -1, 1.8, 6, 5, 180, B);                                 // восток 10 → 15
-  r.chest('Crate', -9.8, -7.2, { y: 5 }); r.chest('SmallOakChest', 9.8, -3.4, { y: B, ry: 90 }); r.slab(-7.8, 6, -6.2, 7.2, B); r.chest('Crate', -7, 6.6, { y: B }); r.slab(8, -7.2, 10, -6, 15); r.chest('Urn', 9, -6.6, { y: 15 });
+  // ---------- Подъём внутри: настилы по четвертям шахты, камеры к востоку от неё ----------
+  for (let i = 1; i <= LAST; i++) for (const a of quad(i)) plank(a.x1, a.z1, a.x2, a.z2, P + i * HOP);
+  for (const a of cover(inner(TORSO, F1 + 0.3, TH_BODY), [], -0.5)) r.slab(a.x1, a.z1, a.x2, a.z2, F1);
+  for (const a of cover(inner(TORSO, F1B + 0.1, TH_BODY), [], shaft(F1B - 0.1)[2] + 0.02)) plank(a.x1, a.z1, a.x2, a.z2, F1B);
+  for (const a of cover(inner(TORSO, F2 + 0.2, TH_BODY), [], -0.5)) r.slab(a.x1, a.z1, a.x2, a.z2, F2);
+  { const [, , x2, z2] = NECK_BOX, [, z1] = NECK_BOX; plank(0, (z1 + z2) / 2, x2, z2, FH); plank(-1.2, -1.3, 1.2, z1, FH); plank(-0.7, -1.75, 0.7, -1.3, FH); }
+  r.chest('Urn', 2.7, -1.3, { y: F1 }); r.prop('Кости', 1.7, 1.4, 1.2, 0.8, 0.2, { y: F1 }); r.monster('Skull', 1.1, -0.3, { y: F1, ry: 270 }); r.candle(2.9, 0.9, F1);
+  r.chest('SmallOakChest', 1.7, -0.9, { y: F1B, ry: 0 }); r.candle(1.2, 1, F1B);
+  r.chest('LargeOakChest', 3, -1.1, { y: F2, ry: 270 }); r.monster('Warrior', 1.7, 0.6, { y: F2, ry: 270 }); r.trap('Spike', 0.5, -1.4, { y: F2 }); r.trap('Vent', 0.4, 1.3, { y: F2 }); r.brazier(3, 1.2, F2);
+  r.chest('GoldenChest', -0.65, -1.05, { y: FH, ry: 0 }); r.chest('GoldPile', 0.6, 1.25, { y: FH }); r.candle(0.85, -1, FH);
+  for (const i of [8, 16]) { const [x1, z1, x2, z2] = quadBox(i); r.candle((x1 + x2) / 2, (z1 + z2) / 2, P + i * HOP); }
+
+  // ---------- Леса: настилы уступами, стойки по узлам пролётов ----------
+  const bay = (x0, z0) => [x0 + 0.14, z0 + 0.14, x0 + 2.26, z0 + 2.26];
+  for (let k = -1; k <= 8; k++) ER.forEach(([x0, z0], b) => { const y = EL[b] + 4 * k; if (y < 0.7 || y > ETOP + 0.01 || b === 1) return; b ? plank(...bay(x0, z0), y) : plank(x0 + 0.14, z0 + 0.14, x0 + 2.26, z0 + 4.66, y); });
+  for (let i = 1; i <= 25; i++) plank(...bay(...WR[(i + 2) % 4]), i * HOP);
+  plank(7.9, -3.3, 8.44, 0.9, P);                                        // с нижнего настила на постамент
+  plank(5.5, -1.1, 8.42, 1.06, ETOP);                                    // мостки на левое плечо
+  plank(-9.9, 3.5, -8.7, 4.4, WTOP); plank(-9.9, 4.4, 9.9, 5.6, WTOP); plank(8.7, 3.5, 9.9, 4.4, WTOP);   // мостки за спиной
+  const std = (x, z, top, y = 0) => r.column(x, z, { s: STD, y, h: top - y });
+  for (const x of EX) for (const z of EZ) std(x, z, z < -3 ? 38.6 : ETOP + 1.2);
+  for (const x of WX) for (const z of WZ) std(x, z, WTOP + 1.2);
+  for (const x of [-9.3, -4.6, 0, 4.6, 9.3]) std(x, 5.8, WTOP + 1.1, Math.abs(x) > 8 ? 0 : P);
+  r.chest('Crate', 9.5, -2.9, { y: 11.2 }); r.chest('Urn', 9.5, 0.5, { y: 19.2 }); r.chest('SmallOakChest', 9.5, -2.9, { y: 27.2, ry: 90 }); r.chest('LargeOakChest', 6.1, 0, { y: ETOP, ry: 90 }); r.chest('Crate', -12.5, 3, { y: 24 * HOP });
+  r.candle(9.5, -0.2, 7.2); r.candle(9.5, 0.6, 23.2); r.candle(9.5, -2.8, 31.2); r.candle(-9.5, 2.9, 9 * HOP); r.candle(3, 5.2, WTOP);
 
   // ---------- Каменоломня ----------
   // Хижина: одна комната под кровлей.
@@ -106,156 +149,128 @@ exports.build = r => {
   // Блоки у стен рвут кольцо, штабеля прикрывают проёмы.
   for (const [x, z, w, d, h, ry] of [[15.4, -3, 2.8, 3.4, 3.6, 0], [-15.8, 0.4, 2, 4, 3, 0], [14, -13.2, 5.6, 7.2, 2.6, 0], [8.4, -9.4, 3.2, 2, 1.8, 12], [-7.6, -9.6, 2.4, 1.8, 2, 345], [7.4, 11.6, 2.2, 1.6, 1.8, 20], [-12.4, 9, 1.6, 2, 1.4, 10], [1.6, 8.5, 3.4, 1.4, 2.2, 6]]) r.block(x, z, w, d, { h, ry });
   r.prop('Обломки', -11, 6.8, 1.6, 1.2, 0.9, { ry: 20 }); r.prop('Рудная вагонетка', 12.6, 9, 2, 1.2, 1.2, { ry: 5 }); r.prop('Обломки', 11.6, -8, 1.8, 1.2, 0.9, { ry: 35 }); r.prop('Стойка с оружием', -13, -9.6, 2, 0.6, 1.8);
-  // Кран: мачта, стрела над грудью статуи, глыба на тросе.
-  r.column(12.2, -12.4, { s: 0.9, y: 2.6, h: 16.4 }); box(-1, 19, -12.8, 14, 19.8, -12);
-  r.prop('Трос', 2, -12.4, 0.16, 0.16, 11, { y: 8 }); box(0.8, 5.8, -13.6, 3.2, 8, -11.2);
+  // Готовая кисть левой руки на катках перед постаментом и два барабана предплечья у восточной стены.
+  r.block(HAND[0], HAND[1], 2.6, 3.2, { h: 1.3, ry: HAND[2] });
+  for (const y of [0, 1.2]) r.add('column', 'Wall Column', [15.3, y, 4.6], [2.4 - y * 0.1, 1.2, 2.7 - y * 0.1], { round: true });
 
-  r.brazier(-10, 9.6); r.brazier(9.8, -10.4); r.torch(-16.6, 6, 90, 0); r.torch(16.6, 2, 270, 2); r.torch(3.5, -4.2, 180, 12.6); r.torch(-12.5, -6.2, 0, 10); r.torch(-3.2, 3.7, 0, 9.4); r.torch(-1.8, 3, 0, HT - 1.2);
-  r.monster('Sword', 9.6, 2, { ry: 270 }); r.monster('Sword', -5, -11, { ry: 0 }); r.monster('Archer', 4, 7, { y: 5, ry: 180 }); r.monster('Crossbow', -9.8, 1.2, { y: B, ry: 90 }); r.monster('Archer', -6, -5, { y: 15, ry: 0 });
+  r.brazier(-10, 9.6); r.brazier(9.8, -10.4); r.torch(-16.6, 6, 90, 0); r.torch(16.6, 2, 270, 2);
+  r.monster('Sword', 12.4, 7, { ry: 270 }); r.monster('Sword', -5, -11, { ry: 0 });
+  r.monster('Archer', 9.5, -2.6, { y: 15.2, ry: 270 }); r.monster('Archer', 0, 5, { y: WTOP, ry: 180 }); r.monster('Crossbow', -9.5, 2.4, { y: 13 * HOP, ry: 90 });
   r.start(8.4, 14, 180);
-
-  // ---------- Стойки лесов: снаружи настилов, от пола до лееров верхнего яруса; ни в настиле, ни в марше, ни в проёме ----------
-  const solids = r.items.filter(o => o.s && ['wall', 'column', 'stairs', 'platform', 'floor', 'prop', 'chest'].includes(o.cat)).map(o => {
-    const a = (o.ry || 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), hw = o.s[0] / 2 * c + o.s[2] / 2 * s, hd = o.s[0] / 2 * s + o.s[2] / 2 * c, m = o.cat === 'stairs' ? 0.35 : 0.05;
-    return { x1: o.p[0] - hw - m, x2: o.p[0] + hw + m, z1: o.p[2] - hd - m, z2: o.p[2] + hd + m, y1: o.p[1] - (o.cat === 'stairs' ? 0.6 : 0), y2: o.p[1] + o.s[1] };
-  });
-  const doors = [-8.4, 8.4].flatMap(t => [[t, 16.4], [t, -16.4], [16.4, t], [-16.4, t]]).concat([[-4.6, 11.6], [-12.6, 12.2], [-11.2, -13.4]]);
-  const stds = [], hs = STD / 2;
-  for (const [y, x1, z1, x2, z2] of [...DECKS].sort((a, b) => b[0] - a[0])) {
-    const top = y + 1.1, cand = [];
-    for (const [ax, az, bx, bz, nx, nz] of [[x1, z1, x2, z1, 0, -1], [x1, z2, x2, z2, 0, 1], [x1, z1, x1, z2, -1, 0], [x2, z1, x2, z2, 1, 0]]) {
-      const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2.6));
-      for (let i = 0; i <= n; i++) cand.push([ax + (bx - ax) * i / n + nx * 0.25 + (i === 0 ? -1 : i === n ? 1 : 0) * Math.abs(nz) * 0.25, az + (bz - az) * i / n + nz * 0.25 + (i === 0 ? -1 : i === n ? 1 : 0) * Math.abs(nx) * 0.25]);
-    }
-    for (const [x, z] of cand) {
-      if (Math.abs(x) > 16.4 || Math.abs(z) > 16.4 || stds.some(q => Math.hypot(q[0] - x, q[1] - z) < 1.1)) continue;
-      if (doors.some(([dx, dz]) => Math.hypot(dx - x, dz - z) < 2)) continue;
-      if (solids.some(b => x + hs > b.x1 && x - hs < b.x2 && z + hs > b.z1 && z - hs < b.z2 && b.y2 > 0.05 && b.y1 < top)) continue;
-      stds.push([x, z, top]);
-    }
-  }
-  for (const [x, z, top] of stds) r.column(x, z, { s: STD, h: top });
 };
 
 const gear = require('../sets/works');
 
-// Вид. Колосс — император из крупных тёсаных блоков в скальном зале каменоломни: дощатые леса на стойках с ригелями, раскосами и леерами,
-// кран из бруса, мастерская Левия, артель, контора десятника. Сухо и пыльно: скол кучами у постамента, белая пыль по полу. История: Левий
-// оставил лицо напоследок — под подбородком висит его люлька с инструментом, сырая половина лица расчерчена суриком, образцом ему служили
-// монеты; в его мастерской глиняная голова без лица и стена набросков, под навесом пробная голова в камне. Тайник каменщика в животе: лёжка,
-// вынутые блоки. Надпись на постаменте не дописана, Спящие перечеркнули её руной; жильщики ночуют под пологом на северо-востоке.
+// Вид. Колосс — император из курсов крупного тёсаного камня в скальном зале каменоломни: поножи, подол из ремней, мускульный панцирь,
+// венец, меч. Леса — стойки с ригелями и раскосами по наружным граням, настилы уступами. История: Левий оставил напоследок левую руку.
+// Она обрывается у локтя: торец на подмостях, барабан локтя висит на стреле, готовая кисть лежит на катках перед постаментом, в его
+// мастерской глиняная модель кисти. Лицо он высек по монетам. Тайник каменщика в тазу и поясе статуи, вход в пятке прикрывала плита.
+// Надпись на постаменте не дописана, Спящие перечеркнули её руной; жильщики ночуют под пологом на северо-востоке.
 exports.dress = S => {
   const { D } = S, { put, tile, beam, R, J, chance } = D, G = gear(S), on = (w, fn) => w && fn(...w);
-  const inStatue = o => Math.abs(o.p[0]) < 10 && Math.abs(o.p[2]) < 4.7 && o.p[1] >= 3.1;
+  const inStatue = o => Math.abs(o.p[0]) < 7.8 && Math.abs(o.p[2]) < 4.7 && o.p[1] >= P - 0.01;
   S.theme({ rock: 'rock', wall: 'stone', floor: 'rock', platform: 'hewn', arch: 'stone', age: 0.5, density: 1, damp: 0.06, mat: o => {
-    const [x, y, z] = o.p, top = y + o.s[1];
-    if (isRaw(o)) return 'slab';
-    if (o.cat === 'column') return o.s[0] < 0.5 || y < 3 ? 'timber' : 'hewn';
-    if (o.cat === 'stairs') return Math.abs(x) > 9 ? 'planks' : 'hewn';
-    if (o.cat === 'floor') return Math.abs(top - 3.8) < 0.01 ? 'planks' : top > 4.9 ? (inStatue(o) ? 'hewn' : 'planks') : undefined;
+    const y = o.p[1], top = y + o.s[1], thin = Math.min(o.s[0], o.s[2]) < 0.5;
+    if (o.cat === 'column' && thin) { if (Math.abs(o.s[0] - STD) < 0.01) o.bare = true; return 'timber'; }
+    if (o.cat === 'floor' && o.s[1] < 0.3) return 'planks';
+    if (o.cat === 'stairs') return 'hewn';
+    if (isRaw(o)) { o.bare = true; return 'slab'; }
+    if (inStatue(o) && (o.cat === 'wall' || o.cat === 'column')) { o.bare = true; return 'hewn'; }
+    if (o.cat === 'floor') return Math.abs(top - 3.8) < 0.01 ? 'planks' : top > 4.9 ? 'hewn' : undefined;
+    if (o.cat === 'column') { o.bare = true; return 'hewn'; }
     if (o.cat !== 'wall') return undefined;
-    if (y >= 18.9 && z < -11) return 'timber';
-    if (inStatue(o) || (y > 5 && z < -11)) return 'hewn';
     if (Math.min(o.s[0], o.s[2]) <= 0.46 && top <= 3.21) return 'studs';
     return y === 0 ? (o.s[0] > 5 ? 'rock' : 'hewn') : undefined;
   } });
-  // Трос крана: канат с узлами, блок под стрелой, кованый захват на глыбе.
-  S.kit['Трос'] = (S, x, y, z, w, d, h) => {
-    put('Трос', 'rope', x, y, z, 0.08, h, 0.08, { round: true }); put('Блок крана', 'iron', x - 0.09, y + h - 0.3, z, 0.56, 0.18, 0.56, { round: true, roll: -90 }); put('Серьга троса', 'iron', x, y, z, 0.2, 0.3, 0.06);
-    for (const s of [-1, 1]) beam('Лапа захвата', 'iron', [x + s * 0.5, y - 0.02, z], [x, y + 0.3, z], 0.06); for (let i = 1; i < 4; i++) put('Узел троса', 'rope', x, y + h * i / 4, z, 0.13, 0.1, 0.13, { round: true });
-  };
-  S.keep(-3.4, 22.9, -3.6, 3.4, 23.8, 3.4);
   S.auto({ skip: ['crowns'] });
   const level = (x, z, y) => { const f = S.floor(x, z, y); return f !== undefined && Math.abs(f - y) < 0.05; }, off = (k, p, d = 0.04) => p + (k === 'N' || k === 'E' ? d : -d);
   G.traps();
 
-  // --- Леса: настил, лаги, леера только там, где за краем пусто (по сплошным отрезкам кромки), бортовые доски, скол и инструмент ---
-  const stds = S.room.items.filter(o => o.cat === 'column' && Math.abs(o.s[0] - STD) < 0.01).map(o => ({ x: o.p[0], z: o.p[2], top: o.p[1] + o.s[1] }));
-  const thin = b => b && b.cat === 'column' && b.o.s[0] < 0.5;
-  const drop = (x, z, y) => !S.tops(x, z).some(t => Math.abs(t.y - y) < 0.75) && [0.4, 1.2].every(h => { const b = S.solid(x, y + h, z); return !b || thin(b); });
-  const rail = (y, ax, az, bx, bz, nx, nz) => {
-    const len = Math.hypot(bx - ax, bz - az), runs = [];
-    let a = null;
-    for (let t = 0.05; t <= len - 0.05 + 1e-6; t += 0.1) {
-      const x = ax + (bx - ax) * t / len, z = az + (bz - az) * t / len, open = drop(x + nx * 0.45, z + nz * 0.45, y) && !S.solid(x - nx * 0.15, y + 0.6, z - nz * 0.15);
-      if (open && a === null) a = t; if (!open && a !== null) { runs.push([a, t - 0.1]); a = null; }
-    }
-    if (a !== null) runs.push([a, len - 0.05]);
-    for (const [t0, t1] of runs) {
-      if (t1 - t0 < 0.5) continue;
-      const n = Math.max(1, Math.ceil((t1 - t0) / 1.9)), posts = [];
-      for (let i = 0; i <= n; i++) {
-        const t = t0 + (t1 - t0) * i / n, x = ax + (bx - ax) * t / len, z = az + (bz - az) * t / len, sd = stds.find(q => Math.hypot(q.x - x - nx * 0.25, q.z - z - nz * 0.25) < 0.6 && q.top > y + 0.9);
-        if (sd) { posts.push([sd.x - nx * 0.17, sd.z - nz * 0.17]); continue; }
-        const px = x - nx * 0.06, pz = z - nz * 0.06; put('Стойка леера', 'timber', px, y, pz, 0.08, 1.08, 0.08, { roll: J(2), pitch: J(2) }); posts.push([px, pz]);
-      }
-      for (let i = 1; i < posts.length; i++) {
-        const [p0, p1] = [posts[i - 1], posts[i]];
-        beam('Леер', 'rope', [p0[0], y + 0.98, p0[1]], [p1[0], y + 0.95 + J(0.03), p1[1]], 0.035); if (!chance(0.15)) beam('Нижний леер', 'rope', [p0[0], y + 0.52, p0[1]], [p1[0], y + 0.5, p1[1]], 0.03);
-        const mx = (p0[0] + p1[0]) / 2, mz = (p0[1] + p1[1]) / 2, l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
-        if (l > 0.3 && !chance(0.1)) put('Бортовая доска', 'wood', mx, y, mz, nz ? l : 0.04, 0.16, nx ? l : 0.04, { roll: J(1) });
-      }
-    }
+  // Кожа статуи. Точка на курсе: a — от лица по часовой, если смотреть сверху (0 — юг, 90 — восток, 180 — спина), out — наружу.
+  const sk = (tab, side, a, y, out = 0) => {
+    const q = prof(tab, y, side), ax = q.wx / 2, az = q.wz / 2, sa = Math.sin(a * DEG), ca = Math.cos(a * DEG), n = Math.hypot(sa / ax, ca / az), nx = sa / ax / n, nz = -ca / az / n;
+    return [q.cx + ax * sa + nx * out, q.cz - az * ca + nz * out, Math.atan2(nx, nz) / DEG];
   };
-  for (const [y, x1, z1, x2, z2] of DECKS) {
-    const ax = x2 - x1 >= z2 - z1;
-    D.deck(x1 + 0.02, z1 + 0.02, x2 - 0.02, z2 - 0.02, y, { along: ax ? 'x' : 'z', bw: 0.3, wear: 1.6 });
-    for (let t = (ax ? x1 : z1) + 0.5; t < (ax ? x2 : z2) - 0.2; t += 1.8) put('Лага лесов', 'timber', ax ? t : (x1 + x2) / 2, y - 0.8, ax ? (z1 + z2) / 2 : t, ax ? 0.16 : x2 - x1 + 0.5, 0.2, ax ? z2 - z1 + 0.5 : 0.16);
-    rail(y, x1, z1, x2, z1, 0, -1); rail(y, x1, z2, x2, z2, 0, 1); rail(y, x1, z1, x1, z2, -1, 0); rail(y, x2, z1, x2, z2, 1, 0);
-    for (let i = 0, n = Math.round((x2 - x1) * (z2 - z1) / 4); i < n; i++) {
-      const sx = ax ? R(x1 + 0.3, x2 - 0.3) : (chance(0.5) ? x1 + 0.3 : x2 - 0.3), sz = ax ? (chance(0.5) ? z1 + 0.3 : z2 - 0.3) : R(z1 + 0.3, z2 - 0.3), kind = D.rnd(), fy = y + 0.035;
-      if (S.solid(sx, fy + 0.3, sz)) continue;
-      if (kind < 0.4) for (let j = 0; j < 4; j++) put('Каменный скол', 'hewn', sx + J(0.25), fy, sz + J(0.25), R(0.06, 0.2), R(0.04, 0.1), R(0.05, 0.15), { ry: R(0, 180), roll: J(20) });
+  // Плита на коже (y — низ), диск лицом наружу (y — центр), пояс из плит вокруг курса, брус по коже между двумя точками [a, y].
+  const plate = (name, m, tab, side, a, y, w, h, d, { sink = d * 0.35, roll = 0, round } = {}) => { const [x, z, ry] = sk(tab, side, a, y + h / 2, d / 2 - sink); return put(name, m, x, y, z, w, h, d, { ry, roll, round }); };
+  const disc = (name, m, tab, side, a, y, w, h, th, sink = th * 0.4) => { const [x, z, ry] = sk(tab, side, a, y, -sink); return put(name, m, x, y, z, w, th, h, { round: true, pitch: 90, ry }); };
+  const band = (name, m, tab, side, y, h, d, { a0 = 0, a1 = 360, n = 14, sink = d * 0.35 } = {}) => {
+    for (let i = 0; i < n; i++) { const da = (a1 - a0) / n, a = a0 + da * (i + 0.5), p = sk(tab, side, a - da / 2, y + h / 2), q = sk(tab, side, a + da / 2, y + h / 2); plate(name, m, tab, side, a, y, Math.hypot(q[0] - p[0], q[1] - p[1]) + d * 0.3, h, d, { sink }); }
+  };
+  const rib = (name, m, tab, side, p0, p1, th, th2 = th, out = 0) => { const a = sk(tab, side, p0[0], p0[1], out), b = sk(tab, side, p1[0], p1[1], out); return beam(name, m, [a[0], p0[1], a[1]], [b[0], p1[1], b[1]], th, th2); };
+
+  // --- Леса: доски и лаги настилов, прогоны и вязки на стойках, лееры по наружным граням, ригели и раскосы, подпятники ---
+  const stds = S.room.items.filter(o => o.cat === 'column' && Math.abs(o.s[0] - STD) < 0.01).map(o => ({ x: o.p[0], z: o.p[2], y: o.p[1], top: o.p[1] + o.s[1] }));
+  const node = (x, z) => stds.find(q => Math.abs(q.x - x) < 0.3 && Math.abs(q.z - z) < 0.3);
+  const hull = (a, b) => (a.x === b.x && Math.abs(Math.abs(a.x) - 13.1) < 0.01) || (a.z === b.z && (a.x > 0 ? Math.abs(Math.abs(a.z) - 3.6) < 0.01 : a.z === -1.2 || a.z === 3.6));
+  const rope = (a, b, y, m = 'rope') => { beam('Леер', m, [a[0], y + 1, a[1]], [b[0], y + 0.96 + J(0.02), b[1]], 0.035); beam('Нижний леер', m, [a[0], y + 0.52, a[1]], [b[0], y + 0.5, b[1]], 0.03); };
+  const inBody = o => Math.abs(o.p[0]) < 4.5 && Math.abs(o.p[2]) < 3;
+  for (const o of S.room.items.filter(q => q.cat === 'floor' && q.s[1] < 0.3)) {
+    const [x, y0, z] = o.p, y = y0 + 0.2, x1 = x - o.s[0] / 2, x2 = x + o.s[0] / 2, z1 = z - o.s[2] / 2, z2 = z + o.s[2] / 2, ax = o.s[0] >= o.s[2], inner = inBody(o), len = ax ? o.s[0] : o.s[2];
+    D.deck(x1 + 0.01, z1 + 0.01, x2 - 0.01, z2 - 0.01, y, { along: ax ? 'x' : 'z', bw: 0.3, wear: inner ? 0.5 : 1.3 });
+    if (len < 0.5) continue;
+    const e = inner ? 0.1 : 0.14;
+    for (let i = 0, n = Math.max(2, Math.round(len / 1.3) + 1); i < n; i++) { const t = 0.12 + (len - 0.24) * i / (n - 1); ax ? put('Лага настила', 'timber', x1 + t, y0 - 0.14, z, 0.14, 0.14, o.s[2] + 2 * e) : put('Лага настила', 'timber', x, y0 - 0.14, z1 + t, o.s[0] + 2 * e, 0.14, 0.14); }
+    if (inner) continue;
+    const ns = [[x1 - 0.14, z1 - 0.14], [x2 + 0.14, z1 - 0.14], [x2 + 0.14, z2 + 0.14], [x1 - 0.14, z2 + 0.14]].map(([nx, nz]) => node(nx, nz));
+    if (!ns.every(Boolean)) continue;
+    ns.forEach((a, k) => {
+      const b = ns[(k + 1) % 4];
+      beam('Прогон лесов', 'timber', [a.x, y0 - 0.26, a.z], [b.x, y0 - 0.24, b.z], 0.13); put('Вязка лесов', 'rope', a.x, y0 - 0.36, a.z, 0.46, 0.2, 0.46, { round: true });
+      if (!hull(a, b) || (Math.abs(y - WTOP) < 0.01 && a.z === 3.6 && b.z === 3.6)) return;
+      const cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2, sx = Math.sign(x - cx) * (a.x === b.x ? 0.2 : 0), sz = Math.sign(z - cz) * (a.z === b.z ? 0.2 : 0);
+      rope([a.x + sx, a.z + sz], [b.x + sx, b.z + sz], y); put('Бортовая доска', 'wood', cx + sx * 1.4, y, cz + sz * 1.4, a.z === b.z ? 2.1 : 0.04, 0.16, a.x === b.x ? 2.1 : 0.04, { roll: J(1) });
+    });
+    for (let i = 0, n = Math.round(o.s[0] * o.s[2] / 5); i < n; i++) {
+      const sx = R(x1 + 0.3, x2 - 0.3), sz = chance(0.5) ? z1 + 0.3 : z2 - 0.3, kind = D.rnd(), fy = y + 0.035;
+      if (kind < 0.4) for (let j = 0; j < 4; j++) put('Каменный скол', 'hewn', sx + J(0.2), fy, sz + J(0.2), R(0.06, 0.2), R(0.04, 0.1), R(0.05, 0.15), { ry: R(0, 180), roll: J(20) });
       else if (kind < 0.55) put('Зубило', 'iron', sx, fy, sz, 0.03, 0.03, 0.26, { ry: R(0, 180) }); else if (kind < 0.67) { put('Киянка', 'wood', sx, fy, sz, 0.12, 0.1, 0.2, { ry: R(0, 180) }); put('Рукоять киянки', 'timber', sx, fy + 0.03, sz, 0.035, 0.035, 0.34, { ry: R(0, 180) }); }
       else if (kind < 0.77) G.bucket(sx, fy, sz); else if (kind < 0.87) G.coil(sx, fy, sz, 'rope', 0.4); else put('Каменная пыль', 'plaster', sx, fy, sz, R(0.4, 0.8), 0.012, R(0.3, 0.6), { round: true, ry: R(0, 180) });
     }
   }
-  // Перила маршей лесов: канат по открытым бокам, стойки внизу, посередине и наверху.
-  for (const o of S.room.items.filter(q => q.cat === 'stairs' && Math.abs(q.p[0]) > 9)) {
-    const a = (o.ry || 0) * Math.PI / 180, fx = Math.sin(a), fz = Math.cos(a), sx = fz, sz = -fx, L = o.s[2], W = o.s[0], y0 = o.p[1], rise = o.s[1];
-    for (const side of [-1, 1]) {
-      const pts = [-0.45, 0, 0.45].map(f => { const x = o.p[0] + fx * L * f + sx * side * (W / 2 - 0.06), z = o.p[2] + fz * L * f + sz * side * (W / 2 - 0.06); return [x, y0 + rise * (f + 0.5), z, drop(x + sx * side * 0.45, z + sz * side * 0.45, y0 + rise * (f + 0.5))]; });
-      if (pts.filter(p => p[3]).length < 2) continue;
-      for (const [x, y, z] of pts) put('Стойка перил', 'timber', x, y, z, 0.08, 1.05, 0.08, { roll: J(2) });
-      beam('Перила марша', 'rope', [pts[0][0], pts[0][1] + 0.95, pts[0][2]], [pts[2][0], pts[2][1] + 0.95, pts[2][2]], 0.035);
+  // Наружные грани башен: ригели через 2,4 м и раскосы зигзагом; грань к статуе открыта, у мостков за спиной проход свободен.
+  const FACES = [[13.1, -3.6, 13.1, -1.2], [13.1, -1.2, 13.1, 1.2], [13.1, 1.2, 13.1, 3.6], [8.3, -3.6, 10.7, -3.6], [10.7, -3.6, 13.1, -3.6], [8.3, 3.6, 10.7, 3.6], [10.7, 3.6, 13.1, 3.6],
+    [-13.1, -1.2, -13.1, 1.2], [-13.1, 1.2, -13.1, 3.6], [-13.1, -1.2, -10.7, -1.2], [-10.7, -1.2, -8.3, -1.2], [-13.1, 3.6, -10.7, 3.6], [-10.7, 3.6, -8.3, 3.6]];
+  FACES.forEach(([ax, az, bx, bz], f) => {
+    const top = Math.min(node(ax, az).top, node(bx, bz).top), gate = az === 3.6 && bz === 3.6 && Math.abs(ax + bx) < 20;
+    for (let yy = 2.4, j = 0; yy < top - 0.3; yy += 2.4, j++) {
+      if (gate && yy > WTOP && yy < WTOP + 2.3) continue;
+      beam('Ригель лесов', 'timber', [ax, yy, az], [bx, yy + 0.03, bz], 0.1);
+      if ((j + f) % 2 === 0 && yy + 2.4 < top - 0.3 && !(gate && yy > WTOP - 2.5 && yy < WTOP + 2.3)) (j + f) % 4 < 2 ? beam('Раскос лесов', 'timber', [ax, yy + 0.08, az], [bx, yy + 2.34, bz], 0.08) : beam('Раскос лесов', 'timber', [bx, yy + 0.08, bz], [ax, yy + 2.34, az], 0.08);
     }
-    for (let i = 0; i < 2; i++) put('Тетива марша', 'timber', o.p[0] + sx * (i ? 1 : -1) * (W / 2 - 0.05), y0 - 0.12, o.p[2], Math.abs(sz) > 0.5 ? 0.12 : 0.1, 0.24, Math.abs(sz) > 0.5 ? 0.1 : 0.12);
-  }
-  // Стойки: подпятники, вязки у ригелей, ригели и раскосы между соседними стойками по наружной грани, у трети сгнила подошва.
+  });
   for (const s of stds) {
-    put('Подпятник стойки', 'hewn', s.x, 0, s.z, 0.62, 0.12, 0.62, { ry: R(0, 40) }); put('Клин под стойкой', 'wood', s.x + 0.24, 0.12, s.z, 0.14, 0.06, 0.2, { ry: R(0, 180) });
-    for (const yy of [5, 10, 15, 20]) if (yy <= s.top) put('Вязка лесов', 'rope', s.x, yy - 0.92, s.z, 0.46, 0.14, 0.46, { round: true });
+    if (s.y < 0.1) { put('Подпятник стойки', 'hewn', s.x, 0, s.z, 0.62, 0.12, 0.62, { ry: R(0, 40) }); put('Клин под стойкой', 'wood', s.x + 0.24, 0.12, s.z, 0.14, 0.06, 0.2, { ry: R(0, 180) }); }
+    else put('Подкладка стойки', 'wood', s.x, s.y, s.z, 0.7, 0.07, 0.5, { ry: R(0, 30) });
+    for (let yy = 6 + R(0, 1); yy < s.top - 1; yy += 6) { put('Стык стойки', 'rope', s.x, yy, s.z, 0.44, 0.5, 0.44, { round: true }); put('Накладка стыка', 'timber', s.x + 0.2, yy - 0.3, s.z, 0.08, 1.1, 0.2); }
     put('Оголовок стойки', 'rope', s.x, s.top - 0.12, s.z, 0.4, 0.1, 0.4, { round: true });
-    if (chance(0.3)) { put('Сгнившая подошва стойки', 'soot', s.x, 0.1, s.z, 0.38, 0.4, 0.38); for (let i = 0; i < 3; i++) put('Щепа', 'wood', s.x + J(0.4), 0, s.z + J(0.4), R(0.15, 0.4), 0.03, 0.06, { ry: R(0, 180) }); }
+    if (s.y < 0.1 && chance(0.3)) { put('Сгнившая подошва стойки', 'soot', s.x, 0.1, s.z, 0.38, 0.4, 0.38); for (let i = 0; i < 3; i++) put('Щепа', 'wood', s.x + J(0.4), 0, s.z + J(0.4), R(0.15, 0.4), 0.03, 0.06, { ry: R(0, 180) }); }
   }
-  const clearLine = (a, b, y0, y1) => { for (let i = 1; i < 10; i++) { const f = i / 10, x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f, y = y0 + (y1 - y0) * f; const hit = S.solid(x, y, z); if (hit && !thin(hit)) return false; if (S.tops(x, z).some(t => Math.abs(t.y - y) < 2.2 && t.y < y + 0.1 && t.b.cat !== 'column')) return false; } return true; };
-  for (let i = 0; i < stds.length; i++) for (let j = i + 1; j < stds.length; j++) {
-    const a = stds[i], b = stds[j], dx = Math.abs(a.x - b.x), dz = Math.abs(a.z - b.z), dist = Math.hypot(dx, dz), top = Math.min(a.top, b.top);
-    if (dist < 1.1 || dist > 3.4 || Math.min(dx, dz) > 0.35) continue;
-    for (const yy of [5, 10, 15, 20]) if (yy - 0.9 <= top) beam('Ригель лесов', 'timber', [a.x, yy - 0.98, a.z], [b.x, yy - 0.94, b.z], 0.12);
-    for (let yy = 0; yy + 4.2 <= top - 1; yy += 5) {
-      const up = (i + j + yy / 5) % 2 ? [a, b] : [b, a];
-      if (clearLine(up[0], up[1], yy + 0.3, yy + 3.9)) beam('Раскос лесов', 'timber', [up[0].x, yy + 0.3, up[0].z], [up[1].x, yy + 3.9, up[1].z], 0.09);
-    }
-  }
-  // Пальцы лесов: брусья от настилов у статуи уходят в гнёзда в камне.
-  for (const [y, x1, z1, x2, z2] of DECKS) for (const [k, p, a, b] of [['S', z1, x1, x2], ['N', z2, x1, x2], ['W', x1, z1, z2], ['E', x2, z1, z2]]) {
-    for (let u = a + 0.6; u < b - 0.4; u += 1.8) {
-      const [x, z] = D.at(k, p, u, 0.45);
-      if (!S.solid(x, y - 0.7, z) || thin(S.solid(x, y - 0.7, z))) continue;
-      const [x0, z0] = D.at(k, p, u, -0.3); beam('Палец лесов', 'timber', [x0, y - 0.72, z0], [x, y - 0.7, z], 0.14);
-    }
-  }
-  // Подъёмник на +20: укосина с блоком за краем лесов, канат вниз к бадье с камнем, поднятой до половины.
-  beam('Укосина подъёмника', 'timber', [-12.3, HT, 3], [-15, HT + 2.2, 3], 0.14); put('Блок подъёмника', 'iron', -15.05, HT + 1.95, 3, 0.4, 0.14, 0.4, { round: true, roll: -90 }); beam('Канат подъёмника', 'rope', [-15.05, HT + 1.95, 3], [-15.05, 3.95, 3], 0.035);
-  put('Бадья с камнем', 'wood', -15.05, 3.1, 3, 0.6, 0.5, 0.6, { round: true }); for (let i = 0; i < 4; i++) put('Камень в бадье', 'hewn', -15.05 + J(0.15), 3.55, 3 + J(0.15), 0.2, 0.14, 0.18, { ry: R(0, 90) }); beam('Дужка бадьи', 'iron', [-15.35, 3.6, 3], [-15.05, 3.95, 3], 0.025); beam('Дужка бадьи', 'iron', [-14.75, 3.6, 3], [-15.05, 3.95, 3], 0.025);
-  // Пылевые завесы на лееры: мешковина висит с наружной стороны у работ по лицу и груди.
-  for (const [x, y, z, w] of [[-11.6, HT, 5.25, 1.8], [-6, 5, 8.25, 2.4]]) { put('Мешковина', 'cloth', x, y - 1.6, z, w, 2.6, 0.03, { roll: J(2) }); for (let i = 0; i < 3; i++) put('Подвязка', 'rope', x - w / 2 + 0.1 + i * (w - 0.2) / 2, y + 0.85, z, 0.06, 0.2, 0.06); }
-  // Ящики раствора и поддоны с камнем у статуи на ярусах.
-  for (const [x, y, z] of [[-10.2, 5, 6.6], [6, B, 5.4], [-9.6, 15, -5.2]]) { put('Ящик раствора', 'wood', x, y, z, 0.9, 0.28, 0.6, { ry: J(6) }); put('Раствор', 'plaster', x, y + 0.2, z, 0.8, 0.06, 0.5, { ry: J(6) }); put('Мастерок', 'iron', x + 0.3, y + 0.28, z, 0.1, 0.02, 0.24, { ry: 30 }); }
+  // Мостки за спиной: леера по обе стороны на своих стойках, пальцы и подкосы в спину статуи.
+  const railRun = (x1, x2, z) => { const n = Math.round((x2 - x1) / 2.2); for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n; put('Стойка леера', 'timber', x, WTOP, z, 0.08, 1.05, 0.08, { roll: J(2) }); if (i) rope([x1 + (x2 - x1) * (i - 1) / n, z], [x, z], WTOP); } };
+  railRun(-9.84, 9.84, 5.54); railRun(-8.6, 8.6, 4.46);
+  for (const s of [-1, 1]) { for (const x of [9.84, 8.76]) put('Стойка леера', 'timber', s * x, WTOP, 3.56, 0.08, 1.05, 0.08, { roll: J(2) }); rope([s * 9.84, 5.54], [s * 9.84, 3.56], WTOP); rope([s * 8.6, 4.46], [s * 8.76, 3.56], WTOP); }
+  for (const x of [-9.3, -4.6, 0, 4.6, 9.3]) { beam('Прогон мостков', 'timber', [x, WTOP - 0.26, 5.8], [x, WTOP - 0.26, 4.3], 0.14); put('Вязка лесов', 'rope', x, WTOP - 0.4, 5.8, 0.46, 0.2, 0.46, { round: true }); }
+  for (const x of [-2.6, 2.6]) { beam('Палец мостков', 'timber', [x, WTOP - 0.3, 5.6], [x, WTOP - 0.3, 2.2], 0.16); beam('Подкос мостков', 'timber', [x, WTOP - 0.36, 4.5], [x, WTOP - 2.6, 2.3], 0.12); }
+  for (let x = -9.3; x < 9; x += 4.65) beam('Ригель мостков', 'timber', [x, WTOP - 0.36, 5.8], [Math.min(9.3, x + 4.65), WTOP - 0.36, 5.8], 0.12);
+  // Мостки на плечо: леера, пальцы от башни; подмости под торцом руки: два бруса от стоек, поперечины, клинья, подкосы.
+  for (const z of [-1.04, 1]) { for (const x of [5.6, 7]) put('Стойка леера', 'timber', x, ETOP, z, 0.08, 1.05, 0.08, { roll: J(2) }); rope([5.6, z], [7, z], ETOP); rope([7, z], [8.3, z < 0 ? -1.2 : 1.2], ETOP); beam('Палец мостков', 'timber', [8.3, ETOP - 0.28, z], [5.2, ETOP - 0.26, z], 0.14); }
+  for (const z of [-1.2, 1.2]) { beam('Брус подмостей', 'timber', [8.3, 28.5, z], [4.7, 28.5, z * 0.85], 0.22); beam('Подкос подмостей', 'timber', [8.3, 25.6, z], [5.6, 28.4, z * 0.85], 0.16); put('Вязка лесов', 'rope', 8.3, 28.34, z, 0.5, 0.3, 0.5, { round: true }); }
+  for (const x of [5.2, 6, 6.8]) { put('Поперечина подмостей', 'timber', x, 28.58, 0, 0.22, 0.2, 2.7); for (const z of [-0.8, 0.8]) put('Клин подмостей', 'wood', x, 28.74, z, 0.3, 0.06, 0.16, { ry: R(0, 30) }); }
+  // Стрела на южных стойках восточной башни: балка над рукой, подкос, блок, канат к стропам барабана локтя, ворот на верхнем настиле.
+  beam('Стрела', 'timber', [13.3, 38.3, -3.6], [5.4, 38.3, -3.6], 0.3); beam('Подкос стрелы', 'timber', [8.3, 36.2, -3.6], [6, 38.2, -3.6], 0.2); beam('Подкос стрелы', 'timber', [10.7, 36.6, -3.6], [12.6, 38.2, -3.6], 0.16);
+  for (const x of EX) put('Вязка стрелы', 'rope', x, 38.1, -3.6, 0.5, 0.4, 0.5, { round: true });
+  put('Блок стрелы', 'iron', DRUM[0] - 0.1, 37.75, -3.6, 0.6, 0.2, 0.6, { round: true, roll: -90 }); beam('Канат стрелы', 'rope', [DRUM[0], 37.8, -3.58], [DRUM[0], DRUM[1] + 2.4, DRUM[2]], 0.05);
+  for (const [dx, dz] of [[-0.9, 0], [0.9, 0], [0, -1.1], [0, 1.1]]) beam('Строп', 'rope', [DRUM[0] + dx, DRUM[1] + 1.2, DRUM[2] + dz], [DRUM[0], DRUM[1] + 2.4, DRUM[2]], 0.045);
+  for (const dy of [0.25, 0.9]) put('Обвязка барабана', 'rope', DRUM[0], DRUM[1] + dy, DRUM[2], 2.46, 0.07, 2.86, { round: true });
+  put('Кованый гак', 'iron', DRUM[0], DRUM[1] + 2.36, DRUM[2], 0.14, 0.3, 0.1);
+  beam('Ходовой канат', 'rope', [12.8, 38.2, -3.55], [12.2, 35.1, -2.4], 0.045);
+  for (const z of [-2.9, -1.9]) put('Станина ворота', 'timber', 12.2, 34.44, z, 0.18, 0.9, 0.18); put('Барабан ворота', 'timber', 12.2, 35.04, -2.95, 0.42, 1.1, 0.42, { round: true, pitch: 90 }); beam('Рукоять ворота', 'iron', [12.2, 35.04, -1.8], [12.5, 35.44, -1.6], 0.04);
+  // Пылевые завесы на наружной грани башни у руки, ящики раствора на общих настилах.
+  for (const [x, y, z, w] of [[13.12, 27.2, -2.4, 2], [13.12, 31.2, 0, 2]]) { put('Мешковина', 'cloth', x, y - 1.2, z, 0.03, 2.2, w, { roll: J(2) }); for (let i = 0; i < 3; i++) put('Подвязка', 'rope', x, y + 0.9, z - w / 2 + 0.1 + i * (w - 0.2) / 2, 0.06, 0.2, 0.06); }
+  for (const [x, y, z] of [[9.4, 15.2, 0.4], [9.4, 31.2, 0.2], [9.4, 35.2, -2.9]]) { put('Ящик раствора', 'wood', x, y + 0.035, z, 0.9, 0.28, 0.6, { ry: J(6) }); put('Раствор', 'plaster', x, y + 0.24, z, 0.8, 0.06, 0.5, { ry: J(6) }); put('Мастерок', 'iron', x + 0.3, y + 0.32, z, 0.1, 0.02, 0.24, { ry: 30 }); }
 
-  // --- Статуя: одежда и черты поверх тёсаных блоков ---
-  // Постамент: карниз и цоколь, недописанная надпись в рамке, руна Спящих поверх, кольца с гирляндами.
+  // --- Постамент: карниз и цоколь, недописанная надпись в рамке, руна Спящих поверх, кольца с гирляндами ---
   for (const [k, p, a, b] of [['S', -6, -8, 8], ['N', 6, -8, 8], ['W', -8, -6, 6], ['E', 8, -6, 6]]) {
     for (let u = a; u < b - 0.01; u += 2.4) { const w = Math.min(2.4, b - u); tile('Карниз постамента', 'hewn', k, p, u + w / 2, P - 0.42, w - 0.02, 0.32, 0.28, { sink: 0.01 }); tile('Цоколь постамента', 'hewn', k, p, u + w / 2, 0, w - 0.02, 0.5, 0.22, { sink: 0.01 }); }
   }
@@ -264,73 +279,106 @@ exports.dress = S => {
   for (const y of [1.45, 1.75]) tile('Меловая разметка строки', 'paper', 'S', -6, 5.2, y, 3.2, 0.015, 0.012, { sink: -0.05 }); for (const a of [20, 80, 140]) tile('Руна Спящих', 'rune', 'S', -6, 3.6, 2, 1.8, 0.06, 0.012, { sink: -0.055, roll: a });
   for (let i = 0; i < 5; i++) { const h = R(0.06, 0.2); put('Свеча Спящих', 'bone', 2.8 + i * 0.4, 0, -6.35 + J(0.06), 0.05, h, 0.05, { round: true }); put('Наплыв воска', 'bone', 2.8 + i * 0.4, 0, -6.35, 0.14, 0.012, 0.12, { round: true }); }
   for (const [k, p] of [['W', -8], ['E', 8]]) { const zs = [-4.2, -1.4, 1.4, 4.2]; zs.forEach((u, i) => { tile('Кольцо для гирлянд', 'bronze', k, p, u, 2.4, 0.16, 0.16, 0.06, { sink: -0.03 }); if (i) { const a = D.at(k, p, zs[i - 1], 0.1), b = D.at(k, p, u, 0.1), m = [(a[0] + b[0]) / 2, 1.95, (a[1] + b[1]) / 2]; beam('Высохшая гирлянда', 'straw', m, [a[0], 2.42, a[1]], 0.07); beam('Высохшая гирлянда', 'straw', m, [b[0], 2.42, b[1]], 0.07); } }); }
-  // Сапоги: подошва, круглый носок, отворот; поножи с ребром на голенях, наколенники.
-  put('Подошва сапога', 'hewn', -3.7, P, -1.75, 3.9, 0.3, 5.3); put('Носок сапога', 'hewn', -3.7, P + 0.85, -4.55, 3.2, 0.9, 1.4, { round: true, pitch: 90 });
-  put('Подошва сапога', 'hewn', 2.9, P, -4.3, 3.1, 0.3, 1); put('Носок сапога', 'hewn', 2.9, P + 0.75, -4.95, 2.6, 0.7, 1.2, { round: true, pitch: 90 });
-  put('Отворот голенища', 'hewn', -3.7, P + 1.1, -0.5, 3.4, 0.55, 3.4, { round: true }); tile('Отворот голенища', 'hewn', 'S', -3.9, 4, P + 1, 5.4, 0.55, 0.24, { sink: 0.01 });
-  put('Поножь', 'hewn', -3.7, P + 1.7, -0.5, 3.16, 2.9, 3.16, { round: true }); put('Ребро поножи', 'hewn', -3.7, P + 1.7, -2.1, 0.42, 2.9, 0.42, { round: true }); put('Наколенник', 'hewn', -3.7, P + 4.6, -2.55, 2.2, 1.5, 0.6, { round: true });
-  for (const u of [2.4, 3.4]) tile('Пластина поножи', 'hewn', 'S', -3.9, u, P + 1.7, 0.9, 3.3, 0.18, { sink: 0.01 }); tile('Ребро поножи', 'hewn', 'S', -3.9, 2.9, P + 1.7, 0.36, 3.3, 0.34, { sink: 0.01 }); tile('Наколенник', 'hewn', 'S', -3.9, 2.9, 7.2, 2.2, 1.3, 0.4, { sink: 0.01 });
-  D.blot('Розетка наколенника', 'bronze', 'S', -4.3, 2.9, 7.6, 0.6, 0.6, 0.12, -99); D.blot('Розетка наколенника', 'bronze', 'S', -3.15, -3.7, 8.1, 0.6, 0.6, 0.12, -99);
-  // Подол туники и птериги: ремни из камня вокруг бёдер, бахрома.
-  for (const [k, p, a, b] of [['S', -3.3, -5.8, -1.6], ['S', -3.9, 1.1, 6.9], ['S', -3.6, -1.6, 1.1], ['W', -5.8, -3.3, 2.6], ['E', 6.9, -3.9, 3.9], ['N', 3.9, 1.1, 6.9], ['N', 2.6, -5.8, -1.6]]) {
-    for (let u = a + 0.28; u < b - 0.2; u += 0.56) { tile('Птериг', 'hewn', k, p, u, 7.9 + J(0.05), 0.48, 1.5, 0.16, { sink: 0.02, roll: J(1.5) }); tile('Бахрома птерига', 'hewn', k, p, u, 7.75, 0.4, 0.18, 0.2, { sink: 0.02 }); }
+
+  // --- Статуя: черты поверх курсов камня ---
+  for (const s of [-1, 1]) {
+    // Ступня в сандалии: подошва, пальцы с ногтями, ремни через подъём и вокруг щиколотки, косточка.
+    put('Подошва сандалии', 'hewn', s * 2.8, P, -2.55, 3.7, 0.24, 3.6);
+    [0.72, 0.6, 0.56, 0.52, 0.46].forEach((w, i) => { const x = s * (1.42 + [0, 0.74, 1.38, 1.98, 2.52][i]); put('Палец ноги', 'hewn', x, P + 0.24 + w * 0.42, -4.75 + i * 0.09, w, 0.85, w * 0.84, { round: true, pitch: 90 }); put('Ноготь', 'hewn', x, P + 0.24 + w * 0.8, -4.66 + i * 0.09, w * 0.6, 0.05, 0.3, { pitch: 8 }); });
+    for (const z of [-3.3, -1.9]) put('Ремень сандалии', 'hewn', s * 2.8, P + (z < -3 ? 0.9 : 1.5), z, 3.52, 0.1, 0.42);
+    put('Узел ремней', 'bronze', s * 2.8, P + 1.5, -1.9, 0.5, 0.16, 0.5, { round: true });
+    for (const y of [4.7, 5.3]) band('Ремень сандалии', 'hewn', LEG, s, y, 0.3, 0.14, { n: 12 });
+    disc('Косточка щиколотки', 'hewn', LEG, s, 90 * s, 4.6, 0.8, 0.8, 0.3);
+    // Понож: кромки, ребро по голени, наколенник с розеткой; мышцы бедра над коленом.
+    band('Кромка поножи', 'hewn', LEG, s, 5.9, 0.36, 0.2, { n: 12 }); band('Кромка поножи', 'hewn', LEG, s, 11.5, 0.4, 0.24, { a0: -110, a1: 110, n: 8 });
+    for (let y = 6.3; y < 11.4; y += 1.02) plate('Ребро поножи', 'hewn', LEG, s, 0, y, 0.5, 1, 0.36, { sink: 0.1 });
+    for (const a of [-55, 55]) for (let y = 6.5; y < 11; y += 1.5) plate('Пластина поножи', 'hewn', LEG, s, a, y, 1.3, 1.3, 0.14, { sink: 0.04 });
+    disc('Наколенник', 'hewn', LEG, s, 0, 12.7, 2.3, 2.2, 0.5); disc('Розетка наколенника', 'bronze', LEG, s, 0, 12.7, 0.7, 0.7, 0.72, 0.16);
+    for (const a of [-34, 30]) disc('Мышца бедра', 'hewn', LEG, s, a * s, 15.4, 1.5, 2.6, 0.34);
+    disc('Икра', 'hewn', LEG, s, 180 - 22 * s, 9, 1.6, 3, 0.3); disc('Икра', 'hewn', LEG, s, 180 + 24 * s, 8.6, 1.5, 2.6, 0.3);
   }
-  // Панцирь: грудные мышцы, ключицы, пластины живота, пояс с пряжкой, печать; наплечники — полукруглые накладки ламелями.
-  for (const s of [-1, 1]) { D.blot('Грудная мышца панциря', 'hewn', 'S', -4.1, s * 2.5 + 0.3, 14.1, 4, 2, 0.5, -99); tile('Ключица', 'hewn', 'S', -4.1, s * 2.6 + 0.3, 15.75, 3, 0.24, 0.2, { sink: 0.01, roll: s * -6 }); }
-  tile('Ребро панциря', 'hewn', 'S', -4.1, 0.3, 13.4, 0.3, 2.4, 0.3, { sink: 0.01 });
-  for (let i = 0; i < 3; i++) for (const s of [-1, 1]) tile('Пластина живота', 'hewn', 'S', -3.9, s * 1.1 + 2.3, 12.2 - i * 0.95, 2, 0.8, 0.26, { sink: 0.01 });
-  for (let i = 0; i < 3; i++) tile('Пластина живота', 'hewn', 'S', -3.6, -3.6, 12.2 - i * 0.95, 2.6, 0.8, 0.26, { sink: 0.01 });
-  tile('Пояс', 'hewn', 'S', -3.6, -3.45, 9.45, 4.1, 0.5, 0.2, { sink: 0.02 }); tile('Пояс', 'hewn', 'S', -3.9, 2.45, 9.45, 8.2, 0.5, 0.2, { sink: 0.02 }); tile('Пряжка пояса', 'bronze', 'S', -3.9, -0.4, 9.38, 0.8, 0.66, 0.26, { sink: 0.02 });
-  D.blot('Медальон на груди', 'hewn', 'S', -4.1, 0.3, 14.9, 1.3, 1.3, 0.6, -99); D.blot('Печать Морнхейма', 'bronze', 'S', -4.1, 0.3, 14.9, 0.7, 0.7, 0.7, -99);
-  for (const cx of [-7.9, 8.5]) { put('Наплечник', 'hewn', cx, 15.4, -3.35, 2.9, 6.3, 2.8, { round: true, pitch: 90 }); for (let i = 0; i < 3; i++) put('Ламель наплечника', 'hewn', cx + (cx < 0 ? -1 : 1) * 0.15 * i, 14.6 - i * 0.42, -3.45, 3.2 + i * 0.2, 6.5, 1.1, { round: true, pitch: 90 }); }
-  put('Предплечье', 'hewn', -7.8, 9.9, -5, 2.1, 4, 1.6, { round: true, pitch: 90 });
-  // Плащ: застёжка на правом плече, складки по спине до колен, по краю бахрома.
-  D.blot('Фибула плаща', 'bronze', 'S', -3.2, -7.9, 15.6, 0.9, 0.9, 0.3, -99);
-  for (let u = -6.2; u < 7; u += 0.7) { if (u > -1.4 && u < 2.2) continue; const top = 16.1, bot = u < -1.6 ? 7.2 : 9.5 + J(0.3); tile('Складка плаща', 'hewn', 'N', 3.9, u + J(0.1), bot, R(0.3, 0.42), top - bot, R(0.12, 0.2), { sink: 0.02, roll: J(1.5) }); }
-  // Руки: бицепс и браслеты, пальцы на эфесе, меч с долом и навершием; левое предплечье — заготовка в стропах с разметкой кисти.
-  for (const [x, y1, y2] of [[-7.8, 10.4, 14.2], [7.85, 11, 14.2]]) { put('Браслет', 'bronze', x, y1 + 0.05, -0.4, 2.6 - (x > 0 ? 0.4 : 0), 0.35, 2.6 - (x > 0 ? 0.4 : 0), { round: true }); put('Край рукава', 'hewn', x, y2 - 0.6, -0.4, 2.8 - (x > 0 ? 0.4 : 0), 0.4, 2.8 - (x > 0 ? 0.4 : 0), { round: true }); }
-  for (let i = 0; i < 4; i++) put('Палец', 'hewn', -7.8, 8.7 + i * 0.42, -6.05, 2.3, 0.38, 0.4, { round: true, roll: 90 }); put('Большой палец', 'hewn', -6.6, 9.6, -5.6, 0.4, 0.9, 0.4, { round: true, pitch: -25 });
-  put('Навершие меча', 'bronze', -7.8, 10.4, -5.15, 0.6, 0.5, 0.6, { round: true }); put('Обмотка рукояти', 'leather', -7.8, 7.6, -5.15, 0.46, 1.0, 0.56); put('Дол клинка', 'soot', -7.8, P + 0.6, -5.58, 0.1, 3.2, 0.02);
-  for (let i = 0; i < 5; i++) put('Каменный скол', 'hewn', -7.8 + J(0.5), P, -5.15 + J(0.6), R(0.08, 0.2), 0.08, R(0.06, 0.14), { ry: R(0, 180) });
-  const fa = RAW[0];
-  for (const z of [-5.6, -3.2]) put('Строп на заготовке', 'rope', (fa[0] + fa[3]) / 2, fa[1] - 0.06, z, fa[3] - fa[0] + 0.14, fa[4] - fa[1] + 0.12, 0.1); beam('Подвес заготовки', 'rope', [(fa[0] + fa[3]) / 2, fa[4] + 0.04, -4.4], [(fa[0] + fa[3]) / 2, 14.4, -4.4], 0.05);
-  for (const y of [11.4, 12.4]) tile('Разметка кисти суриком', 'clothRed', 'S', fa[2], (fa[0] + fa[3]) / 2, y, 1.6, 0.025, 0.012, { sink: -0.06 }); for (const u of [7.4, 7.95, 8.5]) tile('Разметка пальца суриком', 'clothRed', 'S', fa[2], u, 11.2, 0.025, 1.4, 0.012, { sink: -0.06 });
-  for (let i = 0; i < 18; i++) tile('След шпунта', 'soot', 'S', fa[2], R(fa[0] + 0.2, fa[3] - 0.2), R(fa[1] + 0.2, fa[4] - 0.2), 0.05, 0.05, 0.012, { sink: -0.055 });
-  // Голова: волосы кольцами, лавровый венец, глаз, веко, губы, борода на готовой половине, ухо; сырая половина в суриковой сетке.
-  for (let row = 0; row < 3; row++) for (let u = -2.7 + row * 0.15; u < 2.9; u += 0.42) put('Локон', 'hewn', u, HTop - 0.05 + row * 0.12 - 0.36, -3.2 + row * 0.9, 0.38, 0.3, 0.38, { round: true });
-  for (let i = 0; i < 14; i++) { const u = -2.8 + i * 0.4; tile(i === 4 ? 'Лист венца, проба позолоты' : 'Лист венца', i === 4 ? 'gold' : 'hewn', 'S', -3.3, u, 22.75, 0.32, 0.2, 0.12, { sink: 0.01, roll: (i % 2 ? 1 : -1) * 28 }); }
-  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) put('Лист венца', 'hewn', s * 2.95, 22.7 + J(0.04), -2.6 + i * 0.8, 0.12, 0.2, 0.34, { pitch: (i % 2 ? 1 : -1) * 28 });
-  D.blot('Глазница', 'soot', 'S', -3.1, -1.65, 21.05, 0.95, 0.42, 0.04, -99); tile('Веко', 'hewn', 'S', -3.1, -1.65, 21.28, 1, 0.12, 0.14, { sink: 0.01 }); D.blot('Зрачок', 'hewn', 'S', -3.14, -1.65, 21.05, 0.3, 0.3, 0.06, -99);
-  tile('Скула', 'hewn', 'S', -3.1, -1.9, 20.25, 1.3, 0.5, 0.18, { sink: 0.01, roll: -8 }); tile('Ноздря', 'soot', 'S', -3.95, -0.45, 20.25, 0.22, 0.1, 0.02, { sink: -0.01 });
-  tile('Верхняя губа', 'hewn', 'S', -3.45, -0.55, 19.35, 1.1, 0.16, 0.12, { sink: 0.01 }); tile('Линия рта', 'soot', 'S', -3.45, -0.55, 19.22, 1.1, 0.05, 0.02, { sink: -0.01 });
-  for (let i = 0; i < 9; i++) put('Завиток бороды', 'hewn', -2.6 + i * 0.32, 18.5 + (i % 2) * 0.25, -3.25 + Math.abs(i - 4) * 0.05, 0.34, 0.5, 0.3, { round: true, pitch: 90 });
-  tile('Завиток уха', 'soot', 'W', -3.2, -0.5, 20.8, 0.5, 0.7, 0.02, { sink: -0.01 });
-  for (const u of [0.6, 1.1, 1.6]) tile('Разметка суриком', 'clothRed', 'S', RAW[1][2], u, 18.8, 0.025, 4.4, 0.012, { sink: -0.06 }); for (const y of [19.4, 20.4, 21.3, 22.4]) tile('Разметка суриком', 'clothRed', 'S', RAW[1][2], 1.07, y, 1.6, 0.025, 0.012, { sink: -0.06 });
-  for (let i = 0; i < 30; i++) tile('След шпунта', 'soot', 'S', RAW[1][2], R(0.35, 1.8), R(18.8, 23.2), 0.05, 0.05, 0.012, { sink: -0.055 });
-  for (let i = 0; i < 3; i++) tile('Монета-образец на гвозде', 'gold', 'S', RAW[1][2], 0.7 + i * 0.14, 18.9, 0.07, 0.07, 0.015, { sink: -0.06 }); tile('Набросок профиля', 'paper', 'S', RAW[1][2], 1.4, 18.75, 0.3, 0.4, 0.012, { sink: -0.06, roll: 4 });
-  // Люлька Левия под сырой половиной лица: настил, леер, канаты к крюкам на темени, инструмент.
-  const CY = 17.7, CZ = -4.6;
-  for (let i = 0; i < 4; i++) put('Доска люльки', 'wood', 1.5, CY, CZ - 0.3 + i * 0.2, 2.4, 0.04, 0.18, { ry: J(1.5) }); put('Леер люльки', 'rope', 1.5, CY + 0.9, CZ - 0.4, 2.3, 0.03, 0.03);
-  for (const sx of [0.4, 2.6]) { put('Поперечина люльки', 'timber', sx, CY - 0.08, CZ, 0.08, 0.08, 0.9); beam('Канат люльки', 'rope', [sx, CY, CZ - 0.4], [sx, HTop + 0.02, -3.32], 0.035); beam('Канат люльки', 'rope', [sx, CY, CZ + 0.35], [sx, HTop + 0.02, -3.28], 0.035); put('Крюк люльки', 'iron', sx, HTop, -3.3, 0.08, 0.12, 0.2); }
-  put('Киянка скульптора', 'wood', 1, CY + 0.04, CZ, 0.12, 0.1, 0.22, { ry: 30 }); for (let i = 0; i < 4; i++) put('Скарпель', 'iron', 1.4 + i * 0.07, CY + 0.04, CZ - 0.1, 0.025, 0.025, 0.24, { ry: J(12) }); put('Кувшин', 'clay', 2.4, CY + 0.04, CZ - 0.1, 0.2, 0.3, 0.2, { round: true });
-  put('Фонарь', 'iron', 0.7, CY + 0.04, CZ + 0.2, 0.2, 0.34, 0.2); put('Стекло фонаря', 'glass', 0.7, CY + 0.1, CZ + 0.2, 0.14, 0.2, 0.14); put('Свёрнутый плащ', 'cloth', 1.9, CY + 0.04, CZ + 0.2, 0.4, 0.12, 0.26, { ry: 10 });
-  // Скобы в швах и следы шпунта по готовым граням.
-  for (const [k, p, a, b, y1, y2] of [['S', -4.1, -6.6, 7.2, 13.4, 16.2], ['N', 3.9, -6.6, 7.2, 13.4, 16.2], ['W', -6.6, -4.1, 3.9, 13.4, 16.2], ['E', 7.2, -4.1, 3.9, 13.4, 16.2], ['W', -5.8, -3.3, 2.6, 7.9, 9.4], ['E', 6.9, -3.3, 3.3, P, 9.4]]) {
-    for (let i = 0, n = Math.round((b - a) * 0.8); i < n; i++) { const u = R(a + 0.2, b - 0.2), y = R(y1 + 0.2, y2 - 0.15); if (G.backed(k, p, u, y)) chance(0.4) ? tile('Скоба в шве', 'bronze', k, p, u, y, 0.22, 0.04, 0.03, { sink: 0.005 }) : tile('След шпунта', 'soot', k, p, u, y, 0.05, 0.05, 0.012, { sink: 0 }); }
+  // Подол: ремни с бляхами от пояса до середины бедра, поверх короткий ряд язычков панциря; пояс с пряжкой.
+  band('Туника под ремнями', 'hewn', KILT, 1, 21.2, 3.1, 0.14, { n: 26, sink: 0.2 });
+  for (let i = 0; i < 34; i++) { const a = (i + 0.5) * 360 / 34, y = 20.5 + (i % 2) * 0.3 + J(0.06), d = i % 2 ? 0.2 : 0.3; plate('Ремень подола', 'hewn', KILT, 1, a, y, 0.56, 24.3 - y, d, { sink: 0.03, roll: J(1.5) }); plate('Бляха ремня', 'bronze', KILT, 1, a, y + 0.14, 0.3, 0.3, d + 0.1, { sink: 0.03 }); }
+  for (let i = 0; i < 24; i++) { const a = i * 360 / 24; plate('Язычок панциря', 'hewn', KILT, 1, a, 23.2, 0.9, 1.3, 0.4, { sink: 0.05, round: true }); }
+  band('Пояс', 'hewn', TORSO, 1, 24.3, 0.6, 0.3, { n: 26 }); disc('Пряжка пояса', 'bronze', TORSO, 1, 0, 24.6, 1, 0.9, 0.5, 0.1);
+  // Панцирь по телу: грудные мышцы, ключицы, рёберная дуга, три ряда мышц живота, косые, пупок, печать на груди, кромки у шеи и плеч.
+  for (const s of [-1, 1]) {
+    disc('Грудная мышца', 'hewn', TORSO, 1, 25 * s, 31.9, 3.9, 2.5, 0.6); rib('Ключица', 'hewn', TORSO, 1, [5 * s, 33.9], [58 * s, 34.3], 0.3, 0.34, 0.05);
+    rib('Рёберная дуга', 'hewn', TORSO, 1, [3 * s, 30.3], [42 * s, 28.7], 0.26, 0.26, 0.02);
+    [28.9, 27.6, 26.3].forEach((y, i) => plate('Мышца живота', 'hewn', TORSO, 1, (9.5 + i) * s, y, 1.08 - i * 0.06, 1.1, 0.34, { sink: 0.08, round: false }));
+    for (let i = 0; i < 3; i++) plate('Зубчатая мышца', 'hewn', TORSO, 1, (50 + i * 9) * s, 29.4 + i * 0.5, 0.9, 0.5, 0.22, { sink: 0.05, roll: -24 * s });
+    disc('Косая мышца', 'hewn', TORSO, 1, 60 * s, 26.2, 1.5, 2.4, 0.34); rib('Паховая складка', 'hewn', TORSO, 1, [62 * s, 25.9], [20 * s, 24.9], 0.2, 0.2, 0.02);
+    disc('Лопатка', 'hewn', TORSO, 1, 180 + 28 * s, 32, 2.4, 2.6, 0.4); rib('Мышца спины', 'hewn', TORSO, 1, [180 + 6 * s, 25.4], [180 + 7 * s, 33.2], 0.5, 0.3, 0.02);
+    beam('Трапеция', 'hewn', [s * 1.3, 35.9, 0.7], [s * 4.3, 34.85, 0.4], 0.9, 2.4);
   }
+  disc('Пупок', 'soot', TORSO, 1, 0, 26.9, 0.34, 0.3, 0.1, 0.04); for (let y = 26.3; y < 30; y += 0.9) plate('Белая линия', 'soot', TORSO, 1, 0, y, 0.07, 0.8, 0.05, { sink: 0.01 });
+  disc('Медальон на груди', 'hewn', TORSO, 1, 0, 33.1, 1.3, 1.3, 0.5); disc('Печать Морнхейма', 'bronze', TORSO, 1, 0, 33.1, 0.7, 0.7, 0.7, 0.2);
+  band('Кромка панциря у шеи', 'hewn', TORSO, 1, 34.5, 0.3, 0.22, { a0: -70, a1: 70, n: 8 }); disc('Кадык', 'hewn', NECK, 1, 0, 36, 0.5, 0.6, 0.24);
+  for (let y = 25.2; y < 33.6; y += 0.7) plate('Борозда хребта', 'soot', TORSO, 1, 180, y, 0.1, 0.6, 0.05, { sink: 0.01 });
+  // Руки: ламели наплечника, кромка рукава, браслеты, бицепс и локоть; кулак с пальцами на рукояти, меч с долом; у левой — сырой торец.
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) band('Ламель наплечника', 'hewn', ARM, s, 33.5 - i * 0.75, 0.6, 0.2 + i * 0.03, { a0: s > 0 ? -20 : 160, a1: s > 0 ? 200 : 380, n: 8 });
+    disc('Бляха наплечника', 'bronze', ARM, s, 90 * s, 34.1, 0.7, 0.7, 0.3, 0.06);
+    band('Кромка рукава', 'hewn', ARM, s, 30.5, 0.4, 0.2, { n: 12 }); disc('Бицепс', 'hewn', ARM, s, 12 * s, 29.9, 1.6, 1.9, 0.3);
+  }
+  band('Браслет', 'bronze', ARM, -1, 28.5, 0.4, 0.16, { n: 12 }); band('Браслет запястья', 'bronze', ARM, -1, 21.7, 0.46, 0.18, { n: 10 });
+  disc('Локоть', 'hewn', ARM, -1, 180, 26.3, 1.2, 1.3, 0.34); disc('Мышца предплечья', 'hewn', ARM, -1, -60, 24, 1.3, 2.4, 0.26);
+  { const q = prof(ARM, 20, -1), zf = q.cz - q.wz / 2;
+    for (let i = 0; i < 4; i++) put('Палец на рукояти', 'hewn', q.cx + 1.2, 19.15 + i * 0.6, zf - 0.02, 0.54, 2.4, 0.62, { round: true, roll: 90 });
+    put('Большой палец', 'hewn', q.cx + 0.9, 20.2, zf + 0.1, 0.56, 1.3, 0.6, { round: true, pitch: -18 }); for (let i = 0; i < 4; i++) put('Костяшка', 'hewn', q.cx - 1.05, 19.15 + i * 0.6, zf + 0.5, 0.5, 0.3, 0.5, { round: true, roll: 90 }); }
+  put('Навершие меча', 'bronze', -6.2, 22.2, -2.1, 0.7, 0.3, 0.7, { round: true }); for (const s of [-1, 1]) put('Шар крестовины', 'bronze', -6.2 + s * 1.55, 18.3, -2.1, 0.56, 0.5, 0.56, { round: true });
+  put('Дол клинка', 'soot', -6.2, P + 1.2, -2.235, 0.16, 13.6, 0.02); for (const s of [-1, 1]) put('Лезвие', 'hewn', -6.2 + s * 0.47, P, -2.1, 0.06, 15.1, 0.12);
+  for (let i = 0; i < 6; i++) put('Каменный скол', 'hewn', -6.2 + J(0.5), P, -2.1 + J(0.5), R(0.08, 0.2), 0.08, R(0.06, 0.14), { ry: R(0, 180) });
+  { const [x1, y1, z1, x2, y2, z2] = RAW[0];
+    for (const [k, p, u] of [['S', z1, (x1 + x2) / 2], ['E', x2, 0], ['N', z2, (x1 + x2) / 2]]) { for (const dy of [0.25, 0.55]) tile('Разметка суриком', 'clothRed', k, p, u, y1 + dy, 1.8, 0.025, 0.012, { sink: -0.005 }); for (let i = 0; i < 8; i++) tile('След шпунта', 'soot', k, p, u + J(0.9), y1 + R(0.08, 0.7), 0.05, 0.05, 0.012, { sink: -0.005 }); }
+    for (const [dx, dz] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) put('Бронзовый пирон', 'bronze', (x1 + x2) / 2 + dx, y1 - 0.2, dz, 0.12, 0.3, 0.12, { round: true }); }
+  // Лицо. Надбровья, нос от переносицы (её камень стоит между зрачками-щелями), веки, скулы, губы, подбородок, челюсть, уши.
+  { const face = (a, y, out = 0) => sk(HEAD, 1, a, y, out), fz = y => face(0, y)[1];
+    beam('Спинка носа', 'hewn', [0, 39.65, fz(39.65) + 0.05], [0, 38.5, fz(38.5) - 0.62], 0.46, 0.5); put('Кончик носа', 'hewn', 0, 38.32, fz(38.4) - 0.56, 0.66, 0.4, 0.6, { round: true });
+    for (const s of [-1, 1]) {
+      put('Крыло носа', 'hewn', s * 0.36, 38.3, fz(38.4) - 0.2, 0.34, 0.34, 0.46, { round: true }); put('Ноздря', 'soot', s * 0.2, 38.29, fz(38.4) - 0.5, 0.16, 0.03, 0.2, { round: true });
+      rib('Надбровье', 'hewn', HEAD, 1, [4 * s, 39.62], [24 * s, 39.84], 0.3, 0.42, 0.06); rib('Надбровье', 'hewn', HEAD, 1, [24 * s, 39.84], [47 * s, 39.66], 0.28, 0.36, 0.04);
+      rib('Верхнее веко', 'hewn', HEAD, 1, [11 * s, 39.5], [25 * s, 39.58], 0.12, 0.26, 0.03); rib('Верхнее веко', 'hewn', HEAD, 1, [25 * s, 39.58], [39 * s, 39.44], 0.12, 0.24, 0.03);
+      rib('Нижнее веко', 'hewn', HEAD, 1, [12 * s, 39.08], [26 * s, 39.0], 0.1, 0.2, 0.02); rib('Нижнее веко', 'hewn', HEAD, 1, [26 * s, 39.0], [38 * s, 39.1], 0.1, 0.2, 0.02);
+      disc('Скула', 'hewn', HEAD, 1, 37 * s, 38.62, 1, 0.56, 0.3, 0.16); plate('Тень глазницы', 'soot', HEAD, 1, 35 * s, 39.14, 0.5, 0.34, 0.05, { sink: 0.01 }); rib('Ресницы', 'soot', HEAD, 1, [12 * s, 39.46], [38 * s, 39.42], 0.05, 0.2, 0.02); rib('Носогубная складка', 'hewn', HEAD, 1, [10 * s, 38.5], [18 * s, 37.9], 0.14, 0.2, 0.02);
+      rib('Челюсть', 'hewn', HEAD, 1, [14 * s, 37.0], [74 * s, 37.75], 0.36, 0.34, 0.02); rib('Уголок губ', 'soot', HEAD, 1, [15 * s, 37.98], [19 * s, 37.92], 0.06, 0.1, 0.06);
+      plate('Ухо', 'hewn', HEAD, 1, 93 * s, 38.5, 0.7, 1.3, 0.34, { sink: 0.06, round: true }); plate('Раковина уха', 'soot', HEAD, 1, 93 * s, 38.85, 0.3, 0.6, 0.06, { sink: -0.3 });
+      plate('Висок', 'hewn', HEAD, 1, 62 * s, 39.2, 0.9, 1, 0.12, { sink: 0.04 });
+    }
+    rib('Верхняя губа', 'hewn', HEAD, 1, [-14, 38.0], [0, 38.06], 0.2, 0.3, 0.05); rib('Верхняя губа', 'hewn', HEAD, 1, [0, 38.06], [14, 38.0], 0.2, 0.3, 0.05);
+    rib('Линия рта', 'soot', HEAD, 1, [-15, 37.93], [0, 37.94], 0.05, 0.26, 0.1); rib('Линия рта', 'soot', HEAD, 1, [0, 37.94], [15, 37.93], 0.05, 0.26, 0.1);
+    rib('Нижняя губа', 'hewn', HEAD, 1, [-10, 37.74], [0, 37.72], 0.24, 0.34, 0.05); rib('Нижняя губа', 'hewn', HEAD, 1, [0, 37.72], [10, 37.74], 0.24, 0.34, 0.05);
+    disc('Подбородок', 'hewn', HEAD, 1, 0, 37.2, 1.4, 0.8, 0.5, 0.14); plate('Лоб', 'hewn', HEAD, 1, 0, 39.85, 1.5, 0.5, 0.1, { sink: 0.03 });
+    // Волосы короткими завитками, чёлка, лавровый венец с пробным листом в позолоте, на темени — завитки.
+    for (let row = 0; row < 5; row++) for (let a = 58 + row * 3; a < 304; a += 9.5) { const y = 37.9 + row * 0.56 + J(0.05); if (y > (a > 112 && a < 248 ? 37.6 : 39.55)) disc('Завиток волос', 'hewn', HEAD, 1, a + J(2), y, 0.54, 0.5, 0.26, 0.08); }
+    for (let a = -44; a <= 44; a += 9.5) plate('Прядь чёлки', 'hewn', HEAD, 1, a, 40.0 + Math.abs(a) * 0.004, 0.52, 0.56, 0.2, { sink: 0.04, roll: a * 0.4, round: true });
+    for (let i = 0; i < 36; i++) { const a = 10 + i * 9.6; if (a > 350) break; for (const up of [0, 1]) plate(i === 3 && up ? 'Лист венца, проба позолоты' : 'Лист венца', i === 3 && up ? 'gold' : 'hewn', HEAD, 1, a + up * 4.8, 40.42 + up * 0.26, 0.72, 0.3, 0.28, { sink: 0.04, roll: (a < 180 ? -1 : 1) * (up ? 34 : 24) }); }
+    for (let i = 0; i < 26; i++) { const a = R(0, 6.28), d = Math.sqrt(D.rnd()), q = prof(HEAD, 41.2); put('Завиток волос', 'hewn', q.cx + Math.cos(a) * d * q.wx * 0.42, 41.3 + (1 - d) * 0.28, q.cz + Math.sin(a) * d * q.wz * 0.42, 0.56, 0.24, 0.56, { round: true }); } }
+  // Бронзовые скобы в швах курсов и следы шпунта по готовому камню.
+  for (const [tab, side, y1, k, n] of [[LEG, -1, 5.6, 13, 46], [LEG, 1, 5.6, 13, 46], [TORSO, 1, 23.6, 8, 60], [ARM, -1, 22.6, 9, 26], [ARM, 1, 30.6, 3, 10]]) {
+    for (let i = 0; i < n; i++) { const a = R(0, 360), y = y1 + Math.round(R(0, k)) * 1.2; chance(0.6) ? plate('Скоба в шве', 'bronze', tab, side, a, y - 0.03, 0.26, 0.06, 0.08, { sink: 0.03 }) : plate('След шпунта', 'soot', tab, side, a, y + R(0.2, 0.9), 0.06, 0.06, 0.04, { sink: 0.02 }); }
+  }
+  // Вход в пятке: плиту, что его прятала, отвалили к голени; борозды на постаменте, огарок у порога.
+  { const q = prof(LEG, 4.4, -1), zb = q.cz + q.wz / 2;
+    beam('Отваленная плита входа', 'hewn', [q.cx - 2.3, P, zb + 0.9], [q.cx - 1.7, P + 2.2, zb - 0.1], 0.2, 1.5); for (let i = 0; i < 4; i++) put('Борозда от плиты', 'soot', q.cx - 1.2 + J(0.1), P + 0.004, zb + 0.5 + i * 0.16, 1.4, 0.012, 0.03, { ry: J(8) });
+    put('Огарок', 'bone', q.cx + 0.7, P, zb - 0.15, 0.05, 0.08, 0.05, { round: true }); put('Наплыв воска', 'bone', q.cx + 0.7, P, zb - 0.15, 0.16, 0.012, 0.14, { round: true });
+    for (const s of [-1, 1]) beam('Косяк входа', 'hewn', [q.cx + s * 0.92, P, zb - 0.32], [q.cx + s * 0.92, P + 2.4, zb - 0.32], 0.26, 0.5);
+    put('Перемычка входа', 'hewn', q.cx, P + 2.34, zb - 0.3, 2.3, 0.3, 0.5); }
   // Скол и пыль у постамента и на нём.
-  for (const [x, z, r] of [[-8.6, -4, 0.6], [-8.6, 1.6, 0.5], [8.6, 3.6, 0.5], [2, -6.6, 0.5], [6.4, -6.55, 0.55], [-5.6, 6.6, 0.5], [0.4, 6.55, 0.45]]) G.heap(x, z, r, 'hewn', 'Каменный скол', { h: 0.45, n: 16 });
+  for (const [x, z, r] of [[-8.6, -4, 0.6], [-8.6, 5.2, 0.5], [2, -6.6, 0.5], [6.4, -6.55, 0.55], [-5.6, 6.6, 0.5], [0.4, 6.55, 0.45]]) G.heap(x, z, r, 'hewn', 'Каменный скол', { h: 0.45, n: 16 });
   for (let i = 0; i < 80; i++) { const a = R(0, 6.28), d = R(6, 14), x = Math.cos(a) * d, z = Math.sin(a) * d * 0.85; if (level(x, z, 0)) put('Каменная пыль', 'plaster', x, 0, z, R(0.5, 1.4), 0.012, R(0.4, 1), { round: true, ry: R(0, 180) }); }
   for (let i = 0; i < 40; i++) { const x = R(-7.8, 7.8), z = R(-5.8, 5.8); if (level(x, z, P)) chance(0.5) ? put('Каменная пыль', 'plaster', x, P, z, R(0.4, 1), 0.012, R(0.3, 0.8), { round: true, ry: R(0, 180) }) : put('Каменный скол', 'hewn', x, P, z, R(0.06, 0.2), R(0.04, 0.1), R(0.05, 0.15), { ry: R(0, 180), roll: J(20) }); }
-  // Вход в ногу: плиту, что его прятала, сдвинули к востоку; борозды на постаменте.
-  beam('Сдвинутая плита входа', 'hewn', [6.25, P, -4.7], [6.25, P + 2.1, -3.95], 1.1, 0.14); for (let i = 0; i < 4; i++) put('Борозда от плиты', 'soot', 5.3 + i * 0.2, P + 0.004, -4.4 + J(0.1), 0.9, 0.012, 0.03, { ry: 80 + J(8) }); put('Огарок', 'bone', 5.6, P, -3.1, 0.05, 0.08, 0.05, { round: true });
 
-  // --- Кран: подкосы и растяжки мачты, ворот на скале, оттяжка глыбы к колу ---
-  beam('Подкос стрелы', 'timber', [12.2, 15.8, -12.4], [8.6, 19, -12.4], 0.26); beam('Подкос стрелы', 'timber', [12.2, 16.6, -12.4], [13.8, 19, -12.4], 0.22); put('Оголовок мачты', 'iron', 12.2, 18.6, -12.4, 1.06, 0.14, 1.06);
-  for (const [x, z] of [[16.5, -9.9], [11.5, -16.4], [16.4, -16.3]]) { beam('Растяжка мачты', 'rope', [x, 2.6, z], [12.2, 14.5, -12.4], 0.05); put('Кованый рым', 'iron', x, 2.6, z, 0.2, 0.16, 0.2, { round: true }); }
-  for (const z of [-11.5, -10.5]) put('Станина ворота', 'timber', 13.4, 2.6, z, 0.2, 0.9, 0.2); put('Барабан ворота', 'timber', 13.4, 3.2, -11.55, 0.46, 1.1, 0.46, { round: true, pitch: 90 }); beam('Рукоять ворота', 'iron', [13.4, 3.2, -10.4], [13.7, 3.6, -10.2], 0.04);
-  beam('Ходовой канат', 'rope', [13.2, 3.3, -11], [12.6, 19, -12.3], 0.05); for (let i = 0; i < 3; i++) put('Виток каната', 'rope', 13.4, 3.2, -11.3 + i * 0.2, 0.52, 0.1, 0.52, { round: true, pitch: 90 });
-  beam('Оттяжка глыбы', 'rope', [1.4, 0.3, -10.3], [1.2, 5.85, -11.3], 0.04); put('Кол оттяжки', 'timber', 1.4, 0, -10.3, 0.1, 0.5, 0.1, { round: true, pitch: 12 });
+  // --- Готовая кисть на катках: пальцы, большой палец, запястье с гнёздами пиронов, стропы, волокуша; барабаны предплечья с номерами ---
+  { const h = G.frame(HAND[0], 0, HAND[1], HAND[2]);
+    for (let i = 0; i < 4; i++) { h('Палец кисти', 'hewn', -0.96 + i * 0.64, 0.72, -1.5, 0.58, 2, 0.6, { round: true, pitch: -90 }); h('Сустав пальца', 'hewn', -0.96 + i * 0.64, 0.98, -2.5, 0.62, 0.2, 0.4, { round: true }); h('Ноготь', 'hewn', -0.96 + i * 0.64, 1.0, -3.3, 0.36, 0.05, 0.4); }
+    h('Большой палец кисти', 'hewn', 1.25, 0.6, -0.4, 0.66, 1.7, 0.66, { round: true, pitch: -90, ry: -38 }); h('Запястье', 'hewn', 0, 0.02, 2.1, 2.1, 1.1, 1.2, { round: true });
+    for (const [dx, dy] of [[-0.5, 0.3], [0.5, 0.3], [-0.5, 0.8], [0.5, 0.8]]) h('Гнездо пирона', 'soot', dx, dy, 2.71, 0.16, 0.16, 0.02);
+    for (const z of [-0.9, 0.9]) h('Строп на кисти', 'rope', 0, 0, z, 2.7, 1.34, 0.08); for (let i = 0; i < 4; i++) h('Каток', 'timber', 1.8, 0.13, -1.2 + i * 0.85, 0.26, 3.6, 0.26, { round: true, roll: 90 });
+    h('Тяговый канат', 'rope', 0.2, 0.03, 3.6, 0.05, 0.05, 2.2, { ry: 10 }); for (let i = 0; i < 5; i++) h('Меловой номер', 'paper', -0.4 + i * 0.1, 1.302, 0.6, 0.02, 0.012, 0.22, { ry: J(8) }); }
+  for (const y of [1.2, 2.4]) { put('Прокладка барабана', 'wood', 15.3, y - 0.03, 4.6, 0.2, 0.06, 2.3); for (let i = 0; i < 3 + y; i++) put('Меловой номер', 'paper', 14.9 + i * 0.1, y + 0.002, 4.2, 0.02, 0.012, 0.2, { ry: J(8) }); }
+  for (const dy of [0.3, 1.5]) put('Обвязка барабана', 'rope', 15.3, dy, 4.6, 2.44, 0.07, 2.74, { round: true });
   // --- Каменоломня: блок с клиньями в расколе, тренога над блоком, катки, волокуша, меловые номера ---
   const sq = G.frame(8.4, 1.8, -9.4, 12);
   sq('Трещина раскола', 'soot', 0, 0.002, 0.05, 3, 0.012, 0.035); for (let i = 0; i < 7; i++) sq('Клин в расколе', 'iron', -1.2 + i * 0.4, 0, 0.05, 0.06, 0.12, 0.1, { roll: J(6) }); sq('Кувалда', 'iron', 0.9, 0, 0.6, 0.2, 0.12, 0.12, { ry: 30 }); sq('Рукоять кувалды', 'timber', 0.9, 0.04, 0.6, 0.04, 0.04, 0.9, { ry: 30 });
@@ -344,14 +392,14 @@ exports.dress = S => {
   for (const [x, z, k] of [[-14, -9, 'W'], [14, 9.6, 'E'], [-9, 16, 'N'], [9.2, -16, 'S']]) on(S.wall(x, z, k, 3.2), (kk, p, u) => { tile('Кованая скоба', 'iron', kk, p, u, 3.3, 0.3, 0.3, 0.44, { sink: 0.02 }); const [cx, cz] = D.at(kk, p, u, 0.42); D.chain(cx, 3.3, cz, R(0.8, 1.8)); });
   for (let i = 0; i < 150; i++) { const x = R(-16.3, 16.3), z = R(-16.3, 16.3); if (level(x, z, 0)) put('Каменный скол', 'hewn', x, 0, z, R(0.05, 0.18), R(0.03, 0.09), R(0.05, 0.14), { ry: R(0, 180), roll: J(20) }); }
 
-  // --- Мастерская Левия: стена набросков, гипсовая маска, глиняная голова без лица на поворотном круге, монеты-образцы; за перегородкой его угол ---
-  on(S.wall(-4.2, 16.5, 'N'), (k, p, u) => { S.board([k, p, u], { y: 1.35, w: 2.2, h: 1, sheets: 8, name: 'Наброски лица' }); D.blot('Гипсовая маска без черт', 'bone', k, p, u + 1.7, 1.8, 0.3, 0.4, 0.1, -99); });
-  put('Глиняная голова', 'clay', -5.8, 0.9, 16.15, 0.34, 0.42, 0.36, { round: true }); put('Шея модели', 'clay', -5.8, 0.9, 16.15, 0.2, 0.1, 0.2, { round: true }); put('Срезанное лицо модели', 'plaster', -5.8, 1, 15.97, 0.22, 0.26, 0.02); put('Поворотный круг', 'wood', -5.8, 0.9, 16.15, 0.5, 0.03, 0.5, { round: true });
+  // --- Мастерская Левия: стена набросков, гипсовая маска императора, глиняная модель кисти на поворотном круге, монеты-образцы; за перегородкой его угол ---
+  on(S.wall(-4.2, 16.5, 'N'), (k, p, u) => { S.board([k, p, u], { y: 1.35, w: 2.2, h: 1, sheets: 8, name: 'Наброски кисти и лица' }); D.blot('Гипсовая маска императора', 'bone', k, p, u + 1.7, 1.8, 0.3, 0.4, 0.1, -99); });
+  put('Глиняная модель кисти', 'clay', -5.8, 0.93, 16.15, 0.3, 0.12, 0.34); for (let i = 0; i < 4; i++) put('Палец модели', 'clay', -5.92 + i * 0.08, 0.99, 15.98, 0.06, 0.26, 0.06, { round: true, pitch: -90 }); put('Большой палец модели', 'clay', -5.62, 0.97, 16.1, 0.07, 0.2, 0.07, { round: true, pitch: -90, ry: -40 }); put('Поворотный круг', 'wood', -5.8, 0.9, 16.15, 0.5, 0.03, 0.5, { round: true });
   for (let i = 0; i < 5; i++) put('Монета с профилем', 'gold', -5 + i * 0.09, 0.9, 15.95, 0.06, 0.012, 0.06, { round: true }); put('Линза в оправе', 'glass', -4.6, 0.9, 16.3, 0.16, 0.02, 0.16, { round: true }); put('Кронциркуль', 'iron', -4.3, 0.9, 16.3, 0.02, 0.02, 0.32, { ry: 25 }); for (let i = 0; i < 4; i++) put('Стек', 'timber', -6.4 + i * 0.06, 0.9, 15.95, 0.02, 0.02, 0.2, { ry: J(15) });
   for (let i = 0; i < 11; i++) put('Скомканный лист', 'paper', -4.6 + J(0.5), 0, 12.6 + J(0.5), 0.12, 0.1, 0.12, { round: true, ry: R(0, 180) });
   S.set('Табурет', -5.2, 14.9, 0.4, 0.4, 0.45); S.rug(-4.4, 13.8, 1.6, 2.2, { m: 'clothBlue' }); put('Ведро с глиной', 'wood', -6.3, 0, 12.5, 0.34, 0.3, 0.34, { round: true }); put('Глина', 'clay', -6.3, 0.3, 12.5, 0.28, 0.06, 0.28, { round: true });
   S.pegs(S.wall(-0.6, 13, 'S'), { n: 2, w: 0.8 }); put('Сапоги', 'leather', -1.2, 0, 14, 0.26, 0.3, 0.28, { ry: 20 }); S.bottles(-1.4, 0, 16.3, 3, { spread: 0.12, m: 'clay' }); S.books(-0.2, 0.5, 16.35, 3, { spread: 0.1 });
-  // Навес Левия: кровля на двух стойках к стене мастерской, пробная голова на камне — вчерне готовое лицо, каким оно должно быть.
+  // Навес Левия: кровля на двух стойках к стене мастерской, пробная голова на камне — лицо, которое он потом высек наверху.
   for (let i = 0; i < 12; i++) put('Доска навеса', 'planks', 2.05, 2.75 - (i % 2) * 0.03, 12.95 + i * 0.32, 3.5, 0.05, 0.3, { roll: -8 + J(1) });
   beam('Прогон навеса', 'timber', [3.6, 2.68, 12.9], [3.6, 2.68, 16.7], 0.14); for (const z of [13.1, 16.5]) beam('Подкос навеса', 'timber', [3.6, 2.1, z], [3, 2.68, z], 0.08);
   put('Пробная голова', 'hewn', 2.2, 1, 14.8, 0.6, 0.75, 0.66, { round: true }); put('Шея пробы', 'hewn', 2.2, 1, 14.8, 0.36, 0.2, 0.36, { round: true }); put('Нос пробы', 'hewn', 2.2, 1.35, 14.44, 0.08, 0.18, 0.1); for (let i = 0; i < 5; i++) put('Лист венца пробы', 'hewn', 1.95 + i * 0.12, 1.65, 14.5, 0.1, 0.08, 0.06, { roll: (i % 2 ? 1 : -1) * 25 });
@@ -371,15 +419,22 @@ exports.dress = S => {
   for (let i = 0; i < 6; i++) put('Полог', i % 2 ? 'cloth' : 'clothBlue', 14.2, 2.1 - i * 0.02, 13 + i * 0.6, 4.2, 0.03, 0.62, { pitch: -12 + J(2) });
   beam('Жердь полога', 'timber', [12.2, 2.2, 12.6], [16.2, 2.2, 12.6], 0.08); G.camp(14.2, 14.4, 0, 180); on(S.wall(14, 16.4, 'N'), (k, p, u) => { G.chalk([k, off(k, p), u], 1.5); D.tally(k, off(k, p), u + 0.6, 1.3, 5); });
 
-  // Нутро ноги: припас тайника под площадкой, огарки на марше, счёт каменщика на стене.
-  S.set('Штабель ящиков', 2.5, 2.7, 1, 1, 1, { y: P }); G.coil(3.3, P, -2.7, 'rope', 0.5); put('Кувшин', 'clay', 2.2, P, -2.8, 0.24, 0.34, 0.24, { round: true }); D.tally('E', 1.7, 0.4, P + 1.4, 11);
-  for (const [x, y, z] of [[5.6, 6.6, 2.9], [2.3, 6.6, 2.9], [5.8, P, -2.9]]) { put('Огарок', 'bone', x, y, z, 0.05, R(0.06, 0.12), 0.05, { round: true }); put('Наплыв воска', 'bone', x, y, z, 0.16, 0.012, 0.14, { round: true }); }
-  // Тайник в животе: лёжка каменщика, счёт на стене, вынутые из спины блоки и лом у пролома, бутыли.
-  put('Спальник', 'cloth', 5.3, B + 0.01, 1.6, 0.7, 0.08, 1.8, { ry: 4 }); put('Скатка', 'clothRed', 5.3, B + 0.09, 2.3, 0.5, 0.14, 0.24); S.bottles(5.9, B, 3, 4, { spread: 0.15, m: 'clay' }); put('Мешок', 'cloth', 4.6, B, 2.9, 0.5, 0.36, 0.4, { round: true });
-  D.tally('W', 6.3, 0.3, B + 1.4, 17); D.tally('W', 6.3, 0.3, B + 1.15, 6); put('Свёрток с инструментом', 'leather', 4.7, B, -2.95, 0.5, 0.08, 0.2, { ry: 12 }); for (let i = 0; i < 3; i++) put('Скарпель', 'iron', 4.5 + i * 0.1, B + 0.08, -2.95, 0.025, 0.025, 0.24, { ry: 12 });
-  put('Вынутый блок', 'hewn', -1, B, 2.7, 0.8, 0.4, 0.5, { ry: 8 }); put('Вынутый блок', 'hewn', -0.95, B + 0.4, 2.75, 0.8, 0.4, 0.5, { ry: -6 }); beam('Лом', 'iron', [-0.3, B, 2.5], [-0.55, B + 1.1, 2.9], 0.035); for (let i = 0; i < 8; i++) put('Каменный скол', 'hewn', 0.4 + J(0.8), B, 3.3 + J(0.5), R(0.06, 0.2), R(0.04, 0.1), R(0.05, 0.15), { ry: R(0, 180) });
-  put('Огарок', 'bone', 3.2, B, 2.8, 0.05, 0.08, 0.05, { round: true });
-  // Голова изнутри: смотровая щель глаза, монеты, огарки; бухта каната на мостках за затылком.
-  tile('Смотровая щель', 'soot', 'N', -2.5, -1.65, HT + 1.05, 0.5, 0.12, 0.012, { sink: 0 }); for (let i = 0; i < 18; i++) { const x = R(-2.1, 2.1), z = R(-2.3, 2.1); if (level(x, z, HT)) put('Монета', 'gold', x, HT, z, 0.06, 0.012, 0.06, { round: true }); }
-  for (const [x, z] of [[-2, 2], [2, -2.2], [-2, -2.2]]) { put('Огарок', 'bone', x, HT, z, 0.05, R(0.06, 0.14), 0.05, { round: true }); put('Наплыв воска', 'bone', x, HT, z, 0.16, 0.012, 0.14, { round: true }); } G.coil(-10, HT + 0.035, 4.8, 'rope', 0.45);
+  // --- Внутри статуи ---
+  // Нога: канат подъёмника от таза до пятки с бадьёй, огарки на настилах.
+  beam('Канат в ноге', 'rope', [-2.75, P + 0.6, 0.5], [-2.12, F1 + 2.2, 0.02], 0.04); beam('Перекладина каната', 'timber', [-3.3, F1 + 2.2, 0], [-0.4, F1 + 2.2, 0], 0.16);
+  put('Бадья', 'wood', -2.75, P + 0.1, 0.5, 0.5, 0.5, 0.5, { round: true }); put('Обруч бадьи', 'iron', -2.75, P + 0.42, 0.5, 0.52, 0.04, 0.52, { round: true });
+  for (const i of [4, 12, 20, 28, 38]) { const [x1, z1, x2, z2] = quadBox(i), x = x1 + (x2 - x1) * 0.3, z = z1 + (z2 - z1) * 0.7, y = P + i * HOP + 0.035; put('Огарок', 'bone', x, y, z, 0.05, R(0.06, 0.12), 0.05, { round: true }); put('Наплыв воска', 'bone', x, y, z, 0.16, 0.012, 0.14, { round: true }); }
+  // Таз: тайник каменщика — припас, бухта каната, кувшин, мешки.
+  G.coil(0.2, F1, 1.6, 'rope', 0.5); put('Кувшин', 'clay', 3.3, F1, 0.2, 0.24, 0.34, 0.24, { round: true }); for (const [x, z] of [[0.3, -1.7], [0.9, -1.9]]) put('Мешок', 'cloth', x, F1, z, 0.5, 0.36, 0.4, { round: true, ry: R(0, 90) });
+  put('Ящик припаса', 'wood', 2.2, F1, 2, 0.8, 0.5, 0.5, { ry: 4 }); put('Ящик припаса', 'wood', 2.25, F1 + 0.5, 2, 0.7, 0.4, 0.45, { ry: -7 });
+  // Пояс: лёжка — спальник, скатка, бутыли, свёрток с инструментом.
+  put('Спальник', 'cloth', 1.9, F1B + 0.045, 0.7, 0.7, 0.08, 1.8, { ry: 82 }); put('Скатка', 'clothRed', 2.6, F1B + 0.125, 0.75, 0.24, 0.14, 0.5); S.bottles(0.7, F1B + 0.035, -1.2, 4, { spread: 0.15, m: 'clay' });
+  put('Свёрток с инструментом', 'leather', 0.9, F1B + 0.035, 1.3, 0.5, 0.08, 0.2, { ry: 12 }); for (let i = 0; i < 3; i++) put('Скарпель', 'iron', 0.75 + i * 0.1, F1B + 0.115, 1.3, 0.025, 0.025, 0.24, { ry: 12 });
+  // Грудь: вынутые из кладки блоки и лом, монеты у сундука, огарки.
+  put('Вынутый блок', 'hewn', 0.4, F2, -0.1, 0.8, 0.4, 0.5, { ry: 8 }); put('Вынутый блок', 'hewn', 0.45, F2 + 0.4, -0.05, 0.8, 0.4, 0.5, { ry: -6 }); beam('Лом', 'iron', [1, F2, -0.2], [0.75, F2 + 1.1, 0.1], 0.035);
+  for (let i = 0; i < 12; i++) { const x = R(2, 3.6), z = R(-1.8, 0); if (level(x, z, F2)) put('Монета', 'gold', x, F2, z, 0.06, 0.012, 0.06, { round: true }); }
+  for (const [x, z] of [[3.4, 0.2], [1, 1.9], [2.2, -2]]) { put('Огарок', 'bone', x, F2, z, 0.05, R(0.06, 0.14), 0.05, { round: true }); put('Наплыв воска', 'bone', x, F2, z, 0.16, 0.012, 0.14, { round: true }); }
+  // Голова: монеты на настиле за зрачками, огарки.
+  for (let i = 0; i < 14; i++) { const x = R(-1, 1), z = R(-1.6, -0.75); put('Монета', 'gold', x, FH + 0.035, z, 0.06, 0.012, 0.06, { round: true }); }
+  for (const [x, z] of [[-1, -0.8], [1, -1.2]]) { put('Огарок', 'bone', x, FH + 0.035, z, 0.05, R(0.06, 0.14), 0.05, { round: true }); put('Наплыв воска', 'bone', x, FH + 0.035, z, 0.16, 0.012, 0.14, { round: true }); }
 };
