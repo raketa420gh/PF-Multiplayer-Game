@@ -313,6 +313,7 @@ class Stage {
   load(items) {
     this.meshes.forEach(m => { m.parent.remove(m); m.geometry.dispose(); });
     this.meshes = []; this.lights = []; this.rings.clear(); this.selection.visible = false;
+    (this.shafts || []).forEach(o => { this.scene.remove(o); if (o.geometry) o.geometry.dispose(); }); this.shafts = [];
     const batches = new Map();
     items.forEach(item => item.objs.forEach(o => {
       const mat = o.hide && item.detailed ? HIDDEN : !CATS[o.cat].alpha && MATS[o.m] ? o.m : '', key = `${item.bucket || 0}|${o.cat}${o.layer ? `>${o.layer}` : ''}|${mat}`;
@@ -321,6 +322,7 @@ class Stage {
       if (o.cat === 'bars') batch(`${item.bucket || 0}|bars|${HIDDEN}`).add(o, item);
       if (o.cat === 'light') {
         const T = transformOf(o, item), [x, y, z] = T(0, 0, 0);
+        if (o.at) { this.addShaft(new THREE.Vector3(x, y, z), new THREE.Vector3(...T(o.at[0] - o.p[0], o.at[1] - o.p[1], o.at[2] - o.p[2])), o); return; }
         this.lights.push({ pos: new THREE.Vector3(x, y, z), color: o.color, power: o.i * (LIGHT_POWER[o.name] || 3), r: o.r });
         const ring = new THREE.Mesh(new THREE.SphereGeometry(o.r, 18, 10), new THREE.MeshBasicMaterial({ color: o.color, wireframe: true, transparent: true, opacity: 0.1 }));
         ring.position.set(x, y, z); ring.raycast = () => {}; this.rings.add(ring);
@@ -338,6 +340,24 @@ class Stage {
       m.add(e); this.groups[b.layer].add(m); this.meshes.push(m);
       if (b.cat === 'floor') m.geometry.computeBoundingBox();
     });
+  }
+
+  // Луч из трещины: прожектор с тенью и светящийся столб — перекрещённые плоскости вдоль оси, мягкие к краям и к низу.
+  addShaft(from, to, o) {
+    const half = (o.a || 60) / 2 * DEG, len = from.distanceTo(to) * 1.4, spot = new THREE.SpotLight(o.color, o.i / 12, o.r, half, 0.45, 1.2);
+    spot.position.copy(from); spot.target.position.copy(to); spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -0.0005;
+    if (!this.beamMat) {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d'), img = g.createImageData(64, 128);
+      for (let j = 0; j < 128; j++) for (let i = 0; i < 64; i++) { const u = (i / 63 - 0.5) * 2, v = j / 127, a = Math.exp(-u * u * 3) * Math.min(1, v / 0.08) * Math.pow(1 - v, 1.6); img.data.set([255, 255, 255, a * 255], (j * 64 + i) * 4); }
+      g.putImageData(img, 0, 0); const map = new THREE.CanvasTexture(c);
+      this.beamMat = new THREE.MeshBasicMaterial({ map, color: o.color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [this.clip] });
+    }
+    const top = 2.2, bottom = top + len * Math.tan(half) * 0.9, pos = [], uv = [];
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4, cx = Math.cos(a), cz = Math.sin(a);
+      [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]].forEach(([s, v]) => { const w = (v ? bottom : top) / 2 * s; pos.push(w * cx, -v * len, w * cz); uv.push((s + 1) / 2, 1 - v); }); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    const beam = new THREE.Mesh(geo, this.beamMat); beam.position.copy(from); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), to.clone().sub(from).normalize()); beam.raycast = () => {};
+    this.scene.add(spot, spot.target, beam); this.shafts.push(spot, spot.target, beam);
   }
 
   setShadows(on) { this.sun.castShadow = on; }

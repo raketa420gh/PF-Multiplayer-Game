@@ -127,6 +127,10 @@ class Room {
   brazier(x, z, y = 0) { return this.add('light', 'Brazier', [x, y + 0.9, z], null, { color: '#FF9A4D', i: 6, r: 9 }); }
   /// Люстра под потолком, всегда запечена: y — где свет (корпус и цепь на 1,6 м выше), i и r — сила и дальность на весь зал.
   chandelier(x, z, y, { i = 90, r = 30 } = {}) { return this.add('light', 'Chandelier', [x, y, z], null, { color: '#FFC280', i, r }); }
+  /// Луч с поверхности из трещины в своде (crack): прожектор в p светит на точку at, a — полный угол конуса; всегда запечён.
+  shaft(x, y, z, at, { i = 600, r = 70, a = 64, color = '#D9E6FF' } = {}) { return this.add('light', 'Shaft', [x, y, z], null, { color, i, r, at, a }); }
+  /// Трещина в своде: дыры [x1, z1, x2, z2] в потолке, над ними колодец в скале высотой up, под его крышкой свечение неба (fx Sky).
+  crack(rects, up = 5) { this.cracks = rects.map(a => rect(...a)); this.crackUp = up; return this; }
 
   // ---------- механизмы: один на комнату, спавнится хостом, см. CatacombRoomBuilder.Apply ----------
 
@@ -170,7 +174,15 @@ class Room {
       for (const r of subtract(floorArea, l.holes, [...l.carved, ...thresholds])) this.add('floor', 'Floor', [(r.x1 + r.x2) / 2, l.y - TH, (r.z1 + r.z2) / 2], [r.x2 - r.x1, TH, r.z2 - r.z1], { m: this.mats.floor });
     });
     const topLevel = levels[levels.length - 1], top = topLevel.y + topLevel.h;
-    this.add('ceiling', 'Ceiling', [0, top, 0], [34.2, TH, 34.2], { m: this.mats.rock });
+    if (!this.cracks) this.add('ceiling', 'Ceiling', [0, top, 0], [34.2, TH, 34.2], { m: this.mats.rock });
+    else {
+      const slab = (a, y, h) => this.add('ceiling', 'Ceiling', [(a.x1 + a.x2) / 2, y, (a.z1 + a.z2) / 2], [a.x2 - a.x1, h, a.z2 - a.z1], { m: this.mats.rock });
+      subtract(rect(-17.1, -17.1, 17.1, 17.1), this.cracks).forEach(a => slab(a, top, TH));
+      const b = this.cracks.reduce((s, c) => rect(Math.min(s.x1, c.x1), Math.min(s.z1, c.z1), Math.max(s.x2, c.x2), Math.max(s.z2, c.z2))), y = top + TH, h = this.crackUp;
+      subtract(rect(b.x1 - 1, b.z1 - 1, b.x2 + 1, b.z2 + 1), [b]).forEach(a => slab(a, y, h));
+      slab(rect(b.x1 - 1, b.z1 - 1, b.x2 + 1, b.z2 + 1), y + h, TH);
+      this.add('fx', 'Sky', [(b.x1 + b.x2) / 2, y + h - 0.05, (b.z1 + b.z2) / 2], [b.x2 - b.x1, 0.02, b.z2 - b.z1]);
+    }
     if (top > 6) for (const [x, z, sx, sz] of [[0, EDGE, 34.78, TH], [0, -EDGE, 34.78, TH], [-EDGE, 0, TH, 33.6], [EDGE, 0, TH, 33.6]])
       this.add('upper', 'Wall Upper', [x, 6, z], [sx, top - 6, sz], { m: this.mats.rock });
     this.items.filter(o => o.name === 'Door').forEach(d => this.jambs(d));

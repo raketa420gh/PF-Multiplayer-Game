@@ -213,6 +213,9 @@ namespace Game.Scripts.Editor.Dungeon
                     BuildBars(root, isAlongX ? Bars(point.x - half, point.z, point.x + half, point.z) : Bars(point.x, point.z - half, point.x, point.z + half));
                     root.GetChild(root.childCount - 1).localPosition += Vector3.up * point.y;
                     break;
+                case "fx" when item.name == "Sky":
+                    BuildSky(root, item);
+                    break;
                 case "fx" when item.name == "Rune":
                     BuildRune(root, Rune(point.x, point.z, item.Size.x * 0.5f));
                     root.GetChild(root.childCount - 1).localPosition += Vector3.up * point.y;
@@ -278,6 +281,9 @@ namespace Game.Scripts.Editor.Dungeon
             placed.color = Hex(item.color);
             placed.intensity = item.i;
             placed.range = item.r;
+
+            if (item.at is { Length: 3 })
+                AimShaft(root, placed, item);
         }
 
         /// A wall under any storey but the ground one ends level with its floor, and a wall's top cuts the NavMesh: a door there stands on a

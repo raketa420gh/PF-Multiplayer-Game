@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using Game.Scripts.Dungeon;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -82,9 +83,21 @@ namespace Game.Scripts.Editor.Dungeon
             Undo.RecordObjects(new Object[] { block, block.transform, filter, collider != null ? collider : block }, "Resize kit block");
             block.SetSize(size);
             block.transform.localScale = Vector3.one;
-            filter.sharedMesh = Load(key) ?? (block.IsRound
-                ? new DungeonMeshBuilder(0.5f).Cylinder(Vector3.up * size.y * 0.5f, size.x * 0.5f, size.y, 16)
-                : new DungeonMeshBuilder(0.5f).Box(Vector3.up * size.y * 0.5f, size)).Save(key);
+            Mesh mesh = Load(key);
+
+            // A round block is an ellipse of its x and z: the cylinder is squashed along z (older saves of the key are circles). A save
+            // cut short by a crash leaves an empty mesh: it is made again.
+            if (mesh == null || mesh.vertexCount == 0 || block.IsRound && Mathf.Abs(mesh.bounds.size.z - size.z) > 0.01f)
+            {
+                mesh = (block.IsRound
+                    ? new DungeonMeshBuilder(0.5f).Cylinder(Vector3.up * size.y * 0.5f, size.x * 0.5f, size.y, 16)
+                    : new DungeonMeshBuilder(0.5f).Box(Vector3.up * size.y * 0.5f, size)).Save(key);
+
+                if (block.IsRound && !Mathf.Approximately(size.x, size.z))
+                    Squash(mesh, size.z / size.x);
+            }
+
+            filter.sharedMesh = mesh;
 
             if (collider != null)
             {
@@ -140,6 +153,15 @@ namespace Game.Scripts.Editor.Dungeon
         private static Mesh Load(string key)
         {
             return AssetDatabase.LoadAssetAtPath<Mesh>($"{DungeonMeshBuilder.Folder}/{key}.asset");
+        }
+
+        private static void Squash(Mesh mesh, float depth)
+        {
+            mesh.SetVertices(mesh.vertices.Select(v => new Vector3(v.x, v.y, v.z * depth)).ToArray());
+            mesh.SetNormals(mesh.normals.Select(n => new Vector3(n.x, n.y, n.z / depth).normalized).ToArray());
+            mesh.RecalculateBounds();
+            mesh.RecalculateTangents();
+            EditorUtility.SetDirty(mesh);
         }
 
         private static string Format(Vector3 size)

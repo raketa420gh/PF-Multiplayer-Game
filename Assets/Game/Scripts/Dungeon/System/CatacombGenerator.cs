@@ -237,8 +237,8 @@ namespace Game.Scripts.Dungeon
 
             NavMeshBuilder.CollectSources(transform, 1, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
             // Down to the floors of the pits, but not of the chasms: nothing walks down there.
-            // Up to the top gallery of the hall, 24 m high, and down to the deepest storeys of the rooms, 10 m under the floor.
-            Bounds bounds = new Bounds(transform.position + Vector3.up * 7.5f, new Vector3(Size + 2f, 37f, Size + 2f));
+            // Up to the head of the colossus, 44 m high, and down to the deepest storeys of the rooms, 10 m under the floor.
+            Bounds bounds = new Bounds(transform.position + Vector3.up * 17.5f, new Vector3(Size + 2f, 57f, Size + 2f));
             _navMesh = NavMesh.AddNavMeshData(NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity));
         }
 

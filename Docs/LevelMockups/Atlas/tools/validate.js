@@ -109,7 +109,7 @@ const near = (ok, seen, x, y, z, reach, up = 1.8) => {
 function validate(room) {
   const items = room.items, errors = [], warnings = [], maxY = room.maxY || MAX_Y;
   for (const o of items) {
-    if (o.p[1] < MIN_Y - 0.61 || o.p[1] + (o.s ? o.s[1] : 0) > maxY + 0.61) errors.push(`${o.id} ${o.name}: y вне ${MIN_Y}…${maxY}`);
+    if (o.cat !== 'ceiling' && o.name !== 'Sky' && (o.p[1] < MIN_Y - 0.61 || o.p[1] + (o.s ? o.s[1] : 0) > maxY + 0.61)) errors.push(`${o.id} ${o.name}: y вне ${MIN_Y}…${maxY}`);
     if (o.cat === 'decor') { if (Math.max(Math.abs(o.p[0]), Math.abs(o.p[2])) > 17.1) errors.push(`${o.id} ${o.name}: вне клетки`); }
     else if (o.s && o.cat !== 'upper' && o.cat !== 'ceiling') { const f = footprint(o); if (Math.min(...f) < -17.11 || Math.max(...f) > 17.11) errors.push(`${o.id} ${o.name}: вне клетки`); }
     if (o.cat === 'stairs') {

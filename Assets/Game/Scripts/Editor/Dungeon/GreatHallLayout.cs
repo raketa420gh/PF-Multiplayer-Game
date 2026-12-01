@@ -22,6 +22,9 @@ namespace Game.Scripts.Editor.Dungeon
         public string color;
         public float i;
         public float r;
+        /// A shaft light's aim point and the full angle of its cone.
+        public float[] at;
+        public float a;
         /// Place in a room's sequence, offset of an opening slab, what a lever drives and how far a lift goes.
         public int order;
         public float[] open;
