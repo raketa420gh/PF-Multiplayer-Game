@@ -89,6 +89,7 @@ namespace Game.Scripts.Editor.Dungeon
             new() { Key = "rock", Texture = "rock_wall_02", Tile = 2.5f, Tint = new Color(0.82f, 0.8f, 0.78f), IsRough = true },
             new() { Key = "stone", Texture = "rock_surface", Tile = 1.2f, Tint = new Color(0.74f, 0.73f, 0.71f), Block = "CatacombWall" },
             new() { Key = "marble", Texture = "marble_01", Tile = 0.8f, Tint = new Color(0.72f, 0.7f, 0.66f), Smoothness = 0.8f },
+            new() { Key = "hewn", Texture = "large_sandstone_blocks", Tile = 4.8f, Tint = new Color(0.84f, 0.82f, 0.78f), IsWorld = true },
             new() { Key = "plaster", Texture = "plastered_stone_wall", Tile = 2.5f, Tint = new Color(1.3f, 1.24f, 1.12f), IsWorld = true },
             new() { Key = "brick", Texture = "clay_floor_001", Tile = 1f, Tint = new Color(0.56f, 0.42f, 0.35f), Block = "CatacombBrick" },
             new() { Key = "slab", Texture = "concrete_floor_worn_001", Tile = 3f, Tint = new Color(0.62f, 0.61f, 0.58f), Block = "CatacombSlate" },

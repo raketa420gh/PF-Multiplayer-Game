@@ -54,6 +54,7 @@ const MATS = {
   ossarite: { color: '#a9d9ff', tile: 0.5, jitter: 0.15, paint: 'plain', emissive: '#3f9dff' },
   ember: { color: '#ff8a3a', tile: 0.5, jitter: 0.3, paint: 'plain', emissive: '#ff5a14' },
   marble: { color: '#8d8a82', tile: 2.4, world: true, jitter: 0.1, paint: 'ashlar' },
+  hewn: { color: '#8a857b', tile: 4.8, world: true, jitter: 0.08, paint: 'hewn' },
   plaster: { color: '#857e6d', tile: 3, world: true, jitter: 0.12, paint: 'dirt' },
   sand: { color: '#8a7a5c', tile: 2.2, world: true, jitter: 0.12, paint: 'dirt' },
   ash: { color: '#5f5c58', tile: 2, world: true, jitter: 0.18, paint: 'dirt' },
@@ -110,6 +111,7 @@ function paintMat(key) {
   const kind = def.paint;
   if (kind === 'rock') { blots(30, 18, 60, 0.1, 0.65, 1.25); lines(110, false, 0.5, 120); lines(40, true, 0.4, 50); blots(110, 0.5, 1.6, 0.3, 0.5, 1.4); }
   else if (kind === 'ashlar') { courses(3, 6, 1.2, 0.13); blots(50, 5, 22, 0.2); lines(20, true, 0.4, 30); blots(180, 0.8, 2.5, 0.4, 0.5, 1.35); }
+  else if (kind === 'hewn') { courses(2, 4, 1.6, 0.09); blots(30, 10, 40, 0.14, 0.75, 1.2); lines(40, true, 0.25, 40); lines(30, false, 0.2, 60); blots(260, 0.8, 2.5, 0.35, 0.6, 1.3); }
   else if (kind === 'brick') { courses(4, 10, 1.2, 0.2); blots(60, 6, 26, 0.3, 0.45, 1.1); blots(200, 0.8, 2.5, 0.4, 0.4, 1.4); }
   else if (kind === 'cobble') {
     g.fillStyle = tone(0.7); g.fillRect(0, 0, S, S);

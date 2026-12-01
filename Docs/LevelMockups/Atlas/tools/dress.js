@@ -14,12 +14,13 @@ const STYLES = {
   dirt: { kind: 'rough', name: 'Ком земли', stone: 'rock', density: 0.5 }, sand: { kind: 'rough', name: 'Камень', stone: 'rock', density: 0.3 }, ash: { kind: 'rough', name: 'Спёкшийся шлак', density: 0.6 },
   stone: { kind: 'course', bw: 0.8, bh: 0.4, p: 0.2, depth: [0.03, 0.09], name: 'Блок кладки' },
   marble: { kind: 'course', bw: 0.8, bh: 0.4, p: 0.1, depth: [0.02, 0.05], name: 'Мраморный блок' },
+  hewn: { kind: 'course', bw: 2.4, bh: 1.2, p: 0.2, depth: [0.03, 0.08], name: 'Тёсаный блок' },
   plaster: { kind: 'course', bw: 0.8, bh: 0.4, p: 0.07, depth: [0.02, 0.05], name: 'Блок под штукатуркой', stone: 'stone' },
   brick: { kind: 'course', bw: 0.3, bh: 0.12, p: 0.045, depth: [0.02, 0.06], name: 'Кирпич' },
   planks: { kind: 'boards' }, studs: { kind: 'boards' }, wood: { kind: 'boards' },
   bone: { kind: 'bones' }
 };
-const PAVED = new Set(['stone', 'marble', 'brick', 'plaster']);
+const PAVED = new Set(['stone', 'marble', 'hewn', 'brick', 'plaster']);
 const PROP_MATS = { 'Парапет': 'stone', 'Обломки': 'rock', 'Саркофаг': 'stone', 'Алтарь': 'stone', 'Кости': 'bone', 'Черепа': 'bone', 'Очаг': 'stone', 'Котёл': 'iron', 'Рудная вагонетка': 'iron', 'Наковальня': 'iron', 'Горн': 'brick', 'Гриб': 'fungus', 'Золото': 'gold', 'Колодец': 'slab', 'Упавшая колонна': 'stone', 'Барабан колонны': 'stone', 'Статуя': 'stone', 'Цепь': 'iron', 'Колокол': 'bronze', 'Купель': 'stone', 'Мешки': 'cloth', 'Знамя': 'clothRed' };
 const hashName = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
 

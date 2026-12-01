@@ -7,7 +7,7 @@ const frame = (S, x, y, z, w, d, ry, long) => {
   const turn = long && d > w, a = (ry + (turn ? 90 : 0)) * DEG, c = Math.cos(a), sn = Math.sin(a), P = (lx, lz) => [x + lx * c + lz * sn, z - lx * sn + lz * c];
   return { P, len: turn ? d : w, wid: turn ? w : d, ry: ry + (turn ? 90 : 0), part: (name, m, lx, ly, lz, pw, ph, pd, o = {}) => { const [px, pz] = P(lx, lz); return S.D.put(name, m, px, y + ly, pz, pw, ph, pd, { ...o, ry: ry + (turn ? 90 : 0) + (o.ry || 0) }); } };
 };
-const stoneOf = m => ({ rock: 'rock', stone: 'stone', marble: 'marble', brick: 'brick', slab: 'slab' })[m] || 'stone';
+const stoneOf = m => ({ rock: 'rock', stone: 'stone', marble: 'marble', hewn: 'hewn', brick: 'brick', slab: 'slab' })[m] || 'stone';
 const K = module.exports = {};
 K.frame = frame;
 
