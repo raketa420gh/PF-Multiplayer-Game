@@ -438,13 +438,14 @@ namespace Game.Scripts.Dungeon
             if (target == null && !isInteracting)
             {
                 _promptText.text = string.Empty;
-                _promptRing.SetFill(0f);
+                _promptRing.enabled = false;
 
                 return;
             }
 
             _promptText.text = target != null ? (target.IsAvailable ? $"[F] {target.Prompt}" : target.Prompt) : "[F] Cancel";
             _promptRing.SetFill(adventurer.InteractProgress);
+            _promptRing.enabled = adventurer.InteractProgress > 0f;
         }
 
         private void UpdateAbilities(AdventurerComponent adventurer)

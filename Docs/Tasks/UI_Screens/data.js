@@ -16,7 +16,7 @@ const D = {
     BonusCharges: ST('Spell Memory', '#8B9CFF'), MoveSpeed: ST('Move Speed', '#52CC9E'), ActionSpeed: ST('Action Speed', '#D1D652'),
     ArmorRating: ST('Armor Rating', '#CCD1E0'), PhysicalReduction: ST('Physical Reduction', '#9EA8C7'), MagicResistance: ST('Magic Resistance', '#80CCF5'),
     MagicalReduction: ST('Magical Reduction', '#5C99E6'), CooldownSpeed: ST('Cooldown Recovery', '#9EE6DB'), ProjectileReduction: ST('Projectile Reduction', '#C7B38F'),
-    BuffDuration: ST('Buff Duration', '#F2C76B'), DebuffReduction: ST('Debuff Reduction', '#BD99E0'), FlatReduction: ST('Flat Reduction', '#B3B8A8'), BonusHealing: ST('Bonus Healing', '#99EB80'),
+    BuffDuration: ST('Buff Duration', '#F2C76B'), DebuffReduction: ST('Debuff Reduction', '#BD99E0'), HeadshotReduction: ST('Headshot Reduction', '#B3B8A8'), BonusHealing: ST('Bonus Healing', '#99EB80'),
   },
   attributes: ['Strength', 'Vitality', 'Spirit', 'Knowledge', 'Agility', 'Dexterity'],
   edge: ['PhysicalHealing', 'MagicalHealing', 'MagicalInteraction', 'Perception', 'InteractionSpeed', 'Handling'],
@@ -24,17 +24,18 @@ const D = {
   result: { PhysicalPower: 'PhysicalDamage', MagicalPower: 'MagicalDamage', ArmorRating: 'PhysicalReduction', MagicResistance: 'MagicalReduction' },
   // Stat list under the hexagram: sections in order, every stat in exactly one.
   listGroups: [
+    ['Defense', ['Health', 'ArmorRating', 'PhysicalReduction', 'MagicResistance', 'MagicalReduction', 'ProjectileReduction', 'HeadshotReduction']],
     ['Offense', ['PhysicalPower', 'PhysicalDamage', 'MagicalPower', 'MagicalDamage']],
-    ['Defense', ['Health', 'ArmorRating', 'PhysicalReduction', 'MagicResistance', 'MagicalReduction', 'ProjectileReduction', 'FlatReduction']],
     ['Speed', ['MoveSpeed', 'ActionSpeed', 'CastSpeed', 'InteractionSpeed']],
-    ['Other', ['DebuffReduction', 'BonusCharges', 'CooldownSpeed', 'BuffDuration', 'PhysicalHealing', 'MagicalHealing', 'BonusHealing', 'MagicalInteraction', 'Perception', 'Handling']],
+    ['Healing', ['PhysicalHealing', 'MagicalHealing', 'BonusHealing']],
+    ['Other', ['DebuffReduction', 'BonusCharges', 'CooldownSpeed', 'BuffDuration', 'MagicalInteraction', 'Perception', 'Handling']],
   ],
   values: {
     Strength: neu(18), Vitality: neu(20), Spirit: neu(9), Knowledge: neu(8), Agility: neu(14), Dexterity: neu(16),
     Health: neu(128), MoveSpeed: bad(291), ActionSpeed: good('+4%'), CastSpeed: bad('-6%'), BonusCharges: neu('+0'), CooldownSpeed: neu('0%'), BuffDuration: neu('0%'),
     PhysicalHealing: good('+6%'), MagicalHealing: bad('-3%'), MagicalInteraction: bad('-8%'), Perception: neu('0%'), InteractionSpeed: good('+3%'), Handling: good('+5%'),
     PhysicalPower: neu(18), PhysicalDamage: good('+6%'), MagicalPower: neu(9), MagicalDamage: bad('-8%'),
-    ArmorRating: neu(42), PhysicalReduction: neu('12%'), MagicResistance: neu(0), MagicalReduction: neu('0%'), ProjectileReduction: neu('0%'), FlatReduction: neu(0), DebuffReduction: neu('0%'), BonusHealing: neu('0%'),
+    ArmorRating: neu(42), PhysicalReduction: neu('12%'), MagicResistance: neu(0), MagicalReduction: neu('0%'), ProjectileReduction: neu('0%'), HeadshotReduction: neu('15%'), DebuffReduction: neu('0%'), BonusHealing: neu('0%'),
   },
   chart: { Strength: 18 / 25, Vitality: 20 / 25, Spirit: 9 / 25, Knowledge: 8 / 25, Agility: 14 / 25, Dexterity: 16 / 25 },
 

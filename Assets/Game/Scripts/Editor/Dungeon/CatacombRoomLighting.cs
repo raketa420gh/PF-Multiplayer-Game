@@ -113,9 +113,20 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_flicker", light.GetComponent<FlickerLightComponent>());
             BattleEditorUtility.Set(so, "_flames", body.GetComponentsInChildren<ParticleSystem>(true));
             BattleEditorUtility.Set(so, "_holdTime", LampHold);
+            BattleEditorUtility.Set(so, "_lightSounds", LampSounds("Light"));
+            BattleEditorUtility.Set(so, "_putOutSounds", LampSounds("PutOut"));
+            so.FindProperty("_volume").floatValue = kind == "Candle" ? 0.35f : kind == "Brazier" ? 1f : 0.8f;
             so.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.SaveAsPrefabAsset(root, DungeonContentBuilder.Prefab(LampPrefab(kind)));
             Object.DestroyImmediate(root);
+        }
+
+        /// The takes made after the Dark and Darker torch: Light_01.., PutOut_01.. in Audio/Dungeon/Props/Lamps.
+        public static AudioClip[] LampSounds(string name)
+        {
+            return AssetDatabase.FindAssets($"{name}_ t:AudioClip", new[] { "Assets/Game/Audio/Dungeon/Props/Lamps" })
+                .Select(AssetDatabase.GUIDToAssetPath).Where(path => System.IO.Path.GetFileName(path).StartsWith(name + "_")).OrderBy(path => path)
+                .Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray();
         }
 
         public static bool IsLamp(Transform part)

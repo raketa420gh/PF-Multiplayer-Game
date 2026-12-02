@@ -754,7 +754,7 @@ const SCREENS = [
     build: r => hubWindow(r, `${D.titles.board}  <size=60%><color=#9a9283>${D.board.partyCode}</color></size>`, V(1240, 860), buildParty) },
   { group: 'Хаб «Устье»', id: 'H3', name: 'Книга спусков', world: true, meta: 'HubScene · <code>HubBoardView</code> (режим Descent) — полупрозрачная книга: слева арт карты (заглушка), справа очередь Solo / Trio, отряд и Start; внизу только dev-кнопки',
     build: r => hubWindow(r, D.titles.descent, V(1200, 720), buildDescent) },
-  { group: 'Хаб «Устье»', id: 'H4', name: 'Перки и навыки', meta: 'HubScene · <code>SkillsView</code> · лист атрибутов (список статов под гексаграммой листается: Offense / Defense / Speed / Other), кукла в арке, пул класса',
+  { group: 'Хаб «Устье»', id: 'H4', name: 'Перки и навыки', meta: 'HubScene · <code>SkillsView</code> · лист атрибутов (список статов под гексаграммой листается: Defense / Offense / Speed / Healing / Other), кукла в арке, пул класса',
     build: r => hubPages(r, D.titles.skills, p => buildSkills(p, 'perks')) },
   { group: 'Хаб «Устье»', id: 'H5', name: 'Колёса заклинаний', meta: 'HubScene · <code>SpellsView</code> — вкладка Spell Wheels страницы навыков (класс с заклинаниями) · колесо — пятиугольник из секторов без внешней рамки, зазоры между секторами одинаковые, заливка — градиент от центра в прозрачность, под курсором светится весь сектор',
     build: r => hubPages(r, D.titles.skills, p => buildSkills(p, 'wheels')) },

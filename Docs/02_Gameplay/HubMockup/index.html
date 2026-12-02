@@ -352,10 +352,10 @@ const FURO = [...FUR.map((p, i) => [p[0] + furN(i)[0] * p[2], p[1] + furN(i)[1] 
 const MB = [48.4, -2.2, 41.6], MT = [-.464, .886], MLEAN = .34, MU = [-MT[0] * Math.sin(MLEAN), Math.cos(MLEAN), -MT[1] * Math.sin(MLEAN)], MA = [-MT[0] * Math.cos(MLEAN), -Math.sin(MLEAN), -MT[1] * Math.cos(MLEAN)], MLV = [MT[1], 0, -MT[0]];
 const MFACE = [0, .8, 1.5, 2.3, 3.1, 3.9, 4.6, 5.5].map((t, i) => [t, .85 + .4 * hsh(i, 1, 7)]), MCUT = [[.8, .2, .57, 12.5], [-.6, .6, .53, 12], [.2, -.85, .48, 12.8], [-.75, -.4, .52, 13.6], [.5, .7, -.5, 1.3], [.9, -.3, .3, 6.2]].map(([a, b, h, o]) => { const l = Math.hypot(a, b, h); return [a / l, b / l, h / l, o]; });
 const mono = (x, y, z) => { const q = [x - MB[0], y - MB[1], z - MB[2]], dt = v => q[0] * v[0] + q[1] * v[1] + q[2] * v[2], h = dt(MU), a = dt(MA), b = dt(MLV), tp = c01(1 - h / 25);
-  const ra = .5 + 3.3 * tp ** 1.1, rb = .45 + 2.4 * tp ** .9, tw = h * .035;
+  const ra = 1.1 + 2.7 * tp ** 1.1, rb = 1 + 1.85 * tp ** .9, tw = h * .035;
   let d = MFACE.reduce((m, [t, k]) => { const c = Math.cos(t + tw), s = Math.sin(t + tw); return Math.min(m, k * Math.hypot(ra * c, rb * s) - a * c - b * s); }, 1e9);
   for (const [na, nb, nh, o] of MCUT) d = Math.min(d, o - (na * a + nb * b + nh * h));
-  d = Math.min(d, 25 + .5 * a - 1.1 * Math.abs(b - .2) - 3.4 * Math.exp(-((b - .35) ** 2) / .3) - h);
+  d = Math.min(d, 25 + .5 * a - 1.1 * Math.abs(b - .2) - 2.2 * Math.exp(-((b - .35) ** 2) / .6) - h);
   const s2 = [x - 51.3, y - .2, z - 43.1], u2 = s2[0] * .886 + s2[2] * .464, v2 = s2[1] * .55 + (s2[2] * .886 - s2[0] * .464) * .83, w2 = s2[1] * .83 - (s2[2] * .886 - s2[0] * .464) * .55;
   d = Math.max(d, Math.min(1.9 - Math.abs(u2), 2.3 - Math.abs(v2), .55 - Math.abs(w2)));
   if (Math.abs(d) < 1.5) d += .5 * vn(x / 2.6, y / 2.6, z / 2.6) + .2 * vn(x / 1.1 + 5, y / 1.1, z / 1.1) - .16 * Math.abs(Math.sin(h * 1.6 + vn(x / 5, 2, z / 5)));
@@ -365,7 +365,7 @@ const mono = (x, y, z) => { const q = [x - MB[0], y - MB[1], z - MB[2]], dt = v 
 const ROCK = Array.from({ length: 24 }, (_, i) => { const t = i * Math.PI / 12, c = [MB[0] + MU[0] * 2.4, MB[2] + MU[2] * 2.4]; let r = 0; while (r < 8 && mono(c[0] + Math.cos(t) * r, .5, c[1] + Math.sin(t) * r) > 0) r += .1;
 
   return [+(c[0] + Math.cos(t) * r).toFixed(1), +(c[1] + Math.sin(t) * r).toFixed(1)]; });
-const T0 = rail(43.4, 2.6 - DEEP, 90, ['L', 11.4 + DEEP], ['A', 7, 80]), T1 = rail(T0.x, T0.z, T0.h, ['L', 2], ['A', 14, 35]), FT = fr(T1.x, T1.z, T1.h), TS = rail(T0.x, T0.z, T0.h, ['A', 9, 45], ['L', 7]), FB = fr(TS.x, TS.z, TS.h);
+const T0 = rail(42.9, 2.6 - DEEP, 90, ['L', 11.4 + DEEP], ['A', 7, 80]), T1 = rail(T0.x, T0.z, T0.h, ['L', 2], ['A', 14, 35]), FT = fr(T1.x, T1.z, T1.h), TS = rail(T0.x, T0.z, T0.h, ['A', 9, 45], ['L', 7]), FB = fr(TS.x, TS.z, TS.h);
 const FS = fr(6.5, 43.6, 22, 16.9, 6.5), FC = fr(31, 34.5, 60, 8, 6.5), FQ = fr(33.5, 49.5, 78, 7.5, 6), FG = fr(38.6, 60.5, -2.6, 8.8, 7.4), FF = fr(51, 52, -12, 7.2, 5.7),
   FK = fr(...FT.p(2, 2.6), T1.h, 6.7, 7.4), FH = fr(24.1, 12.6, 0, 9.8, 4.2), FI = fr(50.47, 63.17, -8.28), FD = fr(61.47, 43.7, -67.5), FV = fr(49.4, 27.7, 76.4), DQ = a => a.map(q => FD.p(...q));
 // часовня в рамке FD (u — поперёк нефа, v — от портала к алтарю): крест, звонница перед фасадом, паперть PV и боковое крыльцо PS = [u0, v0, u1, v1], пол поднят на LIFT
@@ -800,9 +800,9 @@ else (() => {
       for (let i = 0; i < pos.length; i += 3) uv.push((pos[i] + pos[i + 2]) / 2, pos[i + 1] / 1.5);
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); add(g, shingle, 0, 0, 0); }
   }
-  // I9 — останец: клык из nets (сетка 0.4 м, одно сглаживание — сколы остаются гранями), по контуру среза ROCK — преграда.
+  // I9 — останец: клык из nets (сетка 0.2 м, одно сглаживание — сколы остаются гранями), по контуру среза ROCK — преграда.
   // Борозда — лента вдоль FUR с дном furY; края на 0.5 м уходят под булыжник. Колею и тупик Дом провёл через борозду на клетях из шпал
-  TAG = 'I9'; add(nets(mono, { o: [43.4, -2.4, 33.4], n: [40, 76, 47], s: .3 }, 1, (x, y, z) => .19 + .05 * Math.sin(y * 1.5 + x * .4) + .04 * vn(x / 2, y / 2, z / 2) - .05 * c01(1 - y)), mount, 0, 0, 0); ROCK.forEach((p, i) => solid(...p, ...ROCK[(i + 1) % ROCK.length], .15));
+  TAG = 'I9'; add(nets(mono, { o: [43.4, -2.4, 33.4], n: [60, 114, 71], s: .2 }, 1, (x, y, z) => .19 + .05 * Math.sin(y * 1.5 + x * .4) + .04 * vn(x / 2, y / 2, z / 2) - .05 * c01(1 - y)), mount, 0, 0, 0); ROCK.forEach((p, i) => solid(...p, ...ROCK[(i + 1) % ROCK.length], .15));
   { const st = []; FUR.slice(1).forEach(([c, d, w1], i) => { const [a, b, w0] = FUR[i], L = Math.hypot(c - a, d - b); for (let s = 0; s < L; s += .35) st.push([...lerp([a, b], [c, d], s / L), ...lerp(furN(i), furN(i + 1), s / L), w0 + (w1 - w0) * s / L]); });
     st.push([...FUR.at(-1).slice(0, 2), ...furN(FUR.length - 1), FUR.at(-1)[2]]);
     const N = 20, pos = [], uv = [], idx = [];
@@ -826,7 +826,7 @@ else (() => {
   const cage = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1.8, 2.8, 1.8)), new T.LineBasicMaterial({ color: 0x8a8a92 })); cage.position.set(36.4, 1.4, 6.6); par.add(cage);
   [[36.4, 12.2], [44.6, 12.2]].forEach(([x, z]) => { cyl(x, z, .06, 1, iron); cyl(x, z, .42, .22, iron, 1, 1); ball(x, 1.4, z, .26, fireM); lamp(x, 1.9, z, FIRE, 28, 12); });
   box(46.1, 4.4, .1, 3, 2, tags, .8);
-  [[37.6, 2.5], [43.4, 2.5], [35, 12], [46.2, 3.4]].forEach(([x, z]) => ball(x, 0, z, .7, cloth, .25));
+  [[37.6, 2.5], [45.2, 1.9], [35, 12], [46.2, 3.4]].forEach(([x, z]) => ball(x, 0, z, .7, cloth, .25));
   // A7 — фасад
   TAG = 'A7';
   [34.5, 36.7, 44.3, 46.5].forEach(x => box(x - .25, 13.1, .5, .45, 9, stone, 0, 1)); box(33.8, 13.05, 13.4, .65, .45, stone, 8.4);
@@ -1109,7 +1109,7 @@ else (() => {
       const d = m.map.image.getContext('2d').getImageData(0, 0, m.map.image.width, m.map.image.height).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) s[c] += d[i + c];
 
       return s.map(v => v / (d.length / 4) / 255); };
-    const mid = m => { const n = MN.get(m) || 'c' + m.color.getHexString();
+    const mid = m => { const n = MN.get(m) || 'c' + m.color.getHexString() + (m.side === T.DoubleSide ? 'd' : '');
       if (!mats[n]) { const a = avg(m); mats[n] = { c: n === 'mount' ? [.42, .41, .44] : rgb(m.color).map((v, k) => r3((v ** 2.2 * a[k] ** 2.2) ** (1 / 2.2))),
         glow: +!!m.isMeshBasicMaterial, metal: m.metalness || 0, rough: m.roughness ?? 1, a: m.transparent ? m.opacity : 1, ds: +(m.side === T.DoubleSide) }; }
 

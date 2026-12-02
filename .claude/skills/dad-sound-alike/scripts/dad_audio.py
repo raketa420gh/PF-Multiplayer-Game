@@ -239,6 +239,18 @@ def extract(event, out):
     media = [int(x) for x in re.findall(rb'Media/(\d+)\.wem', asset)]
     print('event', path, '\n bank', bank, '\n media', media)
     os.makedirs(out, exist_ok=True)
+    if bank is None:
+        # Newer events carry their own bank with the media embedded: take every RIFF straight from the asset.
+        vgm, n, p = fetch(VGM_URL, 'vgmstream', 'vgmstream-cli.exe'), 0, asset.find(b'RIFF')
+        while p >= 0:
+            size = struct.unpack_from('<I', asset, p + 4)[0] + 8
+            n += 1
+            wem = os.path.join(TOOLS, 'tmp.wem')
+            open(wem, 'wb').write(asset[p:p + size])
+            subprocess.run([vgm, '-o', os.path.join(out, f'{event}_{n}_embedded.wav'), wem], check=True, capture_output=True)
+            print(' wrote', f'{event}_{n}_embedded.wav')
+            p = asset.find(b'RIFF', p + size)
+        return
     pak, d = find_bank(bank, dec)
     if d is None:
         sys.exit('bank not found in any pak (entry encrypted?)')

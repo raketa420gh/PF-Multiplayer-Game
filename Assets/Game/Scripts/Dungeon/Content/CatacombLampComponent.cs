@@ -18,6 +18,15 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private ParticleSystem[] _flames;
 
+        [SerializeField, Tooltip("The fire catching, one take picked at random")]
+        private AudioClip[] _lightSounds;
+
+        [SerializeField, Tooltip("The flame snuffed out, one take picked at random")]
+        private AudioClip[] _putOutSounds;
+
+        [SerializeField, Range(0f, 1f)]
+        private float _volume = 1f;
+
         [SerializeField, Range(0f, 1f)]
         private float _coldChance = 0.3f;
 
@@ -51,7 +60,10 @@ namespace Game.Scripts.Dungeon
             {
                 _isDark = _isOut;
                 ShowFlames();
-                DungeonAudioComponent.Play(DungeonSound.Rattle, transform.position);
+                AudioClip[] sounds = _isDark ? _putOutSounds : _lightSounds;
+
+                if (sounds is { Length: > 0 })
+                    DungeonAudioComponent.Play(sounds[Random.Range(0, sounds.Length)], _light.transform.position, _volume);
             }
 
             _light.enabled = !_isDark && (s_viewer - transform.position).sqrMagnitude <= DrawDistance * DrawDistance;

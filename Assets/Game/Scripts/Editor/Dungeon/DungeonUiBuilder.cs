@@ -1219,8 +1219,9 @@ namespace Game.Scripts.Editor.Dungeon
                 label.fontStyle = FontStyles.Bold;
             }
 
-            TMP_Text coins = CreateText("Coins", other, Vector2.one, new Vector2(-15f, -10f), new Vector2(200f, 30f), 18f, TextAlignmentOptions.MidlineRight);
+            TMP_Text coins = CreateText("Coins", other, Vector2.one, new Vector2(-106f, -10f), new Vector2(200f, 30f), 18f, TextAlignmentOptions.MidlineRight);
             coins.color = s_gold;
+            Button sort = CreateButton("Sort", other, Vector2.one, new Vector2(-12f, -9f), new Vector2(84f, 26f), "Sort");
 
             // Under the 10 rows of the grid: a rule, the used cells, the hint.
             float gridBottom = 50f + Cell * 10f + 8f;
@@ -1250,6 +1251,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_inventory", inventory);
             BattleEditorUtility.Set(so, "_tabs", tabs);
             BattleEditorUtility.Set(so, "_unloadButton", unload);
+            BattleEditorUtility.Set(so, "_sortButton", sort);
             BattleEditorUtility.Set(so, "_sellZone", sellZone);
             BattleEditorUtility.Set(so, "_sellText", sellText);
             BattleEditorUtility.Set(so, "_coinsText", coins);
@@ -1913,12 +1915,13 @@ namespace Game.Scripts.Editor.Dungeon
                 list.AddRange(System.Array.ConvertAll(stats, stat => (stat, (string)null)));
             }
 
-            Add("Offense", StatId.PhysicalPower, StatId.PhysicalDamage, StatId.MagicalPower, StatId.MagicalDamage);
             Add("Defense", StatId.Health, StatId.ArmorRating, StatId.PhysicalReduction, StatId.MagicResistance, StatId.MagicalReduction,
-                StatId.ProjectileReduction, StatId.FlatReduction);
+                StatId.ProjectileReduction, StatId.HeadshotReduction);
+            Add("Offense", StatId.PhysicalPower, StatId.PhysicalDamage, StatId.MagicalPower, StatId.MagicalDamage);
             Add("Speed", StatId.MoveSpeed, StatId.ActionSpeed, StatId.CastSpeed, StatId.InteractionSpeed);
-            Add("Other", StatId.DebuffReduction, StatId.BonusCharges, StatId.CooldownSpeed, StatId.BuffDuration, StatId.PhysicalHealing,
-                StatId.MagicalHealing, StatId.BonusHealing, StatId.MagicalInteraction, StatId.Perception, StatId.Handling);
+            Add("Healing", StatId.PhysicalHealing, StatId.MagicalHealing, StatId.BonusHealing);
+            Add("Other", StatId.DebuffReduction, StatId.BonusCharges, StatId.CooldownSpeed, StatId.BuffDuration, StatId.MagicalInteraction,
+                StatId.Perception, StatId.Handling);
 
             if (listHeight <= 0f)
                 list.Clear();

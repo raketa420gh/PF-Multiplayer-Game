@@ -18,6 +18,9 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Tooltip("Moves the whole bag (not what is worn) into the stash pages, first page first")]
         private Button _unloadButton;
 
+        [SerializeField, Tooltip("Repacks the open page")]
+        private Button _sortButton;
+
         [SerializeField]
         private ItemDropZone _sellZone;
 
@@ -65,6 +68,7 @@ namespace Game.Scripts.Dungeon
             }
 
             _unloadButton.onClick.AddListener(OnUnloadClicked);
+            _sortButton.onClick.AddListener(OnSortClicked);
             _sellZone.OnPreview += OnSellPreview;
             _sellZone.OnDropped += Sell;
             _sellText.text = SellHint;
@@ -172,6 +176,12 @@ namespace Game.Scripts.Dungeon
 
             foreach (InventoryComponent stash in _session.Stashes)
                 _session.Actions.RpcStoreAll(stash.Id);
+        }
+
+        private void OnSortClicked()
+        {
+            DungeonAudioComponent.PlayUi(DungeonSound.Click, 0.4f);
+            _session.Actions.RpcSort(_session.Stashes[_page].Id);
         }
 
         private void OnSellPreview(ItemView item)

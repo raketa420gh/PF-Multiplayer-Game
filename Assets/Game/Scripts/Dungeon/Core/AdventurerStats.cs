@@ -40,6 +40,8 @@ namespace Game.Scripts.Dungeon
         public float DebuffReduction => Mathf.Clamp01(_flat[(int)StatType.DebuffReduction]);
         /// Points taken off every hit after the percent reductions.
         public int FlatReduction => Mathf.Max(0, Mathf.RoundToInt(_flat[(int)StatType.FlatReduction]));
+        /// Share of the damage of hits on the head that helmets absorb.
+        public float HeadshotReduction => Mathf.Clamp(_flat[(int)StatType.HeadshotReduction], 0f, MaxHeadshotReduction);
         /// Health added to every healing prayer cast.
         public float BonusHealing => Mathf.Max(0f, _flat[(int)StatType.BonusHealing]);
 
@@ -235,7 +237,7 @@ namespace Game.Scripts.Dungeon
                 _ => 0f
             };
 
-            float head = zone == HitZone.Head ? Mathf.Clamp(_flat[(int)StatType.HeadshotReduction], 0f, MaxHeadshotReduction) : 0f;
+            float head = zone == HitZone.Head ? HeadshotReduction : 0f;
 
             return Mathf.RoundToInt(damage * (1f - reduction) * (1f - head));
         }

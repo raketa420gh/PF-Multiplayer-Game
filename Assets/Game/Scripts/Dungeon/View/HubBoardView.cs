@@ -139,10 +139,12 @@ namespace Game.Scripts.Dungeon
         private string _notice;
         private string _title;
         private float _noticeUntil;
+        private float _chipX;
         private int _destination;
 
         private void Awake()
         {
+            _chipX = _chips[0].Back.rectTransform.anchoredPosition.x;
             _prevMapButton.onClick.AddListener(() => { Click(); ShowDestination((_destination + _destinations.Length - 1) % _destinations.Length); });
             _nextMapButton.onClick.AddListener(() => { Click(); ShowDestination((_destination + 1) % _destinations.Length); });
             _startButton.onClick.AddListener(StartRun);
@@ -214,8 +216,13 @@ namespace Game.Scripts.Dungeon
             for (int i = 0; i < _slots.Length; i++)
                 ShowSlot(i, _members[i], PartyService.IsInParty && _members[i] == leader);
 
+            // The solo queue takes nobody along: only your own chip, in the middle of the row.
+            bool isSolo = Queue() == QueueMode.Solo;
+            _chips[0].Back.rectTransform.anchoredPosition = new Vector2(isSolo ? 0f : _chipX, _chips[0].Back.rectTransform.anchoredPosition.y);
+
             for (int i = 0; i < _chips.Length; i++)
             {
+                _chips[i].Back.gameObject.SetActive(i == 0 || !isSolo);
                 PlayerSessionComponent member = _members[i == 0 ? MeSlot : i == 1 ? 0 : 2];
                 _chips[i].Back.color = new Color(0.02f, 0.02f, 0.02f, member != null ? 0.7f : 0.3f);
                 _chips[i].Text.text = member != null ? MemberText(member, false) : "<color=#6f6a5f>+  Open</color>";
