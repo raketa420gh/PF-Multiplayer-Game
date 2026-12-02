@@ -10,8 +10,7 @@ using UnityEngine.AI;
 
 namespace Game.Scripts.Editor.Dungeon
 {
-    /// The Great Hall (CatacombRoomBuilder.BuildHall): the empire's shaft, two cells long and four storeys high, from its
-    /// mockup. The escape portal opens at a random spot.
+    /// The Great Hall (CatacombRoomBuilder.BuildHall): the shaft of Mornheim, two cells long, from its mockup. The escape portal opens at a random spot.
     /// The cursed village (VillageMapBuilder) is floor 1, cut from the game for now. Floor 2, sunk below it, is the Tangled
     /// Catacombs, where runs start: the hall is their key room in the middle of a 7x7 grid whose other rooms
     /// (CatacombRoomBuilder) CatacombGenerator lays out anew every run; two doorways on each side lead on.
@@ -56,7 +55,7 @@ namespace Game.Scripts.Editor.Dungeon
             VillageMapBuilder.Result upper = isVillageCut
                 ? new VillageMapBuilder.Result { Map = AssetDatabase.LoadAssetAtPath<Texture2D>($"{DungeonMinimapBuilder.Folder}/Floor1.png") }
                 : VillageMapBuilder.Build(village, spawns);
-            CatacombRoomComponent hall = CatacombRoomBuilder.BuildHall(floor, rooms.Sides);
+            CatacombRoomComponent hall = CatacombRoomBuilder.BuildHall();
 
             Transform[] arrivals =
             {

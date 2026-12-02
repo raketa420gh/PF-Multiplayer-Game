@@ -16,7 +16,7 @@ namespace Game.Scripts.Editor.Dungeon
         private const string InteriorDoor = "Door";
         private const float ThresholdHeight = 0.15f;
         private const float ThresholdDepth = 1.2f;
-        /// A torch on a side of the cell, out of the mockups the exporter wrote without a yaw.
+        /// A torch on a side of the cell, out of the mockups the exporter wrote without a yaw; in the long hall a torch farther north is not on a side.
         private const float SideWall = 15f;
 
         [Serializable]
@@ -31,7 +31,7 @@ namespace Game.Scripts.Editor.Dungeon
             List<Layout> layouts = Layouts().ToList();
             PrepareKit(layouts);
 
-            foreach (Layout layout in layouts.Where(layout => IsMockup(layout.Name)))
+            foreach (Layout layout in layouts.Append(HallLayout).Where(layout => IsMockup(layout.Name)))
                 ApplyMockup(layout);
 
             FinishRooms(layouts);
@@ -50,7 +50,7 @@ namespace Game.Scripts.Editor.Dungeon
             List<Layout> layouts = Layouts().ToList();
             PrepareKit(layouts);
 
-            foreach (Layout layout in layouts.Where(layout => names.Contains(layout.Name) && IsMockup(layout.Name)))
+            foreach (Layout layout in layouts.Append(HallLayout).Where(layout => names.Contains(layout.Name) && IsMockup(layout.Name)))
                 ApplyMockup(layout);
 
             AssetDatabase.SaveAssets();
@@ -89,7 +89,7 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonContentBuilder.BuildCatacombDoor();
             Marker($"Trap {InteriorDoor}", CatacombMarkerKind.Trap, "CatacombDoor");
 
-            foreach (string stone in new[] { "Саркофаг", "Весовая платформа" })
+            foreach (string stone in new[] { "Саркофаг", "Весовая платформа", "Великие весы" })
                 s_stone.Add(stone);
 
             foreach (string lamp in CatacombRoomLighting.Switchable)
@@ -159,7 +159,12 @@ namespace Game.Scripts.Editor.Dungeon
                 Kit($"Trap {mechanism}", room.Root, Vector3.zero, 0f);
             }
 
-            Texture2D map = DungeonMinimapBuilder.Render(room.Root, Workshop, Pitch * 0.5f, MapPixels, $"Catacomb{layout.Name}", true);
+            bool isHall = layout.Name == HallName;
+
+            if (isHall)
+                HallSides(room.Root);
+
+            Texture2D map = isHall ? RenderHallMap(room.Root) : DungeonMinimapBuilder.Render(room.Root, Workshop, Pitch * 0.5f, MapPixels, $"Catacomb{layout.Name}", true);
             CatacombDetailBuilder.Dress(layout.Name, room.Root, items, placed);
             SerializedObject so = new SerializedObject(room.Root.gameObject.AddComponent<CatacombRoomComponent>());
             BattleEditorUtility.Set(so, "_title", layout.Title);
@@ -314,7 +319,7 @@ namespace Game.Scripts.Editor.Dungeon
             if (item.ry != 0f)
                 return item.ry;
 
-            return point.x > SideWall ? 270f : point.x < -SideWall ? 90f : point.z > SideWall ? 180f : 0f;
+            return point.x > SideWall ? 270f : point.x < -SideWall ? 90f : point.z > SideWall && point.z < Half + Thickness ? 180f : 0f;
         }
     }
 }

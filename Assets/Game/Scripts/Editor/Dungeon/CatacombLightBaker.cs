@@ -110,7 +110,11 @@ namespace Game.Scripts.Editor.Dungeon
 
             GameObject instance = (GameObject)Object.Instantiate((Object)AssetDatabase.LoadAssetAtPath<GameObject>(path));
             instance.name = room;
-            BuildShell();
+
+            // The key room brings its own sides, and a cell's shell would stand across its middle.
+            if (room != CatacombRoomBuilder.HallName)
+                BuildShell();
+
             List<MeshRenderer> renderers = instance.GetComponentsInChildren<MeshRenderer>(true).ToList();
             List<MeshRenderer> stone = renderers.Where(IsStone).ToList();
             renderers.Except(stone).ToList().ForEach(MarkOccluder);

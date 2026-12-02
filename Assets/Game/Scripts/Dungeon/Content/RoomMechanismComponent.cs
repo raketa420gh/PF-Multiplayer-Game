@@ -1,19 +1,23 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Fusion;
 using UnityEngine;
 
 namespace Game.Scripts.Dungeon
 {
     /// The moving part of a catacomb room, one networked object spawned at the room's origin and turned with it: stone slabs
-    /// hiding a secret, opened by a lever or by levers and floor plates taken in the right order, and a lift. A wrong step of a
-    /// sequence starts it over and, in a room with drop points, lets a monster fall in. Every pose is a function of the
+    /// hiding a secret, opened by a lever, by levers and floor plates taken in the right order or by every lever of a set pulled
+    /// in any order, and a lift. A wrong step of a sequence starts it over and, in a room with drop points, lets a monster fall in. Every pose is a function of the
     /// networked ticks, so all peers hold the colliders in the same place each tick.
     public sealed class RoomMechanismComponent : NetworkBehaviour
     {
         public bool IsOpen => _openTick != 0;
         public bool IsLiftMoving => LiftProgress(Runner.Tick) < 1f;
         /// Steps of the sequence taken so far.
-        public int Progress => _progress;
+        public int Progress => _isAnyOrder ? Enumerable.Range(1, _sequence).Count(IsTaken) : _progress;
+        public int Steps => _sequence;
+        public bool IsAnyOrder => _isAnyOrder;
 
         [SerializeField]
         private RoomSlabComponent[] _slabs;
@@ -23,6 +27,9 @@ namespace Game.Scripts.Dungeon
 
         [SerializeField, Tooltip("Steps of the sequence; 0 = any switch opens the secret")]
         private int _sequence;
+
+        [SerializeField, Tooltip("The steps are taken in any order, each once (bits of the progress): no step is wrong")]
+        private bool _isAnyOrder;
 
         [SerializeField]
         private Transform _lift;
@@ -58,6 +65,7 @@ namespace Game.Scripts.Dungeon
         private int _heardOpen;
         private int _heardLift;
         private int _heardReset;
+        private int _heardProgress;
         private int _nextDrop;
 
         public override void Spawned()
@@ -65,6 +73,7 @@ namespace Game.Scripts.Dungeon
             _heardOpen = _openTick;
             _heardLift = _liftTick;
             _heardReset = _resetCount;
+            _heardProgress = _progress;
             Apply(Runner.Tick);
         }
 
@@ -108,6 +117,20 @@ namespace Game.Scripts.Dungeon
                 _heardReset = _resetCount;
                 DungeonAudioComponent.Play(DungeonSound.Rattle, transform.position);
             }
+
+            // A lever of the set went home: the slabs it holds answer.
+            if (_heardProgress != _progress)
+            {
+                _heardProgress = _progress;
+
+                foreach (RoomSlabComponent slab in _isAnyOrder && !IsOpen ? _slabs : Array.Empty<RoomSlabComponent>())
+                    DungeonAudioComponent.Play(DungeonSound.Rattle, slab.transform.position);
+            }
+        }
+
+        public bool IsTaken(int step)
+        {
+            return _isAnyOrder ? (_progress & 1 << step) != 0 : _progress >= step;
         }
 
         /// A switch was used: step is its place in the sequence, 0 outside one.
@@ -119,6 +142,16 @@ namespace Game.Scripts.Dungeon
             if (_sequence == 0)
             {
                 _openTick = Runner.Tick;
+
+                return;
+            }
+
+            if (_isAnyOrder)
+            {
+                _progress |= 1 << step;
+
+                if (Progress == _sequence)
+                    _openTick = Runner.Tick;
 
                 return;
             }

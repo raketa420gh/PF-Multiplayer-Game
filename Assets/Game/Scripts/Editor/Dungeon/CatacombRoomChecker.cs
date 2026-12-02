@@ -9,7 +9,8 @@ using UnityEngine.AI;
 namespace Game.Scripts.Editor.Dungeon
 {
     /// Every room baked alone the way the generator bakes a floor, its sides around it with all doorways open: each doorway must
-    /// be free and reach the others, each marker must be on the NavMesh and reached from a doorway.
+    /// be free and reach the others, each marker must be on the NavMesh and reached from a doorway. The key room, two cells long,
+    /// stands with its own sides.
     internal static class CatacombRoomChecker
     {
         private const float SideOffset = DungeonMapBuilder.Pitch * 0.5f;
@@ -31,27 +32,33 @@ namespace Game.Scripts.Editor.Dungeon
             {
                 GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
 
-                if (prefab.TryGetComponent(out CatacombRoomComponent room) && prefab.name != CatacombRoomBuilder.HallName && prefab.name != "GreatHall")
+                if (prefab.TryGetComponent(out CatacombRoomComponent room) && prefab.name != "GreatHall")
                     report.AppendLine(Check(prefab, room.IsCorner));
             }
 
             return report.ToString();
         }
 
-        private static string Check(GameObject prefab, bool isCorner)
+        public static string Check(GameObject prefab, bool isCorner)
         {
+            bool isHall = prefab.name == CatacombRoomBuilder.HallName;
             GameObject root = new GameObject("RoomCheck");
             root.transform.position = s_site;
             Object.Instantiate(prefab, s_site, Quaternion.identity, root.transform);
             GameObject open = LoadSide(3);
             GameObject blind = LoadSide(0);
-            Object.Instantiate(open, s_site + Vector3.forward * SideOffset, Quaternion.identity, root.transform);
-            Object.Instantiate(open, s_site + Vector3.right * SideOffset, Quaternion.Euler(0f, -90f, 0f), root.transform);
-            Object.Instantiate(isCorner ? blind : open, s_site + Vector3.back * SideOffset, Quaternion.identity, root.transform);
-            Object.Instantiate(isCorner ? blind : open, s_site + Vector3.left * SideOffset, Quaternion.Euler(0f, -90f, 0f), root.transform);
+
+            if (!isHall)
+            {
+                Object.Instantiate(open, s_site + Vector3.forward * SideOffset, Quaternion.identity, root.transform);
+                Object.Instantiate(open, s_site + Vector3.right * SideOffset, Quaternion.Euler(0f, -90f, 0f), root.transform);
+                Object.Instantiate(isCorner ? blind : open, s_site + Vector3.back * SideOffset, Quaternion.identity, root.transform);
+                Object.Instantiate(isCorner ? blind : open, s_site + Vector3.left * SideOffset, Quaternion.Euler(0f, -90f, 0f), root.transform);
+            }
+
             NavMeshDataInstance instance = NavMesh.AddNavMeshData(Bake(root.transform));
             List<string> problems = new();
-            List<Vector3> doors = Doors(isCorner).Select(door => s_site + door).ToList();
+            List<Vector3> doors = Doors(isCorner, isHall).Select(door => s_site + door).ToList();
             NavMeshHit first = default;
             bool hasFirst = false;
             NavMeshPath path = new NavMeshPath();
@@ -106,18 +113,27 @@ namespace Game.Scripts.Editor.Dungeon
             return AssetDatabase.LoadAssetAtPath<GameObject>($"{CatacombRoomBuilder.Folder}/CatacombSide{doorways}.prefab");
         }
 
-        private static IEnumerable<Vector3> Doors(bool isCorner)
+        private static IEnumerable<Vector3> Doors(bool isCorner, bool isHall)
         {
+            float far = isHall ? DungeonMapBuilder.Pitch : 0f;
+
             foreach (float sign in new[] { -1f, 1f })
             {
-                yield return new Vector3(sign * CatacombRoomBuilder.DoorOffset, 0f, DoorInside);
-                yield return new Vector3(DoorInside, 0f, sign * CatacombRoomBuilder.DoorOffset);
+                float offset = sign * CatacombRoomBuilder.DoorOffset;
+                yield return new Vector3(offset, 0f, far + DoorInside);
+                yield return new Vector3(DoorInside, 0f, offset);
+
+                if (isHall)
+                {
+                    yield return new Vector3(DoorInside, 0f, far + offset);
+                    yield return new Vector3(-DoorInside, 0f, far + offset);
+                }
 
                 if (isCorner)
                     continue;
 
-                yield return new Vector3(sign * CatacombRoomBuilder.DoorOffset, 0f, -DoorInside);
-                yield return new Vector3(-DoorInside, 0f, sign * CatacombRoomBuilder.DoorOffset);
+                yield return new Vector3(offset, 0f, -DoorInside);
+                yield return new Vector3(-DoorInside, 0f, offset);
             }
         }
 
@@ -139,7 +155,10 @@ namespace Game.Scripts.Editor.Dungeon
 
             NavMeshBuilder.CollectSources(root, 1, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
 
-            return NavMeshBuilder.BuildNavMeshData(settings, sources, new Bounds(s_site + Vector3.up * 7.5f, new Vector3(36f, 37f, 36f)), Vector3.zero, Quaternion.identity);
+            // As high and deep as the generator bakes, and long enough for the key room.
+            Bounds bounds = new Bounds(s_site + new Vector3(0f, 17.5f, DungeonMapBuilder.Pitch * 0.5f), new Vector3(36f, 57f, 36f + DungeonMapBuilder.Pitch));
+
+            return NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
         }
     }
 }

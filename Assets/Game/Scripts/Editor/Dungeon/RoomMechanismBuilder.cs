@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Game.Scripts.Editor.Dungeon
 {
     /// The networked mechanism of a room, built from its mockup: a prefab holding the secret's slabs, levers, floor plates, the
-    /// lift and the drop points, spawned by the host at the room's origin. A mechanism drives one lift: every further lift of
+    /// lift and the drop points, spawned by the host at the room's origin. Levers marked as gears open the secret once all of them are pulled. A mechanism drives one lift: every further lift of
     /// the room is a prefab of its own with the levers that call it.
     internal static class RoomMechanismBuilder
     {
@@ -79,7 +79,7 @@ namespace Game.Scripts.Editor.Dungeon
             Transform lift = liftItem != null ? BuildLift(root.transform, name, liftItem, mechanism) : null;
 
             foreach (HallItem item in items.Where(item => item.name == Lever))
-                AddLever(root.transform, item.Position, item.ry, mechanism, item.order, item.action == "lift", true);
+                AddLever(root.transform, item.Position, item.ry, mechanism, Mathf.Max(item.order, item.gear), item.action == "lift", true, item.gear == 0);
 
             foreach (HallItem item in items.Where(item => item.name == Plate))
                 AddPlate(root.transform, name, item, mechanism);
@@ -87,7 +87,8 @@ namespace Game.Scripts.Editor.Dungeon
             Transform[] drops = items.Where(item => item.name == Drop).Select(item => AddDrop(root.transform, name, item)).ToArray();
             SerializedObject so = new SerializedObject(mechanism);
             BattleEditorUtility.Set(so, "_slabs", slabs.ToArray());
-            BattleEditorUtility.Set(so, "_sequence", items.Where(item => item.name is Lever or Plate && item.action != "lift").Select(item => item.order).DefaultIfEmpty(0).Max());
+            BattleEditorUtility.Set(so, "_sequence", items.Where(item => item.name is Lever or Plate && item.action != "lift").Select(item => Mathf.Max(item.order, item.gear)).DefaultIfEmpty(0).Max());
+            BattleEditorUtility.Set(so, "_isAnyOrder", items.Any(item => item.gear > 0));
             BattleEditorUtility.Set(so, "_drops", drops);
 
             if (drops.Length > 0)
@@ -182,7 +183,7 @@ namespace Game.Scripts.Editor.Dungeon
         }
 
         /// A lever of the mockup hangs on the wall it is put against, the one riding a lift stands on its floor.
-        private static void AddLever(Transform parent, Vector3 position, float yaw, RoomMechanismComponent mechanism, int step, bool isLift, bool isOnWall)
+        private static void AddLever(Transform parent, Vector3 position, float yaw, RoomMechanismComponent mechanism, int step, bool isLift, bool isOnWall, bool isOrdered = true)
         {
             GameObject lever = isOnWall ? DungeonPropBuilder.WallLever(out Transform handle) : DungeonPropBuilder.Lever(out handle);
             lever.transform.SetParent(parent, false);
@@ -197,7 +198,7 @@ namespace Game.Scripts.Editor.Dungeon
             so.ApplyModifiedPropertiesWithoutUndo();
             DungeonContentBuilder.AddInteractCollider(lever, new Vector3(0f, 0.8f, 0f), new Vector3(0.8f, 1.6f, 0.8f));
 
-            if (step > 0)
+            if (step > 0 && isOrdered)
                 Notches(lever.transform, new Vector3(0f, 1.7f, 0f), step, Vector3.right);
         }
 

@@ -70,8 +70,8 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Tooltip("The key room covers the middle cell and the next one along its local +Z; its map is twice as tall")]
         private bool _isKeyRoomLong;
 
-        [SerializeField, Tooltip("Dungeon Test lays these rooms of the pool, by prefab name, in rows of three east from the middle cell, the next row north of it; none = a random room of the pool")]
-        private string[] _testRooms = { "Arena", "MinersRow", "Aqueduct", "SleepersWarren", "ColossusWorks", "Chapel" };
+        [SerializeField, Tooltip("Dungeon Test lays these rooms of the pool, by prefab name, in rows of three east from the middle cell, the next row north of it; none = a random room of the pool. The key room's name puts it into the middle cell, the rows start east of it")]
+        private string[] _testRooms = { "Arena", "MinersRow", "Aqueduct", "SleepersWarren", "ColossusWorks", "Chapel", "GreatHallShaft" };
 
         [SerializeField, Tooltip("Side between two cells by its open doorways (bit 0 at local -X, bit 1 at +X); length runs along local X")]
         private GameObject[] _sides = new GameObject[4];
@@ -142,7 +142,7 @@ namespace Game.Scripts.Dungeon
                 NavMesh.RemoveNavMeshData(_navMesh);
         }
 
-        /// Lays the rooms of the seed out (Dungeon Test: its few rooms, no key room); the old layout is gone at once.
+        /// Lays the rooms of the seed out (Dungeon Test: its few rooms, the first of them first in Rooms); the old layout is gone at once.
         public void Generate(int seed, bool isTest = false)
         {
             _seed = seed;
@@ -166,10 +166,7 @@ namespace Game.Scripts.Dungeon
             Plan plan = isTest ? LayTest(seed) : Lay(seed);
             _titles = new string[plan.Rooms.Length];
             _keyCells = plan.KeyCells;
-            _hall = isTest ? null : Instantiate(_keyRoom, CellCenter(KeyCell), Quaternion.Euler(0f, plan.KeyTurns * 90f, 0f), _content);
-
-            if (_hall != null)
-                _rooms.Add(_hall);
+            _hall = plan.KeyCells.Length > 0 ? Instantiate(_keyRoom, CellCenter(KeyCell), Quaternion.Euler(0f, plan.KeyTurns * 90f, 0f), _content) : null;
             CatacombRoomComponent[] placed = new CatacombRoomComponent[plan.Rooms.Length];
 
             foreach (int cell in plan.KeyCells)
@@ -191,7 +188,10 @@ namespace Game.Scripts.Dungeon
                 ShareUpperWalls(plan, placed, cell);
 
             if (_hall != null)
+            {
+                _rooms.Add(_hall);
                 WallKeyRoom(plan);
+            }
 
             for (int z = 0; z <= _grid; z++)
             {
@@ -353,12 +353,14 @@ namespace Game.Scripts.Dungeon
         }
 
         /// Dungeon Test: the test rooms (else a random room of the pool, one with a team start if any has it) in rows of three east
-        /// from the middle cell, the next row north of it, both doorways open between neighbours, rock all around.
+        /// from the middle cell, the next row north of it, both doorways open between neighbours, rock all around. The key room, when
+        /// it is one of the test rooms, keeps the middle cell (and the one north of it), the rows start east of it.
         public Plan LayTest(int seed)
         {
             System.Random random = new System.Random(seed);
             Plan plan = NewPlan();
-            plan.KeyCells = Array.Empty<int>();
+            bool hasKeyRoom = _keyRoom != null && Array.IndexOf(_testRooms, _keyRoom.name) >= 0;
+            plan.KeyCells = !hasKeyRoom ? Array.Empty<int>() : _isKeyRoomLong ? new[] { KeyCell, KeyCell + _grid } : new[] { KeyCell };
             RoomKind[] pool = _kinds.Where(kind => kind.Prefab.StartSpots != null).ToArray();
             pool = pool.Length > 0 ? pool : _kinds;
             CatacombRoomComponent[] rooms = _kinds.Select(kind => kind.Prefab).Where(room => Array.IndexOf(_testRooms, room.name) >= 0)
@@ -367,12 +369,15 @@ namespace Game.Scripts.Dungeon
 
             for (int i = 0; i < rooms.Length; i++)
             {
-                int cell = KeyCell + i % TestColumns + i / TestColumns * _grid;
+                int cell = KeyCell + (hasKeyRoom ? 1 : 0) + i % TestColumns + i / TestColumns * _grid;
                 plan.Rooms[cell] = rooms[i];
                 plan.Turns[cell] = random.Next(4);
                 plan.East[cell] = i % TestColumns < TestColumns - 1 && i + 1 < rooms.Length ? BothDoorways : 0;
                 plan.North[cell] = i + TestColumns < rooms.Length ? BothDoorways : 0;
             }
+
+            foreach (int cell in plan.KeyCells)
+                plan.East[cell] = plan.Rooms[cell + 1] != null ? BothDoorways : 0;
 
             return plan;
         }
