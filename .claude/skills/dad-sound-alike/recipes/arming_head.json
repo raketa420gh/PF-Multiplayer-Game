@@ -1,0 +1,236 @@
+{
+ "name": "arming_head",
+ "variants": 12,
+ "about": "FX_Hit_Character_Headshot_OnehandedSword: steel into skull, bone crunch held ~250 ms, -22 dB at 300 ms",
+ "reference": "D:/DaD_Sounds/FX_Hit_Character_Headshot_OnehandedSword",
+ "length_ms": 850,
+ "seed": 42200,
+ "peak_db": -1,
+ "match": 0.85,
+ "fade_ms": 200,
+ "layers": [
+  {
+   "src": "dagger_slices/draw/drawf_*.wav",
+   "at_ms": [
+    0,
+    3
+   ],
+   "gain_db": [
+    -6,
+    -5
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "hp": 1200,
+   "snap": {
+    "hold": [
+     50,
+     70
+    ],
+    "tau": [
+     40,
+     50
+    ]
+   }
+  },
+  {
+   "src": "zweihander_slices/hilt/s[kn]h_*.wav",
+   "at_ms": [
+    0,
+    3
+   ],
+   "gain_db": [
+    -2,
+    0
+   ],
+   "pitch": [
+    -4,
+    -1
+   ],
+   "hp": 800,
+   "snap": {
+    "hold": [
+     30,
+     45
+    ],
+    "tau": [
+     52,
+     65
+    ]
+   },
+   "max_ms": 300
+  },
+  {
+   "src": "hits_and_punches/hits/hit*.flac",
+   "at_ms": [
+    0,
+    3
+   ],
+   "gain_db": [
+    1,
+    2
+   ],
+   "pitch": [
+    -3,
+    -1
+   ],
+   "lp": 400,
+   "snap": {
+    "hold": [
+     135,
+     165
+    ],
+    "tau": [
+     91,
+     117
+    ]
+   }
+  },
+  {
+   "src": "deep_breaks/*.wav",
+   "at_ms": [
+    0,
+    4
+   ],
+   "gain_db": [
+    -1,
+    1
+   ],
+   "pitch": [
+    0,
+    3
+   ],
+   "snap": {
+    "hold": [
+     330,
+     375
+    ],
+    "tau": [
+     91,
+     110
+    ]
+   }
+  },
+  {
+   "src": "tinysized/sfx-cc0/apple-cut-*.wav",
+   "at_ms": [
+    0,
+    6
+   ],
+   "gain_db": [
+    -3,
+    -1
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "hp": 400,
+   "snap": {
+    "hold": [
+     120,
+     165
+    ],
+    "tau": [
+     65,
+     78
+    ]
+   }
+  },
+  {
+   "src": "wet_squish/impsplat/impactsplat0[1367]*.flac",
+   "at_ms": [
+    10,
+    20
+   ],
+   "gain_db": [
+    -5,
+    -2
+   ],
+   "pitch": [
+    -1,
+    2
+   ],
+   "hp": 1500,
+   "snap": {
+    "hold": [
+     180,
+     225
+    ],
+    "tau": [
+     91,
+     117
+    ]
+   }
+  },
+  {
+   "src": "deep_breaks/*.wav",
+   "at_ms": [
+    110,
+    170
+   ],
+   "gain_db": [
+    -4,
+    -2
+   ],
+   "pitch": [
+    2,
+    5
+   ],
+   "hp": 600,
+   "max_ms": 320,
+   "snap": {
+    "hold": [
+     90,
+     120
+    ],
+    "tau": [
+     60,
+     75
+    ]
+   }
+  },
+  {
+   "src": "deep_breaks/*.wav",
+   "at_ms": [
+    240,
+    300
+   ],
+   "gain_db": [
+    -10,
+    -7
+   ],
+   "pitch": [
+    3,
+    6
+   ],
+   "hp": 800,
+   "max_ms": 260,
+   "snap": {
+    "hold": [
+     50,
+     80
+    ],
+    "tau": [
+     45,
+     55
+    ]
+   }
+  }
+ ],
+ "shelf": {
+  "hz": 4000,
+  "db": 10
+ },
+ "room": {
+  "db": -24,
+  "decay_ms": 110,
+  "len_ms": 500,
+  "band": [
+   300,
+   10000
+  ]
+ }
+}

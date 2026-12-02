@@ -1,0 +1,210 @@
+{
+ "name": "arming_flesh",
+ "variants": 12,
+ "about": "FX_Hit_Character_OneHandedSword: blade slash over sub punch, wet slices trailing",
+ "reference": "D:/DaD_Sounds/FX_Hit_Character_OneHandedSword",
+ "length_ms": 800,
+ "seed": 42100,
+ "peak_db": -1,
+ "match": 0.85,
+ "fade_ms": 200,
+ "layers": [
+  {
+   "src": "dagger_slices/draw/drawf_*.wav",
+   "at_ms": [
+    0,
+    4
+   ],
+   "gain_db": [
+    -6,
+    -5
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "hp": 1500,
+   "snap": {
+    "hold": [
+     40,
+     60
+    ],
+    "tau": [
+     40,
+     50
+    ]
+   }
+  },
+  {
+   "src": "tinysized/sfx-cc0/apple-cut-*.wav",
+   "at_ms": [
+    0,
+    6
+   ],
+   "gain_db": [
+    -1,
+    1
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "hp": 300,
+   "snap": {
+    "hold": [
+     120,
+     165
+    ],
+    "tau": [
+     71,
+     91
+    ]
+   }
+  },
+  {
+   "src": "hits_heavy_body/*.flac",
+   "at_ms": [
+    0,
+    4
+   ],
+   "gain_db": [
+    0,
+    2
+   ],
+   "pitch": [
+    -2,
+    0
+   ],
+   "lp": 160,
+   "snap": {
+    "hold": [
+     75,
+     105
+    ],
+    "tau": [
+     58,
+     71
+    ]
+   }
+  },
+  {
+   "src": "impact_meat/qubodupImpact/qubodupImpactMeat0*.flac",
+   "at_ms": [
+    2,
+    4
+   ],
+   "gain_db": [
+    -7,
+    -4
+   ],
+   "pitch": [
+    -2,
+    0
+   ],
+   "lp": 900,
+   "snap": {
+    "hold": [
+     60,
+     90
+    ],
+    "tau": [
+     39,
+     52
+    ]
+   }
+  },
+  {
+   "src": "wet_squish/impsplat/impactsplat0[1367]*.flac",
+   "at_ms": [
+    4,
+    12
+   ],
+   "gain_db": [
+    -3,
+    0
+   ],
+   "pitch": [
+    -1,
+    2
+   ],
+   "hp": 1200,
+   "snap": {
+    "hold": [
+     180,
+     225
+    ],
+    "tau": [
+     104,
+     130
+    ]
+   }
+  },
+  {
+   "src": "wet_squish/impsplat/*.flac",
+   "at_ms": [
+    190,
+    250
+   ],
+   "gain_db": [
+    -9,
+    -6
+   ],
+   "pitch": [
+    0,
+    3
+   ],
+   "hp": 1000,
+   "max_ms": 300,
+   "snap": {
+    "hold": [
+     80,
+     110
+    ],
+    "tau": [
+     60,
+     75
+    ]
+   }
+  },
+  {
+   "src": "tinysized/sfx-cc0/apple-cut-*.wav",
+   "at_ms": [
+    320,
+    370
+   ],
+   "gain_db": [
+    -14,
+    -10
+   ],
+   "pitch": [
+    0,
+    3
+   ],
+   "hp": 800,
+   "max_ms": 220,
+   "snap": {
+    "hold": [
+     50,
+     70
+    ],
+    "tau": [
+     35,
+     45
+    ]
+   }
+  }
+ ],
+ "shelf": {
+  "hz": 8000,
+  "db": 8
+ },
+ "room": {
+  "db": -24,
+  "decay_ms": 110,
+  "len_ms": 500,
+  "band": [
+   800,
+   12000
+  ]
+ }
+}

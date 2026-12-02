@@ -88,7 +88,7 @@ namespace Game.Scripts.Editor.Dungeon
             BuildPreviewRig(pieceSet);
 
             BuildAdventurer(loadouts, arrow, orb, database, classes, config, weapons, worldItem, corpse, campfire, pieceSet, zone, vfx);
-            BuildMonster(new MonsterDef { Name = "SkeletonSwordsman", IsDormant = true, DisplayName = "Skeleton Swordsman", Health = 117, Damage = 1.5f, MoveSpeed = 220f, ActionSpeed = 1f, Aggro = 10f, PicksAttack = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonSword), Experience = 25, Scale = 1f, Limp = 0.8f, IsBursting = true },
+            BuildMonster(new MonsterDef { Name = "SkeletonSwordsman", IsDormant = true, DisplayName = "Skeleton Swordsman", Health = 117, Damage = 1.5f, MoveSpeed = 220f, ActionSpeed = 1f, Aggro = 10f, PicksAttack = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonSword), Experience = 25, Scale = 1f, Limp = 0.8f, IsBursting = true, IsDirect = true },
                 loadouts, arrow, orb, database, pieceSet);
             BuildMonster(new MonsterDef { Name = "SkeletonArcher", IsDormant = true, DisplayName = "Skeleton Archer", Health = 70, Damage = 1f, MoveSpeed = 210f, ActionSpeed = 0.85f, Aggro = 14f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.Bow), Experience = 25, Loot = loot["Monster"], Scale = 1f },
                 loadouts, arrow, orb, database, pieceSet);

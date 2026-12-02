@@ -10,6 +10,9 @@ namespace Game.Scripts.Dungeon
     public sealed class BoneBurstComponent : NetworkBehaviour
     {
         private const float SettleTime = 6f;
+        private const float LieTime = 60f;
+        private const float SinkTime = 4f;
+        private const float SinkDepth = 0.6f;
         private const float PieceMass = 1f;
 
         private static readonly HumanBodyBones[] s_pieces =
@@ -46,11 +49,21 @@ namespace Game.Scripts.Dungeon
         private readonly List<Mesh> _meshes = new();
         private Transform _pile;
         private float _settleTime;
+        private float _sinkTime;
         private bool _wasAlive;
         private bool _isBurst;
 
         private void Update()
         {
+            // After lying a minute the bones sink into the floor and are gone.
+            if (_pile != null && Time.time >= _sinkTime && _bodies.Count == 0)
+            {
+                _pile.position += Vector3.down * (SinkDepth / SinkTime * Time.deltaTime);
+
+                if (Time.time >= _sinkTime + SinkTime)
+                    Destroy(_pile.gameObject);
+            }
+
             if (_bodies.Count == 0 || Time.time < _settleTime)
                 return;
 
@@ -92,6 +105,7 @@ namespace Game.Scripts.Dungeon
         {
             _isBurst = true;
             _settleTime = Time.time + SettleTime;
+            _sinkTime = Time.time + LieTime;
             _pile = new GameObject($"{name} Bones").transform;
             Dictionary<Transform, int> groups = MapBones();
             Vector3 center = Bone(HumanBodyBones.Hips).position;

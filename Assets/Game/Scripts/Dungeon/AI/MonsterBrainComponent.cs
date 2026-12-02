@@ -42,6 +42,9 @@ namespace Game.Scripts.Dungeon
 
         private const float HomeRadius = 0.8f;
         private const float WaypointRadius = 0.5f;
+        private const int ReachSamples = 24;
+        /// How close the blade has to pass the target's eyes to count as reaching the head.
+        private const float HeadRadius = 0.18f;
 
         private NavMeshPath _path;
         private Vector3 _home;
@@ -56,6 +59,7 @@ namespace Game.Scripts.Dungeon
         private float _nextStrafeTime;
         private float _releaseTime;
         private int _plannedChain;
+        private int _nextAttack;
         private int _reactedAttackTick;
         private bool _isReactionBlock;
         private bool _wasAttackDown;
@@ -288,11 +292,17 @@ namespace Game.Scripts.Dungeon
             }
 
             _hasLunged = false;
-            AimAt(_target.Fighter.Body.ChestPosition);
+            // Footage swings are cut at a head straight ahead: aiming lower would tilt their arcs under it.
+            AimAt(config.PicksAttack ? _target.Fighter.Body.EyePosition : _target.Fighter.Body.ChestPosition);
             UpdateStrafe(time);
+            int attack = config.PicksAttack ? _nextAttack % weapon.Attacks.Length : 0;
+            // Up close it swings anyway: a crouched target's head may be under every arc.
+            bool isInReach = config.LungeImpulse > 0f ? distance <= reach * 1.6f
+                : distance <= reach * 0.5f || ReachesHead(weapon, weapon.Attacks[attack], distance <= reach);
 
-            if (distance > reach * 0.8f)
-                input.MoveDirection = new Vector2(_strafe * 0.2f, 1f);
+            // Out of reach it walks straight at the target: strafing on the way in only circles it.
+            if (!isInReach)
+                input.MoveDirection = Vector2.up;
             else if (distance < reach * 0.4f)
                 input.MoveDirection = new Vector2(_strafe * 0.5f, -0.6f);
             else
@@ -305,12 +315,42 @@ namespace Game.Scripts.Dungeon
                 return;
             }
 
-            if (distance <= reach * (config.LungeImpulse > 0f ? 1.6f : 1f) && time >= _nextAttackTime && !_wasAttackDown && combat.State == CombatState.Idle)
+            if (isInReach && time >= _nextAttackTime && !_wasAttackDown && combat.State == CombatState.Idle)
             {
                 isAttackDown = true;
                 _plannedChain = config.PicksAttack ? 1 : config.IsBoss ? weapon.Attacks.Length : Random.Range(1, weapon.Attacks.Length + 1);
-                combat.SetSeriesStart(config.PicksAttack ? Random.Range(0, weapon.Attacks.Length) : 0);
+                combat.SetSeriesStart(attack);
+                _nextAttack = Random.Range(0, weapon.Attacks.Length);
             }
+        }
+
+        /// Whether the blade of this swing, as it would sweep from where the monster stands now, passes through the target's head;
+        /// a weapon without baked traces falls back to its nominal reach.
+        private bool ReachesHead(WeaponConfig weapon, MeleeAttackConfig attack, bool fallback)
+        {
+            if (!attack.EvaluateTrace(0f, weapon.IsMirrored, out _, out _))
+                return fallback;
+
+            Vector3 head = _target.Fighter.Body.EyePosition;
+            FighterBodyComponent body = _fighter.Body;
+
+            for (int i = 0; i <= ReachSamples; i++)
+            {
+                attack.EvaluateTrace(Mathf.Lerp(attack.ActiveStart, attack.ActiveEnd, i / (float)ReachSamples), weapon.IsMirrored, out Vector3 basePoint, out Vector3 tipPoint);
+                Vector3 from = body.UpperToWorld(basePoint);
+                Vector3 to = body.UpperToWorld(tipPoint);
+                Vector3 closest = from + Vector3.Project(head - from, to - from);
+
+                if (Vector3.Dot(closest - from, to - from) < 0f)
+                    closest = from;
+                else if ((closest - from).sqrMagnitude > (to - from).sqrMagnitude)
+                    closest = to;
+
+                if ((closest - head).sqrMagnitude <= HeadRadius * HeadRadius)
+                    return true;
+            }
+
+            return false;
         }
 
         /// Flying heads screech through the windup, then ram the spot where the target stood when the screech began.
