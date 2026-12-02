@@ -47,6 +47,8 @@ namespace Game.Scripts.Editor.Dungeon
         public const string SkeletonCrossbow = "SkeletonCrossbow";
         /// How much lower than a player a skeleton holds its crossbow.
         private const float SkeletonCrossbowDrop = 0.3f;
+        /// The bolt's tip at the front of the tiller groove, in the crossbow's own space (DungeonWeaponPrefabBuilder.BuildCrossbow).
+        private static readonly Vector3 s_crossbowMuzzle = new(0f, 0.012f, 0.56f);
 
         /// Seconds of clip per second of Dark and Darker footage, see Footage.
         public const float FootagePace = 0.75f;
@@ -2397,6 +2399,8 @@ namespace Game.Scripts.Editor.Dungeon
             definition.DrawTime = 0.3f;
             definition.ReloadTime = 139 * reload;
             definition.IsManualReload = true;
+            // A player shoots from the crosshair; a skeleton's crossbow, held low, looses the bolt from its muzzle.
+            definition.Muzzle = drop > 0f ? DungeonWeaponPrefabBuilder.CrossbowInHand.MultiplyPoint(s_crossbowMuzzle) : Vector3.zero;
             definition.ArrowMinSpeed = 36f;
             definition.ArrowMaxSpeed = 40f;
             definition.ArrowMinDamage = 30;

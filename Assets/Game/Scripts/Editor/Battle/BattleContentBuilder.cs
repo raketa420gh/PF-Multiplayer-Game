@@ -226,6 +226,7 @@ namespace Game.Scripts.Editor.Battle
             BattleEditorUtility.Set(so, "_ranged._fullDrawTime", definition.DrawTime > 0f ? definition.DrawTime : BattleAnimationLibrary.FullDrawTime);
             BattleEditorUtility.Set(so, "_ranged._reloadTime", definition.ReloadTime > 0f ? definition.ReloadTime : BattleAnimationLibrary.ReloadTime);
             BattleEditorUtility.Set(so, "_ranged._isManualReload", definition.IsManualReload);
+            BattleEditorUtility.Set(so, "_ranged._muzzle", sampler.SampleMuzzle(definition));
             BattleEditorUtility.Set(so, "_ranged._quiverSize", definition.QuiverSize);
 
             if (definition.QuiverSize > 0)
@@ -617,6 +618,17 @@ namespace Game.Scripts.Editor.Battle
                 float time = sample / BattleAnimationBuilder.FrameRate;
 
                 return time >= attack.Windup && time <= attack.Windup + attack.Active;
+            }
+
+            /// The muzzle (right hand socket space) where the idle clip holds it, in the body's bind space; zero stays zero (the eye).
+            public Vector3 SampleMuzzle(WeaponDefinition weapon)
+            {
+                if (weapon.Muzzle == Vector3.zero)
+                    return Vector3.zero;
+
+                Play(weapon.Prefix + FighterAnimComponent.IdleSuffix, 0f);
+
+                return _sockets[(int)WeaponSocket.RightHand].TransformPoint(weapon.Muzzle);
             }
 
             /// The box wraps the mesh of the attachment held in the block socket, so it matches the visible weapon exactly.

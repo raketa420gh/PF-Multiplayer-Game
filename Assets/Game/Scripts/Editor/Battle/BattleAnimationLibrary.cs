@@ -156,6 +156,8 @@ namespace Game.Scripts.Editor.Battle
         public float DrawTime;
         public float ReloadTime;
         public bool IsManualReload;
+        /// The muzzle in the right hand socket space, sampled into body space at rest; zero = shots leave from the eye.
+        public Vector3 Muzzle;
         /// Arrows at the hip of a bow; ReloadVia then refills them on the reload key instead of loading by hand.
         public int QuiverSize;
         public float ArrowMinSpeed;

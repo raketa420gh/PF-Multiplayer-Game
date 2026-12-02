@@ -421,7 +421,8 @@ namespace Game.Scripts.Dungeon
             float flightTime = distance / ranged.MaxSpeed;
             Vector3 aimPoint = _target.Fighter.Body.ChestPosition;
             aimPoint.y += 0.5f * -ranged.Gravity * flightTime * flightTime;
-            AimAt(aimPoint);
+            // The shot leaves from the muzzle along the eye's aim: aim the eye as the muzzle has to point.
+            AimAt(aimPoint + _fighter.Body.EyePosition - combat.GetShotOrigin(ranged));
 
             // Archers plant their feet to aim and only turn; they walk again once the target is out of range.
             if (distance > _attackRange)

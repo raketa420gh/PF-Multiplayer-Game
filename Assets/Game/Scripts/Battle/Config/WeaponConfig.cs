@@ -191,9 +191,14 @@ namespace Game.Scripts.Battle
         public float Lifetime => _lifetime;
         public float DrawMoveMultiplier => _drawMoveMultiplier;
         public float StaggerDuration => _staggerDuration;
+        /// The muzzle in the body's bind space (as BodyConfig points); zero = shots leave from the eye (the crosshair).
+        public Vector3 Muzzle => _muzzle;
 
         [SerializeField]
         private float _minDrawTime = 0.35f;
+
+        [SerializeField, Tooltip("The muzzle in the body's bind space at rest; zero = shots leave from the eye")]
+        private Vector3 _muzzle;
 
         [SerializeField]
         private float _fullDrawTime = 0.9f;

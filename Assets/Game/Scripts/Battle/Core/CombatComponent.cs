@@ -405,6 +405,12 @@ namespace Game.Scripts.Battle
             return index >= 0 && index < _loadout.Length ? index : NoWeapon;
         }
 
+        /// Where a shot of the weapon leaves: its muzzle, if it has one, else the eye.
+        public Vector3 GetShotOrigin(RangedConfig ranged)
+        {
+            return ranged.Muzzle != Vector3.zero ? _body.UpperToWorld(ranged.Muzzle) : _body.EyePosition;
+        }
+
         public int FindCatalogIndex(WeaponConfig config)
         {
             return Array.IndexOf(_loadout, config);
@@ -702,7 +708,7 @@ namespace Game.Scripts.Battle
             {
                 float yaw = shot.Count > 1 ? Mathf.Lerp(-shot.Spread, shot.Spread, i / (shot.Count - 1f)) : 0f;
                 Vector3 direction = _body.AimRotation * Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-                _projectiles.Fire(_body.EyePosition, direction * shot.Speed, shot.Gravity, shot.Damage, ranged.StaggerDuration, Weapon.DamageType,
+                _projectiles.Fire(GetShotOrigin(ranged), direction * shot.Speed, shot.Gravity, shot.Damage, ranged.StaggerDuration, Weapon.DamageType,
                     ProjectileKind.Arrow, effect: shot.Effect, effectMagnitude: shot.EffectMagnitude, effectDuration: shot.EffectDuration, impact: Weapon.Impact, flags: shot.Flags,
                     sound: Weapon.Sounds != null ? Weapon.Sounds.Id : (byte)0);
             }
