@@ -35,7 +35,8 @@ namespace Game.Scripts.Editor.Dungeon
         public static Material SkullMaterial => TripoMaterial("FlyingSkull", SkullFolder + "/Textures/FlyingSkull_");
 
         /// The Tripo skeleton, rigged humanoid out of the box, as the body of every skeleton monster; weapons and hitboxes keep riding the rig.
-        public static Transform Attach(GameObject root, Animator rig)
+        /// Limp (0..1) makes the model limp on its right leg.
+        public static Transform Attach(GameObject root, Animator rig, float limp = 0f)
         {
             Avatar avatar = Import(BodyPath, BodyScale);
             GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(BodyPath), rig.transform.parent);
@@ -50,7 +51,7 @@ namespace Game.Scripts.Editor.Dungeon
                 renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             }
 
-            Retarget(root, rig, model, avatar);
+            Retarget(root, rig, model, avatar, limp);
 
             return model.transform;
         }
@@ -91,7 +92,7 @@ namespace Game.Scripts.Editor.Dungeon
         }
 
         /// Places a humanoid model where the rig is, hides the rig's own body and makes the model copy the rig's pose.
-        public static void Retarget(GameObject root, Animator rig, GameObject model, Avatar avatar)
+        public static void Retarget(GameObject root, Animator rig, GameObject model, Avatar avatar, float limp = 0f)
         {
             model.transform.SetParent(rig.transform.parent, false);
             model.transform.localPosition = rig.transform.localPosition;
@@ -106,6 +107,21 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_source", rig);
             BattleEditorUtility.Set(so, "_avatar", avatar);
             BattleEditorUtility.Set(so, "_model", model.transform);
+            BattleEditorUtility.Set(so, "_limp", limp);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// Makes the skeleton fall apart into flying bones when it dies (BoneBurstComponent); call after Attach.
+        public static void AddBurst(GameObject root, Animator rig, MonsterComponent monster)
+        {
+            SerializedObject model = new SerializedObject(root.GetComponent<RetargetedModelComponent>());
+            SerializedObject so = new SerializedObject(root.AddComponent<BoneBurstComponent>());
+            BattleEditorUtility.Set(so, "_monster", monster);
+            BattleEditorUtility.Set(so, "_model", model.FindProperty("_model").objectReferenceValue);
+            BattleEditorUtility.Set(so, "_avatar", model.FindProperty("_avatar").objectReferenceValue);
+            BattleEditorUtility.Set(so, "_rig", rig.transform);
+            BattleEditorUtility.Set(so, "_material", AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(BattleRagdollBuilder.MaterialPath));
+            BattleEditorUtility.Set(so, "_layer", BattleEditorUtility.EnsureLayer(BattleRagdollBuilder.RagdollLayer));
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

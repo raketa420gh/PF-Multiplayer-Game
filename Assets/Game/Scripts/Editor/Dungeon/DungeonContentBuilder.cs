@@ -88,7 +88,7 @@ namespace Game.Scripts.Editor.Dungeon
             BuildPreviewRig(pieceSet);
 
             BuildAdventurer(loadouts, arrow, orb, database, classes, config, weapons, worldItem, corpse, campfire, pieceSet, zone, vfx);
-            BuildMonster(new MonsterDef { Name = "SkeletonSwordsman", IsDormant = true, DisplayName = "Skeleton Swordsman", Health = 117, Damage = 1.5f, MoveSpeed = 220f, ActionSpeed = 1f, Aggro = 10f, PicksAttack = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonSword), Experience = 25, Loot = loot["Monster"], Scale = 1f },
+            BuildMonster(new MonsterDef { Name = "SkeletonSwordsman", IsDormant = true, DisplayName = "Skeleton Swordsman", Health = 117, Damage = 1.5f, MoveSpeed = 220f, ActionSpeed = 1f, Aggro = 10f, PicksAttack = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonSword), Experience = 25, Scale = 1f, Limp = 0.8f, IsBursting = true },
                 loadouts, arrow, orb, database, pieceSet);
             BuildMonster(new MonsterDef { Name = "SkeletonArcher", IsDormant = true, DisplayName = "Skeleton Archer", Health = 70, Damage = 1f, MoveSpeed = 210f, ActionSpeed = 0.85f, Aggro = 14f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.Bow), Experience = 25, Loot = loot["Monster"], Scale = 1f },
                 loadouts, arrow, orb, database, pieceSet);
@@ -977,6 +977,10 @@ namespace Game.Scripts.Editor.Dungeon
             public bool PicksAttack;
             public bool IsDirect;
             public bool IsDormant;
+            /// Falls apart into flying bones when it dies (BoneBurstComponent) instead of folding into a heap.
+            public bool IsBursting;
+            /// How badly the model limps on its right leg, 0..1 (RetargetedModelComponent).
+            public float Limp;
             public int WeaponIndex;
             public int Experience;
             public LootTableConfig Loot;
@@ -1115,7 +1119,7 @@ namespace Game.Scripts.Editor.Dungeon
             GameObject root = parts.Root;
             BattleEditorUtility.Set(parts.Fighter, "_respawnDelay", 0f);
             parts.Animator.transform.localScale = Vector3.one * def.Scale;
-            DungeonSkeletonBuilder.Attach(root, parts.Animator);
+            DungeonSkeletonBuilder.Attach(root, parts.Animator, def.Limp);
 
             root.GetComponent<CharacterController>().radius = 0.3f * def.Scale;
             root.GetComponent<CharacterController>().height = 1.85f * def.Scale;
@@ -1136,6 +1140,9 @@ namespace Game.Scripts.Editor.Dungeon
 
             if (def.IsDormant)
                 DungeonSkeletonBuilder.AddFold(root, parts.Animator, monster);
+
+            if (def.IsBursting)
+                DungeonSkeletonBuilder.AddBurst(root, parts.Animator, monster);
 
             BattleEditorUtility.Set(root.AddComponent<FootstepComponent>(), "_fighter", parts.Fighter);
             BattleContentBuilder.SavePrefab(root, Prefab(def.Name));

@@ -12,7 +12,7 @@ namespace Game.Scripts.Editor.Battle
         public const string RagdollLayer = "Ragdoll";
 
         private const float TotalMass = 70f;
-        private const string MaterialPath = BattleEditorUtility.ConfigsFolder + "/RagdollPhysics.asset";
+        public const string MaterialPath = BattleEditorUtility.ConfigsFolder + "/RagdollPhysics.asset";
 
         private sealed class Rig
         {
