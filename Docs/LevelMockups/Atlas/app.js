@@ -11,6 +11,8 @@ const OBJECT_NAMES = {
   Brazier: 'Жаровня', Fire: 'Костёр', Acid: 'Кислотный свет', Shaft: 'Луч из пролома', Chandelier: 'Люстра', Lift: 'Лифт на цепях', Door: 'Дверь'
 };
 const nameOf = o => o.name === 'SecretLever' && o.action === 'lift' ? 'Рычаг лифта' : OBJECT_NAMES[o.name] || o.name;
+const STAGES = { draft: "черновой", work: "в работе", ready: "✔ готов" };
+const stageOf = name => ATLAS.stages.ready.includes(name) ? "ready" : ATLAS.stages.work.includes(name) ? "work" : "draft";
 const VERDICTS ={ ok: '✔ Готов', rework: '✎ Правка', no: '✖ Нет' };
 const LEVEL_MIN_AREA = 25;
 /// Деталей в модуле тысячи: в список объектов они попадают только по поиску, и не больше этого числа строк.
@@ -77,7 +79,7 @@ function counts(name) {
 
 // --- Галерея ---
 function renderFilters() {
-  const list = [['all', 'Все'], ['live', 'В игре'], ['corner', 'Угловые'], ['rework', 'На правку'], ['ok', 'Готовы'], ['none', 'Без оценки']];
+  const list = [['all', 'Все'], ['s:work', 'В работе'], ['s:ready', 'Готовые'], ['s:draft', 'Черновые'], ['live', 'В игре'], ['corner', 'Угловые'], ['rework', 'На правку'], ['ok', 'Оценка ✔'], ['none', 'Без оценки']];
   $('filters').innerHTML = `<input id="find" type="search" placeholder="Поиск модуля" value="${state.find}" aria-label="Поиск модуля">` + list.map(([k, l]) => `<button data-f="${k}" aria-pressed="${state.filter === k}">${l}</button>`).join('') + `<span class="n" id="shown"></span>`;
   $('find').oninput = e => { state.find = e.target.value; renderCards(); };
   document.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => { state.filter = b.dataset.f; renderFilters(); renderCards(); }; });
@@ -86,7 +88,7 @@ function renderFilters() {
 function matches(r) {
   const status = noteOf(r.name).status, q = state.find.trim().toLowerCase();
   if (q && !`${title(r.name)} ${r.title}`.toLowerCase().includes(q)) return false;
-  return state.filter === 'all' || (state.filter === 'live' && r.pool) || (state.filter === 'corner' && r.corner) || (state.filter === 'none' && !status) || state.filter === status;
+  return state.filter === 'all' || state.filter === `s:${stageOf(r.name)}` || (state.filter === 'live' && r.pool) || (state.filter === 'corner' && r.corner) || (state.filter === 'none' && !status) || state.filter === status;
 }
 
 function renderCards() {
@@ -96,7 +98,7 @@ function renderCards() {
   shown.forEach(r => {
     const n = noteOf(r.name), c = counts(r.name), b = document.createElement('button'); b.className = 'card';
     const hasNote = n.note || Object.keys(n.objs).length;
-    const tags = [r.pool ? '<span class="tag live">в игре</span>' : '', hasDetail(r.name) ? '<span class="tag ok">детали</span>' : '', r.name === M.key ? '<span class="tag">ключевая · 1×2</span>' : '', r.corner ? '<span class="tag">угловая</span>' : '',
+    const tags = [`<span class="tag st-${stageOf(r.name)}">${STAGES[stageOf(r.name)]}</span>`, r.pool ? '<span class="tag live">в игре</span>' : '', hasDetail(r.name) ? '<span class="tag ok">детали</span>' : '', r.name === M.key ? '<span class="tag">ключевая · 1×2</span>' : '', r.corner ? '<span class="tag">угловая</span>' : '',
       n.status ? `<span class="tag ${n.status}">${VERDICTS[n.status]}</span>` : '', hasNote ? '<span class="tag note">заметки</span>' : ''].join('');
     b.innerHTML = `<canvas width="472" height="472"></canvas><span class="body"><b>${title(r.name)}</b><span class="en">${r.name}</span><span class="tags">${tags}</span><span class="stats">☠ ${c.monster}  ▣ ${c.chest}  ▲ ${c.trap}  ☼ ${c.light}</span></span>`;
     b.onclick = () => go(`room/${r.name}`);
@@ -292,7 +294,7 @@ function openRoom(name) {
   ['roomBox', 'objBox', 'labelsBox'].forEach(id => { $(id).hidden = false; });
   const e = ENTRIES.find(r => r.name === name), n = noteOf(name), c = counts(name);
   $('roomTitle').textContent = title(name);
-  $('roomSub').textContent = `${e.pool ? 'в игре' : 'префаб не в пуле'}${e.corner ? ' · угловая' : ''}${name === M.key ? ' · ключевая' : ` · вес ${e.weight}`} · ☠ ${c.monster} ▣ ${c.chest} ▲ ${c.trap}`;
+  $('roomSub').textContent = `${STAGES[stageOf(name)]} · ${e.pool ? 'в игре' : 'префаб не в пуле'}${e.corner ? ' · угловая' : ''}${name === M.key ? ' · ключевая' : ` · вес ${e.weight}`} · ☠ ${c.monster} ▣ ${c.chest} ▲ ${c.trap}`;
   $('verdict').innerHTML = Object.entries(VERDICTS).map(([k, l]) => `<button data-s="${k}" aria-pressed="${n.status === k}">${l}</button>`).join('');
   document.querySelectorAll('#verdict button').forEach(b => { b.onclick = () => { n.status = n.status === b.dataset.s ? '' : b.dataset.s; saveNotes(); openVerdict(n); }; });
   $('roomNote').value = n.note;

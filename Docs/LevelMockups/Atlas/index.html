@@ -43,6 +43,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .tag.ok { color: var(--acid); border-color: #2f6b3c; }
 .tag.rework { color: var(--amber); border-color: #6b5521; }
 .tag.no { color: var(--danger); border-color: #6b2c21; }
+.tag.st-draft { color: var(--dim); border-style: dashed; }
+.tag.st-work { color: #111; background: var(--amber); border-color: var(--amber); }
+.tag.st-ready { color: #062b10; background: var(--acid); border-color: var(--acid); }
 .tag.note { color: var(--amber); }
 .stats { font: 400 11px var(--mono); color: var(--dim); }
 #stage { position: fixed; inset: 48px 0 0 0; }
@@ -186,6 +189,7 @@ window.ATLAS = {
 <script src="data/manifest.js"></script>
 <script src="data/looks.js"></script>
 <script src="data/titles.js"></script>
+<script src="data/stages.js"></script>
 <script src="generator.js"></script>
 <script src="viewer.js"></script>
 <script src="app.js"></script>
