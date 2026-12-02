@@ -1438,8 +1438,6 @@ namespace Game.Scripts.Editor.Dungeon
             // No map has its key art yet: every destination shows the placeholder.
             (string title, string info, Texture picture, string scene, bool isTest)[] destinations =
             {
-                ("The Tangled Catacombs", "7x7 rooms laid out anew every run around the Great Hall · dark crypts, skeletons, trapped corridors · 15 min",
-                    null, SceneTravel.DungeonScene, false),
                 ("Dungeon Test", "The Arena with one chest of each kind and Miners Row next door, no monsters · F2 calls monsters in to test mechanics",
                     null, SceneTravel.DungeonScene, true)
             };

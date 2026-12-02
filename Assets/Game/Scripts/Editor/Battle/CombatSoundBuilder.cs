@@ -78,7 +78,7 @@ namespace Game.Scripts.Editor.Battle
         {
             ["ArmingSword"] = "arming", ["SwordEcu"] = "arming", ["SwordShield"] = "arming", ["SwordShieldLeft"] = "arming", ["SkeletonSword"] = "arming",
             ["VikingSword"] = "viking", ["VikingEcu"] = "viking", ["VikingShield"] = "viking", ["BattleAxe"] = "axe",
-            ["MaceEcu"] = "mace", ["MaceShield"] = "mace", ["MorningStar"] = "morning", ["Staff"] = "staff", ["Fists"] = "fists", ["Bow"] = "bow", ["Crossbow"] = "crossbow",
+            ["MaceEcu"] = "mace", ["MaceShield"] = "mace", ["MorningStar"] = "morning", ["Staff"] = "staff", ["Fists"] = "fists", ["Bow"] = "bow", ["Crossbow"] = "crossbow", ["SkeletonCrossbow"] = "crossbow",
             ["Misericorde"] = "dagger", ["MisericordeShield"] = "dagger", ["MisericordeEcu"] = "dagger", ["Poniard"] = "poniard",
             ["Zweihander"] = "zweihander", ["Club"] = "club", ["ClubShield"] = "club", ["ClubEcu"] = "club",
             ["FlangedMace"] = "flanged", ["FlangedMaceShield"] = "flanged", ["FlangedMaceEcu"] = "flanged"

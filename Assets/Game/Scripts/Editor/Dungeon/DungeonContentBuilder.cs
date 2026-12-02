@@ -92,7 +92,7 @@ namespace Game.Scripts.Editor.Dungeon
                 loadouts, arrow, orb, database, pieceSet);
             BuildMonster(new MonsterDef { Name = "SkeletonArcher", IsDormant = true, DisplayName = "Skeleton Archer", Health = 70, Damage = 1f, MoveSpeed = 210f, ActionSpeed = 0.85f, Aggro = 14f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.Bow), Experience = 25, Loot = loot["Monster"], Scale = 1f },
                 loadouts, arrow, orb, database, pieceSet);
-            BuildMonster(new MonsterDef { Name = "SkeletonCrossbowman", IsDormant = true, DisplayName = "Skeleton Crossbowman", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 0.8f, Aggro = 15f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.Crossbow), Experience = 30, Loot = loot["Monster"], Scale = 1f },
+            BuildMonster(new MonsterDef { Name = "SkeletonCrossbowman", IsDormant = true, DisplayName = "Skeleton Crossbowman", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 0.8f, Aggro = 15f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonCrossbow), Experience = 30, Loot = loot["Monster"], Scale = 1f },
                 loadouts, arrow, orb, database, pieceSet);
             BuildMonster(new MonsterDef { Name = "SkeletonWarrior", IsDormant = true, DisplayName = "Skeleton Warrior", Health = 165, Damage = 1.3f, MoveSpeed = 200f, ActionSpeed = 0.65f, Aggro = 10f, CanBlock = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SwordEcu), Experience = 40, Loot = loot["Warrior"], Scale = 1f,
                 Armor = 0.15f }, loadouts, arrow, orb, database, pieceSet);
@@ -1095,7 +1095,8 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_lungeImpulse", def.Lunge);
             BattleEditorUtility.Set(so, "_chargeSpeed", def.Charge);
             BattleEditorUtility.Set(so, "_hitSlow", def.HitSlow);
-            BattleEditorUtility.Set(so, "_attackPause", def.IsBoss ? new Vector2(0.4f, 0.9f) : new Vector2(0.7f, 1.6f));
+            // A crossbowman shoots once in five seconds, its reload inside the pause.
+            BattleEditorUtility.Set(so, "_attackPause", def.IsBoss ? new Vector2(0.4f, 0.9f) : def.Name == "SkeletonCrossbowman" ? new Vector2(5f, 5f) : new Vector2(0.7f, 1.6f));
             BattleEditorUtility.Set(so, "_voice", def.Voice);
             SerializedProperty attachments = so.FindProperty("_attachments");
             attachments.arraySize = def.Attachments.Length;

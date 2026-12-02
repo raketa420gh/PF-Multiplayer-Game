@@ -43,6 +43,10 @@ namespace Game.Scripts.Editor.Dungeon
         public const string FlangedMace = "FlangedMace";
         public const string FlangedMaceShield = "FlangedMaceShield";
         public const string FlangedMaceEcu = "FlangedMaceEcu";
+        /// Monster weapon: the crossbow held low at the belly.
+        public const string SkeletonCrossbow = "SkeletonCrossbow";
+        /// How much lower than a player a skeleton holds its crossbow.
+        private const float SkeletonCrossbowDrop = 0.3f;
 
         /// Seconds of clip per second of Dark and Darker footage, see Footage.
         public const float FootagePace = 0.75f;
@@ -91,7 +95,7 @@ namespace Game.Scripts.Editor.Dungeon
         public static readonly string[] CatalogOrder =
         {
             SwordShield, Bow, SwordShieldLeft, Fists, ArmingSword, BattleAxe, Crossbow, Staff, MaceShield, Spellbook, RatBite, MorningStar, SwordEcu, MaceEcu, VikingSword, VikingShield, VikingEcu, Torch, Misericorde, MisericordeShield, MisericordeEcu, Poniard,
-            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu
+            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow
         };
 
         private static readonly string[] s_drawnOverShoulder = { ArmingSword, BattleAxe, Staff, VikingSword, Misericorde, Poniard };
@@ -135,7 +139,7 @@ namespace Game.Scripts.Editor.Dungeon
             ["Bare Hands"] = (1, 1), ["Spellbook"] = (1, 4), ["Rat Bite"] = (1, 1), ["Arming Sword"] = (4, 3), ["Morning Star"] = (6, 3), ["Magic Staff"] = (4, 4),
             ["Round Shield"] = (1, 7), ["Écu"] = (1, 8), ["Battle Axe"] = (7, 4), ["Bow"] = (3, 1), ["Crossbow"] = (5, 1),
             ["Viking Sword"] = (5, 3), ["Torch"] = (2, 1), ["Misericorde"] = (2, 2), ["Poniard"] = (2, 2),
-            ["Zweihander"] = (7, 5), ["Club"] = (5, 2), ["Skeleton Sword"] = (4, 3), ["Flanged Mace"] = (6, 3)
+            ["Zweihander"] = (7, 5), ["Club"] = (5, 2), ["Skeleton Sword"] = (4, 3), ["Flanged Mace"] = (6, 3), ["Skeleton Crossbow"] = (5, 1)
         };
 
         /// DaD's Impact Power of each weapon's blows against props (Weapons wiki, patch 6.13): hits to break = ceil(endurance / (power - resistance)).
@@ -143,7 +147,7 @@ namespace Game.Scripts.Editor.Dungeon
         {
             ["Bare Hands"] = 1, ["Spellbook"] = 1, ["Rat Bite"] = 1, ["Arming Sword"] = 3, ["Morning Star"] = 5, ["Magic Staff"] = 4, ["Round Shield"] = 1, ["Écu"] = 1,
             ["Battle Axe"] = 4, ["Bow"] = 3, ["Crossbow"] = 4, ["Viking Sword"] = 3, ["Torch"] = 2, ["Misericorde"] = 2, ["Poniard"] = 2, ["Zweihander"] = 4,
-            ["Club"] = 4, ["Skeleton Sword"] = 3, ["Flanged Mace"] = 4
+            ["Club"] = 4, ["Skeleton Sword"] = 3, ["Flanged Mace"] = 4, ["Skeleton Crossbow"] = 4
         };
 
         public static int PropPower(string displayName)
@@ -229,7 +233,8 @@ namespace Game.Scripts.Editor.Dungeon
                 CreateZweihander(),
                 CreateClub(),
                 CreateSkeletonSword(),
-                CreateFlangedMace()
+                CreateFlangedMace(),
+                CreateCrossbow(SkeletonCrossbow, "Skeleton Crossbow", SkeletonCrossbowDrop)
             };
 
             // Every weapon of the hands without a draw of its own is taken out from over the shoulder; belt items come up from the
@@ -2324,29 +2329,32 @@ namespace Game.Scripts.Editor.Dungeon
         /// blocked with the prod stood on end at the left of the view, the left hand on the fore-stock. A shot kicks it back
         /// a little; the reload tips the muzzle down, the left hand draws the string from the prod back to the nut and lays
         /// a bolt in the groove. In the footage the right hand cocks it, here it keeps the grip the weapon hangs on.
-        private static WeaponDefinition CreateCrossbow()
+        private static WeaponDefinition CreateCrossbow(string prefix = Crossbow, string displayName = "Crossbow", float drop = 0f)
         {
+            Vector3 down = Vector3.down * drop;
+            BodyPose P(Vector3 grip, float yaw, float elevation, float roll, float offHand = 0f, Vector3 elbow = default, Vector3 offElbow = default) =>
+                CrossbowPose(grip + down, yaw, elevation, roll, offHand, elbow == default ? default : elbow + down, offElbow == default ? default : offElbow + down);
             float reload = 1.8f / 139f;
-            BodyPose idle = CrossbowPose(new(0.07f, 1.42f, 0.33f), -2f, 2f, 0f);
+            BodyPose idle = P(new(0.07f, 1.42f, 0.33f), -2f, 2f, 0f);
             Vector3 rightElbow = new(0.25f, 1.25f, 0.1f);
             Vector3 leftElbow = new(-0.2f, 1.25f, 0.3f);
-            BodyPose Cocking(float along) => CrossbowPose(new(0.04f, 1.52f, 0.25f), -8f, -20f, 12f, along, rightElbow, leftElbow);
+            BodyPose Cocking(float along) => P(new(0.04f, 1.52f, 0.25f), -8f, -20f, 12f, along, rightElbow, leftElbow);
 
             WeaponDefinition definition = BattleAnimationLibrary.CreateBow();
-            definition.Prefix = Crossbow;
-            definition.DisplayName = "Crossbow";
+            definition.Prefix = prefix;
+            definition.DisplayName = displayName;
             definition.Idle = idle;
             definition.DrawPose = idle;
             definition.ReleasePose = idle;
             definition.EquipShown = 10 * Footage;
             definition.EquipVia = new()
             {
-                new(0f, CrossbowPose(new(0.25f, 1.05f, 0.2f), -10f, -25f, 40f)),
-                PoseKey.Flow(10 * Footage, CrossbowPose(new(0.28f, 1.18f, 0.22f), -10f, 15f, 65f), 1f),
-                PoseKey.Flow(22 * Footage, CrossbowPose(new(0.22f, 1.42f, 0.3f), -10f, 35f, 65f), 1f),
-                PoseKey.Flow(30 * Footage, CrossbowPose(new(0.14f, 1.45f, 0.33f), -5f, 15f, 40f), 1f),
-                PoseKey.Flow(40 * Footage, CrossbowPose(new(0.09f, 1.44f, 0.33f), -3f, 4f, 12f), 0.8f),
-                PoseKey.Flow(48 * Footage, CrossbowPose(new(0.07f, 1.42f, 0.33f), -2f, 1f, 3f), 0.6f),
+                new(0f, P(new(0.25f, 1.05f, 0.2f), -10f, -25f, 40f)),
+                PoseKey.Flow(10 * Footage, P(new(0.28f, 1.18f, 0.22f), -10f, 15f, 65f), 1f),
+                PoseKey.Flow(22 * Footage, P(new(0.22f, 1.42f, 0.3f), -10f, 35f, 65f), 1f),
+                PoseKey.Flow(30 * Footage, P(new(0.14f, 1.45f, 0.33f), -5f, 15f, 40f), 1f),
+                PoseKey.Flow(40 * Footage, P(new(0.09f, 1.44f, 0.33f), -3f, 4f, 12f), 0.8f),
+                PoseKey.Flow(48 * Footage, P(new(0.07f, 1.42f, 0.33f), -2f, 1f, 3f), 0.6f),
                 new(59 * Footage, idle)
             };
             definition.CanBlock = true;
@@ -2356,11 +2364,11 @@ namespace Game.Scripts.Editor.Dungeon
             definition.BlockRecovery = 0.4f;
             definition.BlockAngle = 70f;
             definition.BlockMove = 0.5f;
-            definition.Block = CrossbowPose(new(0.15f, 1.52f, 0.37f), -78f, 22f, -90f, 0.42f, default, new(-0.25f, 1.45f, 0.35f));
-            definition.BlockHit = CrossbowPose(new(0.15f, 1.48f, 0.33f), -78f, 20f, -90f, 0.42f, default, new(-0.25f, 1.42f, 0.32f));
-            definition.BlockLowered = CrossbowPose(new(0.15f, 1.45f, 0.35f), -78f, 18f, -90f, 0.42f, default, new(-0.25f, 1.4f, 0.33f));
+            definition.Block = P(new(0.15f, 1.52f, 0.37f), -78f, 22f, -90f, 0.42f, default, new(-0.25f, 1.45f, 0.35f));
+            definition.BlockHit = P(new(0.15f, 1.48f, 0.33f), -78f, 20f, -90f, 0.42f, default, new(-0.25f, 1.42f, 0.32f));
+            definition.BlockLowered = P(new(0.15f, 1.45f, 0.35f), -78f, 18f, -90f, 0.42f, default, new(-0.25f, 1.4f, 0.33f));
             // On the way up the left hand turns its knuckles from the floor to the front before it closes on the stock.
-            BodyPose rising = CrossbowPose(new(0.11f, 1.47f, 0.36f), -40f, 12f, -45f, 0.3f, default, new(-0.25f, 1.3f, 0.3f));
+            BodyPose rising = P(new(0.11f, 1.47f, 0.36f), -40f, 12f, -45f, 0.3f, default, new(-0.25f, 1.3f, 0.3f));
             rising.Off.Up = Vector3.ProjectOnPlane(new Vector3(0f, 0.3f, 1f), rising.Off.Forward).normalized;
             definition.BlockVia = new() { PoseKey.Flow(8 * Footage, rising, 1.2f) };
             definition.BlockSocket = WeaponSocket.RightHand;
@@ -2369,8 +2377,8 @@ namespace Game.Scripts.Editor.Dungeon
             definition.ReleaseVia = new()
             {
                 new(0f, idle),
-                new(2 * Frame, CrossbowPose(new(0.07f, 1.45f, 0.33f), -2f, 4f, 0f), Ease.Out),
-                new(6 * Frame, CrossbowPose(new(0.07f, 1.425f, 0.3f), -2f, 1f, 0f)),
+                new(2 * Frame, P(new(0.07f, 1.45f, 0.33f), -2f, 4f, 0f), Ease.Out),
+                new(6 * Frame, P(new(0.07f, 1.425f, 0.3f), -2f, 1f, 0f)),
                 new(CombatComponent.RecoilTime, idle)
             };
             definition.ReloadVia = new()
@@ -2381,9 +2389,9 @@ namespace Game.Scripts.Editor.Dungeon
                 PoseKey.Flow(40 * reload, Cocking(0.25f), 1f),
                 PoseKey.Flow(60 * reload, Cocking(0.12f), 1f),
                 PoseKey.Flow(77 * reload, Cocking(0.08f), 0.5f),
-                PoseKey.Flow(89 * reload, WithBolt(CrossbowPose(new(0.09f, 1.47f, 0.3f), -4f, -10f, 0f), new(-0.08f, 1.28f, 0.3f)), 1f),
-                PoseKey.Flow(112 * reload, WithBolt(CrossbowPose(new(0.08f, 1.46f, 0.31f), -3f, -8f, 0f), new(0f, 1.47f, 0.42f)), 0.6f),
-                PoseKey.Flow(126 * reload, WithBolt(CrossbowPose(new(0.07f, 1.45f, 0.32f), -2f, -2f, 0f), new(0.03f, 1.49f, 0.52f)), 0.6f),
+                PoseKey.Flow(89 * reload, WithBolt(P(new(0.09f, 1.47f, 0.3f), -4f, -10f, 0f), new Vector3(-0.08f, 1.28f, 0.3f) + down), 1f),
+                PoseKey.Flow(112 * reload, WithBolt(P(new(0.08f, 1.46f, 0.31f), -3f, -8f, 0f), new Vector3(0f, 1.47f, 0.42f) + down), 0.6f),
+                PoseKey.Flow(126 * reload, WithBolt(P(new(0.07f, 1.45f, 0.32f), -2f, -2f, 0f), new Vector3(0.03f, 1.49f, 0.52f) + down), 0.6f),
                 new(139 * reload, idle)
             };
             definition.DrawTime = 0.3f;

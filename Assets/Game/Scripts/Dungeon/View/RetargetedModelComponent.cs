@@ -13,6 +13,12 @@ namespace Game.Scripts.Dungeon
             new[] { HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand },
             new[] { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand }
         };
+        /// The middle of the curled fingers: where the fist closes on a grip.
+        private static readonly HumanBodyBones[][] s_fists =
+        {
+            new[] { HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightMiddleIntermediate, HumanBodyBones.RightRingIntermediate, HumanBodyBones.RightLittleIntermediate },
+            new[] { HumanBodyBones.LeftIndexIntermediate, HumanBodyBones.LeftMiddleIntermediate, HumanBodyBones.LeftRingIntermediate, HumanBodyBones.LeftLittleIntermediate }
+        };
 
         [SerializeField]
         private Animator _source;
@@ -31,6 +37,8 @@ namespace Game.Scripts.Dungeon
         private HumanPose _pose;
         private Transform[][] _modelArms;
         private Transform[] _sourceHands;
+        private Transform[][] _modelFists;
+        private Transform[][] _sourceFists;
         private Transform _leftFoot;
         private Transform _rightFoot;
         private Transform[] _limpBones;
@@ -41,6 +49,8 @@ namespace Game.Scripts.Dungeon
             _targetHandler = new HumanPoseHandler(_avatar, _model);
             _modelArms = System.Array.ConvertAll(s_arms, arm => System.Array.ConvertAll(arm, FindModelBone));
             _sourceHands = System.Array.ConvertAll(s_arms, arm => _source.GetBoneTransform(arm[2]));
+            _modelFists = System.Array.ConvertAll(s_fists, fist => System.Array.ConvertAll(fist, FindModelBone));
+            _sourceFists = System.Array.ConvertAll(s_fists, fist => System.Array.ConvertAll(fist, _source.GetBoneTransform));
             _leftFoot = _source.GetBoneTransform(HumanBodyBones.LeftFoot);
             _rightFoot = _source.GetBoneTransform(HumanBodyBones.RightFoot);
             _limpBones = System.Array.ConvertAll(new[] { HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.Spine,
@@ -55,8 +65,17 @@ namespace Game.Scripts.Dungeon
             if (_limp > 0f)
                 Limp();
 
+            // The model's hand is smaller than the rig's: its wrist goes where its fist closes on the rig's grip, not onto the rig's wrist.
+            // The hand keeps its turn through the reach, so the fist stays as far from the wrist as it is now.
             for (int i = 0; i < _modelArms.Length; i++)
-                Reach(_modelArms[i], _sourceHands[i].position);
+            {
+                Vector3 target = _sourceHands[i].position;
+
+                if (System.Array.TrueForAll(_modelFists[i], bone => bone != null) && System.Array.TrueForAll(_sourceFists[i], bone => bone != null))
+                    target += Center(_sourceFists[i]) - _sourceHands[i].position - (Center(_modelFists[i]) - _modelArms[i][2].position);
+
+                Reach(_modelArms[i], target);
+            }
         }
 
         private void OnDestroy()
@@ -71,6 +90,16 @@ namespace Game.Scripts.Dungeon
             string boneName = System.Array.Find(_avatar.humanDescription.human, human => human.humanName == humanName).boneName;
 
             return System.Array.Find(_model.GetComponentsInChildren<Transform>(true), child => child.name == boneName);
+        }
+
+        private static Vector3 Center(Transform[] bones)
+        {
+            Vector3 sum = Vector3.zero;
+
+            foreach (Transform bone in bones)
+                sum += bone.position;
+
+            return sum / bones.Length;
         }
 
         /// The rig's step tells which leg is up: while the right foot swings it stays nearly straight and goes round to the side, while it

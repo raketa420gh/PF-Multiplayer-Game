@@ -147,6 +147,8 @@ namespace Game.Scripts.Dungeon
             _chipX = _chips[0].Back.rectTransform.anchoredPosition.x;
             _prevMapButton.onClick.AddListener(() => { Click(); ShowDestination((_destination + _destinations.Length - 1) % _destinations.Length); });
             _nextMapButton.onClick.AddListener(() => { Click(); ShowDestination((_destination + 1) % _destinations.Length); });
+            _prevMapButton.gameObject.SetActive(_destinations.Length > 1);
+            _nextMapButton.gameObject.SetActive(_destinations.Length > 1);
             _startButton.onClick.AddListener(StartRun);
             _resetKitButton.onClick.AddListener(() => { Click(); _session?.RpcResetKit(); });
             _wipeButton.onClick.AddListener(Wipe);

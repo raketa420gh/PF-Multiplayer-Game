@@ -104,6 +104,7 @@ namespace Game.Scripts.Editor.Battle
                 [DungeonWeaponLibrary.ArmingSword] = new[] { (sword, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.BattleAxe] = new[] { (axe, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.Crossbow] = new[] { (crossbow, WeaponSocket.RightHand) },
+                [DungeonWeaponLibrary.SkeletonCrossbow] = new[] { (crossbow, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.Staff] = new[] { (staff, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.Spellbook] = new[] { (book, WeaponSocket.LeftHand) },
                 [DungeonWeaponLibrary.RatBite] = Array.Empty<(GameObject, WeaponSocket)>(),

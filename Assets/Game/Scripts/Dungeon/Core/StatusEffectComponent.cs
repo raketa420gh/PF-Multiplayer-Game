@@ -187,6 +187,14 @@ namespace Game.Scripts.Dungeon
             if (!HasStateAuthority)
                 return;
 
+            // The dead carry no effects: their looks would hang where the body fell.
+            if (_health != null && !_health.IsAlive)
+            {
+                ClearAll();
+
+                return;
+            }
+
             float deltaTime = Runner.DeltaTime;
 
             for (int i = 0; i < Capacity; i++)
