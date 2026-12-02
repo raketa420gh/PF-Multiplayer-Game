@@ -2,10 +2,12 @@
 // закрытый (секреты заперты, лифт стоит) и открытый (плиты сдвинуты, лифт соединяет остановки).
 // В комнате с options.jump платформы связывает прыжок: вверх или вниз до HOP_UP на HOP_RUN по горизонтали, через щель на одной высоте
 // до GAP_RUN (прыжок игрока — 1,05 м вверх и 2,2 м вдаль), над линией прыжка нужно место для тела.
-const { DOOR_OFFSET, MIN_Y, MAX_Y } = require('./roomkit');
+const { doorways, MIN_Y, MAX_Y, PITCH } = require('./roomkit');
 const STEP = 0.2, EXT = 17.4, N = Math.round(2 * EXT / STEP), R_CELLS = 2, BODY = 1.8, CLIMB = 0.31, MIN_FLIGHT_W = 1.6, LANDING = 1.5, HOP_UP = 0.85, HOP_RUN = 1.4, GAP_RUN = 1.6;
+// Растр N × NZ: у длинного зала (1 × 2 клетки) он тянется по z на шаг клетки дальше.
+let NZ = N;
 const toI = v => Math.floor((v + EXT) / STEP), toV = i => -EXT + (i + 0.5) * STEP;
-const idx = (i, j) => i * N + j;
+const idx = (i, j) => i * NZ + j;
 const footprint = o => {
   const yaw = (o.ry || 0) * Math.PI / 180, c = Math.abs(Math.cos(yaw)), s = Math.abs(Math.sin(yaw));
   const w = o.s[0] * c + o.s[2] * s, d = o.s[0] * s + o.s[2] * c;
@@ -19,11 +21,11 @@ const inside = (o, x, z) => {
 const SOLID = new Set(['wall', 'column', 'floor', 'platform', 'pit', 'ceiling', 'upper', 'bars']);
 
 function buildColumns(items, isOpen) {
-  const solids = Array.from({ length: N * N }, () => []), tops = Array.from({ length: N * N }, () => []), ramps = new Set();
+  const solids = Array.from({ length: N * NZ }, () => []), tops = Array.from({ length: N * NZ }, () => []), ramps = new Set();
   const each = (o, fn) => {
     const [a, b, c, d] = footprint(o);
     for (let i = Math.max(0, toI(a + 1e-3)); i <= Math.min(N - 1, toI(c - 1e-3)); i++)
-      for (let j = Math.max(0, toI(b + 1e-3)); j <= Math.min(N - 1, toI(d - 1e-3)); j++)
+      for (let j = Math.max(0, toI(b + 1e-3)); j <= Math.min(NZ - 1, toI(d - 1e-3)); j++)
         if (toV(i) >= a && toV(i) <= c && toV(j) >= b && toV(j) <= d && ((o.ry || 0) % 90 === 0 || inside(o, toV(i), toV(j)))) fn(i, j);
   };
   for (const o of items) {
@@ -53,7 +55,7 @@ function nodes({ solids, tops, ramps }) {
   // Настоящая поверхность марша идёт до 0,35 м выше линии «низ → верх» (призма в CatacombKit).
   const free = (c, y, body, margin) => !solids[c].some(([a, b]) => b > y + margin && a < y + body);
   const ok = new Map();
-  for (let i = R_CELLS; i < N - R_CELLS; i++) for (let j = R_CELLS; j < N - R_CELLS; j++) {
+  for (let i = R_CELLS; i < N - R_CELLS; i++) for (let j = R_CELLS; j < NZ - R_CELLS; j++) {
     for (const y of tops[idx(i, j)]) {
       let good = true;
       const body = BODY + (ramps.has(`${idx(i, j)}|${Math.round(y * 100)}`) ? 0.4 : 0);
@@ -67,9 +69,9 @@ function nodes({ solids, tops, ramps }) {
 
 /// Узлы, куда из узла (c, y) можно допрыгнуть.
 const hopper = (ok, { solids }) => (c, y) => {
-  const out = [], ci = Math.floor(c / N), cj = c % N, r = Math.ceil(GAP_RUN / STEP);
+  const out = [], ci = Math.floor(c / NZ), cj = c % NZ, r = Math.ceil(GAP_RUN / STEP);
   for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) {
-    const i = ci + a, j = cj + b, dist = Math.hypot(a, b) * STEP, list = i < 0 || j < 0 || i >= N || j >= N ? null : ok.get(idx(i, j));
+    const i = ci + a, j = cj + b, dist = Math.hypot(a, b) * STEP, list = i < 0 || j < 0 || i >= N || j >= NZ ? null : ok.get(idx(i, j));
     if (!list || dist > GAP_RUN || dist < STEP * 1.5) continue;
     for (const y2 of list) {
       const dy = Math.abs(y2 - y), top = Math.max(y, y2), steps = Math.max(Math.abs(a), Math.abs(b));
@@ -88,7 +90,7 @@ function flood(ok, seeds, extra = [], hop) {
   while (q.length) {
     const [c, y] = q.pop();
     for (const e of extra) if (e.from.has(c) && Math.abs(e.y0 - y) < 0.05) for (const n of e.to) if (!seen.has(key(n[0], n[1]))) { seen.add(key(n[0], n[1])); q.push(n); }
-    for (const d of [N, -N, 1, -1]) {
+    for (const d of [NZ, -NZ, 1, -1]) {
       const n = c + d; const list = ok.get(n); if (!list) continue;
       for (const y2 of list) if (Math.abs(y2 - y) <= CLIMB && !seen.has(key(n, y2))) { seen.add(key(n, y2)); q.push([n, y2]); }
     }
@@ -107,11 +109,12 @@ const near = (ok, seen, x, y, z, reach, up = 1.8) => {
 };
 
 function validate(room) {
-  const items = room.items, errors = [], warnings = [], maxY = room.maxY || MAX_Y;
+  const items = room.items, errors = [], warnings = [], maxY = room.maxY || MAX_Y, far = room.long ? PITCH : 0;
+  NZ = N + Math.round(far / STEP);
   for (const o of items) {
     if (o.cat !== 'ceiling' && o.name !== 'Sky' && (o.p[1] < MIN_Y - 0.61 || o.p[1] + (o.s ? o.s[1] : 0) > maxY + 0.61)) errors.push(`${o.id} ${o.name}: y вне ${MIN_Y}…${maxY}`);
-    if (o.cat === 'decor') { if (Math.max(Math.abs(o.p[0]), Math.abs(o.p[2])) > 17.1) errors.push(`${o.id} ${o.name}: вне клетки`); }
-    else if (o.s && o.cat !== 'upper' && o.cat !== 'ceiling') { const f = footprint(o); if (Math.min(...f) < -17.11 || Math.max(...f) > 17.11) errors.push(`${o.id} ${o.name}: вне клетки`); }
+    if (o.cat === 'decor') { if (Math.abs(o.p[0]) > 17.1 || o.p[2] < -17.1 || o.p[2] > far + 17.1) errors.push(`${o.id} ${o.name}: вне клетки`); }
+    else if (o.s && o.cat !== 'upper' && o.cat !== 'ceiling' && o.cat !== 'shell') { const f = footprint(o); if (Math.min(...f) < -17.11 || Math.max(f[0], f[2]) > 17.11 || f[3] > far + 17.11) errors.push(`${o.id} ${o.name}: вне клетки`); }
     if (o.cat === 'stairs') {
       if (o.s[0] < MIN_FLIGHT_W) errors.push(`${o.id}: марш уже ${MIN_FLIGHT_W} м`);
       if (o.s[1] / o.s[2] > 0.85) errors.push(`${o.id}: марш круче 40° (${o.s[1]}/${o.s[2]})`);
@@ -121,11 +124,7 @@ function validate(room) {
   }
   const closedCols = buildColumns(items, false), openCols = buildColumns(items, true);
   const closed = nodes(closedCols), open = nodes(openCols);
-  const doors = [];
-  for (const s of [-1, 1]) {
-    doors.push([s * DOOR_OFFSET, 16.4], [16.4, s * DOOR_OFFSET]);
-    if (!room.corner) doors.push([s * DOOR_OFFSET, -16.4], [-16.4, s * DOOR_OFFSET]);
-  }
+  const doors = doorways(room.corner, room.long).map(([x, z, axis]) => axis === 'x' ? [x, z - Math.sign(z) * 0.7] : [x - Math.sign(x) * 0.7, z]);
   const seedOf = (ok, x, z) => { const c = idx(toI(x), toI(z)), l = ok.get(c); return l && l.some(y => Math.abs(y) < 0.3) ? [[c, l.find(y => Math.abs(y) < 0.3)]] : []; };
   const seeds = doors.flatMap(([x, z]) => seedOf(closed, x, z));
   if (seeds.length < doors.length) errors.push(`свободных проёмов ${seeds.length} из ${doors.length}`);
@@ -197,7 +196,7 @@ function validate(room) {
     }
   }
   // Проход не загорожен: по метру с обеих сторон двери и за проёмом клетки нет сундуков и мебели.
-  const ways = [...items.filter(o => o.name === 'Door'), ...doors.map(([x, z]) => ({ id: 'проём', p: [x, 0, z], ry: Math.abs(z) > Math.abs(x) ? 0 : 90 }))];
+  const ways = [...items.filter(o => o.name === 'Door'), ...doors.map(([x, z]) => ({ id: 'проём', p: [x, 0, z], ry: Math.abs(x) < 16 ? 0 : 90 }))];
   for (const d of ways) {
     const alongX = (d.ry || 0) % 180 === 0, found = new Set();
     for (const s of [-1, 1]) for (let t = 0.5; t <= 1.11; t += 0.2) for (const u of [-0.4, 0, 0.4]) {
