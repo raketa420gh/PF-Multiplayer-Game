@@ -293,6 +293,62 @@ namespace Game.Scripts.Editor.Dungeon
             return Save(root);
         }
 
+        /// Dark and Darker's war maul, 1.36 m long: a hewn square haft of dark wood cut to a blunt point at the butt, an iron collar
+        /// under the head; the head is two rough iron blocks, wider at their faces, either side of an eye bound with crossed
+        /// straps, the haft's end standing out of it. The faces look along the knuckles' line: the way the maul is swung.
+        public static GameObject BuildWarMaul()
+        {
+            const float haft = 0.02f;
+            float from = WarMaulMotions.HeadFrom, to = WarMaulMotions.HeadTo, back = WarMaulMotions.Back, face = WarMaulMotions.Face;
+            float middle = (from + to) * 0.5f, half = (to - from) * 0.5f;
+
+            Material iron = WeaponMaterials.Iron;
+            GameObject root = new GameObject("WarMaul");
+            Transform parent = BattleEditorUtility.CreateChild("Grip", root.transform, Vector3.zero).transform;
+            WeaponMesh mesh = new WeaponMesh();
+
+            // The haft: square with its corners hewn off, it wanders a hair and is a little thicker toward the butt.
+            mesh.Loft(WeaponMaterials.DarkWood, new[]
+            {
+                WeaponParts.BoxRing(back, new Vector2(haft * 0.45f, haft * 0.45f), default, 0.3f),
+                WeaponParts.BoxRing(back + 0.035f, new Vector2(haft * 1.1f, haft * 1.15f), default, 0.3f),
+                WeaponParts.BoxRing(back * 0.4f, new Vector2(haft * 1.05f, haft * 1.1f), new Vector2(0.002f, -0.0015f), 0.3f),
+                WeaponParts.BoxRing(from * 0.5f, new Vector2(haft, haft * 1.05f), new Vector2(-0.0015f, 0.002f), 0.3f),
+                WeaponParts.BoxRing(WarMaulMotions.Tip - 0.008f, new Vector2(haft * 0.95f, haft), default, 0.3f),
+                WeaponParts.BoxRing(WarMaulMotions.Tip, new Vector2(haft * 0.7f, haft * 0.75f), default, 0.3f)
+            }, WeaponMesh.Hard);
+            WeaponParts.Box(mesh, iron, from - 0.035f, from + 0.004f, new Vector2(haft + 0.007f, haft + 0.009f), new Vector2(haft + 0.01f, haft + 0.012f));
+            // The eye the haft goes through, brighter where the straps have rubbed it.
+            WeaponParts.Box(mesh, WeaponMaterials.Steel, from, to, new Vector2(0.05f, 0.06f), new Vector2(0.05f, 0.06f), default, default, 0.25f);
+
+            Matrix4x4 matrix = mesh.Matrix;
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                // A block: narrow at the eye, swelling to its face, the face's edges beaten round.
+                mesh.Matrix = matrix * Matrix4x4.TRS(new Vector3(0f, 0f, middle), Quaternion.LookRotation(Vector3.up * side, Vector3.back), Vector3.one);
+                mesh.Loft(iron, new[]
+                {
+                    WeaponParts.BoxRing(0.04f, new Vector2(0.044f, half * 0.7f), default, 0.3f),
+                    WeaponParts.BoxRing(0.08f, new Vector2(0.068f, half), default, 0.3f),
+                    WeaponParts.BoxRing(face - 0.02f, new Vector2(0.084f, half + 0.006f), default, 0.3f),
+                    WeaponParts.BoxRing(face, new Vector2(0.068f, half - 0.01f), default, 0.3f)
+                }, WeaponMesh.Hard);
+                mesh.Matrix = matrix;
+
+                // Crossed straps over either flat of the eye, a rivet where they meet.
+                float x = side * 0.052f;
+                mesh.Rod(iron, new Vector3(x, -0.056f, from + 0.014f), new Vector3(x, 0.056f, to - 0.014f), 0.007f, 0.007f, 4);
+                mesh.Rod(iron, new Vector3(x, 0.056f, from + 0.014f), new Vector3(x, -0.056f, to - 0.014f), 0.007f, 0.007f, 4);
+                WeaponParts.Rivet(mesh, WeaponMaterials.Steel, new Vector3(x + side * 0.005f, 0f, middle), Vector3.right * side, 0.011f);
+            }
+
+            mesh.Attach(parent, "WarMaul");
+            root.AddComponent<WeaponVisual>();
+
+            return Save(root);
+        }
+
         /// Below the muzzle line, how far the knuckles of the fist on the crossbow's grip point (degrees): the fist holds the
         /// wrist of the stock as a pistol grip, the stock over the thumb and running on past the knuckles, so a level stock
         /// leaves the wrist straight on a forearm that rises to it.

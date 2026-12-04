@@ -126,6 +126,9 @@ namespace Game.Scripts.Editor.Battle
             FlangedMaceMotions.Bake();
             MorningStarAttacks.Bake();
             StaffAttacks.Bake();
+            MisericordeAttacks.Bake();
+            PoniardAttacks.Bake();
+            WarMaulMotions.Bake();
             SkeletonSwordMotions.Bake();
             BakeShieldSwings(weapons);
             StoreMarkers(weapons);

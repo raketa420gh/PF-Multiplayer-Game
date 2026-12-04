@@ -1,0 +1,448 @@
+{
+ "name": "warmaul_equip",
+ "variants": 12,
+ "about": "AM_WarMaul_Stand_Equip as played from its start: Wp_Common_Cloth_Leather_L (2 media, a 1.9 s leather rustle at -21 dB) from 0 s, Wp_Maul_Equip at 0.065 s (1 media: the heavy haft comes off the back - a dull low swell, 150-500 Hz lead, peak 0.1 s into it, -7 dB, gone 0.3 s later), Wp_Maul_Grab at 0.612 s (6 media: the off hand slaps onto the haft - one bright dry tick, 1.5-10 kHz, -20 dB 100 ms later). So: rustle floor around -30 dB all through, the low thunk at 0.05-0.25 s, the loudest thing the grab at 0.70 s.",
+ "reference": "D:/DaD_Sounds/WarMaul_Review/equip",
+ "length_ms": 1300,
+ "seed": 70500,
+ "peak_db": -1,
+ "match": 0.8,
+ "fade_ms": 200,
+ "layers": [
+  {
+   "src": "fabric_slices/torm__blanket-movement-*.wav",
+   "at_ms": [
+    8,
+    20
+   ],
+   "gain_db": [
+    -24,
+    -20
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "max_ms": 600,
+   "hp": 400
+  },
+  {
+   "src": "fabric_slices/rustling_*.wav",
+   "at_ms": [
+    250,
+    400
+   ],
+   "gain_db": [
+    -24,
+    -20
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "max_ms": 600,
+   "hp": 300
+  },
+  {
+   "src": "fabric_slices/torm__blanket-movement-*.wav",
+   "at_ms": [
+    480,
+    540
+   ],
+   "gain_db": [
+    -24,
+    -20
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "max_ms": 500,
+   "hp": 400
+  },
+  {
+   "src": "fabric_slices/rustling_*.wav",
+   "at_ms": [
+    600,
+    680
+   ],
+   "gain_db": [
+    -25,
+    -21
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "max_ms": 500,
+   "hp": 300
+  },
+  {
+   "src": "fabric_slices/torm__blanket-movement-*.wav",
+   "at_ms": [
+    800,
+    900
+   ],
+   "gain_db": [
+    -24,
+    -20
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "max_ms": 600,
+   "hp": 400
+  },
+  {
+   "src": "fabric_slices/rustling_*.wav",
+   "at_ms": [
+    1000,
+    1050
+   ],
+   "gain_db": [
+    -26,
+    -22
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "max_ms": 400,
+   "hp": 300
+  },
+  {
+   "src": "fabric_slices/torm__blanket-movement-*.wav",
+   "at_ms": [
+    1080,
+    1120
+   ],
+   "gain_db": [
+    -27,
+    -23
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "max_ms": 300,
+   "hp": 400
+  },
+  {
+   "src": "blockdrop_slices/haft/Mace_Spear_Haft_*.wav",
+   "at_ms": [
+    45,
+    60
+   ],
+   "gain_db": [
+    -9,
+    -6
+   ],
+   "pitch": [
+    -8,
+    -5
+   ],
+   "lp": 1200,
+   "snap": {
+    "hold": [
+     70,
+     90
+    ],
+    "tau": [
+     40,
+     50
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/boom/*.wav",
+   "at_ms": [
+    55,
+    75
+   ],
+   "gain_db": [
+    -17,
+    -14
+   ],
+   "pitch": [
+    -4,
+    -1
+   ],
+   "lp": 900,
+   "snap": {
+    "hold": [
+     70,
+     90
+    ],
+    "tau": [
+     40,
+     50
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/haft/[AS]*_Spear_Haft_on_Haft_*.wav",
+   "at_ms": [
+    85,
+    110
+   ],
+   "gain_db": [
+    -20,
+    -17
+   ],
+   "pitch": [
+    -7,
+    -4
+   ],
+   "lp": 2500,
+   "snap": {
+    "hold": [
+     30,
+     45
+    ],
+    "tau": [
+     35,
+     45
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/thump/hit*.wav",
+   "at_ms": [
+    135,
+    160
+   ],
+   "gain_db": [
+    -10,
+    -8
+   ],
+   "pitch": [
+    -3,
+    -1
+   ],
+   "lp": 500,
+   "snap": {
+    "hold": [
+     45,
+     60
+    ],
+    "tau": [
+     38,
+     46
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/boom/*.wav",
+   "at_ms": [
+    140,
+    165
+   ],
+   "gain_db": [
+    -12,
+    -9
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "lp": 900,
+   "snap": {
+    "hold": [
+     45,
+     60
+    ],
+    "tau": [
+     38,
+     46
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/haft/Mace_Spear_Haft_*.wav",
+   "at_ms": [
+    140,
+    165
+   ],
+   "gain_db": [
+    -9,
+    -6
+   ],
+   "pitch": [
+    -8,
+    -5
+   ],
+   "lp": 1500,
+   "snap": {
+    "hold": [
+     40,
+     55
+    ],
+    "tau": [
+     38,
+     46
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/haft/[AS]*_Spear_Haft_on_Haft_*.wav",
+   "at_ms": [
+    215,
+    260
+   ],
+   "gain_db": [
+    -13,
+    -9
+   ],
+   "pitch": [
+    -6,
+    -3
+   ],
+   "snap": {
+    "hold": [
+     30,
+     50
+    ],
+    "tau": [
+     35,
+     45
+    ]
+   },
+   "chance": 0.8
+  },
+  {
+   "src": "rpg_pack/RPG Sound Pack/inventory/wood-small.wav",
+   "at_ms": [
+    700,
+    706
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "snap": {
+    "hold": [
+     15,
+     25
+    ],
+    "tau": [
+     26,
+     34
+    ]
+   }
+  },
+  {
+   "src": "wood_metal_100/wood_hit_0[126].ogg",
+   "at_ms": [
+    700,
+    706
+   ],
+   "gain_db": [
+    -3,
+    -1
+   ],
+   "pitch": [
+    -1,
+    2
+   ],
+   "hp": 1200,
+   "snap": {
+    "hold": [
+     15,
+     25
+    ],
+    "tau": [
+     26,
+     34
+    ]
+   }
+  },
+  {
+   "src": "bones_rattle/*.ogg",
+   "at_ms": [
+    700,
+    708
+   ],
+   "gain_db": [
+    -5,
+    -2
+   ],
+   "pitch": [
+    -4,
+    -1
+   ],
+   "hp": 2000,
+   "max_ms": 120
+  },
+  {
+   "src": "leather_slices/quiver/*.wav",
+   "at_ms": [
+    702,
+    712
+   ],
+   "gain_db": [
+    -8,
+    -5
+   ],
+   "pitch": [
+    0,
+    3
+   ],
+   "hp": 2500,
+   "max_ms": 130,
+   "snap": {
+    "hold": [
+     30,
+     40
+    ],
+    "tau": [
+     32,
+     42
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/thump/hit*.wav",
+   "at_ms": [
+    700,
+    706
+   ],
+   "gain_db": [
+    -12,
+    -9
+   ],
+   "pitch": [
+    -2,
+    0
+   ],
+   "lp": 300,
+   "snap": {
+    "hold": [
+     15,
+     25
+    ],
+    "tau": [
+     22,
+     28
+    ]
+   }
+  }
+ ],
+ "shelf": {
+  "hz": 7000,
+  "db": 7
+ },
+ "room": {
+  "db": -30,
+  "decay_ms": 70,
+  "len_ms": 300,
+  "band": [
+   300,
+   14000
+  ]
+ }
+}

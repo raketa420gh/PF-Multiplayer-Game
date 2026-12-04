@@ -1,0 +1,163 @@
+{
+ "name": "warmaul_drag",
+ "variants": 12,
+ "about": "Item_2D_Maul_Drag (Sound.Inventory.Drag, 3 media): inventory pick - a short heavy scrape swelling over 50-150 ms into a hard knock (1.5-4 kHz lead, almost nothing below 500 Hz), -15 dB 75 ms after it, gone by 0.35 s",
+ "reference": "D:/DaD_Sounds/WarMaul_Review/drag",
+ "length_ms": 600,
+ "seed": 71400,
+ "peak_db": -1,
+ "match": 0.8,
+ "fade_ms": 150,
+ "layers": [
+  {
+   "src": "weapons_apparel/sfx/knife-*sheathe-0[1-5].wav",
+   "at_ms": [
+    0,
+    10
+   ],
+   "gain_db": [
+    -4,
+    -1
+   ],
+   "pitch": [
+    -6,
+    -3
+   ],
+   "hp": 800,
+   "lp": 6000,
+   "max_ms": 260
+  },
+  {
+   "src": "metal27/*/metal_grit_01*.wav",
+   "at_ms": [
+    0,
+    20
+   ],
+   "gain_db": [
+    -4,
+    -1
+   ],
+   "pitch": [
+    -3,
+    1
+   ],
+   "hp": 800,
+   "lp": 5000,
+   "max_ms": 280
+  },
+  {
+   "src": "blockdrop_slices/haft/[AS]*_Spear_Haft_on_Haft_*.wav",
+   "at_ms": [
+    70,
+    100
+   ],
+   "gain_db": [
+    -10,
+    -7
+   ],
+   "pitch": [
+    -4,
+    -1
+   ],
+   "hp": 500,
+   "snap": {
+    "hold": [
+     25,
+     40
+    ],
+    "tau": [
+     35,
+     45
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/haft/[AS]*_Spear_Haft_on_Haft_*.wav",
+   "at_ms": [
+    150,
+    180
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -4,
+    -1
+   ],
+   "hp": 500,
+   "snap": {
+    "hold": [
+     45,
+     60
+    ],
+    "tau": [
+     48,
+     58
+    ]
+   }
+  },
+  {
+   "src": "sfx_breaking/bfh1_metal_hit_0[3456].ogg",
+   "at_ms": [
+    150,
+    180
+   ],
+   "gain_db": [
+    -5,
+    -2
+   ],
+   "pitch": [
+    -6,
+    -3
+   ],
+   "hp": 800,
+   "lp": 6000,
+   "snap": {
+    "hold": [
+     45,
+     60
+    ],
+    "tau": [
+     48,
+     58
+    ]
+   }
+  },
+  {
+   "src": "wood_metal_vol2/wood_and_metal_vol.2/wood1[04567].aif",
+   "at_ms": [
+    150,
+    180
+   ],
+   "gain_db": [
+    -5,
+    -2
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "hp": 500,
+   "snap": {
+    "hold": [
+     45,
+     60
+    ],
+    "tau": [
+     48,
+     58
+    ]
+   }
+  }
+ ],
+ "room": {
+  "db": -32,
+  "decay_ms": 90,
+  "len_ms": 320,
+  "band": [
+   500,
+   6000
+  ]
+ }
+}

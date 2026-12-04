@@ -43,6 +43,7 @@ namespace Game.Scripts.Editor.Dungeon
         public const string FlangedMace = "FlangedMace";
         public const string FlangedMaceShield = "FlangedMaceShield";
         public const string FlangedMaceEcu = "FlangedMaceEcu";
+        public const string WarMaul = "WarMaul";
         /// Monster weapon: the crossbow held low at the belly.
         public const string SkeletonCrossbow = "SkeletonCrossbow";
         /// How much lower than a player a skeleton holds its crossbow.
@@ -97,7 +98,7 @@ namespace Game.Scripts.Editor.Dungeon
         public static readonly string[] CatalogOrder =
         {
             SwordShield, Bow, SwordShieldLeft, Fists, ArmingSword, BattleAxe, Crossbow, Staff, MaceShield, Spellbook, RatBite, MorningStar, SwordEcu, MaceEcu, VikingSword, VikingShield, VikingEcu, Torch, Misericorde, MisericordeShield, MisericordeEcu, Poniard,
-            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow
+            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow, WarMaul
         };
 
         private static readonly string[] s_drawnOverShoulder = { ArmingSword, BattleAxe, Staff, VikingSword, Misericorde, Poniard };
@@ -141,7 +142,7 @@ namespace Game.Scripts.Editor.Dungeon
             ["Bare Hands"] = (1, 1), ["Spellbook"] = (1, 4), ["Rat Bite"] = (1, 1), ["Arming Sword"] = (4, 3), ["Morning Star"] = (6, 3), ["Magic Staff"] = (4, 4),
             ["Round Shield"] = (1, 7), ["Écu"] = (1, 8), ["Battle Axe"] = (7, 4), ["Bow"] = (3, 1), ["Crossbow"] = (5, 1),
             ["Viking Sword"] = (5, 3), ["Torch"] = (2, 1), ["Misericorde"] = (2, 2), ["Poniard"] = (2, 2),
-            ["Zweihander"] = (7, 5), ["Club"] = (5, 2), ["Skeleton Sword"] = (4, 3), ["Flanged Mace"] = (6, 3), ["Skeleton Crossbow"] = (5, 1)
+            ["Zweihander"] = (7, 5), ["Club"] = (5, 2), ["Skeleton Sword"] = (4, 3), ["Flanged Mace"] = (6, 3), ["Skeleton Crossbow"] = (5, 1), ["War Maul"] = (9, 4)
         };
 
         /// DaD's Impact Power of each weapon's blows against props (Weapons wiki, patch 6.13): hits to break = ceil(endurance / (power - resistance)).
@@ -149,7 +150,7 @@ namespace Game.Scripts.Editor.Dungeon
         {
             ["Bare Hands"] = 1, ["Spellbook"] = 1, ["Rat Bite"] = 1, ["Arming Sword"] = 3, ["Morning Star"] = 5, ["Magic Staff"] = 4, ["Round Shield"] = 1, ["Écu"] = 1,
             ["Battle Axe"] = 4, ["Bow"] = 3, ["Crossbow"] = 4, ["Viking Sword"] = 3, ["Torch"] = 2, ["Misericorde"] = 2, ["Poniard"] = 2, ["Zweihander"] = 4,
-            ["Club"] = 4, ["Skeleton Sword"] = 3, ["Flanged Mace"] = 4, ["Skeleton Crossbow"] = 4
+            ["Club"] = 4, ["Skeleton Sword"] = 3, ["Flanged Mace"] = 4, ["Skeleton Crossbow"] = 4, ["War Maul"] = 6
         };
 
         public static int PropPower(string displayName)
@@ -236,7 +237,8 @@ namespace Game.Scripts.Editor.Dungeon
                 CreateClub(),
                 CreateSkeletonSword(),
                 CreateFlangedMace(),
-                CreateCrossbow(SkeletonCrossbow, "Skeleton Crossbow", SkeletonCrossbowDrop)
+                CreateCrossbow(SkeletonCrossbow, "Skeleton Crossbow", SkeletonCrossbowDrop),
+                CreateWarMaul()
             };
 
             // Every weapon of the hands without a draw of its own is taken out from over the shoulder; belt items come up from the
@@ -325,6 +327,27 @@ namespace Game.Scripts.Editor.Dungeon
             return mace;
         }
 
+        /// The war maul of Dark and Darker, every motion solved from keys (WarMaulMotions), in both hands: the slowest and heaviest
+        /// blows of all; the second and the third stagger, the block is the haft held upright, the riposte a blow from above.
+        private static WeaponDefinition CreateWarMaul()
+        {
+            WeaponDefinition maul = FromFootage(WarMaulMotions.Read(), WarMaulMotions.Spec, new[] { 56, 64, 64 }, 84, 0.6f);
+            maul.Prefix = WarMaul;
+            maul.DisplayName = "War Maul";
+            maul.Kind = WeaponKind.TwoHanded;
+            maul.IsRound = true;
+            maul.Reach = 1.55f;
+            maul.DeflectDuration = 0.9f;
+            maul.Attacks[1].Stagger = 0.35f;
+            maul.Attacks[2].Stagger = 0.4f;
+            maul.Riposte.Stagger = 0.5f;
+            maul.BlockImpact = 0.3f;
+            maul.BlockRecovery = 0.45f;
+            maul.BlockMove = 0.5f;
+
+            return maul;
+        }
+
         /// A weapon whose clips are all written from footage (SwordFootage.Bake) over the generated ones. Its definition gives
         /// the combat model the timings of the keys (at the game's pace), and the generator rough poses from the keys for what
         /// it still makes of them: the swings beside a shield, the footwork, the timeline marks.
@@ -335,34 +358,8 @@ namespace Game.Scripts.Editor.Dungeon
             SwordMotion Get(string id) => Array.Find(motions, motion => motion.Id == id);
             BodyPose idle = FootagePose(spec, Get("idle").Keys[0], default);
             BodyPose PoseOf(SwordKey key) => FootagePose(spec, key, idle);
-            SwordKey Near(SwordMotion motion, float frame) => motion.Keys.Where(key => !key.IsIdle).OrderBy(key => Mathf.Abs(key.Frame - frame)).First();
-            List<PoseKey> Between(SwordMotion motion, float from, float to) =>
-                motion.Keys.Where(key => key.Frame > from && key.Frame < to).Select(key => PoseKey.Flow(key.Frame * pace, PoseOf(key), 1f)).ToList();
-
-            AttackDefinition Attack(SwordMotion motion, int hit, AttackDefinition after)
-            {
-                // The combat model has the peak at the middle of the active time: the windup ends half of it before the keyed peak.
-                float active = motion.ActiveEnd - motion.Windup, windup = motion.Peak - active * 0.5f;
-                AttackDefinition attack = new AttackDefinition
-                {
-                    Windup = windup * pace, Active = active * pace, Recovery = (motion.Frames - windup - active) * pace, Damage = hit, MoveMultiplier = move, Launch = 1f,
-                    Raise = Between(motion, 0f, windup - 1f), WindupPose = PoseOf(Near(motion, windup)), MidPose = PoseOf(Near(motion, motion.Peak)),
-                    EndPose = PoseOf(Near(motion, windup + active)), Return = Between(motion, windup + active + 1f, motion.Frames), After = after
-                };
-                attack.ComboStart = attack.Windup + attack.Active * 0.5f;
-                attack.ComboEnd = attack.Windup + attack.Active + attack.Recovery * 0.65f;
-
-                return attack;
-            }
-
-            // attack1, attack2...: one chained from the swing before starts where that one ends, the others from the rest.
-            AttackDefinition[] attacks = new AttackDefinition[motions.Count(motion => motion.Id.StartsWith("attack"))];
-
-            for (int i = 0; i < attacks.Length; i++)
-            {
-                SwordMotion swing = Get("attack" + (i + 1));
-                attacks[i] = Attack(swing, damage[i], swing.AfterId != null ? attacks[i - 1] : null);
-            }
+            List<PoseKey> Between(SwordMotion motion, float from, float to) => FootageKeys(spec, idle, motion, from, to);
+            (AttackDefinition[] attacks, AttackDefinition answer) = FootageAttacks(motions, spec, idle, damage, riposteDamage, move);
 
             WeaponDefinition weapon = new WeaponDefinition
             {
@@ -371,11 +368,9 @@ namespace Game.Scripts.Editor.Dungeon
                 Strike = spec.Strike,
                 Idle = idle,
                 Attacks = attacks,
+                Riposte = answer,
                 DeflectPose = attacks[0].WindupPose
             };
-
-            if (Get("riposte") is SwordMotion riposte)
-                weapon.Riposte = Attack(riposte, riposteDamage, null);
 
             if (Get("equip") is SwordMotion equip)
             {
@@ -406,6 +401,51 @@ namespace Game.Scripts.Editor.Dungeon
             }
 
             return weapon;
+        }
+
+        /// The keys of a footage motion between two of its frames as generated poses, at the game's pace.
+        private static List<PoseKey> FootageKeys(SwordSpec spec, BodyPose idle, SwordMotion motion, float from, float to)
+        {
+            return motion.Keys.Where(key => key.Frame > from && key.Frame < to).Select(key => PoseKey.Flow(key.Frame * spec.Pace * Frame, FootagePose(spec, key, idle), 1f)).ToList();
+        }
+
+        /// The series (attack1, attack2...) and the riposte (null where the keys have none) of a weapon whose swings are written from
+        /// footage: the timings of the keys at the game's pace and rough poses from them. A weapon that keeps its rest, block and
+        /// taking out from the pose library takes only these.
+        private static (AttackDefinition[] attacks, AttackDefinition riposte) FootageAttacks(SwordMotion[] motions, SwordSpec spec, BodyPose idle, int[] damage, int riposteDamage, float move)
+        {
+            float pace = spec.Pace * Frame;
+            SwordMotion Get(string id) => Array.Find(motions, motion => motion.Id == id);
+            BodyPose Near(SwordMotion motion, float frame) => FootagePose(spec, motion.Keys.Where(key => !key.IsIdle).OrderBy(key => Mathf.Abs(key.Frame - frame)).First(), idle);
+
+            AttackDefinition Attack(SwordMotion motion, int hit, AttackDefinition after)
+            {
+                // The combat model has the peak at the middle of the active time: the windup ends half of it before the keyed peak.
+                float active = motion.ActiveEnd - motion.Windup, windup = motion.Peak - active * 0.5f;
+                AttackDefinition attack = new AttackDefinition
+                {
+                    Windup = windup * pace, Active = active * pace, Recovery = (motion.Frames - windup - active) * pace, Damage = hit, MoveMultiplier = move, Launch = 1f,
+                    Raise = FootageKeys(spec, idle, motion, 0f, windup - 1f), WindupPose = Near(motion, windup), MidPose = Near(motion, motion.Peak),
+                    EndPose = Near(motion, windup + active), Return = FootageKeys(spec, idle, motion, windup + active + 1f, motion.Frames), After = after,
+                    // A blade held reverse strikes behind the fist: the weapon's own strike point cannot say so, each attack does.
+                    Strike = motion.Strike != 0f ? motion.Strike : Mathf.Min(spec.Strike, 0f)
+                };
+                attack.ComboStart = attack.Windup + attack.Active * 0.5f;
+                attack.ComboEnd = attack.Windup + attack.Active + attack.Recovery * 0.65f;
+
+                return attack;
+            }
+
+            // attack1, attack2...: one chained from the swing before starts where that one ends, the others from the rest.
+            AttackDefinition[] attacks = new AttackDefinition[motions.Count(motion => motion.Id.StartsWith("attack"))];
+
+            for (int i = 0; i < attacks.Length; i++)
+            {
+                SwordMotion swing = Get("attack" + (i + 1));
+                attacks[i] = Attack(swing, damage[i], swing.AfterId != null ? attacks[i - 1] : null);
+            }
+
+            return (attacks, Get("riposte") is SwordMotion riposte ? Attack(riposte, riposteDamage, null) : null);
         }
 
         /// The arming sword in a skeleton's hand (Dark and Darker's Skeleton Footman, SkeletonSwordMotions): hunched over the
@@ -643,11 +683,10 @@ namespace Game.Scripts.Editor.Dungeon
             };
         }
 
-        /// The rondel dagger of Dark and Darker (D:\rondel_dagger_attack_1_2.mp4, D:\rondel_dagger_block.mp4), first person: carried
-        /// point up at the right of the view, the fist under the bottom edge, the free fist raised at the lower left and dropped
-        /// out of the view by every action. Two thrusts: from the lower right corner up into the crosshair, then down and round
-        /// below the view to rise from under the crosshair, the pommel to the eye. The block lays the blade across the face,
-        /// point left; a blocked hit is answered with the first thrust.
+        /// The rondel dagger of Dark and Darker: carried point up at the right of the view, the fist under the bottom edge, the free
+        /// fist raised at the lower left. Its three thrusts and the riposte are authored from footage (MisericordeAttacks): a wide
+        /// thrust from behind the right shoulder, a straight jab from the breastbone, the first thrust again from a shallow windup;
+        /// the riposte shoots out from the ribs. The rest and the block (the blade across the face, point left) are the pose library's.
         private static WeaponDefinition CreateMisericorde()
         {
             const int damage = 20;
@@ -656,12 +695,6 @@ namespace Game.Scripts.Editor.Dungeon
             // From the hand to the disc guard and on to the point.
             const float toGuard = 0.06f;
             const float toTip = 0.32f;
-            // How far past the peak along the thrust line the windup starts and the hold ends.
-            const float drawBack = 0.25f;
-            const float hold = 0.02f;
-            // The blade laid along the forearm in a thrust: the footage has them parallel on the screen.
-            const float along = 60f;
-
             Vector3 lowElbow = new(0.32f, 1.2f, 0.12f);
             Vector3 blockElbow = new(0.45f, 1.55f, 0.32f);
             const float blockLean = 30f;
@@ -690,80 +723,12 @@ namespace Game.Scripts.Editor.Dungeon
                 return pose;
             }
 
-            // A thrust: the blade's line through the grip at the peak, the windup that far back along it and the hold just past it.
-            (BodyPose windup, BodyPose peak, BodyPose end) Thrust(float u, float v, float depth, float torso, Vector3 elbow, Vector3 windupElbow, float lean)
-            {
-                Vector3 grip = OnScreen(u, v, depth);
-                Vector3 eye = BattleAnimationLibrary.Eye;
-                float ahead = Mathf.Sqrt(bladeTip * bladeTip - (grip.x * grip.x + (eye.y - grip.y) * (eye.y - grip.y)));
-                Vector3 line = new Vector3(-grip.x, eye.y - grip.y, ahead).normalized;
-                float yaw = Mathf.Atan2(line.x, line.z) * Mathf.Rad2Deg;
-                float elevation = Mathf.Asin(line.y) * Mathf.Rad2Deg;
-
-                return (At(grip - line * drawBack, yaw, elevation, torso + 10f, 0f, windupElbow, offLow, lean),
-                    Peak(grip, torso, 5f, elbow, offLow, lean),
-                    At(grip + line * hold, yaw, elevation, torso - 3f, 6f, elbow, offLow, lean));
-            }
-
             BodyPose idle = Dagger(0.71f, 0.87f, 0.26f, 0.63f, 0.17f, lowElbow, offRaised);
-            // Low at the right, the point up and leaning in, the fist under the edge: where both thrusts sink back to.
-            BodyPose sunk = Dagger(0.71f, 0.98f, 0.3f, 0.64f, 0.65f, lowElbow, offLow, 35f);
-            (BodyPose windupRight, BodyPose peakRight, BodyPose endRight) = Thrust(0.6f, 0.6f, 0.45f, -5f, Cm(20f, 1.53f, 25f), Cm(35f, 1.38f, -25f), along);
-            (BodyPose windupUnder, BodyPose peakUnder, BodyPose endUnder) = Thrust(0.57f, 0.67f, 0.45f, 0f, Cm(25f, 1.3f, 25f), Cm(28f, 1.3f, -22f), along);
-            // The way back from a thrust at the crosshair: along the line, then down to the right with the point still in.
-            BodyPose drawnRight = Dagger(0.83f, 0.83f, 0.34f, 0.59f, 0.59f, Cm(36f, 1.2f, 5f), offLow, 60f);
-            BodyPose turning = Dagger(0.81f, 0.95f, 0.32f, 0.7f, 0.67f, lowElbow, offLow, 50f);
-            // Back up to the rest pose from under the view.
-            BodyPose rising = Dagger(0.675f, 0.96f, 0.3f, 0.575f, 0.38f, lowElbow, offLow);
-            BodyPose nearRest = Dagger(0.7f, 0.87f, 0.26f, 0.6f, 0.15f, lowElbow, Vector3.Lerp(offLow, offRaised, 0.5f));
-            // Tipped over to the left and slid down off the right edge: the start of the first thrust and of the riposte.
-            BodyPose tipping = Dagger(0.86f, 0.9f, 0.3f, 0.71f, 0.27f, lowElbow, offLow);
-            BodyPose aside = Dagger(0.97f, 0.79f, 0.32f, 0.78f, 0.47f, Cm(38f, 1.2f, 0f), offLow, 30f);
-            // Cocked low at the right out of the view, the point toward the middle: the first thrust hangs here.
-            BodyPose cocked = At(Cm(40f, 1.3f, 5f), -30f, 15f, 15f, 0f, Cm(40f, 1.2f, -20f), offLow, 60f);
-            // Under the view, the point already ahead: the second thrust rises from here, the pommel to the eye.
-            BodyPose below = At(Cm(15f, 1.15f, 25f), -5f, 35f, 0f, 5f, lowElbow, offLow, 50f);
-            // Dropping out of the view after the second thrust, still pommel first.
-            BodyPose falling = At(Cm(22f, 1.12f, 22f), 0f, 15f, 0f, 5f, lowElbow, offLow, 20f);
-
-            // From the lower right corner up along its own line into the crosshair, held there a moment.
-            AttackDefinition right = new AttackDefinition
-            {
-                Windup = 23 * Footage, Active = 7 * Footage, Recovery = 44 * Footage, Damage = damage, MoveMultiplier = 0.85f, Launch = 1f,
-                Raise = new() { Via(6, tipping), Via(10, aside), Via(14, cocked, 0.4f), Via(21, cocked, 0.4f) },
-                WindupPose = windupRight,
-                MidPose = peakRight,
-                EndPose = endRight,
-                Return = new() { Via(36, drawnRight), Via(42, turning), Via(50, sunk, 0.6f), Via(64, rising), Via(70, nearRest) }
-            };
-            // Drawn back down to the right, the point turned up, round under the view to point ahead and up into the crosshair
-            // from under it, the pommel to the eye.
-            AttackDefinition under = new AttackDefinition
-            {
-                Windup = 28 * Footage, Active = 6 * Footage, Recovery = 46 * Footage, Damage = Mathf.RoundToInt(damage * 1.05f), MoveMultiplier = 0.85f, Launch = 1f,
-                Raise = new() { Via(7, drawnRight), Via(14, turning), Via(19, sunk), Via(24, below, 0.5f) },
-                WindupPose = windupUnder,
-                MidPose = peakUnder,
-                EndPose = endUnder,
-                Return = new() { Via(40, At(OnScreen(0.6f, 0.82f, 0.4f), -5f, 15f, 0f, 5f, Cm(30f, 1.15f, 15f), offLow, 20f)), Via(46, falling), Via(52, sunk, 0.6f), Via(64, rising), Via(74, nearRest) },
-                After = right
-            };
-            // From the guard before the face down off the right edge and up the first thrust's line.
-            AttackDefinition riposte = new AttackDefinition
-            {
-                Windup = 18 * Footage, Active = 8 * Footage, Recovery = 44 * Footage, Damage = Mathf.RoundToInt(damage * 1.5f), MoveMultiplier = 0.6f, Stagger = 0.3f, Launch = 1f,
-                Raise = new() { Via(4, Dagger(0.78f, 0.7f, 0.36f, 0.55f, 0.55f, Cm(40f, 1.3f, 10f), offLow, blockLean, -6f)), Via(7, aside), Via(12, cocked, 0.5f) },
-                WindupPose = windupRight,
-                MidPose = peakRight,
-                EndPose = endRight,
-                Return = new() { Via(34, drawnRight), Via(40, turning), Via(47, sunk, 0.6f), Via(60, rising), Via(66, nearRest) }
-            };
-
-            foreach (AttackDefinition attack in new[] { right, under, riposte })
-            {
-                attack.ComboStart = attack.Windup + attack.Active * 0.5f;
-                attack.ComboEnd = attack.Windup + attack.Active + attack.Recovery * 0.65f;
-            }
+            // The three thrusts and the riposte: timings and rough poses of the footage keys, the clips are written from them.
+            (AttackDefinition[] attacks, AttackDefinition riposte) = FootageAttacks(MisericordeAttacks.Read(), MisericordeAttacks.Spec, idle, new[] { damage, damage + 1, damage + 1 },
+                Mathf.RoundToInt(damage * 1.5f), 0.85f);
+            riposte.MoveMultiplier = 0.6f;
+            riposte.Stagger = 0.3f;
 
             // The footage's hold: the blade across the face just under the crosshair, the point left and a little low, the fist
             // above the right of the view, the forearm level from the right edge.
@@ -783,7 +748,7 @@ namespace Game.Scripts.Editor.Dungeon
                 BladeBase = bladeBase,
                 BladeTip = bladeTip,
                 Idle = idle,
-                Attacks = new[] { right, under },
+                Attacks = attacks,
                 Riposte = riposte,
                 CanBlock = true,
                 // Tipped left and swung up out of the bottom right, the point sweeping over the upper left down to level.
@@ -818,21 +783,17 @@ namespace Game.Scripts.Editor.Dungeon
             };
         }
 
-        /// The stiletto dagger of Dark and Darker (D:\stileto_dagger_attack1_2_3.mp4, D:\stileto_dagger_block.mp4), first person,
-        /// in the left hand: authored in the right hand from the footage mirrored (every u below is the footage's own, mirrored
-        /// by At) and baked mirrored (IsLeftHanded). Held reverse, point down out of the little finger, the pommel up past the
-        /// thumb: at rest the fist stands low at the left of the view, the blade running down out of it; the other hand is never
-        /// in the view. Three stabs in a series, each ending with the point held on the crosshair until the next sets off: down
-        /// from beside the head, level in from the side, and a sweep low across the view that tips the point up into the
-        /// crosshair; then the series waits out the combo cooldown. The block raises the fist straight up over the face, the
-        /// blade across the view just above the crosshair.
+        /// The stiletto dagger of Dark and Darker, in the left hand: authored in the right hand from the footage mirrored and baked
+        /// mirrored (IsLeftHanded). Held reverse, point down out of the little finger, the pommel up past the thumb: at rest the fist
+        /// stands low at the left of the view, the blade running down out of it; the other hand is never in the view. Its three stabs
+        /// and the riposte are authored from footage (PoniardAttacks): down from beside the head, level in from the side, and from
+        /// the other collarbone up into the crosshair; the riposte is the third stab from the block. The rest and the block (the fist
+        /// straight up over the face, the blade across the view just above the crosshair) are the pose library's.
         private static WeaponDefinition CreatePoniard()
         {
             int[] damage = { 17, 17, 19 };
             const float bladeBase = -0.07f;
             const float bladeTip = -0.35f;
-            // The point the footage holds on the crosshair, a little short of the tip.
-            const float strike = -0.32f;
             // From the fist to the point.
             const float toPoint = 0.34f;
 
@@ -883,108 +844,15 @@ namespace Game.Scripts.Editor.Dungeon
                 return pose;
             }
 
-            // The point held on the crosshair from there.
-            BodyPose OnRay(Vector3 fist, Vector3 elbow, float torso = 0f)
-            {
-                return Fist(fist, BattleAnimationLibrary.Aim(fist, -strike), elbow, torso);
-            }
-
             BodyPose idle = At(0.32f, 0.82f, 0.3f, 0.45f, 1.15f, lowElbow);
             BodyPose breath = At(0.32f, 0.83f, 0.3f, 0.45f, 1.16f, lowElbow);
 
-            // A fist held reverse cannot point the blade along its forearm: the thumb, up the pommel, stays about square to it.
-            // So a stab into the crosshair comes from where the forearm can stand square to the blade: from above the line for
-            // the stab down, from the side at eye level for the level one, from below at the left for the sweep. The footage's
-            // hands are nearer the middle of the view than ours can be.
-            Vector3 byHead = new(0.24f, 1.86f, 0.12f);
-            AttackDefinition down = new AttackDefinition
-            {
-                Windup = 19 * Footage, Active = 12 * Footage, Recovery = 30 * Footage, Damage = damage[0], MoveMultiplier = 0.85f, Strike = strike, Launch = 1f,
-                Raise = new()
-                {
-                    Via(1, At(0.3f, 0.75f, 0.3f, 0.42f, 1.05f, lowElbow)),
-                    Via(4, At(0.23f, 0.52f, 0.32f, 0.43f, 0.89f, Cm(32f, 1.3f, 5f))),
-                    Via(7, Square(new(0.3f, 1.8f, 0.2f), new(-0.12f, -0.12f, 0.3f), Cm(36f, 1.45f, -2f))),
-                    Via(10, Square(byHead, new(-0.16f, -0.18f, 0.26f), Cm(34f, 1.4f, -5f), -8f), 0.4f),
-                    Via(16, Square(byHead + new Vector3(0f, 0.01f, -0.01f), new(-0.16f, -0.2f, 0.25f), Cm(34f, 1.4f, -5f), -8f), 0.4f)
-                },
-                WindupPose = Square(new(0.19f, 1.82f, 0.3f), new(-0.12f, -0.18f, 0.24f), Cm(30f, 1.4f, 5f), -12f),
-                MidPose = Peak(new(0.1f, 1.8f, 0.52f), -12f, 5f, Cm(24f, 1.4f, 20f), offLow, 0f),
-                EndPose = OnRay(new(0.11f, 1.78f, 0.48f), Cm(24f, 1.4f, 20f), -12f),
-                Return = new()
-                {
-                    Via(38, Square(new(0.18f, 1.66f, 0.42f), new(-0.08f, -0.2f, 0.2f), Cm(28f, 1.35f, 15f))),
-                    Via(48, At(0.31f, 0.78f, 0.31f, 0.44f, 1.1f, lowElbow))
-                }
-            };
-            // Back up past the left edge and level in from the side at eye level, the point at the middle; then in, the back
-            // of the hand to the eye, the point along its line into the crosshair.
-            Vector3 aside = new(0.36f, 1.68f, 0.12f);
-            AttackDefinition level = new AttackDefinition
-            {
-                Windup = 22 * Footage, Active = 10 * Footage, Recovery = 30 * Footage, Damage = damage[1], MoveMultiplier = 0.85f, Strike = strike, Launch = 1f,
-                Raise = new()
-                {
-                    Via(2, Square(new(0.28f, 1.82f, 0.3f), new(-0.2f, -0.08f, 0.2f), Cm(32f, 1.5f, 5f))),
-                    Via(9, Square(aside, new(-0.24f, -0.01f, 0.24f), Cm(30f, 1.35f, -8f)), 0.4f),
-                    Via(19, Square(aside + new Vector3(0f, -0.01f, 0.01f), new(-0.24f, -0.02f, 0.24f), Cm(30f, 1.35f, -8f)), 0.4f)
-                },
-                WindupPose = Square(new(0.32f, 1.69f, 0.28f), new(-0.24f, 0f, 0.24f), Cm(28f, 1.35f, 5f)),
-                MidPose = Peak(new(0.17f, 1.74f, 0.43f), 0f, 5f, Cm(22f, 1.35f, 18f), offLow, 0f),
-                EndPose = OnRay(new(0.17f, 1.73f, 0.42f), Cm(22f, 1.35f, 18f)),
-                Return = new()
-                {
-                    Via(40, Square(new(0.22f, 1.55f, 0.38f), new(-0.12f, -0.22f, 0.15f), Cm(28f, 1.25f, 12f))),
-                    Via(50, At(0.31f, 0.78f, 0.31f, 0.44f, 1.1f, lowElbow))
-                },
-                After = down
-            };
-            // Back out past the left edge, then low across the view from it, the fist leading, down to the bottom edge at the
-            // right: the windup. The footage has the blade level toward the middle there and turns it over 150 degrees in four
-            // frames; a forearm cannot roll that far, so here it hangs pointing down and in and turns up through ahead of the
-            // fist. Up from there, the point tipped into the crosshair from under it, the forearm across from the left edge,
-            // held, dropped off the bottom and up into rest.
-            AttackDefinition sweep = new AttackDefinition
-            {
-                Windup = 18 * Footage, Active = 18 * Footage, Recovery = 34 * Footage, Damage = damage[2], MoveMultiplier = 0.8f, Strike = strike, Launch = 1f,
-                Raise = new()
-                {
-                    Via(2, Square(new(0.28f, 1.64f, 0.34f), new(-0.6f, -0.1f, 0.4f), Cm(34f, 1.36f, 10f))),
-                    Via(5, Square(new(0.36f, 1.56f, 0.25f), new(-0.55f, -0.3f, 0.3f), Cm(40f, 1.42f, 0f))),
-                    Via(10, Square(new(0.4f, 1.46f, 0.27f), new(-0.55f, -0.3f, 0.3f), Cm(42f, 1.4f, -10f)), 0.5f),
-                    Via(12, Square(new(0.3f, 1.42f, 0.38f), new(-0.4f, -0.1f, 0.4f), Cm(40f, 1.36f, 0f))),
-                    Via(14, Fist(new(0.15f, 1.37f, 0.43f), new(-0.15f, 0.2f, 0.5f), Cm(36f, 1.25f, 15f))),
-                    Via(16, Fist(new(0.03f, 1.34f, 0.44f), new(0.15f, 0.4f, 0.6f), Cm(30f, 1.28f, 18f)))
-                },
-                WindupPose = Fist(new(-0.04f, 1.34f, 0.44f), new(0.35f, 0.62f, 0.65f), Cm(24f, 1.3f, 18f)),
-                MidPose = Peak(new(-0.13f, 1.56f, 0.45f), 0f, 5f, Cm(16f, 1.38f, 18f), offLow, 0f),
-                EndPose = OnRay(new(-0.12f, 1.56f, 0.45f), Cm(16f, 1.38f, 18f)),
-                Return = new()
-                {
-                    Via(41, OnRay(new(-0.11f, 1.55f, 0.45f), Cm(16f, 1.38f, 18f)), 0.4f),
-                    Via(47, Fist(new(-0.04f, 1.3f, 0.4f), new(0.3f, 0.6f, 0.6f), Cm(22f, 1.15f, 12f))),
-                    Via(56, Square(new(0.1f, 1.22f, 0.36f), new(0.05f, 0.1f, 0.3f), Cm(28f, 1.05f, 8f))),
-                    Via(64, At(0.33f, 0.88f, 0.3f, 0.44f, 1.2f, lowElbow))
-                },
-                After = level
-            };
-            // A blocked hit is answered with the stab from above, from the guard over the face.
-            AttackDefinition riposte = new AttackDefinition
-            {
-                Windup = 12 * Footage, Active = 12 * Footage, Recovery = 30 * Footage, Damage = Mathf.RoundToInt(damage[0] * 1.5f), MoveMultiplier = 0.6f, Stagger = 0.3f,
-                Strike = strike, Launch = 0.5f,
-                Raise = new() { Via(6, Square(byHead, new(-0.16f, -0.18f, 0.26f), Cm(34f, 1.4f, -5f), -8f), 0.6f) },
-                WindupPose = down.WindupPose,
-                MidPose = Peak(new(0.1f, 1.8f, 0.48f), -12f, 5f, Cm(24f, 1.4f, 20f), offLow, 0f),
-                EndPose = down.EndPose,
-                Return = down.Return
-            };
-
-            foreach (AttackDefinition attack in new[] { down, level, sweep, riposte })
-            {
-                attack.ComboStart = attack.Windup + attack.Active * 0.5f;
-                attack.ComboEnd = attack.Windup + attack.Active + attack.Recovery * 0.65f;
-            }
+            // The three stabs and the riposte: timings and rough poses of the footage keys, the clips are written from them.
+            (AttackDefinition[] attacks, AttackDefinition riposte) = FootageAttacks(PoniardAttacks.Read(), PoniardAttacks.Spec, idle, damage, Mathf.RoundToInt(damage[0] * 1.5f), 0.85f);
+            attacks[^1].MoveMultiplier = 0.8f;
+            riposte.MoveMultiplier = 0.6f;
+            riposte.Stagger = 0.3f;
+            riposte.Launch = 0.5f;
 
             // Straight up the view, the pommel leading, to the hold over the face: the fist high at the left, the palm to the
             // eye, the blade across the view down to the right, passing just above the crosshair.
@@ -1006,7 +874,7 @@ namespace Game.Scripts.Editor.Dungeon
                 Idle = idle,
                 IdleBreath = breath,
                 IdleCycle = 160 * Footage,
-                Attacks = new[] { down, level, sweep },
+                Attacks = attacks,
                 Riposte = riposte,
                 CanBlock = true,
                 BlockRaise = 12 * Footage,

@@ -1,0 +1,206 @@
+{
+ "name": "warmaul_woodhard",
+ "variants": 12,
+ "about": "FX_Hit switch Hammer_Wood_Hard (2 media): the head on a thick beam or door - one dense dead knock (20-150 Hz lead, 500-4000 Hz only 3-5 dB down), -3 dB at 50 ms, then cut: -22 dB at 100 ms, -36 dB at 150 ms, a faint wooden floor to 0.25 s",
+ "reference": "D:/DaD_Sounds/WarMaul_Review/woodhard",
+ "length_ms": 450,
+ "seed": 71000,
+ "peak_db": -1,
+ "match": 0.7,
+ "fade_ms": 120,
+ "layers": [
+  {
+   "src": "wood_metal_100/wood_slam_0[1-4].ogg",
+   "at_ms": [
+    2,
+    2
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -3,
+    -1
+   ],
+   "hp": 250,
+   "snap": {
+    "hold": [
+     55,
+     65
+    ],
+    "tau": [
+     10,
+     13
+    ]
+   }
+  },
+  {
+   "src": "wood_metal_100/wood_hammer_0[12].ogg",
+   "at_ms": [
+    2,
+    4
+   ],
+   "gain_db": [
+    -3,
+    -1
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "snap": {
+    "hold": [
+     50,
+     60
+    ],
+    "tau": [
+     10,
+     13
+    ]
+   }
+  },
+  {
+   "src": "sfx_breaking/bfh1_hit_0[27].ogg",
+   "at_ms": [
+    2,
+    2
+   ],
+   "gain_db": [
+    -2,
+    0
+   ],
+   "pitch": [
+    -3,
+    -1
+   ],
+   "lp": 250,
+   "snap": {
+    "hold": [
+     55,
+     65
+    ],
+    "tau": [
+     11,
+     14
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/haft/Mace_Spear_Haft_*.wav",
+   "at_ms": [
+    0,
+    3
+   ],
+   "gain_db": [
+    -5,
+    -3
+   ],
+   "pitch": [
+    -4,
+    -1
+   ],
+   "snap": {
+    "hold": [
+     45,
+     55
+    ],
+    "tau": [
+     10,
+     13
+    ]
+   }
+  },
+  {
+   "src": "sfx_breaking/bfh1_metal_hit_0[3456].ogg",
+   "at_ms": [
+    2,
+    4
+   ],
+   "gain_db": [
+    -12,
+    -8
+   ],
+   "pitch": [
+    -4,
+    -1
+   ],
+   "hp": 600,
+   "snap": {
+    "hold": [
+     8,
+     14
+    ],
+    "tau": [
+     14,
+     18
+    ]
+   }
+  },
+  {
+   "src": "surface_slices/woodres_1[14].wav",
+   "at_ms": [
+    4,
+    8
+   ],
+   "gain_db": [
+    -22,
+    -18
+   ],
+   "pitch": [
+    -4,
+    -2
+   ],
+   "snap": {
+    "hold": [
+     60,
+     100
+    ],
+    "tau": [
+     55,
+     70
+    ]
+   },
+   "max_ms": 300
+  },
+  {
+   "src": "wood_metal_100/wood_hit_0[1-4].ogg",
+   "at_ms": [
+    60,
+    80
+   ],
+   "gain_db": [
+    -24,
+    -20
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "hp": 400,
+   "snap": {
+    "hold": [
+     30,
+     50
+    ],
+    "tau": [
+     50,
+     60
+    ]
+   }
+  }
+ ],
+ "shelf": {
+  "hz": 6000,
+  "db": 7
+ },
+ "room": {
+  "db": -27,
+  "decay_ms": 80,
+  "len_ms": 300,
+  "band": [
+   300,
+   8000
+  ]
+ }
+}

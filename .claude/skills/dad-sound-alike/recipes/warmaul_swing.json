@@ -1,0 +1,286 @@
+{
+ "name": "warmaul_swing",
+ "variants": 12,
+ "about": "Wp_Maul_Attack_1 / _2 (1 non-underwater media: a long, low air roar - 20-500 Hz lead, climbing for 0.3 s to its peak, -15 dB 0.2 s later) summed with Wp_Maul_Whoosh (3 non-underwater media: a 20-500 Hz whump, peak 100-160 ms, gone by 0.45 s) fired 133 ms later, so the two make one plateau from ~0.22 to ~0.43 s - notify times read from the montage, raw media levels assumed, t = 0 at the attack notify. Half again as long as the flanged mace swing and a third lower (centroid ~250 Hz against ~360). Generic swing: the two whooshes only (6 sums).",
+ "length_ms": 1000,
+ "seed": 70000,
+ "peak_db": -1,
+ "match": 0.85,
+ "fade_ms": 220,
+ "layers": [
+  {
+   "src": "morningstar_swing_slices/pick_short/S[ap]*_Swing_*.wav",
+   "at_ms": [
+    95,
+    110
+   ],
+   "gain_db": [
+    -24,
+    -20
+   ],
+   "pitch": [
+    -10,
+    -7
+   ],
+   "lp": 900,
+   "max_ms": 320
+  },
+  {
+   "src": "morningstar_swing_slices/Axe_Swing_0[23467].wav",
+   "at_ms": [
+    105,
+    120
+   ],
+   "gain_db": [
+    -4,
+    -2
+   ],
+   "pitch": [
+    -7,
+    -5
+   ],
+   "lp": 220,
+   "snap": {
+    "hold": [
+     200,
+     220
+    ],
+    "tau": [
+     60,
+     70
+    ]
+   },
+   "max_ms": 700
+  },
+  {
+   "src": "morningstar_swing_slices/pick/*.wav",
+   "at_ms": [
+    97,
+    110
+   ],
+   "gain_db": [
+    -3,
+    -1
+   ],
+   "pitch": [
+    -10,
+    -8
+   ],
+   "hp": 50,
+   "snap": {
+    "hold": [
+     200,
+     220
+    ],
+    "tau": [
+     62,
+     72
+    ]
+   },
+   "max_ms": 800
+  },
+  {
+   "src": "morningstar_swing_slices/pick/*.wav",
+   "at_ms": [
+    157,
+    175
+   ],
+   "gain_db": [
+    -1,
+    0
+   ],
+   "pitch": [
+    -10,
+    -8
+   ],
+   "hp": 50,
+   "snap": {
+    "hold": [
+     200,
+     220
+    ],
+    "tau": [
+     62,
+     72
+    ]
+   },
+   "max_ms": 800
+  },
+  {
+   "src": "morningstar_swing_slices/Axe_Swing_0[23467].wav",
+   "at_ms": [
+    220,
+    240
+   ],
+   "gain_db": [
+    -5,
+    -3
+   ],
+   "pitch": [
+    -7,
+    -5
+   ],
+   "lp": 220,
+   "snap": {
+    "hold": [
+     170,
+     190
+    ],
+    "tau": [
+     60,
+     70
+    ]
+   },
+   "max_ms": 700
+  },
+  {
+   "src": "morningstar_swing_slices/pick/*.wav",
+   "at_ms": [
+    223,
+    247
+   ],
+   "gain_db": [
+    -2,
+    0
+   ],
+   "pitch": [
+    -9,
+    -7
+   ],
+   "hp": 60,
+   "snap": {
+    "hold": [
+     190,
+     210
+    ],
+    "tau": [
+     68,
+     80
+    ]
+   },
+   "max_ms": 800
+  },
+  {
+   "src": "morningstar_swing_slices/pick/*.wav",
+   "at_ms": [
+    300,
+    325
+   ],
+   "gain_db": [
+    -10,
+    -8
+   ],
+   "pitch": [
+    -11,
+    -9
+   ],
+   "hp": 60,
+   "snap": {
+    "hold": [
+     190,
+     210
+    ],
+    "tau": [
+     72,
+     84
+    ]
+   },
+   "max_ms": 800
+  },
+  {
+   "src": "morningstar_swing_slices/pick_short/*.wav",
+   "at_ms": [
+    370,
+    400
+   ],
+   "gain_db": [
+    -15,
+    -12
+   ],
+   "pitch": [
+    -10,
+    -8
+   ],
+   "hp": 80,
+   "snap": {
+    "hold": [
+     120,
+     140
+    ],
+    "tau": [
+     76,
+     88
+    ]
+   },
+   "max_ms": 700
+  },
+  {
+   "src": "morningstar_swing_slices/Axe_Swing_0[23467].wav",
+   "at_ms": [
+    335,
+    355
+   ],
+   "gain_db": [
+    -15,
+    -12
+   ],
+   "pitch": [
+    -7,
+    -5
+   ],
+   "lp": 220,
+   "snap": {
+    "hold": [
+     120,
+     140
+    ],
+    "tau": [
+     70,
+     80
+    ]
+   },
+   "max_ms": 700
+  },
+  {
+   "src": "swishes/swishes/swish-[1-9].wav",
+   "at_ms": [
+    260,
+    280
+   ],
+   "gain_db": [
+    -9,
+    -7
+   ],
+   "pitch": [
+    -6,
+    -3
+   ]
+  },
+  {
+   "src": "swishes/swishes/swish-[1-9].wav",
+   "at_ms": [
+    335,
+    355
+   ],
+   "gain_db": [
+    -12,
+    -9
+   ],
+   "pitch": [
+    -5,
+    -2
+   ],
+   "chance": 0.7
+  }
+ ],
+ "room": {
+  "db": -23,
+  "decay_ms": 200,
+  "len_ms": 700,
+  "band": [
+   60,
+   2500
+  ]
+ },
+ "reference": "D:/DaD_Sounds/WarMaul_Review/swing"
+}

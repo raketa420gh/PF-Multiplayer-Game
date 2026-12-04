@@ -92,6 +92,7 @@ namespace Game.Scripts.Editor.Battle
             GameObject zweihander = BattleWeaponPrefabBuilder.BuildSword(DungeonWeaponLibrary.Zweihander, 0.09f, 1.43f, 0.044f, 0.42f, 0.33f, SwordStyle.Greatsword);
             GameObject club = DungeonWeaponPrefabBuilder.BuildClub();
             GameObject flangedMace = DungeonWeaponPrefabBuilder.BuildFlangedMace();
+            GameObject warMaul = DungeonWeaponPrefabBuilder.BuildWarMaul();
             arrow = BattleWeaponPrefabBuilder.BuildArrow();
             magicOrb = DungeonWeaponPrefabBuilder.BuildMagicOrb();
 
@@ -116,6 +117,7 @@ namespace Game.Scripts.Editor.Battle
                 [DungeonWeaponLibrary.Zweihander] = new[] { (zweihander, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.Club] = new[] { (club, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.FlangedMace] = new[] { (flangedMace, WeaponSocket.RightHand) },
+                [DungeonWeaponLibrary.WarMaul] = new[] { (warMaul, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.SkeletonSword] = new[] { (sword, WeaponSocket.RightHand) },
                 // The torch is the belt item in the hand.
                 [DungeonWeaponLibrary.Torch] = Array.Empty<(GameObject, WeaponSocket)>()

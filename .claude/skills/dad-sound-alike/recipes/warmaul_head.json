@@ -1,0 +1,239 @@
+{
+ "name": "warmaul_head",
+ "variants": 12,
+ "about": "FX_Hit_Character_Headshot_Maul (Sound.Hit.Headshot.Default of Hammer_Sound, 2 media): the head on a skull - a sub thud with a dull broad crunch (150 Hz-4 kHz flat at -8 dB), dense and long: -2..-8 dB held to 0.3 s, -10 dB at 0.35 s, -20 dB at 0.45 s, -30 dB at 0.55 s, a quiet tail to ~0.75 s",
+ "reference": "D:/DaD_Sounds/WarMaul_Review/head",
+ "length_ms": 1050,
+ "seed": 70700,
+ "peak_db": -1,
+ "match": 0.75,
+ "fade_ms": 200,
+ "layers": [
+  {
+   "src": "hits_heavy_body/*.flac",
+   "at_ms": [
+    0,
+    1
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -3,
+    -1
+   ],
+   "snap": {
+    "hold": [
+     300,
+     330
+    ],
+    "tau": [
+     85,
+     100
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/thump/hit1[2-8].wav",
+   "at_ms": [
+    0,
+    1
+   ],
+   "gain_db": [
+    -2,
+    0
+   ],
+   "pitch": [
+    -3,
+    -1
+   ],
+   "snap": {
+    "hold": [
+     60,
+     80
+    ],
+    "tau": [
+     60,
+     80
+    ]
+   }
+  },
+  {
+   "src": "impact_meat/qubodupImpact/qubodupImpactMeat0*.flac",
+   "at_ms": [
+    0,
+    2
+   ],
+   "gain_db": [
+    -1,
+    0
+   ],
+   "pitch": [
+    -4,
+    -2
+   ],
+   "lp": 250,
+   "snap": {
+    "hold": [
+     250,
+     300
+    ],
+    "tau": [
+     85,
+     100
+    ]
+   }
+  },
+  {
+   "src": "impact_meat/qubodupImpact/qubodupImpact[SW]*.flac",
+   "at_ms": [
+    2,
+    2
+   ],
+   "gain_db": [
+    -4,
+    -2
+   ],
+   "pitch": [
+    -3,
+    0
+   ]
+  },
+  {
+   "src": "deep_breaks/*.wav",
+   "at_ms": [
+    2,
+    8
+   ],
+   "gain_db": [
+    -5,
+    -3
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "max_ms": 800,
+   "snap": {
+    "hold": [
+     280,
+     320
+    ],
+    "tau": [
+     90,
+     110
+    ]
+   }
+  },
+  {
+   "src": "deep_breaks/*.wav",
+   "at_ms": [
+    120,
+    180
+   ],
+   "gain_db": [
+    -8,
+    -5
+   ],
+   "pitch": [
+    0,
+    3
+   ],
+   "hp": 500,
+   "max_ms": 450,
+   "snap": {
+    "hold": [
+     120,
+     160
+    ],
+    "tau": [
+     80,
+     95
+    ]
+   }
+  },
+  {
+   "src": "deep_breaks/*.wav",
+   "at_ms": [
+    300,
+    380
+   ],
+   "gain_db": [
+    -14,
+    -11
+   ],
+   "pitch": [
+    1,
+    4
+   ],
+   "hp": 500,
+   "max_ms": 400,
+   "snap": {
+    "hold": [
+     80,
+     120
+    ],
+    "tau": [
+     70,
+     85
+    ]
+   }
+  },
+  {
+   "src": "wet_squish/impsplat/impactsplat0[1367]*.flac",
+   "at_ms": [
+    4,
+    10
+   ],
+   "gain_db": [
+    -11,
+    -8
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "hp": 400,
+   "snap": {
+    "hold": [
+     120,
+     160
+    ],
+    "tau": [
+     90,
+     110
+    ]
+   }
+  },
+  {
+   "src": "metal_impact/clink*.wav",
+   "at_ms": [
+    2,
+    6
+   ],
+   "gain_db": [
+    -20,
+    -16
+   ],
+   "pitch": [
+    -6,
+    -3
+   ],
+   "hp": 800
+  }
+ ],
+ "shelf": {
+  "hz": 9000,
+  "db": 2
+ },
+ "room": {
+  "db": -16,
+  "decay_ms": 150,
+  "len_ms": 800,
+  "band": [
+   100,
+   6000
+  ]
+ }
+}

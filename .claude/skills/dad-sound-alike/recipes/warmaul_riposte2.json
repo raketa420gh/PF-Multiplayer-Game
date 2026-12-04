@@ -1,0 +1,374 @@
+{
+ "name": "warmaul_riposte2",
+ "variants": 12,
+ "about": "Wp_Maul_Attack_2 alone (1 non-underwater media: a long low air roar, 20-500 Hz lead, peak 0.36 s, centroid 305 Hz) - AM_WarMaul_Guard_Attack_02 = the second riposte, GA_WarMaulRiposteAttack02, fires no Wp_Maul_Whoosh (cloth 0.022 s, Wp_Maul_Handling 0.045 s, attack 0.452 s). Before the roar what is left of Wp_Maul_Handling (5 media: dull hand-on-haft knocks and rubs, 150-1500 Hz, -11..-22 dB) and of the leather rustle, 25-35 dB under the peak over the first 0.27 s.",
+ "length_ms": 1000,
+ "seed": 70450,
+ "peak_db": -1,
+ "match": 0.85,
+ "fade_ms": 220,
+ "layers": [
+  {
+   "src": "morningstar_swing_slices/pick_short/S[ap]*_Swing_*.wav",
+   "at_ms": [
+    163,
+    178
+   ],
+   "gain_db": [
+    -24,
+    -20
+   ],
+   "pitch": [
+    -10,
+    -7
+   ],
+   "lp": 900,
+   "max_ms": 320
+  },
+  {
+   "src": "morningstar_swing_slices/Axe_Swing_0[23467].wav",
+   "at_ms": [
+    173,
+    188
+   ],
+   "gain_db": [
+    -4,
+    -2
+   ],
+   "pitch": [
+    -7,
+    -5
+   ],
+   "lp": 220,
+   "snap": {
+    "hold": [
+     200,
+     220
+    ],
+    "tau": [
+     60,
+     70
+    ]
+   },
+   "max_ms": 700
+  },
+  {
+   "src": "morningstar_swing_slices/pick/*.wav",
+   "at_ms": [
+    165,
+    178
+   ],
+   "gain_db": [
+    -3,
+    -1
+   ],
+   "pitch": [
+    -10,
+    -8
+   ],
+   "hp": 50,
+   "snap": {
+    "hold": [
+     200,
+     220
+    ],
+    "tau": [
+     52,
+     60
+    ]
+   },
+   "max_ms": 800
+  },
+  {
+   "src": "morningstar_swing_slices/pick/*.wav",
+   "at_ms": [
+    225,
+    243
+   ],
+   "gain_db": [
+    -1,
+    0
+   ],
+   "pitch": [
+    -10,
+    -8
+   ],
+   "hp": 50,
+   "snap": {
+    "hold": [
+     200,
+     220
+    ],
+    "tau": [
+     52,
+     60
+    ]
+   },
+   "max_ms": 800
+  },
+  {
+   "src": "morningstar_swing_slices/Axe_Swing_0[23467].wav",
+   "at_ms": [
+    288,
+    308
+   ],
+   "gain_db": [
+    -5,
+    -3
+   ],
+   "pitch": [
+    -7,
+    -5
+   ],
+   "lp": 220,
+   "snap": {
+    "hold": [
+     170,
+     190
+    ],
+    "tau": [
+     60,
+     70
+    ]
+   },
+   "max_ms": 700
+  },
+  {
+   "src": "morningstar_swing_slices/pick/*.wav",
+   "at_ms": [
+    291,
+    315
+   ],
+   "gain_db": [
+    1,
+    3
+   ],
+   "pitch": [
+    -9,
+    -7
+   ],
+   "hp": 60,
+   "snap": {
+    "hold": [
+     190,
+     210
+    ],
+    "tau": [
+     58,
+     68
+    ]
+   },
+   "max_ms": 800
+  },
+  {
+   "src": "morningstar_swing_slices/pick/*.wav",
+   "at_ms": [
+    368,
+    393
+   ],
+   "gain_db": [
+    -7,
+    -5
+   ],
+   "pitch": [
+    -11,
+    -9
+   ],
+   "hp": 60,
+   "snap": {
+    "hold": [
+     190,
+     210
+    ],
+    "tau": [
+     62,
+     72
+    ]
+   },
+   "max_ms": 800
+  },
+  {
+   "src": "morningstar_swing_slices/pick_short/*.wav",
+   "at_ms": [
+    438,
+    468
+   ],
+   "gain_db": [
+    -12,
+    -9
+   ],
+   "pitch": [
+    -10,
+    -8
+   ],
+   "hp": 80,
+   "snap": {
+    "hold": [
+     120,
+     140
+    ],
+    "tau": [
+     66,
+     76
+    ]
+   },
+   "max_ms": 700
+  },
+  {
+   "src": "morningstar_swing_slices/Axe_Swing_0[23467].wav",
+   "at_ms": [
+    403,
+    423
+   ],
+   "gain_db": [
+    -15,
+    -12
+   ],
+   "pitch": [
+    -7,
+    -5
+   ],
+   "lp": 220,
+   "snap": {
+    "hold": [
+     120,
+     140
+    ],
+    "tau": [
+     70,
+     80
+    ]
+   },
+   "max_ms": 700
+  },
+  {
+   "src": "swishes/swishes/swish-[1-9].wav",
+   "at_ms": [
+    328,
+    348
+   ],
+   "gain_db": [
+    -9,
+    -7
+   ],
+   "pitch": [
+    -6,
+    -3
+   ]
+  },
+  {
+   "src": "swishes/swishes/swish-[1-9].wav",
+   "at_ms": [
+    403,
+    423
+   ],
+   "gain_db": [
+    -12,
+    -9
+   ],
+   "pitch": [
+    -5,
+    -2
+   ],
+   "chance": 0.7
+  },
+  {
+   "src": "blockdrop_slices/haft/Mace_Spear_Haft_*.wav",
+   "at_ms": [
+    0,
+    30
+   ],
+   "gain_db": [
+    -22,
+    -18
+   ],
+   "pitch": [
+    -6,
+    -3
+   ],
+   "lp": 2500,
+   "snap": {
+    "hold": [
+     30,
+     50
+    ],
+    "tau": [
+     40,
+     55
+    ]
+   }
+  },
+  {
+   "src": "leather_slices/sheath/*.wav",
+   "at_ms": [
+    0,
+    40
+   ],
+   "gain_db": [
+    -22,
+    -18
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "hp": 200,
+   "lp": 3000,
+   "max_ms": 300
+  },
+  {
+   "src": "blockdrop_slices/haft/Mace_Spear_Haft_*.wav",
+   "at_ms": [
+    120,
+    200
+   ],
+   "gain_db": [
+    -23,
+    -18
+   ],
+   "pitch": [
+    -6,
+    -3
+   ],
+   "lp": 2500,
+   "chance": 0.8,
+   "snap": {
+    "hold": [
+     30,
+     50
+    ],
+    "tau": [
+     40,
+     55
+    ]
+   }
+  },
+  {
+   "src": "fabric_slices/torm__blanket-movement-*.wav",
+   "at_ms": [
+    0,
+    10
+   ],
+   "gain_db": [
+    -24,
+    -20
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "max_ms": 320,
+   "hp": 400
+  }
+ ],
+ "room": {
+  "db": -23,
+  "decay_ms": 200,
+  "len_ms": 700,
+  "band": [
+   60,
+   2500
+  ]
+ },
+ "reference": "D:/DaD_Sounds/WarMaul_Review/riposte2"
+}

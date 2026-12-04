@@ -1,0 +1,205 @@
+{
+ "name": "warmaul_pickup",
+ "variants": 12,
+ "about": "Item_3D_Maul_PickUp (Sound.Item.PickUp, 4 media): the maul is heaved off the floor - a hard knock/scrape of the head at 30-60 ms (1.5-4 kHz lead, a sub bump under it), a second knock at 100-200 ms about as loud, -15 dB by 0.25 s, -30 dB by 0.4 s, gone by 0.55 s",
+ "reference": "D:/DaD_Sounds/WarMaul_Review/pickup",
+ "length_ms": 800,
+ "seed": 71300,
+ "peak_db": -1,
+ "match": 0.8,
+ "fade_ms": 200,
+ "layers": [
+  {
+   "src": "blockdrop_slices/haft/Mace_Spear_Haft_*.wav",
+   "at_ms": [
+    25,
+    45
+   ],
+   "gain_db": [
+    -2,
+    0
+   ],
+   "pitch": [
+    -4,
+    -1
+   ],
+   "snap": {
+    "hold": [
+     50,
+     70
+    ],
+    "tau": [
+     48,
+     58
+    ]
+   }
+  },
+  {
+   "src": "sfx_breaking/bfh1_metal_hit_0[3456].ogg",
+   "at_ms": [
+    25,
+    45
+   ],
+   "gain_db": [
+    -6,
+    -3
+   ],
+   "pitch": [
+    -6,
+    -3
+   ],
+   "hp": 600,
+   "lp": 6000,
+   "snap": {
+    "hold": [
+     30,
+     45
+    ],
+    "tau": [
+     40,
+     50
+    ]
+   }
+  },
+  {
+   "src": "sfx_breaking/bfh1_hit_0[27].ogg",
+   "at_ms": [
+    25,
+    45
+   ],
+   "gain_db": [
+    -8,
+    -5
+   ],
+   "pitch": [
+    -3,
+    -1
+   ],
+   "lp": 300,
+   "snap": {
+    "hold": [
+     30,
+     45
+    ],
+    "tau": [
+     30,
+     40
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/haft/*_Spear_Haft*.wav",
+   "at_ms": [
+    95,
+    130
+   ],
+   "gain_db": [
+    -3,
+    0
+   ],
+   "pitch": [
+    -5,
+    -2
+   ],
+   "hp": 300,
+   "snap": {
+    "hold": [
+     40,
+     60
+    ],
+    "tau": [
+     48,
+     58
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/haft/*_Spear_Haft*.wav",
+   "at_ms": [
+    160,
+    215
+   ],
+   "gain_db": [
+    -4,
+    0
+   ],
+   "pitch": [
+    -5,
+    -2
+   ],
+   "hp": 300,
+   "snap": {
+    "hold": [
+     40,
+     60
+    ],
+    "tau": [
+     50,
+     62
+    ]
+   }
+  },
+  {
+   "src": "metal27/*/metal_grit_01*.wav",
+   "at_ms": [
+    40,
+    70
+   ],
+   "gain_db": [
+    -10,
+    -6
+   ],
+   "pitch": [
+    -3,
+    1
+   ],
+   "hp": 600,
+   "lp": 4000,
+   "max_ms": 300
+  },
+  {
+   "src": "wood_metal_100/wood_falling_0[2-5].ogg",
+   "at_ms": [
+    60,
+    120
+   ],
+   "gain_db": [
+    -15,
+    -11
+   ],
+   "pitch": [
+    -4,
+    -1
+   ],
+   "lp": 5000,
+   "max_ms": 350
+  },
+  {
+   "src": "leather_slices/quiver/*.wav",
+   "at_ms": [
+    200,
+    260
+   ],
+   "gain_db": [
+    -24,
+    -20
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "hp": 300,
+   "lp": 3000,
+   "max_ms": 300
+  }
+ ],
+ "room": {
+  "db": -28,
+  "decay_ms": 120,
+  "len_ms": 450,
+  "band": [
+   300,
+   4000
+  ]
+ }
+}

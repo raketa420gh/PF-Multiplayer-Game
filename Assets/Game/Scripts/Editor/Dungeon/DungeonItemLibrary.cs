@@ -354,6 +354,9 @@ namespace Game.Scripts.Editor.Dungeon
             // Dark and Darker's flanged mace, its motions taken from footage.
             items.Add(Weapon("Flanged Mace", DungeonWeaponLibrary.FlangedMace, WeaponClass.Mace, 1, 3, 25f, "Fm", s_steel, 40,
                 "A mace on a wooden haft, its steel head a ring of flanges. Blows that dent plate; the third staggers. Pairs with a shield."));
+            // Dark and Darker's war maul: model, sounds and motions made from footage.
+            items.Add(Weapon("War Maul", DungeonWeaponLibrary.WarMaul, WeaponClass.Mace, 2, 5, 55f, "Wm", s_steel, 80,
+                "Two blocks of iron on a hewn haft as long as a man's leg. Slow to raise; what it lands on stays down.", twoHanded: true));
 
             return items;
         }

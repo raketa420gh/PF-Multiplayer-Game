@@ -1,0 +1,176 @@
+{
+ "name": "warmaul_wood",
+ "variants": 12,
+ "about": "FX_Hit switch Hammer_Wood (3 media): the head booms on a plank floor - a deep hollow thud (20-500 Hz lead, 1.5 kHz+ 10-20 dB down), held ~100 ms, -5 dB at 125 ms, then ~7 dB per 50 ms to -35 dB by 0.35 s",
+ "reference": "D:/DaD_Sounds/WarMaul_Review/wood",
+ "length_ms": 750,
+ "seed": 70900,
+ "peak_db": -1,
+ "match": 0.7,
+ "fade_ms": 250,
+ "layers": [
+  {
+   "src": "wood_metal_100/wood_slam_0[1-4].ogg",
+   "at_ms": [
+    2,
+    2
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -5,
+    -3
+   ],
+   "snap": {
+    "hold": [
+     100,
+     120
+    ],
+    "tau": [
+     68,
+     80
+    ]
+   }
+  },
+  {
+   "src": "sfx_breaking/bfh1_hit_0[27].ogg",
+   "at_ms": [
+    2,
+    2
+   ],
+   "gain_db": [
+    -2,
+    0
+   ],
+   "pitch": [
+    -4,
+    -2
+   ],
+   "lp": 300,
+   "snap": {
+    "hold": [
+     110,
+     130
+    ],
+    "tau": [
+     68,
+     80
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/boom/*.wav",
+   "at_ms": [
+    2,
+    6
+   ],
+   "gain_db": [
+    -4,
+    -2
+   ],
+   "pitch": [
+    -5,
+    -2
+   ],
+   "lp": 1500,
+   "snap": {
+    "hold": [
+     100,
+     120
+    ],
+    "tau": [
+     68,
+     80
+    ]
+   }
+  },
+  {
+   "src": "qubodup_impact/qubodupImpact/qubodupImpactWood.flac",
+   "at_ms": [
+    2,
+    4
+   ],
+   "gain_db": [
+    -6,
+    -4
+   ],
+   "pitch": [
+    -5,
+    -2
+   ],
+   "snap": {
+    "hold": [
+     40,
+     60
+    ],
+    "tau": [
+     45,
+     55
+    ]
+   }
+  },
+  {
+   "src": "surface_slices/woodres_1[14].wav",
+   "at_ms": [
+    4,
+    8
+   ],
+   "gain_db": [
+    -6,
+    -3
+   ],
+   "pitch": [
+    -5,
+    -2
+   ],
+   "snap": {
+    "hold": [
+     110,
+     140
+    ],
+    "tau": [
+     75,
+     90
+    ]
+   },
+   "max_ms": 500
+  },
+  {
+   "src": "sfx_breaking/bfh1_metal_hit_0[3456].ogg",
+   "at_ms": [
+    2,
+    4
+   ],
+   "gain_db": [
+    -16,
+    -12
+   ],
+   "pitch": [
+    -4,
+    -1
+   ],
+   "hp": 600,
+   "snap": {
+    "hold": [
+     8,
+     14
+    ],
+    "tau": [
+     18,
+     24
+    ]
+   }
+  }
+ ],
+ "room": {
+  "db": -28,
+  "decay_ms": 110,
+  "len_ms": 500,
+  "band": [
+   100,
+   4000
+  ]
+ }
+}

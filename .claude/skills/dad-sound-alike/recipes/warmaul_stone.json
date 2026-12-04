@@ -1,0 +1,183 @@
+{
+ "name": "warmaul_stone",
+ "variants": 12,
+ "about": "FX_Hit switch Hit_Object=Hammer_Default (6 media behind an inner two-state switch whose state names are not in the game files: three bright stone cracks, 1.5-10 kHz lead, -16 dB at 150 ms, tail to 0.4 s - the ones Hammer_Jail also plays - and three dull low thuds, 20-150 Hz lead, nothing above 4 kHz, gone by 0.25 s). The takes carry both: the heavy low thud of the head with the stone crack on top, -7 dB at 100 ms, -20 dB at 175 ms, a gritty tail to ~0.4 s",
+ "reference": "D:/DaD_Sounds/WarMaul_Review/stone",
+ "length_ms": 480,
+ "seed": 70800,
+ "peak_db": -1,
+ "match": 0.8,
+ "fade_ms": 160,
+ "layers": [
+  {
+   "src": "sfx_breaking/bfh1_hit_0[27].ogg",
+   "at_ms": [
+    2,
+    2
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -4,
+    -2
+   ],
+   "lp": 300,
+   "snap": {
+    "hold": [
+     50,
+     65
+    ],
+    "tau": [
+     35,
+     45
+    ]
+   }
+  },
+  {
+   "src": "blockdrop_slices/thump/hit*.wav",
+   "at_ms": [
+    2,
+    2
+   ],
+   "gain_db": [
+    -3,
+    -1
+   ],
+   "pitch": [
+    -3,
+    -1
+   ],
+   "lp": 600,
+   "snap": {
+    "hold": [
+     45,
+     60
+    ],
+    "tau": [
+     35,
+     45
+    ]
+   }
+  },
+  {
+   "src": "sfx_breaking/bfh1_metal_hit_0[3456].ogg",
+   "at_ms": [
+    2,
+    4
+   ],
+   "gain_db": [
+    -2,
+    0
+   ],
+   "pitch": [
+    -5,
+    -2
+   ],
+   "hp": 600,
+   "snap": {
+    "hold": [
+     45,
+     60
+    ],
+    "tau": [
+     70,
+     82
+    ]
+   }
+  },
+  {
+   "src": "sfx_breaking/bfh1_hit_0[38].ogg",
+   "at_ms": [
+    2,
+    5
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -2,
+    0
+   ],
+   "hp": 500,
+   "snap": {
+    "hold": [
+     45,
+     60
+    ],
+    "tau": [
+     72,
+     85
+    ]
+   }
+  },
+  {
+   "src": "wood_metal_vol2/wood_and_metal_vol.2/wood1[04567].aif",
+   "at_ms": [
+    2,
+    5
+   ],
+   "gain_db": [
+    -8,
+    -5
+   ],
+   "pitch": [
+    -1,
+    2
+   ],
+   "hp": 1500,
+   "snap": {
+    "hold": [
+     20,
+     30
+    ],
+    "tau": [
+     40,
+     50
+    ]
+   }
+  },
+  {
+   "src": "snow_gravel/*/*gravel_and_ice_0[3689].flac",
+   "at_ms": [
+    40,
+    90
+   ],
+   "gain_db": [
+    -14,
+    -10
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "hp": 800,
+   "max_ms": 320,
+   "snap": {
+    "hold": [
+     60,
+     90
+    ],
+    "tau": [
+     70,
+     90
+    ]
+   }
+  }
+ ],
+ "shelf": {
+  "hz": 8000,
+  "db": 7
+ },
+ "room": {
+  "db": -22,
+  "decay_ms": 70,
+  "len_ms": 240,
+  "band": [
+   300,
+   10000
+  ]
+ }
+}

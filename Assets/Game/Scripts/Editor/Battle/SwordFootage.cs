@@ -84,6 +84,8 @@ namespace Game.Scripts.Editor.Battle
         public float OffHand;
         /// The left hand can take the haft (OffHand), yet the weapon is carried and swung by the right one alone: the rest has it off.
         public bool IsCarriedOneHanded;
+        /// Held in the left hand: authored in the right one from the footage mirrored; its clips are read and written as their mirror images.
+        public bool IsLeftHanded;
         /// How far the hilt may lie over in the palm toward the forearm's line, degrees: a long hilt swung at arm's length lies further.
         public float MaxLean = 24f;
         /// What lying over in the palm costs against bending the wrist in a swing: a weapon swung at arm's length lies over sooner.
@@ -337,6 +339,8 @@ namespace Game.Scripts.Editor.Battle
         private static readonly Dictionary<Color, Material> s_mockMaterials = new Dictionary<Color, Material>();
         private static SwordSpec s_spec;
         private static string s_socketPath;
+        /// Socket paths indexed by WeaponSocket.
+        private static string[] s_socketPaths;
         private static int[] s_right, s_left, s_legs, s_torso, s_neck, s_rightFingers, s_leftFingers;
         private static Vector3 s_torsoScale, s_neckScale, s_idleTorso;
         private static float[] s_idle, s_leftOpen;
@@ -644,7 +648,10 @@ namespace Game.Scripts.Editor.Battle
             s_torso = new[] { "Spine", "Chest", "UpperChest" }.SelectMany(bone => new[] { " Front-Back", " Left-Right", " Twist Left-Right" }.Select(axis => Muscle(bone + axis))).ToArray();
             s_neck = new[] { "Neck", "Head" }.SelectMany(bone => new[] { " Nod Down-Up", " Tilt Left-Right", " Turn Left-Right" }.Select(axis => Muscle(bone + axis))).ToArray();
             using (Stage probe = new Stage())
+            {
                 s_socketPath = AnimationUtility.CalculateTransformPath(probe.Socket, probe.Animator.transform);
+                s_socketPaths = Array.ConvertAll(probe.Source.Sockets, socket => AnimationUtility.CalculateTransformPath(socket, probe.Animator.transform));
+            }
 
             s_idleClip = ReadClip(s_spec.Base + FighterAnimComponent.IdleSuffix, s_socketPath);
             s_idle = s_idleClip.Read(0f);
@@ -808,12 +815,25 @@ namespace Game.Scripts.Editor.Battle
             return s_spec.Prefix + suffix;
         }
 
+        /// The clip frame the combat model has the peak of a keyed swing at: its windup and half its active time as
+        /// DungeonWeaponLibrary.FootageAttacks derives them, rounded the way BattleAnimationLibrary.PeakTime rounds (a peak that
+        /// falls half way between two frames must not go one way here and the other way there).
+        private static float GamePeak(SwordMotion motion)
+        {
+            if (!motion.HasTiming)
+                return Mathf.Round(motion.Peak * s_spec.Pace);
+
+            float pace = s_spec.Pace * (1f / FrameRate), active = motion.ActiveEnd - motion.Windup, windup = motion.Peak - active * 0.5f;
+
+            return Mathf.Round((windup * pace + active * pace * 0.5f) * FrameRate);
+        }
+
         /// The motion at the game's pace: keyed in footage frames it plays Pace times as long, and the peak of a swing lands on
         /// the frame the combat model has it at (its windup and half its active time, rounded to the frame).
         private static Track Retime(SwordMotion motion)
         {
             float duration = motion.Duration * s_spec.Pace, end = motion.Frames * s_spec.Pace;
-            float peak = motion.ActiveEnd > motion.Windup ? Mathf.Round(motion.Peak * s_spec.Pace) : 0f;
+            float peak = motion.ActiveEnd > motion.Windup ? GamePeak(motion) : 0f;
             int count = Mathf.CeilToInt(duration * FrameRate - 1e-3f) + 1;
             Track track = new Track { Muscles = new float[count][], Grips = new Quaternion[count], Slides = new float[count], Duration = duration };
 
@@ -892,7 +912,8 @@ namespace Game.Scripts.Editor.Battle
         private static void Write(string name, Track track, Stage rig, bool isLoop)
         {
             AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPath(name)) ?? throw new ArgumentException($"No clip '{ClipPath(name)}'");
-            AnimationClip idle = AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPath(s_spec.Prefix + FighterAnimComponent.IdleSuffix));
+            AnimationClip idleAsset = AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPath(s_spec.Prefix + FighterAnimComponent.IdleSuffix));
+            AnimationClip idle = Unmirrored(idleAsset);
             int count = track.Muscles.Length;
             List<EditorCurveBinding> bindings = new List<EditorCurveBinding>();
             List<AnimationCurve> curves = new List<AnimationCurve>();
@@ -969,6 +990,14 @@ namespace Game.Scripts.Editor.Battle
             settings.keepOriginalPositionXZ = true;
             settings.stopTime = track.Duration;
             AnimationUtility.SetAnimationClipSettings(clip, settings);
+
+            // Written in the right hand, played in the left one.
+            if (s_spec.IsLeftHanded)
+                ClipMirror.Apply(clip, s_socketPaths);
+
+            if (idle != idleAsset)
+                Object.DestroyImmediate(idle);
+
             EditorUtility.SetDirty(clip);
         }
 
@@ -999,7 +1028,7 @@ namespace Game.Scripts.Editor.Battle
             SerializedObject serialized = new SerializedObject(config);
             GameObject model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(BattleEditorUtility.ModelPath), Vector3.zero, Quaternion.identity);
             model.hideFlags = HideFlags.HideAndDontSave;
-            Transform socket = BattlePoseRig.CreateSockets(model.GetComponent<Animator>())[(int)WeaponSocket.RightHand];
+            Transform socket = BattlePoseRig.CreateSockets(model.GetComponent<Animator>())[(int)(s_spec.IsLeftHanded ? WeaponSocket.LeftHand : WeaponSocket.RightHand)];
 
             foreach (SwordMotion motion in motions)
             {
@@ -1036,10 +1065,24 @@ namespace Game.Scripts.Editor.Battle
             return index >= 0 ? index : throw new ArgumentException($"No muscle '{name}'");
         }
 
+        /// A clip of a left-handed weapon lies mirrored on the disk: its right-handed image, a copy to destroy after use.
+        private static AnimationClip Unmirrored(AnimationClip clip)
+        {
+            if (clip == null || !s_spec.IsLeftHanded || !clip.name.StartsWith(s_spec.Prefix))
+                return clip;
+
+            AnimationClip copy = Object.Instantiate(clip);
+            copy.hideFlags = HideFlags.HideAndDontSave;
+            ClipMirror.Apply(copy, s_socketPaths);
+
+            return copy;
+        }
+
         private static ClipPose ReadClip(string name, string socketPath)
         {
-            AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{BattleEditorUtility.AnimationsFolder}/{name}.anim")
-                                 ?? throw new ArgumentException($"No clip '{name}'");
+            AnimationClip asset = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{BattleEditorUtility.AnimationsFolder}/{name}.anim")
+                                  ?? throw new ArgumentException($"No clip '{name}'");
+            AnimationClip clip = Unmirrored(asset);
             ClipPose pose = new ClipPose { Muscles = new AnimationCurve[HumanTrait.MuscleCount] };
 
             for (int i = 0; i < pose.Muscles.Length; i++)
@@ -1048,6 +1091,9 @@ namespace Game.Scripts.Editor.Battle
             }
 
             pose.Socket = Array.ConvertAll(s_socketCurves, property => AnimationUtility.GetEditorCurve(clip, EditorCurveBinding.FloatCurve(socketPath, typeof(Transform), property)));
+
+            if (clip != asset)
+                Object.DestroyImmediate(clip);
 
             return pose;
         }
