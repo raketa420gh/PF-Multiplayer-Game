@@ -143,7 +143,7 @@ namespace Game.Scripts.Editor.Dungeon
 
             return new ClassDef
             {
-                Id = 1, Name = "Librarian", Description = "An outcast librarian: he kept the College library above, read the forbidden books of Mornheim from its own vault and was thrown out. One wheel of spells that come back only by a campfire. Fragile in melee.",
+                Id = 1, Name = "Librarian", IsPlayable = true,Description = "An outcast librarian: he kept the College library above, read the forbidden books of Mornheim from its own vault and was thrown out. One wheel of spells that come back only by a campfire. Fragile in melee.",
                 Stats = new ClassStats(6, 7, 16, 15, 11, 9), Color = arcane, Body = Color.white,
                 Subclasses = new[]
                 {
@@ -642,7 +642,7 @@ namespace Game.Scripts.Editor.Dungeon
 
             return new ClassDef
             {
-                Id = 5, Name = "Knave", Description = "A grave robber: the Cathedral chased him off every churchyard and threatened the stake. The vein is the biggest graveyard in the world, and here the same work pays. Takes what the dead wear.",
+                Id = 5, Name = "Knave", IsPlayable = true,Description = "A grave robber: the Cathedral chased him off every churchyard and threatened the stake. The vein is the biggest graveyard in the world, and here the same work pays. Takes what the dead wear.",
                 Stats = new ClassStats(8, 8, 6, 10, 16, 16), Color = shade, Body = Color.white,
                 Subclasses = new[]
                 {
