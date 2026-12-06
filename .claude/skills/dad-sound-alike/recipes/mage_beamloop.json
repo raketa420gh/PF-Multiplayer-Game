@@ -1,0 +1,19 @@
+{
+ "name": "mage_beamloop",
+ "about": "The held beam (looped): a steady low roar, an engine-like drone, slow power-drain surges, dark magic swirls, a shimmer on top and a constant sizzle of crackles (DaD Monsters_SkeletonMage_Fire_Loop); made seamless afterwards by a crossfade",
+ "reference": "D:/DaD_Sounds/Monsters_SkeletonMage_Fire_Loop",
+ "length_ms": 11000,
+ "variants": 6,
+ "seed": 63000,
+ "layers": [
+  {"src": "portal_slices/bed/rumble_*.wav", "at_ms": [0, 0], "gain_db": [0, 0], "pitch": [-1, 1]},
+  {"src": "portal_slices/bed/engine_*.wav", "at_ms": [0, 0], "gain_db": [-7, -5], "pitch": [-2, 0]},
+  {"src": "mage_slices/drain/*.wav", "count": [4, 4], "at_ms": [0, 300], "gap_ms": [2400, 2800], "until_ms": 10000, "gain_db": [-12, -9], "pitch": [-6, -3]},
+  {"src": "mage_slices/magic/*.wav", "count": [5, 6], "at_ms": [400, 900], "gap_ms": [1500, 2100], "until_ms": 10000, "gain_db": [-17, -12], "pitch": [-8, -4]},
+  {"src": "portal_slices/shimmer_loop/*.wav", "count": [4, 4], "at_ms": [0, 300], "gap_ms": [2400, 2800], "until_ms": 10000, "gain_db": [-16, -12], "pitch": [-4, -1], "hp": 600},
+  {"src": "consum_slices/crackle/*", "count": [70, 100], "at_ms": [0, 100], "gap_ms": [70, 180], "until_ms": 11000, "gain_db": [-24, -13], "pitch": [-2, 5]}
+ ],
+ "match": 0.7,
+ "fade_ms": 1,
+ "peak_db": -2
+}

@@ -10,6 +10,32 @@ namespace Game.Scripts.Dungeon
         public Color Color;
     }
 
+    /// A channelled beam spell (the skeleton mage): turn to the target, cast, then hold a beam on its chest that hurts every tick.
+    [System.Serializable]
+    public struct MonsterSpell
+    {
+        [Tooltip("Metres the beam reaches; 0 = the monster casts nothing")]
+        public float Range;
+
+        [Tooltip("Seconds of the cast before the staff goes up and the beam starts")]
+        public float CastTime;
+
+        [Tooltip("Seconds between two ticks of the beam's damage")]
+        public float TickInterval;
+
+        [Tooltip("Magical damage of one tick")]
+        public int TickDamage;
+
+        [Tooltip("Degrees off its facing the target may stand at to start the cast")]
+        public float StartAngle;
+
+        [Tooltip("Degrees off its facing past which the target counts as behind its back: the spell breaks")]
+        public float BackAngle;
+
+        [Tooltip("Degrees per second the caster turns after the target while casting and channelling")]
+        public float TrackSpeed;
+    }
+
     public enum MonsterTier : byte
     {
         Common,
@@ -51,6 +77,9 @@ namespace Game.Scripts.Dungeon
         public MonsterAttachment[] Attachments => _attachments;
         public DungeonSound Voice => _voice;
         public MonsterSoundConfig Sounds => _sounds;
+        public float PatrolRadius => _patrolRadius;
+        public MonsterSpell Spell => _spell;
+        public bool IsCaster => _spell.Range > 0f;
 
         [SerializeField]
         private string _displayName = "Skeleton";
@@ -138,5 +167,11 @@ namespace Game.Scripts.Dungeon
 
         [SerializeField, Tooltip("Recorded sounds of this monster kind; without them the synthesized voice plays")]
         private MonsterSoundConfig _sounds;
+
+        [SerializeField, Tooltip("Walks between random points this far from its post while calm; 0 = stands at the post")]
+        private float _patrolRadius;
+
+        [SerializeField]
+        private MonsterSpell _spell;
     }
 }

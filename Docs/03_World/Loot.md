@@ -45,7 +45,7 @@
 | Skeleton Archer | Луки, стрелы |
 | Skeleton Crossbowman | Арбалеты, болты |
 | Skeleton Warrior | Мечи, щиты |
-| Skeleton Mage | Посохи, книги заклинаний |
+| Skeleton Mage | Посохи, книги заклинаний (лут-тейбл `Mage`: Magic Staff, Spellbook, Ancient Scroll поверх общего) |
 | Flying Skull | — (только универсальный) |
 
 ## Rarity

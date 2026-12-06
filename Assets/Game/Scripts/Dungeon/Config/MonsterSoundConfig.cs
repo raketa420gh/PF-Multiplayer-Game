@@ -16,6 +16,10 @@ namespace Game.Scripts.Dungeon
         public AudioClip[] Death => _death;
         public AudioClip[] BoneDrop => _boneDrop;
         public AudioClip[] ReloadVoice => _reloadVoice;
+        public AudioClip[] CastLoop => _castLoop;
+        public AudioClip[] BeamStart => _beamStart;
+        public AudioClip[] BeamLoop => _beamLoop;
+        public AudioClip[] BeamStop => _beamStop;
 
         [SerializeField]
         private AudioClip[] _steps = System.Array.Empty<AudioClip>();
@@ -46,6 +50,18 @@ namespace Game.Scripts.Dungeon
 
         [SerializeField, Tooltip("Strained voice while cocking a crossbow by hand")]
         private AudioClip[] _reloadVoice = System.Array.Empty<AudioClip>();
+
+        [SerializeField, Tooltip("Chant and gathering hum of a cast, looped while it lasts")]
+        private AudioClip[] _castLoop = System.Array.Empty<AudioClip>();
+
+        [SerializeField, Tooltip("The beam bursting out of the raised staff")]
+        private AudioClip[] _beamStart = System.Array.Empty<AudioClip>();
+
+        [SerializeField, Tooltip("The beam's crackling drone, looped while it holds")]
+        private AudioClip[] _beamLoop = System.Array.Empty<AudioClip>();
+
+        [SerializeField, Tooltip("A cast or a beam broken off")]
+        private AudioClip[] _beamStop = System.Array.Empty<AudioClip>();
 
         public static AudioClip Pick(AudioClip[] clips)
         {

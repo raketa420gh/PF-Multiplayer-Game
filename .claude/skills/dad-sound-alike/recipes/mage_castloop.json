@@ -1,0 +1,19 @@
+{
+ "name": "mage_castloop",
+ "about": "Skeleton mage cast (3 s, looped while it lasts): a low swell gathering under a rising power drain, dark magic swirls, a whispered ghostly chant and a few sparks (DaD Monsters_SkeletonMage_Attack_Ready)",
+ "reference": "D:/DaD_Sounds/Monsters_SkeletonMage_Attack_Ready",
+ "length_ms": 3400,
+ "variants": 8,
+ "seed": 61000,
+ "layers": [
+  {"src": "portal_slices/swell/rumble_*.wav", "at_ms": [0, 0], "gain_db": [-1, 0], "pitch": [-2, 0]},
+  {"src": "portal_slices/swell/deep_*.wav", "at_ms": [0, 0], "gain_db": [-6, -4], "pitch": [-3, -1]},
+  {"src": "mage_slices/drain/*.wav", "at_ms": [0, 250], "gain_db": [-4, -1], "pitch": [-4, -2]},
+  {"src": "mage_slices/magic/*.wav", "count": [2, 3], "at_ms": [200, 500], "gap_ms": [800, 1200], "until_ms": 2800, "gain_db": [-12, -8], "pitch": [-6, -3]},
+  {"src": "ghost_moans/qubodup-GhostMoans/wav/*.wav", "at_ms": [100, 500], "gain_db": [-13, -9], "pitch": [-4, -1], "hp": 250, "max_ms": 3000},
+  {"src": "consum_slices/crackle/*", "count": [8, 14], "at_ms": [300, 600], "gap_ms": [150, 320], "until_ms": 3200, "gain_db": [-24, -16], "pitch": [-2, 3]}
+ ],
+ "match": 0.6,
+ "fade_ms": 250,
+ "peak_db": -1
+}

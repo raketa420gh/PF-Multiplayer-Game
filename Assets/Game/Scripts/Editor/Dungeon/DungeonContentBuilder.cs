@@ -96,6 +96,11 @@ namespace Game.Scripts.Editor.Dungeon
                 loadouts, arrow, orb, database, pieceSet);
             BuildMonster(new MonsterDef { Name = "SkeletonWarrior", IsDormant = true, DisplayName = "Skeleton Warrior", Health = 165, Damage = 1.3f, MoveSpeed = 200f, ActionSpeed = 0.65f, Aggro = 10f, CanBlock = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SwordEcu), Experience = 40, Loot = loot["Warrior"], Scale = 1f,
                 Armor = 0.15f }, loadouts, arrow, orb, database, pieceSet);
+            // Caster: patrols a small area at a walk, turns to the target, casts for 3 s, then holds a dark beam on its chest (MonsterSpellComponent).
+            BuildMonster(new MonsterDef { Name = "SkeletonMage", DisplayName = "Skeleton Mage", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 1f, Aggro = 13f,
+                WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonStaff), Experience = 35, Loot = loot["Mage"], Scale = 1f, IsDirect = true, Patrol = 3.5f,
+                Spell = new MonsterSpell { Range = 12f, CastTime = 3f, TickInterval = 0.5f, TickDamage = 5, StartAngle = 10f, BackAngle = 100f, TrackSpeed = 45f } },
+                loadouts, arrow, orb, database, pieceSet);
             BuildFlyingHead(new MonsterDef { Name = "FlyingHead", DisplayName = "Flying Head", Health = 60, Damage = 1f, MoveSpeed = 230f, ActionSpeed = 1f, Aggro = 12f, Experience = 30, Loot = loot["Monster"], Scale = 1f,
                 Voice = DungeonSound.Screech, Charge = 900f }, arrow, orb, database);
             BuildJuggernaut(new MonsterDef { Name = "Juggernaut", DisplayName = "Iron Juggernaut", Health = 220, Damage = 1f, MoveSpeed = 190f, ActionSpeed = 0.8f, Aggro = 12f, Experience = 60, Loot = loot["Monster"], Scale = 1f,
@@ -670,6 +675,11 @@ namespace Game.Scripts.Editor.Dungeon
                 ("Gold Ore", 0.6f, 1, 2), ("Silver Chalice", 0.3f, 1, 1), ("Leather Scraps", 1f, 1, 2), ("Cloth Scraps", 1f, 1, 2), ("Metal Scraps", 0.8f, 1, 2),
                 ("Tiger's Eye", 0.3f, 1, 1), ("Agate", 0.4f, 1, 1), ("Silver Chain", 0.2f, 1, 1), ("Empty Bottle", 0.4f, 1, 1)
             }.Concat(Pieces(0.4f, "Veinworker")).ToArray();
+            // The mage's own lore loot on top of what any monster carries (DD-016): staves and spellbooks.
+            (string name, float weight, int min, int max)[] mage = monster.Concat(new (string, float, int, int)[]
+            {
+                ("Magic Staff", 1.2f, 1, 1), ("Spellbook", 1f, 1, 1), ("Ancient Scroll", 1f, 1, 1)
+            }).ToArray();
             (string name, float weight, int min, int max)[] treasury =
             {
                 ("Gold Coins", 6f, 15, 25), ("Gold Coin Purse", 5f, 1, 2), ("Gold Coin Bag", 2f, 1, 1), ("Gold Ingot", 3f, 1, 3), ("Gold Ore", 2f, 2, 5),
@@ -692,6 +702,7 @@ namespace Game.Scripts.Editor.Dungeon
                 // Corpses are searched like chests: a common monster carries a thing or two, the boss a golden chest's worth.
                 ["Monster"] = BuildLootTable(database, "Monster", monster, 1, 2, new[] { 25f, 55f, 15f, 4f, 1f, 0f, 0f }, 0.3f),
                 ["Warrior"] = BuildLootTable(database, "Warrior", warrior, 1, 3, new[] { 20f, 55f, 18f, 5f, 2f, 0f, 0f }, 0.15f),
+                ["Mage"] = BuildLootTable(database, "Mage", mage, 1, 3, new[] { 20f, 55f, 18f, 5f, 2f, 0f, 0f }, 0.15f),
                 ["Boss"] = BuildLootTable(database, "Boss", ornate, 3, 4, new[] { 0f, 0f, 30f, 35f, 22f, 10f, 3f }, 0f),
                 // The piles of the Great Hall's treasury, the reward of its three seals.
                 ["Treasury"] = BuildLootTable(database, "Treasury", treasury, 3, 5, new[] { 0f, 10f, 35f, 30f, 17f, 6f, 2f }, 0f,
@@ -1002,6 +1013,10 @@ namespace Game.Scripts.Editor.Dungeon
             public float Lunge;
             public float Charge;
             public float HitSlow;
+            /// Radius of its calm walk round the post; 0 = stands there.
+            public float Patrol;
+            /// A beam caster (the skeleton mage) when its range is set.
+            public MonsterSpell Spell;
             public DungeonSound Voice = DungeonSound.Rattle;
             public float Armor = -0.22f;
             public (ArmorVisual, Color)[] Attachments = System.Array.Empty<(ArmorVisual, Color)>();
@@ -1151,6 +1166,15 @@ namespace Game.Scripts.Editor.Dungeon
             // A crossbowman shoots once in five seconds, its reload inside the pause.
             BattleEditorUtility.Set(so, "_attackPause", def.IsBoss ? new Vector2(0.4f, 0.9f) : def.Name == "SkeletonCrossbowman" ? new Vector2(5f, 5f) : new Vector2(0.7f, 1.6f));
             BattleEditorUtility.Set(so, "_voice", def.Voice);
+            BattleEditorUtility.Set(so, "_patrolRadius", def.Patrol);
+            SerializedProperty spell = so.FindProperty("_spell");
+            spell.FindPropertyRelative(nameof(MonsterSpell.Range)).floatValue = def.Spell.Range;
+            spell.FindPropertyRelative(nameof(MonsterSpell.CastTime)).floatValue = def.Spell.CastTime;
+            spell.FindPropertyRelative(nameof(MonsterSpell.TickInterval)).floatValue = def.Spell.TickInterval;
+            spell.FindPropertyRelative(nameof(MonsterSpell.TickDamage)).intValue = def.Spell.TickDamage;
+            spell.FindPropertyRelative(nameof(MonsterSpell.StartAngle)).floatValue = def.Spell.StartAngle;
+            spell.FindPropertyRelative(nameof(MonsterSpell.BackAngle)).floatValue = def.Spell.BackAngle;
+            spell.FindPropertyRelative(nameof(MonsterSpell.TrackSpeed)).floatValue = def.Spell.TrackSpeed;
             SerializedProperty attachments = so.FindProperty("_attachments");
             attachments.arraySize = def.Attachments.Length;
 
@@ -1198,8 +1222,31 @@ namespace Game.Scripts.Editor.Dungeon
             if (def.IsBursting)
                 DungeonSkeletonBuilder.AddBurst(root, parts.Animator, monster);
 
+            if (def.Spell.Range > 0f)
+            {
+                AddSpell(root, parts.Animator, monster);
+                DungeonSkeletonBuilder.AddMageCloak(root);
+            }
+
             BattleEditorUtility.Set(root.AddComponent<FootstepComponent>(), "_fighter", parts.Fighter);
             BattleContentBuilder.SavePrefab(root, Prefab(def.Name));
+        }
+
+        /// The beam of a caster: its logic and look, and the point it leaves the staff from - the crystal of the staff in the rig's right hand.
+        private static void AddSpell(GameObject root, Animator rig, MonsterComponent monster)
+        {
+            Transform socket = rig.GetBoneTransform(HumanBodyBones.RightHand).Find("RightHandSocket");
+            Transform tip = BattleEditorUtility.CreateChild("SpellTip", socket, new Vector3(0f, 0f, DungeonWeaponPrefabBuilder.StaffCrystal)).transform;
+            MonsterSpellComponent spell = root.AddComponent<MonsterSpellComponent>();
+            SerializedObject so = new SerializedObject(spell);
+            BattleEditorUtility.Set(so, "_monster", monster);
+            BattleEditorUtility.Set(so, "_tip", tip);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            so = new SerializedObject(root.AddComponent<MonsterSpellVisualComponent>());
+            BattleEditorUtility.Set(so, "_spell", spell);
+            BattleEditorUtility.Set(so, "_monster", monster);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            BattleEditorUtility.Set(root.GetComponent<MonsterBrainComponent>(), "_spell", spell);
         }
 
         /// A head without a body: the fighter stack keeps its simulation, the humanoid model and its views go away.

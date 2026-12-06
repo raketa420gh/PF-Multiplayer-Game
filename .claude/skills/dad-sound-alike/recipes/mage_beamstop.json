@@ -1,0 +1,17 @@
+{
+ "name": "mage_beamstop",
+ "about": "A cast or a beam broken off: the roar drops and sinks away, a falling magic swirl, a last few crackles (DaD has no media for Monsters_SkeletonMage_Fire_Loop_Stop: the attack fire's bands with a fast decay)",
+ "target": [0, -6, -10, -12, -15, -18],
+ "length_ms": 1300,
+ "variants": 8,
+ "seed": 64000,
+ "layers": [
+  {"src": "portal_slices/swell_short/rumble_*.wav", "at_ms": [0, 0], "gain_db": [-1, 0], "pitch": [-4, -2], "snap": {"hold": [60, 60], "tau": [280, 280]}},
+  {"src": "mage_slices/magic/*.wav", "at_ms": [0, 30], "gain_db": [-5, -2], "pitch": [-9, -6], "snap": {"hold": [80, 80], "tau": [300, 300]}},
+  {"src": "mage_slices/drain/*.wav", "at_ms": [0, 0], "gain_db": [-8, -5], "pitch": [-8, -6], "snap": {"hold": [40, 40], "tau": [250, 250]}},
+  {"src": "consum_slices/crackle/*", "count": [4, 8], "at_ms": [0, 60], "gap_ms": [40, 110], "until_ms": 500, "gain_db": [-16, -8], "pitch": [-3, 2]}
+ ],
+ "match": 0.8,
+ "fade_ms": 400,
+ "peak_db": -2
+}

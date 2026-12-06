@@ -22,6 +22,9 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private MonsterComponent _monster;
 
+        [SerializeField, Tooltip("A caster's beam; empty for the rest")]
+        private MonsterSpellComponent _spell;
+
         [SerializeField]
         private float _turnSpeed = 240f;
 
@@ -45,6 +48,11 @@ namespace Game.Scripts.Dungeon
         private const int ReachSamples = 24;
         /// How close the blade has to pass the target's eyes to count as reaching the head.
         private const float HeadRadius = 0.18f;
+        /// A caster that lost its target walks back in this much nearer than its beam reaches before it starts again.
+        private const float CastRangeMargin = 1.5f;
+        /// Seconds a patrolling monster lingers at each point, and gives up on one it cannot reach.
+        private static readonly Vector2 s_patrolPause = new(1.5f, 4f);
+        private const float PatrolGiveUp = 15f;
 
         private NavMeshPath _path;
         private Vector3 _home;
@@ -67,6 +75,9 @@ namespace Game.Scripts.Dungeon
         private bool _isApproaching;
         private Vector3 _chargePoint;
         private int _corner;
+        private Vector3 _patrolPoint;
+        private float _nextPatrolTime;
+        private float _patrolGiveUpTime;
 
         public override void Spawned()
         {
@@ -75,6 +86,7 @@ namespace Game.Scripts.Dungeon
             _home = transform.position;
             _homeYaw = transform.eulerAngles.y;
             _look = new Vector2(0f, _homeYaw);
+            _patrolPoint = _home;
         }
 
         public PlayerInputData GetInput()
@@ -102,8 +114,15 @@ namespace Game.Scripts.Dungeon
             UpdateTarget(config, time);
             _monster.SetAlerted(_target != null);
 
+            // Out of the fight the spell breaks: the caster chases or goes home.
+            if (_spell != null && _mode != Mode.Fight)
+                _spell.Stop();
+
             switch (_mode)
             {
+                case Mode.Idle when config.PatrolRadius > 0f:
+                    Patrol(config, ref input, time);
+                    break;
                 case Mode.Idle:
                     AimYaw(_homeYaw, 0f);
                     break;
@@ -162,7 +181,8 @@ namespace Game.Scripts.Dungeon
                 return;
             }
 
-            float fightRange = config.IsRanged ? _attackRange + 2f : _fighter.Combat.Weapon.Reach + 1.2f;
+            float fightRange = _spell != null ? config.Spell.Range - (_spell.Phase == SpellPhase.None ? CastRangeMargin : 0f)
+                : config.IsRanged ? _attackRange + 2f : _fighter.Combat.Weapon.Reach + 1.2f;
             // A charger is committed to its ram: it must not start chasing mid-attack.
             bool isCommitted = config.IsCharger && _fighter.Combat.State == CombatState.Attack;
             _mode = isCommitted || (distance <= fightRange && canSee) ? Mode.Fight : Mode.Chase;
@@ -250,8 +270,35 @@ namespace Game.Scripts.Dungeon
                 door.ForceOpen(transform.position);
         }
 
+        /// Calm, it walks from one random point near its post to another and lingers at each.
+        private void Patrol(MonsterConfig config, ref PlayerInputData input, float time)
+        {
+            if (time < _nextPatrolTime)
+                return;
+
+            if (Flat(_patrolPoint - transform.position).magnitude < WaypointRadius || time > _patrolGiveUpTime)
+            {
+                Vector2 offset = Random.insideUnitCircle * config.PatrolRadius;
+                _patrolPoint = NavMesh.SamplePosition(_home + new Vector3(offset.x, 0f, offset.y), out NavMeshHit hit, 1f, NavMesh.AllAreas) ? hit.position : _home;
+                _nextPatrolTime = time + Random.Range(s_patrolPause.x, s_patrolPause.y);
+                _patrolGiveUpTime = _nextPatrolTime + PatrolGiveUp;
+
+                return;
+            }
+
+            FollowPath(_patrolPoint, ref input, time);
+            input.Buttons.Set(PlayerInputButtons.Sprint, true);
+        }
+
         private void Fight(MonsterConfig config, ref PlayerInputData input, float time)
         {
+            if (_spell != null)
+            {
+                FightCast(config.Spell);
+
+                return;
+            }
+
             CombatComponent combat = _fighter.Combat;
             WeaponConfig weapon = combat.Weapon;
             Vector3 toTarget = Flat(_target.transform.position - transform.position);
@@ -322,6 +369,38 @@ namespace Game.Scripts.Dungeon
                 combat.SetSeriesStart(attack);
                 _nextAttack = Random.Range(0, weapon.Attacks.Length);
             }
+        }
+
+        /// Turns to the target and casts, then holds the beam on it, turning after it slowly; behind its back the spell breaks and
+        /// it has to turn and cast again. It stands still the whole time.
+        private void FightCast(MonsterSpell spell)
+        {
+            Vector3 chest = _target.Fighter.Body.ChestPosition;
+            Vector3 toTarget = Flat(chest - transform.position);
+            float bearing = Mathf.Abs(Mathf.DeltaAngle(_look.y, Mathf.Atan2(toTarget.x, toTarget.z) * Mathf.Rad2Deg));
+            SpellPhase phase = _spell.Phase;
+
+            if (phase != SpellPhase.None && (bearing > spell.BackAngle || _spell.Target != _target))
+            {
+                _spell.Stop();
+
+                return;
+            }
+
+            if (phase == SpellPhase.None)
+            {
+                AimAt(chest);
+
+                if (bearing <= spell.StartAngle && _fighter.Combat.State == CombatState.Idle)
+                    _spell.StartCast(_target);
+
+                return;
+            }
+
+            AimAt(chest, spell.TrackSpeed);
+
+            if (phase == SpellPhase.Cast && _fighter.Combat.BusyTimeLeft <= Runner.DeltaTime * 1.5f)
+                _spell.Channel();
         }
 
         /// Whether the blade of this swing, as it would sweep from where the monster stands now, passes through the target's head;
@@ -474,17 +553,18 @@ namespace Game.Scripts.Dungeon
             _nextStrafeTime = time + Random.Range(0.8f, 2f);
         }
 
-        private void AimAt(Vector3 point)
+        private void AimAt(Vector3 point, float turnSpeed = 0f)
         {
             Vector3 direction = point - _fighter.Body.EyePosition;
             float yaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
             float pitch = -Mathf.Atan2(direction.y, new Vector2(direction.x, direction.z).magnitude) * Mathf.Rad2Deg;
-            AimYaw(yaw, pitch);
+            AimYaw(yaw, pitch, turnSpeed);
         }
 
-        private void AimYaw(float yaw, float pitch)
+        /// Turns the look at the brain's turn speed, or the given one.
+        private void AimYaw(float yaw, float pitch, float turnSpeed = 0f)
         {
-            float step = _turnSpeed * Runner.DeltaTime;
+            float step = (turnSpeed > 0f ? turnSpeed : _turnSpeed) * Runner.DeltaTime;
             _look.y = Mathf.MoveTowardsAngle(_look.y, yaw, step);
             _look.x = Mathf.MoveTowards(_look.x, pitch, step);
         }

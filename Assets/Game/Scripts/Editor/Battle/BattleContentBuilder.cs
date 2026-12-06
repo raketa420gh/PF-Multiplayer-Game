@@ -119,6 +119,7 @@ namespace Game.Scripts.Editor.Battle
                 [DungeonWeaponLibrary.FlangedMace] = new[] { (flangedMace, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.WarMaul] = new[] { (warMaul, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.SkeletonSword] = new[] { (sword, WeaponSocket.RightHand) },
+                [DungeonWeaponLibrary.SkeletonStaff] = new[] { (staff, WeaponSocket.RightHand) },
                 // The torch is the belt item in the hand.
                 [DungeonWeaponLibrary.Torch] = Array.Empty<(GameObject, WeaponSocket)>()
             };

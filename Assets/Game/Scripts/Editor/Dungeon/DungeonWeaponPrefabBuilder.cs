@@ -25,6 +25,8 @@ namespace Game.Scripts.Editor.Dungeon
         /// How far the thumb on the shut book points up from across it, in degrees: the hands pinch its sides with the
         /// thumbs slanting up and in over the front cover.
         public const float BookThumb = 45f;
+        /// The staff's crystal ahead of the fist along the haft, metres: where a caster's spell leaves it.
+        public const float StaffCrystal = 0.33f;
 
         /// The écu in its own frame, the fist at the origin: 48 by 60 cm, the top rim 13 cm above the fist, the middle
         /// 5 cm to its left.
@@ -130,7 +132,6 @@ namespace Game.Scripts.Editor.Dungeon
         public static GameObject BuildStaff()
         {
             const int steps = 16;
-            const float crystalZ = 0.33f;
 
             Material wood = WeaponMaterials.DarkWood;
             Material crystal = BattleEditorUtility.GetUnlitMaterial("Crystal", new Color(0.5f, 0.75f, 1f, 0.9f));
@@ -170,7 +171,7 @@ namespace Game.Scripts.Editor.Dungeon
                 }, new[] { Vector2.one * 0.011f, Vector2.one * 0.01f, Vector2.one * 0.008f, Vector2.one * 0.0055f, Vector2.one * 0.002f }, 6, turn * Vector3.right);
             }
 
-            Vector3 gem = new Vector3(top.x, top.y, crystalZ);
+            Vector3 gem = new Vector3(top.x, top.y, StaffCrystal);
             mesh.Loft(crystal, new[]
             {
                 WeaponMesh.Ellipse(gem + Vector3.back * 0.062f, Vector3.right, Vector3.up, 0.001f, 0.001f, 6),

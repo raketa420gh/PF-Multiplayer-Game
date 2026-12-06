@@ -1,0 +1,18 @@
+{
+ "name": "mage_beamstart",
+ "about": "The beam bursting out of the raised staff: a deep boom with a fast power surge, a magic burst and a spray of crackles over a roaring onset (DaD Monsters_SkeletonMage_Attack_Fire)",
+ "reference": "D:/DaD_Sounds/Monsters_SkeletonMage_Attack_Fire",
+ "length_ms": 2300,
+ "variants": 8,
+ "seed": 62000,
+ "layers": [
+  {"src": "portal_slices/boom/rumble_*.wav", "at_ms": [0, 0], "gain_db": [-1, 0], "pitch": [-1, 1], "snap": {"hold": [300, 300], "tau": [700, 700]}},
+  {"src": "portal_slices/boom/deep_*.wav", "at_ms": [0, 0], "gain_db": [-5, -3], "pitch": [-2, 0], "snap": {"hold": [200, 200], "tau": [600, 600]}},
+  {"src": "mage_slices/drain/*.wav", "at_ms": [0, 40], "gain_db": [-3, -1], "pitch": [2, 4], "max_ms": 1200},
+  {"src": "mage_slices/magic/*.wav", "at_ms": [20, 60], "gain_db": [-6, -3], "pitch": [-4, -2]},
+  {"src": "consum_slices/crackle/*", "count": [10, 16], "at_ms": [60, 120], "gap_ms": [25, 70], "until_ms": 900, "gain_db": [-16, -8], "pitch": [-1, 4]}
+ ],
+ "match": 0.8,
+ "fade_ms": 500,
+ "peak_db": -1
+}

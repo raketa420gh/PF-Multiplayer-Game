@@ -216,7 +216,7 @@ Troll's Blood в этот список пока не входит.
 | Skeleton Warrior | Танк | DD-016, **нет в CBT** | Есть |
 | Flying Head / Flying Skull | Рывковый | DD-016, CBT | Есть |
 | Skeleton Crossbowman | Стрелок | DD-016, CBT | Нет, заменён лучником |
-| Skeleton Mage | Кастер | DD-016, CBT | Нет, заменён лучником |
+| Skeleton Mage | Кастер | DD-016, DD-034, CBT | Есть (болванки моделей, не проверен в игре) |
 | Iron Juggernaut | Сильный ближний | Только размещение в `PvE.md` | Есть конфиг, 220 HP |
 | Bone Spider + Bone Nest | Рой из гнезда-спаунера | DD-028, описание в `PvE.md`, **нет в CBT** | Нет |
 | Stone Statue | Идёт к игроку, пока на неё не смотрят | DD-032, идея в `PvE.md`, **нет в CBT** | Нет |

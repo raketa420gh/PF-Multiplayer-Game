@@ -46,6 +46,8 @@ namespace Game.Scripts.Editor.Dungeon
         public const string WarMaul = "WarMaul";
         /// Monster weapon: the crossbow held low at the belly.
         public const string SkeletonCrossbow = "SkeletonCrossbow";
+        /// Monster weapon: the magic staff of the skeleton mage, held out through its cast and raised overhead while its beam holds.
+        public const string SkeletonStaff = "SkeletonStaff";
         /// How much lower than a player a skeleton holds its crossbow.
         private const float SkeletonCrossbowDrop = 0.3f;
         /// The bolt's tip at the front of the tiller groove, in the crossbow's own space (DungeonWeaponPrefabBuilder.BuildCrossbow).
@@ -98,7 +100,7 @@ namespace Game.Scripts.Editor.Dungeon
         public static readonly string[] CatalogOrder =
         {
             SwordShield, Bow, SwordShieldLeft, Fists, ArmingSword, BattleAxe, Crossbow, Staff, MaceShield, Spellbook, RatBite, MorningStar, SwordEcu, MaceEcu, VikingSword, VikingShield, VikingEcu, Torch, Misericorde, MisericordeShield, MisericordeEcu, Poniard,
-            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow, WarMaul
+            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow, WarMaul, SkeletonStaff
         };
 
         private static readonly string[] s_drawnOverShoulder = { ArmingSword, BattleAxe, Staff, VikingSword, Misericorde, Poniard };
@@ -142,7 +144,7 @@ namespace Game.Scripts.Editor.Dungeon
             ["Bare Hands"] = (1, 1), ["Spellbook"] = (1, 4), ["Rat Bite"] = (1, 1), ["Arming Sword"] = (4, 3), ["Morning Star"] = (6, 3), ["Magic Staff"] = (4, 4),
             ["Round Shield"] = (1, 7), ["Écu"] = (1, 8), ["Battle Axe"] = (7, 4), ["Bow"] = (3, 1), ["Crossbow"] = (5, 1),
             ["Viking Sword"] = (5, 3), ["Torch"] = (2, 1), ["Misericorde"] = (2, 2), ["Poniard"] = (2, 2),
-            ["Zweihander"] = (7, 5), ["Club"] = (5, 2), ["Skeleton Sword"] = (4, 3), ["Flanged Mace"] = (6, 3), ["Skeleton Crossbow"] = (5, 1), ["War Maul"] = (9, 4)
+            ["Zweihander"] = (7, 5), ["Club"] = (5, 2), ["Skeleton Sword"] = (4, 3), ["Flanged Mace"] = (6, 3), ["Skeleton Crossbow"] = (5, 1), ["War Maul"] = (9, 4), ["Skeleton Staff"] = (4, 4)
         };
 
         /// DaD's Impact Power of each weapon's blows against props (Weapons wiki, patch 6.13): hits to break = ceil(endurance / (power - resistance)).
@@ -150,7 +152,7 @@ namespace Game.Scripts.Editor.Dungeon
         {
             ["Bare Hands"] = 1, ["Spellbook"] = 1, ["Rat Bite"] = 1, ["Arming Sword"] = 3, ["Morning Star"] = 5, ["Magic Staff"] = 4, ["Round Shield"] = 1, ["Écu"] = 1,
             ["Battle Axe"] = 4, ["Bow"] = 3, ["Crossbow"] = 4, ["Viking Sword"] = 3, ["Torch"] = 2, ["Misericorde"] = 2, ["Poniard"] = 2, ["Zweihander"] = 4,
-            ["Club"] = 4, ["Skeleton Sword"] = 3, ["Flanged Mace"] = 4, ["Skeleton Crossbow"] = 4, ["War Maul"] = 6
+            ["Club"] = 4, ["Skeleton Sword"] = 3, ["Flanged Mace"] = 4, ["Skeleton Crossbow"] = 4, ["War Maul"] = 6, ["Skeleton Staff"] = 4
         };
 
         public static int PropPower(string displayName)
@@ -238,7 +240,8 @@ namespace Game.Scripts.Editor.Dungeon
                 CreateSkeletonSword(),
                 CreateFlangedMace(),
                 CreateCrossbow(SkeletonCrossbow, "Skeleton Crossbow", SkeletonCrossbowDrop),
-                CreateWarMaul()
+                CreateWarMaul(),
+                CreateSkeletonStaff()
             };
 
             // Every weapon of the hands without a draw of its own is taken out from over the shoulder; belt items come up from the
@@ -461,6 +464,49 @@ namespace Game.Scripts.Editor.Dungeon
             sword.DeflectDuration = 0.6f;
 
             return sword;
+        }
+
+        /// The magic staff in a skeleton mage's hand (MonsterSpellComponent); it never strikes with it. Its cast (3 s, MonsterSpell.CastTime)
+        /// holds the staff out at the target, head forward, the left palm pushed out at it and pulsing with the chant; its cast release
+        /// thrusts the staff up overhead and holds it there, the palm still out, for as long as the beam lasts.
+        private static WeaponDefinition CreateSkeletonStaff()
+        {
+            WeaponDefinition staff = CreateStaff();
+            Vector3 thumb = new(0.97f, -0.05f, -0.1f);
+
+            BodyPose Chant(float push, float rise, float open)
+            {
+                BodyPose pose = Pose(new(0.2f, 1.33f + rise, 0.44f + push * 0.5f), Quaternion.Euler(-48f - rise * 100f, -6f, 0f) * Vector3.forward, 0f, 6f,
+                    new(0.27f, 1.12f, 0.14f), new(-0.17f, 1.44f + rise, 0.46f + push), 0f);
+
+                return Casting(pose, new(-0.17f, 1.44f + rise, 0.46f + push), thumb, new(0.05f, 0.85f, 0.45f), open);
+            }
+
+            BodyPose raised = Casting(Pose(new(0.16f, 1.86f, 0.24f), Quaternion.Euler(-86f, 0f, 0f) * Vector3.forward, 0f, 3f, new(0.3f, 1.62f, 0.06f),
+                new(-0.18f, 1.47f, 0.52f), 0f), new(-0.18f, 1.47f, 0.52f), thumb, new(0.05f, 0.8f, 0.55f), 1f);
+            BodyPose ready = Chant(0.04f, 0.02f, 0.95f);
+
+            staff.Prefix = SkeletonStaff;
+            staff.DisplayName = "Skeleton Staff";
+            staff.CastVia = new()
+            {
+                new(0f, staff.Idle),
+                new(0.4f, Chant(0f, 0f, 0.6f), Ease.Out),
+                new(0.9f, Chant(0.05f, 0.02f, 1f)),
+                new(1.4f, Chant(0f, -0.01f, 0.7f)),
+                new(1.9f, Chant(0.06f, 0.03f, 1f)),
+                new(2.4f, Chant(0.01f, 0f, 0.75f)),
+                new(3f, ready, Ease.Out)
+            };
+            staff.CastReleaseVia = new()
+            {
+                new(0f, ready),
+                new(0.1f, Chant(-0.04f, 0.06f, 0.8f), Ease.In),
+                new(0.28f, raised, Ease.Out),
+                new(0.5f, raised)
+            };
+
+            return staff;
         }
 
         /// A footage key as a generated pose: the grip, the blade, the chest's turn and bow; both fists on a two-handed hilt,

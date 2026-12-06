@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Game.Scripts.Dungeon;
 using Game.Scripts.Editor.Battle;
@@ -15,6 +16,9 @@ namespace Game.Scripts.Editor.Dungeon
         private const string BodyFolder = "Assets/Game/Models/Monsters/Skeleton";
         private const string BodyPath = BodyFolder + "/Skeleton.fbx";
         private const string SkullFolder = "Assets/Game/Models/Monsters/FlyingSkull";
+        private const string CloakFolder = "Assets/Game/Models/Monsters/SkeletonMage";
+        /// Columns of a cloth shell round its rings.
+        private const int ClothColumns = 30;
         // Tripo exports the body about 1 m tall: scaled to the fighter rig's height.
         private const float BodyScale = 1.75f;
 
@@ -123,6 +127,133 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_material", AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(BattleRagdollBuilder.MaterialPath));
             BattleEditorUtility.Set(so, "_layer", BattleEditorUtility.EnsureLayer(BattleRagdollBuilder.RagdollLayer));
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// The mage's torn robe as blockout pieces riding the model's bones (a Tripo model replaces it later): a pointed hood on the
+        /// head open at the face, a mantle over the shoulders to the middle of the back open at the chest, a skirt of tatters from
+        /// the hips to the shins slit in front. Sizes are measured off the model's own bones and the top of its skull. Call after Attach.
+        public static void AddMageCloak(GameObject root)
+        {
+            SerializedObject retarget = new SerializedObject(root.GetComponent<RetargetedModelComponent>());
+            Transform model = (Transform)retarget.FindProperty("_model").objectReferenceValue;
+            HumanBone[] human = ((Avatar)retarget.FindProperty("_avatar").objectReferenceValue).humanDescription.human;
+            Transform[] all = model.GetComponentsInChildren<Transform>(true);
+
+            Transform Bone(HumanBodyBones bone)
+            {
+                string boneName = human.FirstOrDefault(entry => entry.humanName == HumanTrait.BoneName[(int)bone]).boneName;
+
+                return all.FirstOrDefault(transform => transform.name == boneName);
+            }
+
+            Transform head = Bone(HumanBodyBones.Head);
+            Transform chest = Bone(HumanBodyBones.UpperChest) ?? Bone(HumanBodyBones.Chest);
+            Transform hips = Bone(HumanBodyBones.Hips);
+            float top = model.GetComponentsInChildren<Renderer>().Max(renderer => renderer.bounds.max.y);
+            float skull = top - head.position.y;
+            float neck = Bone(HumanBodyBones.Neck).position.y;
+            float shoulder = Bone(HumanBodyBones.RightUpperArm).position.y;
+            float shoulderHalf = Mathf.Abs(Bone(HumanBodyBones.RightUpperArm).position.x - Bone(HumanBodyBones.LeftUpperArm).position.x) * 0.5f;
+            float knee = Bone(HumanBodyBones.RightLowerLeg).position.y;
+            Material cloth = BattleEditorUtility.GetMaterial("MageCloth", new Color(0.16f, 0.11f, 0.18f), 0f, 0.12f);
+            BattleEditorUtility.EnsureFolder(CloakFolder);
+
+            ClothPiece("Hood", head, cloth, 120f, 0.07f, 3, new (float, Vector2, float)[]
+            {
+                (top + skull * 0.45f, new Vector2(0.01f, 0.01f), -0.1f), (top - skull * 0.05f, new Vector2(0.1f, 0.11f), -0.035f),
+                (head.position.y + skull * 0.5f, new Vector2(0.125f, 0.135f), -0.015f), (head.position.y + skull * 0.05f, new Vector2(0.13f, 0.14f), -0.015f),
+                (neck - 0.02f, new Vector2(0.15f, 0.15f), -0.025f)
+            });
+            ClothPiece("Mantle", chest, cloth, 80f, 0.16f, 5, new (float, Vector2, float)[]
+            {
+                (neck + 0.03f, new Vector2(0.1f, 0.085f), -0.01f), (shoulder + 0.04f, new Vector2(shoulderHalf + 0.05f, 0.13f), -0.015f),
+                (shoulder - 0.1f, new Vector2(shoulderHalf + 0.08f, 0.16f), -0.02f), (chest.position.y - 0.18f, new Vector2(shoulderHalf + 0.06f, 0.17f), -0.03f)
+            });
+            ClothPiece("Skirt", hips, cloth, 50f, 0.22f, 7, new (float, Vector2, float)[]
+            {
+                (hips.position.y + 0.1f, new Vector2(0.17f, 0.13f), -0.01f), (hips.position.y - 0.12f, new Vector2(0.22f, 0.17f), -0.015f),
+                (knee + 0.05f, new Vector2(0.27f, 0.21f), -0.03f), (knee - 0.16f, new Vector2(0.3f, 0.24f), -0.04f)
+            });
+            BattleEditorUtility.SetLayerRecursively(model.gameObject, model.gameObject.layer);
+        }
+
+        /// One piece of torn cloth on a bone: a shell through the rings (height, half widths across and along, shift ahead), round
+        /// the body but for a gap in front, the hem torn to tatters up to 'tatter' long. Both faces are drawn.
+        private static void ClothPiece(string name, Transform bone, Material material, float gap, float tatter, int seed, (float Height, Vector2 Radius, float Ahead)[] rings)
+        {
+            Random.State state = Random.state;
+            Random.InitState(seed);
+            List<Vector3> vertices = new();
+            List<Vector2> uvs = new();
+            int columns = ClothColumns + 1;
+
+            for (int ring = 0; ring <= rings.Length; ring++)
+            {
+                for (int column = 0; column < columns; column++)
+                {
+                    float share = column / (float)ClothColumns;
+                    float angle = Mathf.Lerp(gap * 0.5f, 360f - gap * 0.5f, share) * Mathf.Deg2Rad;
+                    // The hem below the last ring: every other column hangs a long tatter, the rest a short one.
+                    (float height, Vector2 radius, float ahead) = rings[Mathf.Min(ring, rings.Length - 1)];
+                    float fold = 1f + 0.05f * Mathf.Sin(angle * 9f + seed) * Mathf.Min(ring, 1);
+
+                    if (ring == rings.Length)
+                    {
+                        height -= tatter * (column % 2 == 0 ? Random.Range(0.55f, 1f) : Random.Range(0f, 0.25f));
+                        fold *= 1.06f;
+                    }
+
+                    vertices.Add(new Vector3(Mathf.Sin(angle) * radius.x * fold, height, Mathf.Cos(angle) * radius.y * fold + ahead));
+                    uvs.Add(new Vector2(share, ring / (float)rings.Length));
+                }
+            }
+
+            List<int> front = new();
+
+            for (int ring = 0; ring < rings.Length; ring++)
+            {
+                for (int column = 0; column < ClothColumns; column++)
+                {
+                    int a = ring * columns + column;
+                    int b = a + columns;
+                    front.AddRange(new[] { a, a + 1, b, a + 1, b + 1, b });
+                }
+            }
+
+            // The back face: the same points again, wound the other way.
+            int count = vertices.Count;
+            vertices.AddRange(vertices.ToArray());
+            uvs.AddRange(uvs.ToArray());
+            List<int> triangles = new(front);
+
+            for (int i = 0; i < front.Count; i += 3)
+                triangles.AddRange(new[] { front[i] + count, front[i + 2] + count, front[i + 1] + count });
+
+            string path = $"{CloakFolder}/Mage{name}.asset";
+            Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+
+            if (mesh == null)
+                AssetDatabase.CreateAsset(mesh = new Mesh(), path);
+
+            mesh.Clear();
+            mesh.name = "Mage" + name;
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            EditorUtility.SetDirty(mesh);
+            Random.state = state;
+
+            // Built round the bone where the body stands at rest (heights from the floor), then carried by the bone.
+            GameObject piece = new GameObject("Mage" + name);
+            piece.transform.SetParent(bone, false);
+            piece.transform.SetPositionAndRotation(new Vector3(bone.position.x, bone.root.position.y, bone.position.z), bone.root.rotation);
+            piece.transform.localScale = Vector3.one / bone.lossyScale.x;
+            piece.AddComponent<MeshFilter>().sharedMesh = mesh;
+            MeshRenderer renderer = piece.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
         }
 
         /// Tripo ships generic rigs; the pose copy needs them humanoid.

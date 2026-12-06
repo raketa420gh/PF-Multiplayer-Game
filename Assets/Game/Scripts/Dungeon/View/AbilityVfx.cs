@@ -1,3 +1,4 @@
+using Game.Scripts.Battle;
 using UnityEngine;
 
 namespace Game.Scripts.Dungeon
@@ -430,6 +431,126 @@ namespace Game.Scripts.Dungeon
             }
 
             Expire(root);
+        }
+
+        /// A channelled spell gathering over the cast time: motes and wisps drawn into an orb that swells at the staff's tip (the
+        /// result, parented to the tip) and a sigil turning on the floor under the caster (parented to its feet). Both loop until Fade().
+        public static GameObject SpellCharge(VfxStyle style, Transform tip, Transform feet, Color color, float castTime, out GameObject sigil)
+        {
+            AbilityVfxConfig c = AbilityVfxConfig.Instance;
+            Transform root = new GameObject($"Charge{style}").transform;
+            root.SetParent(tip, false);
+            Transform floor = new GameObject($"Sigil{style}").transform;
+            floor.SetParent(feet, false);
+            floor.localPosition = new Vector3(0f, 0.03f, 0f);
+            sigil = floor.gameObject;
+
+            if (c == null)
+                return root.gameObject;
+
+            Color tint = Tint(Palette(style), color);
+            Color hot = Color.Lerp(tint, Color.white, 0.4f);
+            Color murk = new(0.05f, 0.02f, 0.08f, 0.55f);
+
+            // The orb: one particle that swells over the cast and then holds, a flicker over it and the light it casts.
+            Spawn(root, new Layer { Material = c.Glow, Burst = 1, Life = new(castTime, castTime), Size = new(0.32f, 0.32f), From = Alpha(tint, 0.85f), To = Alpha(tint, 0.85f), FadeIn = 0f, Grow = Curve(0.15f, 1f), Spin = false, Local = true, Max = 1 });
+            Spawn(root, new Layer { Material = c.Glow, Rate = 14f, Life = new(0.1f, 0.18f), Size = new(0.12f, 0.22f), From = Alpha(hot, 0.9f), FadeIn = 0f, Local = true, Max = 6 });
+            Lamp(root, c, tint, 4.5f, 2.2f, Vector3.zero, true);
+            // Motes born round the tip fall into it; dark wisps coil after them.
+            Spawn(root, new Layer { Material = c.Glow, Rate = 45f, Life = new(0.45f, 0.6f), Shape = ParticleSystemShapeType.Sphere, Radius = 0.55f, Thickness = 0f, Radial = -1.1f, Orbit = 2.5f, Size = new(0.02f, 0.045f), From = Alpha(hot, 1f), To = Alpha(tint, 0f), FadeIn = 0.3f, Local = true, Max = 40 });
+            Spawn(root, new Layer { Material = c.Smoke, Rate = 10f, Life = new(0.7f, 1f), Shape = ParticleSystemShapeType.Sphere, Radius = 0.4f, Thickness = 0f, Radial = -0.5f, Orbit = 1.5f, Size = new(0.15f, 0.3f), From = murk, Grow = Curve(1.2f, 0.3f), Local = true, Max = 14 });
+            Spawn(root, new Layer { Material = c.Spark, Rate = 8f, Life = new(0.08f, 0.15f), Speed = new(1f, 2.5f), Radius = 0.08f, Size = new(0.01f, 0.02f), From = Alpha(hot, 1f), FadeIn = 0f, Render = ParticleSystemRenderMode.Stretch, Streak = 0.04f, Spin = false, Max = 8 });
+
+            // The sigil: a dark rune turning on the floor, a glow under it and smoke curling up off it.
+            Steady(floor, c.RuneDark, Vector3.zero, 1.8f, Alpha(tint, 0.75f), true);
+            Steady(floor, c.Glow, new Vector3(0f, 0.01f, 0f), 2.2f, Alpha(tint, 0.25f));
+            Spawn(floor, Disc(new Layer { Material = c.Smoke, Rate = 9f, Life = new(1f, 1.6f), Size = new(0.3f, 0.6f), Velocity = new Vector3(0f, 0.5f, 0f), Orbit = 0.8f, From = murk, Grow = Curve(0.6f, 1.5f), Local = true, Max = 20 }, 0.8f, 0.2f));
+            Spawn(floor, Disc(new Layer { Material = c.Glow, Rate = 16f, Life = new(0.8f, 1.2f), Size = new(0.02f, 0.04f), Velocity = new Vector3(0f, 0.9f, 0f), Orbit = 1.2f, From = Alpha(hot, 1f), To = Alpha(tint, 0f), Local = true, Max = 24 }, 0.85f, 0.1f));
+
+            return root.gameObject;
+        }
+
+        /// A beam held from a staff's tip to a fighter's chest: a writhing core in a wide haze, a flare at the tip and a splash of dark
+        /// fire with smoke and sparks where it bites. Loops until Fade().
+        public static GameObject SpellRay(VfxStyle style, Transform from, FighterBodyComponent to, Color color)
+        {
+            AbilityVfxConfig c = AbilityVfxConfig.Instance;
+            Transform root = new GameObject($"Ray{style}").transform;
+
+            if (c == null || from == null || to == null)
+                return root.gameObject;
+
+            Color tint = Tint(Palette(style), color);
+            Color hot = Color.Lerp(tint, Color.white, 0.55f);
+            LineRenderer core = BeamLine(root, "Core", c.Beam, 0.09f, Alpha(hot, 1f), Alpha(tint, 0.9f));
+            LineRenderer glow = BeamLine(root, "Glow", c.Beam, 0.42f, Alpha(tint, 0.45f), Alpha(tint, 0.3f));
+
+            Transform flare = Child(root, "Flare");
+            Spawn(flare, new Layer { Material = c.Glow, Rate = 20f, Life = new(0.1f, 0.16f), Size = new(0.35f, 0.5f), From = Alpha(hot, 0.9f), FadeIn = 0f, Local = true, Max = 6 });
+            Spawn(flare, new Layer { Material = c.Smoke, Rate = 12f, Life = new(0.5f, 0.8f), Speed = new(0.1f, 0.3f), Radius = 0.1f, Size = new(0.15f, 0.3f), From = new Color(0.05f, 0.02f, 0.08f, 0.5f), Velocity = new Vector3(0f, 0.4f, 0f), Grow = Curve(0.6f, 1.4f), Max = 16 });
+            Lamp(flare, c, tint, 5f, 2.5f, Vector3.zero, true);
+
+            // The impact faces back along the beam (+Z to the caster): the splash sprays back towards it and out to the sides.
+            Transform impact = Child(root, "Impact");
+            Spawn(impact, new Layer { Material = c.Glow, Rate = 24f, Life = new(0.08f, 0.14f), Size = new(0.3f, 0.45f), From = Alpha(hot, 0.8f), FadeIn = 0f, Local = true, Max = 6 });
+            Spawn(impact, new Layer { Material = c.Spark, Rate = 40f, Life = new(0.15f, 0.3f), Speed = new(1.5f, 3.5f), Shape = ParticleSystemShapeType.Cone, Angle = 70f, Radius = 0.05f, Size = new(0.012f, 0.025f), From = Alpha(hot, 1f), FadeIn = 0f, Gravity = 0.6f, Render = ParticleSystemRenderMode.Stretch, Streak = 0.05f, Spin = false, Max = 30 });
+            Spawn(impact, new Layer { Material = c.Smoke, Rate = 16f, Life = new(0.6f, 1f), Speed = new(0.2f, 0.6f), Shape = ParticleSystemShapeType.Cone, Angle = 60f, Radius = 0.08f, Size = new(0.2f, 0.4f), From = new Color(0.06f, 0.02f, 0.1f, 0.55f), Velocity = new Vector3(0f, 0.3f, 0f), Grow = Curve(0.5f, 1.6f), Noise = 0.3f, Max = 24 });
+            Spawn(impact, new Layer { Material = c.Flame, Rate = 18f, Life = new(0.2f, 0.35f), Speed = new(0.2f, 0.5f), Radius = 0.08f, Size = new(0.12f, 0.22f), Colors = DarkFlame(tint), Velocity = new Vector3(0f, 0.6f, 0f), Grow = Curve(1f, 0.3f), Noise = 0.4f, Max = 16 });
+            Lamp(impact, c, tint, 3f, 2f, Vector3.zero, true);
+
+            root.gameObject.AddComponent<SpellRayView>().Setup(from, to, core, glow, flare, impact);
+
+            return root.gameObject;
+        }
+
+        /// Ends a looping visual: its particles stop and die out, its lines go dark, then it is gone. Single held particles (an orb,
+        /// a sigil) go at once.
+        public static void Fade(GameObject visual, float time = 1.2f)
+        {
+            if (visual == null)
+                return;
+
+            foreach (ParticleSystem system in visual.GetComponentsInChildren<ParticleSystem>())
+            {
+                system.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+
+                if (system.main.maxParticles == 1)
+                    system.Clear(false);
+            }
+
+            foreach (LineRenderer line in visual.GetComponentsInChildren<LineRenderer>())
+                line.enabled = false;
+
+            visual.transform.SetParent(null, true);
+            Object.Destroy(visual, time);
+        }
+
+        private static LineRenderer BeamLine(Transform root, string name, Material material, float width, Color head, Color tail)
+        {
+            LineRenderer line = Child(root, name).gameObject.AddComponent<LineRenderer>();
+            line.sharedMaterial = material;
+            line.useWorldSpace = true;
+            line.widthMultiplier = width;
+            line.widthCurve = new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.1f, 1f), new Keyframe(0.9f, 1f), new Keyframe(1f, 0.8f));
+            line.colorGradient = Fade(head, tail, 0f);
+            line.textureMode = LineTextureMode.Stretch;
+            line.alignment = LineAlignment.View;
+            line.numCapVertices = 4;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+
+            return line;
+        }
+
+        /// Fire in the spell's colour: white-hot at birth, through the tint, to smoke-black.
+        private static Gradient DarkFlame(Color tint)
+        {
+            Gradient gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(Color.Lerp(tint, Color.white, 0.6f), 0f), new GradientColorKey(tint, 0.35f), new GradientColorKey(new Color(0.04f, 0.01f, 0.06f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.1f), new GradientAlphaKey(0.6f, 0.5f), new GradientAlphaKey(0f, 1f) });
+
+            return gradient;
         }
 
         /// Looping in-flight look of a spell projectile (+Z flies forward); restart it with Restart() after moving it to a new shot.

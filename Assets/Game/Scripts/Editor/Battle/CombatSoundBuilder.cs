@@ -27,13 +27,18 @@ namespace Game.Scripts.Editor.Battle
         private static readonly (string Kind, string[] Monsters)[] s_monsterSounds =
         {
             ("Skeleton", new[] { "SkeletonSwordsman", "SkeletonArcher", "SkeletonCrossbowman", "SkeletonWarrior" }),
-            ("Spider", new[] { "BoneSpider" })
+            ("Spider", new[] { "BoneSpider" }),
+            ("SkeletonMage", new[] { "SkeletonMage" })
         };
+
+        /// A monster kind takes the categories it has no takes of from its parent: the mage's bones and voice are the skeleton's.
+        private static readonly Dictionary<string, string> s_monsterParents = new() { ["SkeletonMage"] = "Skeleton" };
 
         private static readonly (string Category, string Field)[] s_monsterCategories =
         {
             ("Step", "_steps"), ("Foley", "_foley"), ("Idle", "_idle"), ("Alert", "_alert"), ("AttackVoice", "_attackVoice"), ("AttackWhoosh", "_attackWhoosh"),
-            ("Pain", "_pain"), ("Death", "_death"), ("BoneDrop", "_boneDrop"), ("ReloadVoice", "_reloadVoice")
+            ("Pain", "_pain"), ("Death", "_death"), ("BoneDrop", "_boneDrop"), ("ReloadVoice", "_reloadVoice"),
+            ("CastLoop", "_castLoop"), ("BeamStart", "_beamStart"), ("BeamLoop", "_beamLoop"), ("BeamStop", "_beamStop")
         };
 
         /// Order is the network id: never reorder, only append.
@@ -79,7 +84,7 @@ namespace Game.Scripts.Editor.Battle
         {
             ["ArmingSword"] = "arming", ["SwordEcu"] = "arming", ["SwordShield"] = "arming", ["SwordShieldLeft"] = "arming", ["SkeletonSword"] = "arming",
             ["VikingSword"] = "viking", ["VikingEcu"] = "viking", ["VikingShield"] = "viking", ["BattleAxe"] = "axe",
-            ["MaceEcu"] = "mace", ["MaceShield"] = "mace", ["MorningStar"] = "morning", ["Staff"] = "staff", ["Fists"] = "fists", ["Bow"] = "bow", ["Crossbow"] = "crossbow", ["SkeletonCrossbow"] = "crossbow",
+            ["MaceEcu"] = "mace", ["MaceShield"] = "mace", ["MorningStar"] = "morning", ["Staff"] = "staff", ["Fists"] = "fists", ["Bow"] = "bow", ["Crossbow"] = "crossbow", ["SkeletonCrossbow"] = "crossbow", ["SkeletonStaff"] = "staff",
             ["Misericorde"] = "dagger", ["MisericordeShield"] = "dagger", ["MisericordeEcu"] = "dagger", ["Poniard"] = "poniard",
             ["Zweihander"] = "zweihander", ["Club"] = "club", ["ClubShield"] = "club", ["ClubEcu"] = "club",
             ["FlangedMace"] = "flanged", ["FlangedMaceShield"] = "flanged", ["FlangedMaceEcu"] = "flanged", ["WarMaul"] = "warmaul"
@@ -92,6 +97,7 @@ namespace Game.Scripts.Editor.Battle
             ["Dungeon/SkeletonSwordsman"] = (ImpactSurface.Bone, ImpactSurface.Clash, Footwear.Bare),
             ["Dungeon/SkeletonArcher"] = (ImpactSurface.Bone, ImpactSurface.Clash, Footwear.Bare),
             ["Dungeon/SkeletonCrossbowman"] = (ImpactSurface.Bone, ImpactSurface.Clash, Footwear.Bare),
+            ["Dungeon/SkeletonMage"] = (ImpactSurface.Bone, ImpactSurface.Clash, Footwear.Bare),
             ["Dungeon/FlyingHead"] = (ImpactSurface.Bone, ImpactSurface.Clash, Footwear.Bare),
             ["Dungeon/Juggernaut"] = (ImpactSurface.Flesh, ImpactSurface.Clash, Footwear.Heavy)
         };
@@ -211,7 +217,10 @@ namespace Game.Scripts.Editor.Battle
                 SerializedObject so = new SerializedObject(BattleEditorUtility.LoadOrCreate<MonsterSoundConfig>($"{MonstersFolder}/Sounds/{kind}.asset"));
 
                 foreach ((string category, string field) in s_monsterCategories)
-                    BattleEditorUtility.Set(so, field, Load(folder, category));
+                {
+                    AudioClip[] clips = Load(folder, category);
+                    BattleEditorUtility.Set(so, field, clips.Length == 0 && s_monsterParents.TryGetValue(kind, out string parent) ? Load($"{MonsterAudioFolder}/{parent}", category) : clips);
+                }
 
                 so.ApplyModifiedPropertiesWithoutUndo();
 
