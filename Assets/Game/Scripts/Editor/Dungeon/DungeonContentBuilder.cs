@@ -294,6 +294,10 @@ namespace Game.Scripts.Editor.Dungeon
                     case ItemKind.Pouch:
                         BattleEditorUtility.Set(so, "_cells", def.Cells);
                         break;
+                    case ItemKind.Treasure:
+                        BattleEditorUtility.Set(so, "_coinCapacity", def.CoinCapacity);
+                        BattleEditorUtility.Set(so, "_coin", def.CoinCapacity > 0 ? configs[defs.FindIndex(coin => coin.Name == "Gold Coins")] : null);
+                        break;
                 }
 
                 so.ApplyModifiedPropertiesWithoutUndo();
@@ -627,8 +631,7 @@ namespace Game.Scripts.Editor.Dungeon
                 ("Silver Spoon", 0.6f, 1, 1), ("Tiger's Eye", 0.5f, 1, 1), ("Agate", 0.6f, 1, 1), ("Gold Chain", 0.2f, 1, 1), ("Silver Chain", 0.4f, 1, 1),
                 ("Gold Bracelet", 0.2f, 1, 1), ("Silver Bracelet", 0.4f, 1, 1), ("Leather Scraps", 1.2f, 1, 3), ("Simple Leather", 0.6f, 1, 2),
                 ("Thick Leather", 0.3f, 1, 1), ("Cloth Scraps", 1.2f, 1, 3), ("Simple Cloth", 0.6f, 1, 2), ("Sturdy Cloth", 0.3f, 1, 1),
-                ("Metal Scraps", 1.2f, 1, 3), ("Metal Ingot", 0.3f, 1, 1), ("Empty Bottle", 0.8f, 1, 1), ("Cervelliere", 0.6f, 1, 1), ("Great Bascinet", 0.3f, 1, 1),
-                ("Plate Harness", 0.2f, 1, 1)
+                ("Metal Scraps", 1.2f, 1, 3), ("Metal Ingot", 0.3f, 1, 1), ("Empty Bottle", 0.8f, 1, 1), ("Cervelliere", 0.6f, 1, 1), ("Great Bascinet", 0.3f, 1, 1), ("Small Coin Pouch", 0.4f, 1, 1)
             }.Concat(Pieces(0.9f, "Veinworker")).ToArray();
             (string name, float weight, int min, int max)[] ornate = new (string, float, int, int)[]
             {
@@ -640,7 +643,7 @@ namespace Game.Scripts.Editor.Dungeon
                 ("Gold Chalice", 1.5f, 1, 1), ("Silver Candlestick", 1f, 1, 1), ("Gold Candelabrum", 1f, 1, 1), ("Silver Candelabrum", 1f, 1, 1), ("Gold Jug", 1f, 1, 1),
                 ("Silver Jug", 1f, 1, 1), ("Gold Fork", 0.8f, 1, 1), ("Silver Fork", 0.6f, 1, 1), ("Gold Spoon", 0.8f, 1, 1), ("Silver Spoon", 0.6f, 1, 1),
                 ("Tiger's Eye", 1.5f, 1, 3), ("Agate", 1.5f, 1, 3), ("Gold Chain", 1f, 1, 1), ("Silver Chain", 1f, 1, 1), ("Gold Bracelet", 1f, 1, 1), ("Silver Bracelet", 1f, 1, 1),
-                ("Cervelliere", 0.6f, 1, 1), ("Great Bascinet", 0.5f, 1, 1), ("Plate Harness", 0.4f, 1, 1)
+                ("Cervelliere", 0.6f, 1, 1), ("Great Bascinet", 0.5f, 1, 1), ("Small Coin Pouch", 0.8f, 1, 1)
             }.Concat(Pieces(0.6f, "Veinworker")).ToArray();
             (string name, float weight, int min, int max)[] coffin =
             {
@@ -691,12 +694,13 @@ namespace Game.Scripts.Editor.Dungeon
                 ["Warrior"] = BuildLootTable(database, "Warrior", warrior, 1, 3, new[] { 20f, 55f, 18f, 5f, 2f, 0f, 0f }, 0.15f),
                 ["Boss"] = BuildLootTable(database, "Boss", ornate, 3, 4, new[] { 0f, 0f, 30f, 35f, 22f, 10f, 3f }, 0f),
                 // The piles of the Great Hall's treasury, the reward of its three seals.
-                ["Treasury"] = BuildLootTable(database, "Treasury", treasury, 3, 5, new[] { 0f, 10f, 35f, 30f, 17f, 6f, 2f }, 0f)
+                ["Treasury"] = BuildLootTable(database, "Treasury", treasury, 3, 5, new[] { 0f, 10f, 35f, 30f, 17f, 6f, 2f }, 0f,
+                    new[] { ("Coin Sack", 0.005f), ("Coin Chest", 0.001f) })
             };
         }
 
         private static LootTableConfig BuildLootTable(ItemDatabase database, string name, (string name, float weight, int min, int max)[] entries,
-            int minRolls, int maxRolls, float[] rarityWeights, float emptyChance)
+            int minRolls, int maxRolls, float[] rarityWeights, float emptyChance, (string name, float chance)[] rare = null)
         {
             LootTableConfig table = BattleEditorUtility.LoadOrCreate<LootTableConfig>($"{LootFolder}/{name}.asset");
             SerializedObject so = new SerializedObject(table);
@@ -721,6 +725,16 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_maxRolls", maxRolls);
             BattleEditorUtility.Set(so, "_rarityWeights", rarityWeights);
             BattleEditorUtility.Set(so, "_emptyChance", emptyChance);
+            rare ??= System.Array.Empty<(string, float)>();
+            SerializedProperty rares = so.FindProperty("_rare");
+            rares.arraySize = rare.Length;
+
+            for (int i = 0; i < rare.Length; i++)
+            {
+                rares.GetArrayElementAtIndex(i).FindPropertyRelative("_item").objectReferenceValue = database.Find(rare[i].name);
+                rares.GetArrayElementAtIndex(i).FindPropertyRelative("_chance").floatValue = rare[i].chance;
+            }
+
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return table;

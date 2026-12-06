@@ -27,6 +27,8 @@ namespace Game.Scripts.Dungeon
         public bool IsLit => (Flags & LitFlag) != 0;
         /// Seconds a torch has burnt. A torch rolls no modifiers, so its seed keeps them and they survive the stash.
         public int Burnt => Seed;
+        /// Coins inside a coin purse. A purse rolls no modifiers either, so its seed keeps them.
+        public int Coins => Seed;
 
         public static ItemStack Create(ItemConfig item, int count, ItemRarity rarity, int seed = 0)
         {
@@ -75,6 +77,14 @@ namespace Game.Scripts.Dungeon
         {
             ItemStack copy = this;
             copy.Seed = (ushort)seconds;
+
+            return copy;
+        }
+
+        public ItemStack WithCoins(int coins)
+        {
+            ItemStack copy = this;
+            copy.Seed = (ushort)coins;
 
             return copy;
         }

@@ -82,7 +82,8 @@ namespace Game.Scripts.Dungeon
             _icon.sprite = config.Icon;
             _glyph.text = hasIcon || isHidden ? string.Empty : config.IconGlyph;
             _glyph.color = config.IconColor;
-            _count.text = stack.Count > 1 && !isHidden ? stack.Count.ToString() : string.Empty;
+            int coins = inventory != null ? inventory.PurseCoins(stack) : 0;
+            _count.text = isHidden ? string.Empty : coins > 0 ? coins.ToString() : stack.Count > 1 ? stack.Count.ToString() : string.Empty;
             owner.RefreshTooltip(this);
         }
 
@@ -103,7 +104,7 @@ namespace Game.Scripts.Dungeon
             if (eventData.button != PointerEventData.InputButton.Left || _stack.IsHidden)
                 return;
 
-            _isSplitting = Input.GetKey(KeyCode.LeftControl) && _stack.Count > 1;
+            _isSplitting = Input.GetKey(KeyCode.LeftControl) && (_stack.Count > 1 || (_inventory != null && _inventory.PurseCoins(_stack) > 0));
 
             RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, eventData.position, eventData.pressEventCamera, out Vector2 local);
             Rect rect = ((RectTransform)transform).rect;

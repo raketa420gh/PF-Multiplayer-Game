@@ -125,7 +125,7 @@ namespace Game.Scripts.Dungeon
                 ItemStack stack = _bag[i];
 
                 if (!stack.IsEmpty)
-                    value += GetConfig(stack).Value * stack.Count;
+                    value += GetConfig(stack).Value * stack.Count + PurseCoins(stack);
             }
 
             for (int i = 0; i < EquipmentCapacity; i++)
@@ -302,6 +302,61 @@ namespace Game.Scripts.Dungeon
 
             return count;
         }
+
+        /// Coins of the bag: loose stacks and what the coin purses hold.
+        public int CountCoins(int coinId)
+        {
+            int count = CountOf(coinId);
+
+            for (int i = 0; i < Capacity; i++)
+                count += PurseCoins(_bag[i]);
+
+            return count;
+        }
+
+        /// Takes up to the given number of coins, loose ones first, then out of the purses; returns how many were taken.
+        public int RemoveCoins(int coinId, int count)
+        {
+            int left = count - Remove(coinId, count);
+
+            for (int i = 0; i < Capacity && left > 0; i++)
+            {
+                int taken = Mathf.Min(left, PurseCoins(_bag[i]));
+
+                if (taken == 0)
+                    continue;
+
+                left -= taken;
+                _bag.Set(i, _bag[i].WithCoins(_bag[i].Coins - taken));
+                Version++;
+            }
+
+            return count - left;
+        }
+
+        /// Pours up to the given number of coins into the purses of the bag that have room; returns how many went in.
+        public int AddCoins(int coinId, int count)
+        {
+            int left = count;
+
+            for (int i = 0; i < Capacity && left > 0; i++)
+            {
+                TreasureItemConfig purse = _bag[i].IsEmpty ? null : TreasureItemConfig.PurseOf(GetConfig(_bag[i]));
+                int poured = purse != null && purse.Coin.Id == coinId ? Mathf.Min(left, purse.CoinCapacity - _bag[i].Coins) : 0;
+
+                if (poured <= 0)
+                    continue;
+
+                left -= poured;
+                _bag.Set(i, _bag[i].WithCoins(_bag[i].Coins + poured));
+                Version++;
+            }
+
+            return count - left;
+        }
+
+        /// Coins a stack holds when it is a coin purse, else 0.
+        public int PurseCoins(in ItemStack stack) => !stack.IsEmpty && TreasureItemConfig.PurseOf(GetConfig(stack)) != null ? stack.Coins : 0;
 
         /// Takes up to the given number of items out of the bag stacks; returns how many were taken.
         public int Remove(int itemId, int count)

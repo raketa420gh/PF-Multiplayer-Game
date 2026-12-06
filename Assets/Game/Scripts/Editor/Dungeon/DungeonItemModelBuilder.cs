@@ -143,11 +143,64 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Strap", parent, new Vector3(0f, 0.08f, -0.034f), Vector3.zero, new Vector3(0.05f, 0.1f, 0.008f), dark);
         }
 
+        /// A drawstring pouch, a tied sack with coins spilt at its foot, an iron-bound strongbox with a round lid.
+        private static void BuildPurse(ItemDef def, Transform parent, Material gold)
+        {
+            Material cord = BattleEditorUtility.GetMaterial("Cord", new Color(0.5f, 0.42f, 0.3f), 0f, 0.15f);
+
+            if (def.Width >= 3)
+            {
+                Material wood = BattleEditorUtility.GetMaterial("DarkWood", new Color(0.22f, 0.14f, 0.08f));
+                Material iron = BattleEditorUtility.GetMaterial("Iron", new Color(0.3f, 0.3f, 0.32f), 0.85f, 0.45f);
+                BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Box", parent, new Vector3(0f, 0.07f, 0f), Vector3.zero, new Vector3(0.34f, 0.14f, 0.2f), wood);
+                BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Lid", parent, new Vector3(0f, 0.14f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.2f, 0.17f, 0.2f), wood);
+
+                foreach (float x in new[] { -0.12f, 0.12f })
+                {
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Band", parent, new Vector3(x, 0.07f, 0f), Vector3.zero, new Vector3(0.025f, 0.142f, 0.206f), iron);
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "LidBand", parent, new Vector3(x, 0.14f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.206f, 0.0125f, 0.206f), iron);
+                }
+
+                BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Lock", parent, new Vector3(0f, 0.12f, 0.104f), Vector3.zero, new Vector3(0.05f, 0.06f, 0.012f), gold);
+                BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Keyhole", parent, new Vector3(0f, 0.115f, 0.111f), Vector3.zero, new Vector3(0.008f, 0.02f, 0.004f), iron);
+
+                return;
+            }
+
+            bool isSack = def.Width >= 2;
+            float size = isSack ? 0.22f : 0.1f;
+            Material leather = isSack ? BattleEditorUtility.GetMaterial("SackCloth", new Color(0.46f, 0.36f, 0.24f), 0f, 0.1f)
+                : BattleEditorUtility.GetMaterial("Leather", new Color(0.25f, 0.15f, 0.08f));
+            BattleEditorUtility.CreatePrimitive(PrimitiveType.Sphere, "Body", parent, new Vector3(0f, size * 0.5f, 0f), Vector3.zero, new Vector3(size, size * 1.05f, size * 0.92f), leather);
+            BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Neck", parent, new Vector3(0f, size * 1.08f, 0f), Vector3.zero, new Vector3(size * 0.36f, size * 0.1f, size * 0.36f), leather);
+            BattleEditorUtility.CreatePrimitive(PrimitiveType.Sphere, "Ruffle", parent, new Vector3(0f, size * 1.25f, 0f), Vector3.zero, new Vector3(size * 0.55f, size * 0.24f, size * 0.55f), leather);
+            BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Tie", parent, new Vector3(0f, size * 1.1f, 0f), Vector3.zero, new Vector3(size * 0.42f, size * 0.03f, size * 0.42f), cord);
+            BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "TieEnd", parent, new Vector3(size * 0.2f, size * 0.95f, size * 0.18f), new Vector3(0f, 30f, 25f), new Vector3(size * 0.03f, size * 0.3f, size * 0.03f), cord);
+
+            if (!isSack)
+                return;
+
+            System.Random random = new System.Random(5);
+
+            for (int i = 0; i < 6; i++)
+            {
+                Vector3 position = new Vector3(((float)random.NextDouble() - 0.5f) * 0.2f, 0.004f + (i % 2) * 0.005f, 0.1f + (float)random.NextDouble() * 0.06f);
+                BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Coin" + i, parent, position, new Vector3((float)random.NextDouble() * 20f, random.Next(0, 90), 0f), new Vector3(0.05f, 0.004f, 0.05f), gold);
+            }
+        }
+
         private static void BuildTreasure(ItemDef def, Transform parent)
         {
             Material gold = BattleEditorUtility.GetMaterial("GoldMetal", new Color(1f, 0.8f, 0.3f), 1f, 0.85f);
             Material silver = BattleEditorUtility.GetMaterial("SilverMetal", new Color(0.85f, 0.86f, 0.9f), 1f, 0.85f);
             Material metal = def.Name.Contains("Silver") ? silver : gold;
+
+            if (def.CoinCapacity > 0)
+            {
+                BuildPurse(def, parent, gold);
+
+                return;
+            }
 
             if (BuildValuable(def, parent, metal))
                 return;

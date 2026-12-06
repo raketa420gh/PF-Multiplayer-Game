@@ -1,0 +1,214 @@
+{
+ "name": "item_coinpurse_pickup",
+ "about": "DaD Item_3D_GoldBag_Pickup (pouch picked up from the floor; same media as the 2D drop): leather grab, coins swell to a peak at 100-160 ms, fade by ~450 ms",
+ "reference": "D:/DaD_Sounds/Item_3D_GoldBag_Pickup",
+ "length_ms": 560,
+ "variants": 12,
+ "seed": 9900,
+ "layers": [
+  {
+   "src": "leather_slices/quiver/*.wav",
+   "at_ms": [
+    0,
+    20
+   ],
+   "gain_db": [
+    -16,
+    -11
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "hp": 400,
+   "snap": {
+    "hold": [
+     20,
+     40
+    ],
+    "tau": [
+     40,
+     60
+    ]
+   }
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    10,
+    40
+   ],
+   "gain_db": [
+    -24,
+    -18
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "hp": 600,
+   "snap": {
+    "hold": [
+     10,
+     20
+    ],
+    "tau": [
+     25,
+     40
+    ]
+   }
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    50,
+    100
+   ],
+   "gain_db": [
+    -11,
+    -6
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "hp": 600,
+   "snap": {
+    "hold": [
+     10,
+     25
+    ],
+    "tau": [
+     30,
+     45
+    ]
+   },
+   "count": [
+    1,
+    3
+   ],
+   "gap_ms": [
+    25,
+    55
+   ],
+   "until_ms": 210
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    100,
+    160
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "hp": 300,
+   "snap": {
+    "hold": [
+     40,
+     70
+    ],
+    "tau": [
+     60,
+     90
+    ]
+   }
+  },
+  {
+   "src": "coin_slices/pile/*.wav",
+   "at_ms": [
+    100,
+    160
+   ],
+   "gain_db": [
+    -9,
+    -5
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "hp": 400,
+   "max_ms": 320,
+   "snap": {
+    "hold": [
+     40,
+     70
+    ],
+    "tau": [
+     60,
+     90
+    ]
+   }
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    240,
+    330
+   ],
+   "gain_db": [
+    -21,
+    -15
+   ],
+   "pitch": [
+    -1,
+    3
+   ],
+   "hp": 1500,
+   "max_ms": 150,
+   "count": [
+    1,
+    3
+   ],
+   "gap_ms": [
+    40,
+    90
+   ],
+   "until_ms": 450
+  },
+  {
+   "src": "weapons_apparel/sfx/boots-leather-*.wav",
+   "at_ms": [
+    100,
+    160
+   ],
+   "gain_db": [
+    -17,
+    -13
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "lp": 250,
+   "snap": {
+    "hold": [
+     15,
+     25
+    ],
+    "tau": [
+     25,
+     35
+    ]
+   }
+  }
+ ],
+ "room": {
+  "db": -30,
+  "decay_ms": 50,
+  "len_ms": 250,
+  "band": [
+   800,
+   12000
+  ]
+ },
+ "match": 1.0,
+ "fade_ms": 150,
+ "peak_db": -1
+}

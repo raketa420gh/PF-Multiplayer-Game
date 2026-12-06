@@ -54,6 +54,19 @@ namespace Game.Scripts.Dungeon
                 if (other.IsHidden)
                     return;
 
+                // Coins dropped on a coin purse go inside, as many as fit.
+                TreasureItemConfig purse = TreasureItemConfig.PurseOf(to.GetConfig(other));
+
+                if (purse != null && purse.Coin == config && other.Coins < purse.CoinCapacity)
+                {
+                    int poured = Mathf.Min(purse.CoinCapacity - other.Coins, stack.Count);
+                    to.RemoveAt(occupied);
+                    to.TryPlaceAt(other.WithCoins(other.Coins + poured), other.X, other.Y);
+                    from.RemoveAt(fromIndex, poured);
+
+                    return;
+                }
+
                 if (other.CanStackWith(stack) && config.MaxStack > 1 && other.Count < to.MaxStackOf(config))
                 {
                     int moved = Mathf.Min(to.MaxStackOf(config) - other.Count, stack.Count);
@@ -84,6 +97,18 @@ namespace Game.Scripts.Dungeon
 
             ItemStack stack = from.Bag[fromIndex];
             ItemConfig config = from.GetConfig(stack);
+            TreasureItemConfig purse = TreasureItemConfig.PurseOf(config);
+
+            // Split off a coin purse: a full stack of coins (or what is left) comes out of it.
+            if (purse != null && !stack.IsHidden && stack.Coins > 0 && to.CanPlace(purse.Coin, x, y))
+            {
+                int taken = Mathf.Min(stack.Coins, to.MaxStackOf(purse.Coin));
+                from.RemoveAt(fromIndex);
+                from.TryPlaceAt(stack.WithCoins(stack.Coins - taken), stack.X, stack.Y);
+                to.TryPlaceAt(ItemStack.Create(purse.Coin, taken, purse.Coin.BaseRarity), x, y);
+
+                return;
+            }
 
             if (config == null || stack.IsHidden || count <= 0 || count >= stack.Count || !to.CanPlace(config, x, y))
                 return;

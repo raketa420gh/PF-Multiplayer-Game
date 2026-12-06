@@ -1,0 +1,170 @@
+{
+ "name": "item_coinchest_drag",
+ "about": "DaD Item_2D_GoldChest_Drag (coin chest grabbed with the cursor): heavy low wooden knock at ~40 ms with the coin mass shifting under it, -10 dB by 160 ms, low rumbling tail to ~450 ms; bass-dominated",
+ "reference": "D:/DaD_Sounds/Item_2D_GoldChest_Drag",
+ "length_ms": 700,
+ "variants": 12,
+ "seed": 10000,
+ "layers": [
+  {
+   "src": "blockdrop_slices/boom/*.wav",
+   "at_ms": [
+    30,
+    45
+   ],
+   "gain_db": [
+    -1,
+    0
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "snap": {
+    "hold": [
+     30,
+     50
+    ],
+    "tau": [
+     45,
+     65
+    ]
+   }
+  },
+  {
+   "src": "coin_slices/pile/*.wav",
+   "at_ms": [
+    30,
+    60
+   ],
+   "gain_db": [
+    -7,
+    -3
+   ],
+   "pitch": [
+    -5,
+    -2
+   ],
+   "hp": 150,
+   "max_ms": 320,
+   "snap": {
+    "hold": [
+     50,
+     80
+    ],
+    "tau": [
+     50,
+     70
+    ]
+   }
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    60,
+    110
+   ],
+   "gain_db": [
+    -14,
+    -8
+   ],
+   "pitch": [
+    -7,
+    -4
+   ],
+   "hp": 200,
+   "snap": {
+    "hold": [
+     15,
+     30
+    ],
+    "tau": [
+     30,
+     50
+    ]
+   },
+   "count": [
+    2,
+    3
+   ],
+   "gap_ms": [
+    30,
+    60
+   ],
+   "until_ms": 230
+  },
+  {
+   "src": "coin_slices/spin/sp3_*.wav",
+   "at_ms": [
+    40,
+    120
+   ],
+   "gain_db": [
+    -14,
+    -8
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "snap": {
+    "hold": [
+     5,
+     10
+    ],
+    "tau": [
+     20,
+     35
+    ]
+   },
+   "count": [
+    2,
+    4
+   ],
+   "gap_ms": [
+    25,
+    50
+   ],
+   "until_ms": 240
+  },
+  {
+   "src": "blockdrop_slices/clink/*",
+   "at_ms": [
+    30,
+    50
+   ],
+   "gain_db": [
+    -18,
+    -12
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "hp": 800,
+   "snap": {
+    "hold": [
+     5,
+     10
+    ],
+    "tau": [
+     25,
+     40
+    ]
+   },
+   "chance": 0.7
+  }
+ ],
+ "room": {
+  "db": -24,
+  "decay_ms": 100,
+  "len_ms": 500,
+  "band": [
+   60,
+   2000
+  ]
+ },
+ "match": 0.8,
+ "fade_ms": 200,
+ "peak_db": -5
+}

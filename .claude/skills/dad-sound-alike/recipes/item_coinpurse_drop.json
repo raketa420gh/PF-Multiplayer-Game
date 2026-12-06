@@ -1,0 +1,187 @@
+{
+ "name": "item_coinpurse_drop",
+ "about": "DaD Item_3D_GoldBag_Drop (pouch/sack falls to the floor; same media as the 2D drag): leather-sack thud with a coin burst at once, coins clinking ~-20 dB to 250 ms, a faint settle, gone by ~500 ms",
+ "reference": "D:/DaD_Sounds/Item_3D_GoldBag_Drop",
+ "length_ms": 700,
+ "variants": 12,
+ "seed": 9800,
+ "layers": [
+  {
+   "src": "weapons_apparel/sfx/boots-leather-*.wav",
+   "at_ms": [
+    0,
+    10
+   ],
+   "gain_db": [
+    -2,
+    0
+   ],
+   "pitch": [
+    -3,
+    1
+   ],
+   "hp": 200,
+   "lp": 800,
+   "snap": {
+    "hold": [
+     10,
+     16
+    ],
+    "tau": [
+     20,
+     30
+    ]
+   }
+  },
+  {
+   "src": "footsteps/footsteps/step_cloth*.ogg",
+   "at_ms": [
+    0,
+    10
+   ],
+   "gain_db": [
+    -10,
+    -7
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "snap": {
+    "hold": [
+     10,
+     20
+    ],
+    "tau": [
+     25,
+     35
+    ]
+   }
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    0,
+    12
+   ],
+   "gain_db": [
+    -4,
+    -1
+   ],
+   "pitch": [
+    -3,
+    1
+   ],
+   "hp": 300,
+   "snap": {
+    "hold": [
+     8,
+     16
+    ],
+    "tau": [
+     25,
+     40
+    ]
+   }
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    60,
+    100
+   ],
+   "gain_db": [
+    -21,
+    -16
+   ],
+   "pitch": [
+    -3,
+    2
+   ],
+   "hp": 1200,
+   "snap": {
+    "hold": [
+     10,
+     30
+    ],
+    "tau": [
+     30,
+     50
+    ]
+   },
+   "count": [
+    2,
+    4
+   ],
+   "gap_ms": [
+    35,
+    75
+   ],
+   "until_ms": 280
+  },
+  {
+   "src": "coin_slices/pile/*.wav",
+   "at_ms": [
+    30,
+    100
+   ],
+   "gain_db": [
+    -21,
+    -16
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "hp": 400,
+   "max_ms": 260
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    160,
+    220
+   ],
+   "gain_db": [
+    -22,
+    -17
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "hp": 1500,
+   "max_ms": 150
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    300,
+    420
+   ],
+   "gain_db": [
+    -30,
+    -24
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "hp": 1500,
+   "max_ms": 150,
+   "chance": 0.6
+  }
+ ],
+ "room": {
+  "db": -28,
+  "decay_ms": 70,
+  "len_ms": 350,
+  "band": [
+   200,
+   8000
+  ]
+ },
+ "match": 0.8,
+ "fade_ms": 200,
+ "peak_db": -1
+}

@@ -57,6 +57,8 @@ namespace Game.Scripts.Editor.Dungeon
 
         /// Belt pouches: bag cells they add.
         public int Cells;
+        /// Coin purses: coins they hold.
+        public int CoinCapacity;
     }
 
     internal sealed class AbilityDef
@@ -201,11 +203,6 @@ namespace Game.Scripts.Editor.Dungeon
         private static readonly Color s_iron = new(0.55f, 0.56f, 0.58f);
 
         private static readonly OutfitPart[] s_hood = { OutfitPart.RangerHood };
-        private static readonly OutfitPart[] s_bracers = { OutfitPart.RangerBracers };
-        private static readonly OutfitPart[] s_shirt = { OutfitPart.PeasantBody, OutfitPart.PeasantArms };
-        private static readonly OutfitPart[] s_trousers = { OutfitPart.PeasantLegs };
-        private static readonly OutfitPart[] s_shoes = { OutfitPart.PeasantFeet };
-        private static readonly OutfitPart[] s_harness = { OutfitPart.PlateHarness };
 
         public static List<ItemDef> CreateItems()
         {
@@ -257,11 +254,7 @@ namespace Game.Scripts.Editor.Dungeon
             // New items go to the end: item ids are list positions and saved stashes refer to them.
             // The one outfit there is: the House of Scales issues it to every new veinworker, whatever the class. Plain cloth.
             AddOutfit(items, "Veinworker", null, ArmorType.Cloth, BattleCharacterBuilder.PeasantMaterial, BattleCharacterBuilder.RangerAltMaterial, new Color(0.75f, 0.7f, 0.6f),
-                Piece("Veinworker Hood", s_hood, 12f, 0f, 8),
-                Piece("Veinworker Shirt", s_shirt, 25f, 1f, 12),
-                Piece("Veinworker Wraps", s_bracers, 8f, 0f, 6),
-                Piece("Veinworker Trousers", s_trousers, 18f, 1f, 10),
-                Piece("Veinworker Boots", s_shoes, 10f, -3f, 8));
+                Piece("Veinworker Hood", s_hood, 12f, 0f, 8));
 
             ItemDef bolts = Treasure(Bolts, 1, 1, 20, 1, "Bo", s_wood);
             bolts.Description = "Crossbow ammunition: every reload takes one bolt from the bag.";
@@ -337,26 +330,16 @@ namespace Game.Scripts.Editor.Dungeon
                 "A great two-handed sword. Two wide cuts at the neck and a thrust; a heavy riposte from the guard.", twoHanded: true));
             items.Add(Weapon("Club", DungeonWeaponLibrary.Club, WeaponClass.Mace, 1, 3, 15f, "Cb", s_wood, 12,
                 "A plain wooden club for one hand. Pairs with a shield; without one, the left palm braces it in the block."));
-            // The great bascinet's pair: plate over mail over a quilted doublet, one skinned shell from the waist to the neck and the wrists.
-            ItemDef harness = Piece("Plate Harness", s_harness, 95f, 22f, 150, 0f,
-                new StatModifier(StatType.Vitality, 2f), new StatModifier(StatType.Strength, 1f), new StatModifier(StatType.Dexterity, -1f));
-            harness.Slot = EquipSlot.Chest;
-            harness.ArmorType = ArmorType.Plate;
-            harness.Visual = ArmorVisual.PlateHarness;
-            harness.Material = BattleCharacterBuilder.PlateHarnessMaterial;
-            harness.Classes = new[] { Mercenary };
-            harness.Height = 3;
-            harness.Glyph = "Ch";
-            harness.Color = s_steel;
-            harness.Sounds = "treasure_l";
-            harness.Description = "Breast and back of one steel, arms in plate to the wrist. The great bascinet buckles onto it; the man inside turns like a door.";
-            items.Add(harness);
             // Dark and Darker's flanged mace, its motions taken from footage.
             items.Add(Weapon("Flanged Mace", DungeonWeaponLibrary.FlangedMace, WeaponClass.Mace, 1, 3, 25f, "Fm", s_steel, 40,
                 "A mace on a wooden haft, its steel head a ring of flanges. Blows that dent plate; the third staggers. Pairs with a shield."));
             // Dark and Darker's war maul: model, sounds and motions made from footage.
             items.Add(Weapon("War Maul", DungeonWeaponLibrary.WarMaul, WeaponClass.Mace, 2, 5, 55f, "Wm", s_steel, 80,
                 "Two blocks of iron on a hewn haft as long as a man's leg. Slow to raise; what it lands on stays down.", twoHanded: true));
+            // Coin purses: coins dropped on one go inside, Ctrl-drag takes a stack out; the sack and the chest come only from a pile of gold.
+            items.Add(Purse("Small Coin Pouch", 1, 2, 250, 10, "Cp", "coinpurse", "A drawstring pouch of soft leather."));
+            items.Add(Purse("Coin Sack", 2, 2, 2500, 40, "Cs", "coinpurse", "A heavy sack sewn twice over, a moneylender's."));
+            items.Add(Purse("Coin Chest", 3, 2, 25000, 150, "Cc", "coinchest", "An iron-bound strongbox of a Mornheim treasurer."));
 
             return items;
         }
@@ -411,6 +394,15 @@ namespace Game.Scripts.Editor.Dungeon
             helmet.Description = description;
 
             return helmet;
+        }
+
+        private static ItemDef Purse(string name, int width, int height, int capacity, int value, string glyph, string sounds, string description)
+        {
+            ItemDef purse = Treasure(name, width, height, 1, value, glyph, s_gold, sounds: sounds);
+            purse.CoinCapacity = capacity;
+            purse.Description = $"{description} Holds {capacity} coins: drop coins on it to put them in, Ctrl-drag it to take a stack out. Paying takes coins from it too.";
+
+            return purse;
         }
 
         private static ItemDef Weapon(string name, string prefix, WeaponClass weaponClass, int width, int height, float movePenalty, string glyph,

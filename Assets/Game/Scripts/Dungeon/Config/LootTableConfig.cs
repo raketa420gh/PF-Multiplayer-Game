@@ -24,6 +24,20 @@ namespace Game.Scripts.Dungeon
         private int _maxCount = 1;
     }
 
+    /// An item rolled on its own chance on every roll of the table, apart from the weighted entries.
+    [Serializable]
+    public sealed class LootChance
+    {
+        public ItemConfig Item => _item;
+        public float Chance => _chance;
+
+        [SerializeField]
+        private ItemConfig _item;
+
+        [SerializeField, Range(0f, 1f)]
+        private float _chance;
+    }
+
     /// Source -> rarity roll -> item roll, as on the wiki. Rarity weights shift towards colored loot for ornate chests.
     [CreateAssetMenu(menuName = "Game/Dungeon/Loot Table")]
     public sealed class LootTableConfig : ScriptableObject
@@ -45,10 +59,19 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private float _emptyChance;
 
+        [SerializeField]
+        private LootChance[] _rare = Array.Empty<LootChance>();
+
         /// Rolled loot lies unsearched: the adventurer who opens the container discovers it item by item.
         public void Roll(InventoryComponent inventory, int seed)
         {
             System.Random random = new System.Random(seed);
+
+            foreach (LootChance rare in _rare)
+            {
+                if (rare.Item != null && random.NextDouble() < rare.Chance)
+                    inventory.TryAdd(ItemStack.Create(rare.Item, 1, rare.Item.BaseRarity).WithHidden(true));
+            }
 
             if (random.NextDouble() < _emptyChance || _entries.Length == 0)
                 return;

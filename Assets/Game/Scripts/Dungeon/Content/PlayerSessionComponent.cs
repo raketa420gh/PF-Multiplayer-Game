@@ -46,10 +46,10 @@ namespace Game.Scripts.Dungeon
         {
             get
             {
-                int coins = _kit.CountOf(_currency.Id);
+                int coins = _kit.CountCoins(_currency.Id);
 
                 foreach (InventoryComponent stash in OpenStashes)
-                    coins += stash.CountOf(_currency.Id);
+                    coins += stash.CountCoins(_currency.Id);
 
                 return coins;
             }
@@ -489,9 +489,9 @@ namespace Game.Scripts.Dungeon
             int left = merchant.Price;
 
             foreach (InventoryComponent stash in OpenStashes)
-                left -= stash.Remove(_currency.Id, left);
+                left -= stash.RemoveCoins(_currency.Id, left);
 
-            _kit.Remove(_currency.Id, left);
+            _kit.RemoveCoins(_currency.Id, left);
         }
 
         /// Sells a bag item of the kit or of a stash page to the merchants; the coins go into the stash.
@@ -520,10 +520,10 @@ namespace Game.Scripts.Dungeon
             GiveCoins(DungeonFormulas.SellPrice(_kit.GetConfig(stack), stack));
         }
 
-        /// Coins themselves are not for sale.
+        /// Coins themselves are not for sale, nor a coin purse with coins still inside.
         public bool CanSell(in ItemStack stack)
         {
-            return !stack.IsEmpty && !stack.IsHidden && stack.ItemId != _currency.Id && _kit.GetConfig(stack) != null;
+            return !stack.IsEmpty && !stack.IsHidden && stack.ItemId != _currency.Id && _kit.GetConfig(stack) != null && _kit.PurseCoins(stack) == 0;
         }
 
         public bool HasRoomInStash(ItemConfig item)
@@ -545,8 +545,12 @@ namespace Game.Scripts.Dungeon
             return false;
         }
 
+        /// Coins fill the stash's coin purses first, the rest lands as loose stacks.
         private void GiveCoins(int amount)
         {
+            foreach (InventoryComponent stash in OpenStashes)
+                amount -= stash.AddCoins(_currency.Id, amount);
+
             while (amount > 0)
             {
                 int count = Mathf.Min(amount, _currency.MaxStack);

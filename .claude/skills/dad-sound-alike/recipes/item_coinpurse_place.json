@@ -1,0 +1,205 @@
+{
+ "name": "item_coinpurse_place",
+ "about": "DaD Item_2D_GoldBag_Drop (pouch laid into a cell): coins settle in a swell - quiet at the start, peak at 100-160 ms, -12 dB by 240 ms, small clinks to ~450 ms; bright, little body",
+ "reference": "D:/DaD_Sounds/Item_2D_GoldBag_Drop",
+ "length_ms": 560,
+ "variants": 12,
+ "seed": 9700,
+ "layers": [
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    0,
+    20
+   ],
+   "gain_db": [
+    -26,
+    -20
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "hp": 600,
+   "snap": {
+    "hold": [
+     10,
+     20
+    ],
+    "tau": [
+     25,
+     40
+    ]
+   }
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    40,
+    90
+   ],
+   "gain_db": [
+    -12,
+    -6
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "hp": 600,
+   "snap": {
+    "hold": [
+     10,
+     25
+    ],
+    "tau": [
+     30,
+     45
+    ]
+   },
+   "count": [
+    1,
+    3
+   ],
+   "gap_ms": [
+    25,
+    55
+   ],
+   "until_ms": 200
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    100,
+    150
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "hp": 300,
+   "snap": {
+    "hold": [
+     40,
+     70
+    ],
+    "tau": [
+     60,
+     90
+    ]
+   }
+  },
+  {
+   "src": "coin_slices/pile/*.wav",
+   "at_ms": [
+    100,
+    160
+   ],
+   "gain_db": [
+    -9,
+    -5
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "hp": 400,
+   "max_ms": 320,
+   "snap": {
+    "hold": [
+     40,
+     70
+    ],
+    "tau": [
+     60,
+     90
+    ]
+   }
+  },
+  {
+   "src": "coin_slices/shake/*.wav",
+   "at_ms": [
+    240,
+    330
+   ],
+   "gain_db": [
+    -21,
+    -15
+   ],
+   "pitch": [
+    -1,
+    3
+   ],
+   "hp": 1500,
+   "max_ms": 150,
+   "count": [
+    1,
+    3
+   ],
+   "gap_ms": [
+    40,
+    90
+   ],
+   "until_ms": 450
+  },
+  {
+   "src": "weapons_apparel/sfx/boots-leather-*.wav",
+   "at_ms": [
+    100,
+    150
+   ],
+   "gain_db": [
+    -17,
+    -13
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "lp": 250,
+   "snap": {
+    "hold": [
+     15,
+     25
+    ],
+    "tau": [
+     25,
+     35
+    ]
+   }
+  },
+  {
+   "src": "leather_slices/quiver/*.wav",
+   "at_ms": [
+    10,
+    60
+   ],
+   "gain_db": [
+    -20,
+    -15
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "hp": 400,
+   "max_ms": 200
+  }
+ ],
+ "room": {
+  "db": -30,
+  "decay_ms": 50,
+  "len_ms": 250,
+  "band": [
+   800,
+   12000
+  ]
+ },
+ "match": 1.0,
+ "fade_ms": 150,
+ "peak_db": -1
+}
