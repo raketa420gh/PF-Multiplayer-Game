@@ -867,6 +867,8 @@ namespace Game.Scripts.Editor.Dungeon
                 IsLeftHanded = true,
                 // A square needle: no edge leads.
                 IsRound = true,
+                // The grip in the middle of the fist, the fingers closed round it, as the misericorde's.
+                PalmDepth = 0.08f,
                 Reach = 1f,
                 DeflectDuration = 0.5f,
                 BladeBase = bladeBase,
