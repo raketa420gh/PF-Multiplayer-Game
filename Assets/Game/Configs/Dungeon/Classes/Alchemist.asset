@@ -49,6 +49,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 14
     _value: 0.3
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Provident
     _description: '+1 potion in every stack.
 
@@ -60,6 +62,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 15
     _value: 1
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Iron Stomach
     _description: 'Poison hurts you 50% less.
 
@@ -71,6 +75,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 16
     _value: 0.5
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Reagent Sense
     _description: 'Search chests and bodies 25% faster.
 
@@ -82,6 +88,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 33
     _value: 0.25
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Steady Pour
     _description: '+3 Dexterity.
 
@@ -95,6 +103,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 0
     _value: 0
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Healthy Spirit
     _description: 'Allies within 6m get +3 Vitality.
 
@@ -106,6 +116,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 17
     _value: 3
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Generous Flask
     _description: 'A healing potion you drink heals allies within 4m for half its
       effect.
@@ -117,6 +129,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 18
     _value: 0.5
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Calm Hands
     _description: 'Allies within 6m drink and bandage 20% faster.
 
@@ -128,6 +142,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 19
     _value: 20
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Pure Blood
     _description: 'Every heal of yours, on you or allies, cures poison.
 
@@ -139,6 +155,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 20
     _value: 1
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Caustic Mix
     _description: 'Foes caught in your blast take 10% more damage from everyone for
       4s.
@@ -150,6 +168,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 21
     _value: 10
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Strong Charge
     _description: '+20% damage of your flasks, blast and fire.
 
@@ -161,6 +181,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 22
     _value: 0.2
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Wide Spread
     _description: 'Your blasts and pools are 25% wider.
 
@@ -172,6 +194,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 23
     _value: 0.25
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Used to the Roar
     _description: 'Your own blasts and fire hurt you 50% less (allies get no discount).
 
@@ -183,6 +207,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 24
     _value: 0.5
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Accustomed
     _description: 'Side effects of your mixtures last half as long.
 
@@ -194,6 +220,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 25
     _value: 0.5
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Double Dose
     _description: 'Buffs of your mixtures last 50% longer.
 
@@ -205,6 +233,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 26
     _value: 0.5
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Sinewy
     _description: '+3 Strength.
 
@@ -217,6 +247,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 0
     _value: 0
+    _secondEffect: 0
+    _secondValue: 0
   - _name: Buzz
     _description: 'While any of your mixtures works you take 15% less damage.
 
@@ -228,6 +260,8 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 27
     _value: 0.15
+    _secondEffect: 0
+    _secondValue: 0
   _subclasses:
   - _name: Physician
     _description: 'Support: heals the squad. Thrown out for treating convicts for
@@ -259,18 +293,6 @@ MonoBehaviour:
   _startingKit:
   - _item: {fileID: 11400000, guid: 81485b83cb38163419e5794205a7c787, type: 2}
     _slot: 9
-    _count: 1
-    _isEquipped: 1
-  - _item: {fileID: 11400000, guid: 146fb1ba07fb6ae4fa1b2f8791c891d0, type: 2}
-    _slot: 1
-    _count: 1
-    _isEquipped: 1
-  - _item: {fileID: 11400000, guid: 4118795eb4ff8834893c220e759acb34, type: 2}
-    _slot: 3
-    _count: 1
-    _isEquipped: 1
-  - _item: {fileID: 11400000, guid: 7440f1ad0b9aebe4db2f1dc05f4150c4, type: 2}
-    _slot: 4
     _count: 1
     _isEquipped: 1
   - _item: {fileID: 11400000, guid: 2a6d329a0b5e81a41b5abe3b5d63597e, type: 2}

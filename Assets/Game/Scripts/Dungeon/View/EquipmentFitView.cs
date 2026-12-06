@@ -9,6 +9,7 @@ namespace Game.Scripts.Dungeon
 {
     /// Fits rigid armor pieces (helmets) on the bare character: offset, turn and scale of the prefab root on its bone, as ArmorDresser
     /// puts it there in the game. Save writes them into the prefab; DungeonContentBuilder keeps a prefab's root on a rebuild.
+    /// Skinned outfit looks (the hood) are listed too, to be looked at: they follow the rig and have nothing to fit.
     public sealed class EquipmentFitView : DisplayableView
     {
         [SerializeField]
@@ -20,7 +21,7 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private ArmorPieceSetConfig _pieces;
 
-        [SerializeField, Tooltip("Pieces the fit editor lists: the ones whose prefab the content builder keeps")]
+        [SerializeField, Tooltip("Looks the fit editor lists: rigid pieces whose prefab the content builder keeps and skinned head outfits")]
         private ArmorVisual[] _visuals;
 
         private const float GuiHeight = AnimationTestView.GuiHeight;
@@ -31,7 +32,10 @@ namespace Game.Scripts.Dungeon
 
         private AnimationEditorSkin _skin;
         private ArmorPieceEntry[] _entries;
+        private ArmorOutfitEntry[] _outfits;
+        private CharacterModelComponent _model;
         private int _index;
+        private int _outfit = -1;
         private Transform _piece;
         private Vector3 _position;
         private Vector3 _rotation;
@@ -48,6 +52,8 @@ namespace Game.Scripts.Dungeon
         private void Awake()
         {
             _entries = _pieces.Entries.Where(entry => entry.Prefab != null && _visuals.Contains(entry.Visual)).ToArray();
+            _outfits = _pieces.Outfits.Where(entry => _visuals.Contains(entry.Visual)).ToArray();
+            _model = _animator.GetComponent<CharacterModelComponent>();
         }
 
         private void OnEnable()
@@ -61,6 +67,7 @@ namespace Game.Scripts.Dungeon
             if (_piece != null)
                 Destroy(_piece.gameObject);
 
+            SelectOutfit(-1);
             _animator.speed = 1f;
         }
 
@@ -87,7 +94,7 @@ namespace Game.Scripts.Dungeon
 
         private void LateUpdate()
         {
-            Vector3 target = _entries.Length > 0 ? Bone.position : _animator.transform.position + Vector3.up * 1.6f;
+            Vector3 target = _piece != null ? Bone.position : _animator.GetBoneTransform(HumanBodyBones.Head).position;
             Quaternion orbit = Quaternion.Euler(_tilt, _yaw, 0f);
             _camera.fieldOfView = FieldOfView;
             _camera.transform.SetPositionAndRotation(target - orbit * Vector3.forward * _distance, orbit);
@@ -105,12 +112,20 @@ namespace Game.Scripts.Dungeon
 
             for (int i = 0; i < _entries.Length; i++)
             {
-                if (_skin.Row(_entries[i].Visual.ToString(), i == _index, 0f, _entries[i].Bone.ToString(), AnimationEditorSkin.Dim))
+                if (_skin.Row(_entries[i].Visual.ToString(), _piece != null && i == _index, 0f, _entries[i].Bone.ToString(), AnimationEditorSkin.Dim))
                     Select(i);
+            }
+
+            for (int i = 0; i < _outfits.Length; i++)
+            {
+                if (_model != null && _skin.Row(_outfits[i].Part.ToString(), i == _outfit, 0f, "skinned", AnimationEditorSkin.Dim))
+                    SelectOutfit(i);
             }
 
             if (_piece != null)
                 DrawFit();
+            else if (_outfit >= 0)
+                GUILayout.Label("Skinned part: it bends with the rig, nothing to fit", _skin.Hint);
 
             GUILayout.EndScrollView();
             GUILayout.EndArea();
@@ -165,11 +180,32 @@ namespace Game.Scripts.Dungeon
             if (_piece != null)
                 Destroy(_piece.gameObject);
 
+            SelectOutfit(-1);
             _index = index;
             _piece = Instantiate(Prefab, Bone, false).transform;
             _position = Prefab.transform.localPosition;
             _rotation = Wrap(Prefab.transform.localEulerAngles);
             _scale = Prefab.transform.localScale;
+        }
+
+        /// Shows one skinned outfit look on the model (−1 — none) and drops the rigid piece.
+        private void SelectOutfit(int index)
+        {
+            _outfit = index;
+
+            if (_model == null)
+                return;
+
+            _model.Clear();
+
+            if (index < 0)
+                return;
+
+            if (_piece != null)
+                Destroy(_piece.gameObject);
+
+            _piece = null;
+            _model.Show(_outfits[index].Part, _outfits[index].Material, Color.white);
         }
 
         private void Save()
