@@ -95,7 +95,7 @@ namespace Game.Scripts.Editor.Battle
             BattleEditorUtility.Set(so, "_animator", animator);
             BattleEditorUtility.Set(so, "_camera", camera);
             BattleEditorUtility.Set(so, "_pieces", AssetDatabase.LoadAssetAtPath<ArmorPieceSetConfig>($"{DungeonContentBuilder.ConfigsFolder}/ArmorPieces.asset"));
-            ArmorVisual[] visuals = DungeonContentBuilder.FittedVisuals.Append(ArmorVisual.PeasantHead).ToArray();
+            ArmorVisual[] visuals = DungeonContentBuilder.FittedVisuals;
             so.FindProperty("_visuals").arraySize = visuals.Length;
 
             for (int i = 0; i < visuals.Length; i++)

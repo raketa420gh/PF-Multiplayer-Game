@@ -202,8 +202,6 @@ namespace Game.Scripts.Editor.Dungeon
         private static readonly Color s_linen = new(0.85f, 0.8f, 0.68f);
         private static readonly Color s_iron = new(0.55f, 0.56f, 0.58f);
 
-        private static readonly OutfitPart[] s_hood = { OutfitPart.RangerHood };
-
         public static List<ItemDef> CreateItems()
         {
             List<ItemDef> items = new()
@@ -252,9 +250,11 @@ namespace Game.Scripts.Editor.Dungeon
             };
 
             // New items go to the end: item ids are list positions and saved stashes refer to them.
-            // The one outfit there is: the House of Scales issues it to every new veinworker, whatever the class. Plain cloth.
-            AddOutfit(items, "Veinworker", null, ArmorType.Cloth, BattleCharacterBuilder.PeasantMaterial, BattleCharacterBuilder.RangerAltMaterial, new Color(0.75f, 0.7f, 0.6f),
-                Piece("Veinworker Hood", s_hood, 12f, 0f, 8));
+            // The House of Scales issues it to every new veinworker, whatever the class. Plain cloth, a rigid piece on the head bone like a helmet.
+            ItemDef hood = Piece("Veinworker Hood", null, 12f, 0f, 8);
+            (hood.Set, hood.ArmorType, hood.Slot, hood.Visual, hood.Glyph, hood.Color, hood.Height) =
+                ("Veinworker", ArmorType.Cloth, EquipSlot.Head, ArmorVisual.PeasantHead, "Hd", new Color(0.75f, 0.7f, 0.6f), 2);
+            items.Add(hood);
 
             ItemDef bolts = Treasure(Bolts, 1, 1, 20, 1, "Bo", s_wood);
             bolts.Description = "Crossbow ammunition: every reload takes one bolt from the bag.";
@@ -342,30 +342,6 @@ namespace Game.Scripts.Editor.Dungeon
             items.Add(Purse("Coin Chest", 3, 2, 25000, 150, "Cc", "coinchest", "An iron-bound strongbox of a Mornheim treasurer."));
 
             return items;
-        }
-
-        /// Pieces come in slot order: head, chest, hands, legs, feet. Peasant parts wear the peasant cloth, ranger parts the ranger one.
-        private static void AddOutfit(List<ItemDef> items, string set, string[] classes, ArmorType type, string peasantCloth, string rangerCloth, Color color,
-            params ItemDef[] pieces)
-        {
-            string[] glyphs = { "Hd", "Ch", "Gl", "Lg", "Bt" };
-            int index = items.FindAll(item => item.Parts != null).Count;
-
-            for (int i = 0; i < pieces.Length; i++)
-            {
-                ItemDef piece = pieces[i];
-                piece.Set = set;
-                piece.Classes ??= classes;
-                piece.ArmorType = type;
-                piece.Slot = (EquipSlot)i;
-                piece.Visual = (ArmorVisual)((int)ArmorVisual.PeasantHead + index + i);
-                piece.Material = piece.Parts[0] == OutfitPart.PeasantFeet ? BattleCharacterBuilder.PeasantBootsMaterial
-                    : piece.Parts[0] < OutfitPart.PeasantFeet ? peasantCloth : rangerCloth;
-                piece.Glyph = glyphs[i];
-                piece.Color = color;
-                piece.Height = piece.Slot == EquipSlot.Chest ? 3 : 2;
-                items.Add(piece);
-            }
         }
 
         private static ItemDef Piece(string name, OutfitPart[] parts, float armor, float movePenalty, int value, float magicResist = 0f,

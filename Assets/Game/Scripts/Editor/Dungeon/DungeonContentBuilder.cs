@@ -47,7 +47,7 @@ namespace Game.Scripts.Editor.Dungeon
         };
 
         /// Rigid pieces whose prefab root a rebuild keeps: the ones the equipment fit editor offers.
-        public static ArmorVisual[] FittedVisuals => s_helmets.Select(helmet => helmet.Visual).ToArray();
+        public static ArmorVisual[] FittedVisuals => s_helmets.Select(helmet => helmet.Visual).Append(ArmorVisual.PeasantHead).ToArray();
 
         public static string Prefab(string name) => $"{DungeonPropBuilder.PrefabsFolder}/{name}.prefab";
 
@@ -970,6 +970,8 @@ namespace Game.Scripts.Editor.Dungeon
             foreach ((ArmorVisual visual, Vector3 _, Vector3 _) in s_helmets)
                 models[visual] = BuildHelmet(visual);
 
+            models[ArmorVisual.PeasantHead] = BuildHood();
+
             return models;
         }
 
@@ -1010,7 +1012,8 @@ namespace Game.Scripts.Editor.Dungeon
             return new[]
             {
                 (ArmorVisual.Skull, 0, HumanBodyBones.Head, false), (ArmorVisual.Ribcage, 1, HumanBodyBones.Spine, false),
-                (ArmorVisual.Cervelliere, 2, HumanBodyBones.Head, false), (ArmorVisual.GreatBascinet, 3, HumanBodyBones.Head, false)
+                (ArmorVisual.Cervelliere, 2, HumanBodyBones.Head, false), (ArmorVisual.GreatBascinet, 3, HumanBodyBones.Head, false),
+                (ArmorVisual.PeasantHead, 4, HumanBodyBones.Head, false)
             };
         }
 
@@ -1055,8 +1058,48 @@ namespace Game.Scripts.Editor.Dungeon
                     Part(root, cube, new Vector3(0f, 0.2f, 0.15f), new Vector3(0.03f, 0.3f, 0.02f), dark, default, true);
                 }),
                 BuildHelmet(ArmorVisual.Cervelliere),
-                BuildHelmet(ArmorVisual.GreatBascinet)
+                BuildHelmet(ArmorVisual.GreatBascinet),
+                BuildHood()
             };
+        }
+
+        /// The veinworker hood: the skinned male cut baked in the rest pose into a plain mesh in head bone space, fitted on the head bone
+        /// like a helmet. A prefab that exists keeps its root (the fit editor saves the fit there).
+        private static GameObject BuildHood()
+        {
+            const string name = "Armor_" + nameof(ArmorVisual.PeasantHead);
+            string path = $"{ArmorFolder}/{name}.prefab";
+            Transform fitted = AssetDatabase.LoadAssetAtPath<GameObject>(path)?.transform;
+            GameObject character = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(BattleEditorUtility.ModelPath));
+            SkinnedMeshRenderer source = character.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(renderer => renderer.name == "Male_Ranger_Head_Hood");
+            Matrix4x4 toHead = character.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head).worldToLocalMatrix * source.transform.localToWorldMatrix;
+            Mesh skinned = new Mesh();
+            source.BakeMesh(skinned);
+            string meshPath = $"{ArmorFolder}/{name}_Mesh.asset";
+            Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+
+            if (mesh == null)
+                AssetDatabase.CreateAsset(mesh = new Mesh(), meshPath);
+
+            mesh.Clear();
+            mesh.CombineMeshes(Enumerable.Range(0, skinned.subMeshCount).Select(sub => new CombineInstance { mesh = skinned, subMeshIndex = sub, transform = toHead }).ToArray(), false, true);
+            mesh.RecalculateBounds();
+            EditorUtility.SetDirty(mesh);
+            Material[] materials = source.sharedMaterials;
+            materials[0] = BattleCharacterBuilder.LoadMaterial(BattleCharacterBuilder.RangerAltMaterial);
+            Object.DestroyImmediate(character);
+            Object.DestroyImmediate(skinned);
+
+            GameObject root = new GameObject(name);
+            root.transform.SetLocalPositionAndRotation(fitted != null ? fitted.localPosition : Vector3.zero, fitted != null ? fitted.localRotation : Quaternion.identity);
+            root.transform.localScale = fitted != null ? fitted.localScale : Vector3.one;
+            GameObject hood = BattleEditorUtility.CreateChild("Hood", root.transform);
+            hood.AddComponent<MeshFilter>().sharedMesh = mesh;
+            hood.AddComponent<MeshRenderer>().sharedMaterials = materials;
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+
+            return prefab;
         }
 
         private static GameObject Composite(string name, System.Action<Transform> build)
