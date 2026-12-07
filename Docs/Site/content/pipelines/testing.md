@@ -24,6 +24,7 @@ reg import backup.reg
 - **F2** (только при `MatchComponent.IsTest`) открывает панель `DungeonTestView` «Dungeon Test · F2»: по кнопке на каждый монстр из `DungeonDirector.TestMonsters` (`_monsters` этажа + `_testExtras` + босс), монстр появляется в нескольких шагах перед игроком лицом к нему. «Clear monsters» убирает всех. RPC `PlayerSessionComponent.RpcSpawnTestMonster`.
 - Новый монстр должен попасть в этот список, иначе его не протестировать (см. [Контент подземелья](dungeon-content.md)).
 - В Dungeon Test нет случайного спавна монстров, нет босса, рой сходится к средней комнате.
+- Туман войны без глаз: private `MapFogView._fog` (Color32[256×256], альфа 255 = закрыто, 0 = открыто) на объекте `[UI]`; пиксель игрока `(x + size/2) · 256 / size`, `size` = 239,4 м. После `FighterMoveComponent.Teleport` число открытых пикселей растёт на ~230 за круг.
 
 ## Хаб как песочница
 
