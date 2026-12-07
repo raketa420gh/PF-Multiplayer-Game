@@ -81,6 +81,51 @@
 
 **Источник:** memory plate-harness-task.md, equipment-rework-task.md
 
+### Pauper set
+**Голытьба** · броня, сет Pauper (`ArmorType.Cloth`). Концепт, утверждён пользователем 2026-12-07, в коде пока нет
+
+Самый слабый комплект в игре. Шлема и плаща нет. Базовых статов нет, только аффиксы по редкости (`RollsRarity = true`). Ширина 2, цена 2–3 (предложение агента). Голытьба в долине — это те, кто пришёл к Устью без гроша: им Дом Весов не выдаёт даже худа.
+
+| Слот | Id | По-русски | Броня | Скорость | Вид |
+|---|---|---|---|---|---|
+| Chest | `Pauper's Shirt` | Грязная рубаха | 5 | штраф 3 | Посконная рубаха до бёдер серо-бурого цвета с надорванным воротом, пятном пота и копоти на спине, заплатой другого цвета на рукаве. Подпоясана пеньковой верёвкой |
+| Legs | `Pauper's Breeches` | Рваные портки | 4 | штраф 3 | Холщовые штаны с протёртыми до дыр коленями. Низ обмотан бечёвкой под коленом, одна штанина короче другой |
+| Hands | `Rawhide Bracers` | Сыромятные наручи | 3 | штраф 2 | Две полосы дешёвой сыромятной кожи на предплечье, стянуты шнуром. Кожаная петля между большим и указательным пальцами закрывает только край ладони, пальцы и тыльная сторона кисти голые |
+| Feet | `Bast Shoes` | Лапти | 2 | **бонус +5** | Лапти из лыка с соломой, надетые поверх грязных онуч и подвязанные оборами до икры. Из одного торчит солома |
+
+**Весь комплект:** броня 14 (у Veinworker Hood одной 12). Штраф 8, бонус +5, итого −3. Лапти считаются ботами: ботинки не дают штрафа, а прибавляют скорость. Цитаты для тултипов — в [Lore.md](#/world/lore) → «Снаряжение».
+
+**Реализация:** предметы добавить в конец `DungeonItemLibrary` (id = позиция в списке). Рубаху, портки и лапти можно сделать из мешей Peasant (`ArmorVisual.PeasantChest/Legs/Feet`) с грязной текстурой. Наручи — отдельная жёсткая деталь на кости предплечья. Их видно в FP, так что открытая кисть не мешает анимациям хвата. Шаги в лаптях — самый мягкий тип обуви в задаче FootstepSurfaces.
+
+#### Промпт концепт-листа (одно изображение, 4 части × перед/зад)
+
+```
+Game asset concept sheet, orthographic turnaround, dark grim medieval fantasy, realistic hand-painted style.
+One single image on a plain light-grey background, a clean 4x2 grid: four separate clothing pieces, each shown
+twice side by side — FRONT view on the left, BACK view on the right. No mannequin, no body, no head, no hands —
+garments only, laid out flat-on as if worn by an invisible person, symmetrical neutral pose, even flat studio
+lighting, no cast shadows, no perspective, same scale for every piece. Small clean caption under each view:
+"SHIRT FRONT", "SHIRT BACK", "BREECHES FRONT", "BREECHES BACK", "BRACERS FRONT", "BRACERS BACK",
+"BAST SHOES FRONT", "BAST SHOES BACK".
+
+Set theme: the poorest beggar's clothing in the game, worn by a penniless miner, dirty, faded, patched, torn.
+Muted palette: grey-brown undyed linen, dull ochre, soot black, raw tan leather, straw yellow.
+
+1. Shirt: long coarse undyed hemp linen peasant shirt down to the hips, loose long sleeves, torn slit collar,
+   one sleeve has a patch of differently coloured cloth, sweat and soot stain on the back, frayed hem,
+   belted at the waist with a knotted hemp rope.
+2. Breeches: baggy coarse canvas trousers, knees worn through into holes, frayed edges, legs tied with twine
+   just below the knee, one leg slightly shorter than the other, simple drawstring waist.
+3. Bracers (pair, left and right): two cheap rawhide leather strips wrapped around the forearm only, laced with
+   a thin cord, ending at the wrist with a narrow leather loop that passes between thumb and index finger and
+   covers only the edge of the palm; fingers and back of the hand stay bare (show the loop empty).
+4. Bast shoes (pair): woven birch-bark bast shoes with straw mixed in, worn over dirty linen foot wraps (onuchi),
+   tied with long thin cords criss-crossed up to mid-calf, a few straw ends sticking out of one shoe.
+
+Clear readable silhouettes and seams for 3D modelling reference, high detail on fabric weave, tears and stitching.
+No weapons, no armour plates, no jewellery, no helmet, no cloak, no text other than the captions, no watermark.
+```
+
 ### Veinworker Shirt / Wraps / Trousers / Boots
 **Русское имя: не задано** · броня, сет Veinworker (`ArmorType.Cloth`) — удалены
 
