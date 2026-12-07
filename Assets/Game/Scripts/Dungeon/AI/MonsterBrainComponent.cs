@@ -25,6 +25,9 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Tooltip("A caster's beam; empty for the rest")]
         private MonsterSpellComponent _spell;
 
+        [SerializeField, Tooltip("A living statue's gaze check; empty for the rest")]
+        private StatueComponent _statue;
+
         [SerializeField]
         private float _turnSpeed = 240f;
 
@@ -108,6 +111,10 @@ namespace Game.Scripts.Dungeon
 
             // Folded on the floor or getting up: it neither turns nor walks nor strikes.
             if (!_monster.IsRisen)
+                return input;
+
+            // A statue someone looks at holds still where it is, its target kept for when the gaze leaves it.
+            if (_statue != null && _statue.IsWatched)
                 return input;
 
             float time = Runner.SimulationTime;

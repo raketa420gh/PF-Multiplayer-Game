@@ -101,6 +101,10 @@ namespace Game.Scripts.Editor.Dungeon
                 WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonStaff), Experience = 35, Loot = loot["Mage"], Scale = 1f, IsDirect = true, Patrol = 3.5f,
                 Spell = new MonsterSpell { Range = 12f, CastTime = 3f, TickInterval = 0.5f, TickDamage = 5, StartAngle = 10f, BackAngle = 100f, TrackSpeed = 45f } },
                 loadouts, arrow, orb, database, pieceSet);
+            // Living statue (DD-032): a guardian statue of the decor that walks while nobody looks at it and punches fast and light.
+            BuildStatue(new MonsterDef { Name = "LivingStatue", DisplayName = "Living Statue", Health = 150, Damage = 1f, MoveSpeed = 250f, ActionSpeed = 1.2f, Aggro = 12f,
+                WeaponIndex = Catalog(DungeonWeaponLibrary.Fists), Experience = 40, Scale = 1f, IsDirect = true, Armor = 0.3f, Pause = new Vector2(0.15f, 0.45f) },
+                loadouts, arrow, orb, database, pieceSet);
             BuildFlyingHead(new MonsterDef { Name = "FlyingHead", DisplayName = "Flying Head", Health = 60, Damage = 1f, MoveSpeed = 230f, ActionSpeed = 1f, Aggro = 12f, Experience = 30, Loot = loot["Monster"], Scale = 1f,
                 Voice = DungeonSound.Screech, Charge = 900f }, arrow, orb, database);
             BuildJuggernaut(new MonsterDef { Name = "Juggernaut", DisplayName = "Iron Juggernaut", Health = 220, Damage = 1f, MoveSpeed = 190f, ActionSpeed = 0.8f, Aggro = 12f, Experience = 60, Loot = loot["Monster"], Scale = 1f,
@@ -986,6 +990,13 @@ namespace Game.Scripts.Editor.Dungeon
             return models;
         }
 
+        /// The outfit of the guardian statues of the decor, which the living statue wears too.
+        private static readonly OutfitPart[] s_guardianOutfit =
+        {
+            OutfitPart.RangerBody, OutfitPart.RangerArms, OutfitPart.RangerBracers, OutfitPart.RangerBelt1, OutfitPart.RangerBelt2,
+            OutfitPart.RangerPauldron, OutfitPart.RangerHood, OutfitPart.RangerLegs, OutfitPart.RangerBoots
+        };
+
         private sealed class MonsterDef
         {
             public string Name;
@@ -1017,6 +1028,8 @@ namespace Game.Scripts.Editor.Dungeon
             public float Patrol;
             /// A beam caster (the skeleton mage) when its range is set.
             public MonsterSpell Spell;
+            /// Seconds between its attacks; zero = the common pause.
+            public Vector2 Pause;
             public DungeonSound Voice = DungeonSound.Rattle;
             public float Armor = -0.22f;
             public (ArmorVisual, Color)[] Attachments = System.Array.Empty<(ArmorVisual, Color)>();
@@ -1164,7 +1177,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_chargeSpeed", def.Charge);
             BattleEditorUtility.Set(so, "_hitSlow", def.HitSlow);
             // A crossbowman shoots once in five seconds, its reload inside the pause.
-            BattleEditorUtility.Set(so, "_attackPause", def.IsBoss ? new Vector2(0.4f, 0.9f) : def.Name == "SkeletonCrossbowman" ? new Vector2(5f, 5f) : new Vector2(0.7f, 1.6f));
+            BattleEditorUtility.Set(so, "_attackPause", def.Pause != Vector2.zero ? def.Pause : def.IsBoss ? new Vector2(0.4f, 0.9f) : def.Name == "SkeletonCrossbowman" ? new Vector2(5f, 5f) : new Vector2(0.7f, 1.6f));
             BattleEditorUtility.Set(so, "_voice", def.Voice);
             BattleEditorUtility.Set(so, "_patrolRadius", def.Patrol);
             SerializedProperty spell = so.FindProperty("_spell");
@@ -1228,6 +1241,36 @@ namespace Game.Scripts.Editor.Dungeon
                 DungeonSkeletonBuilder.AddMageCloak(root);
             }
 
+            BattleEditorUtility.Set(root.AddComponent<FootstepComponent>(), "_fighter", parts.Fighter);
+            BattleContentBuilder.SavePrefab(root, Prefab(def.Name));
+        }
+
+        /// A living statue: the adventurer rig itself in the guardian statues' outfit, every surface stone, so it passes for decor; fists.
+        private static void BuildStatue(MonsterDef def, BattleContentBuilder.Loadout[] loadouts, GameObject arrow, GameObject orb, ItemDatabase database,
+            ArmorPieceSetConfig pieceSet)
+        {
+            MonsterConfig config = BuildMonsterConfig(def);
+            BattleContentBuilder.FighterParts parts = BattleContentBuilder.CreateFighter(loadouts, arrow, orb, 1, def.Name);
+            GameObject root = parts.Root;
+            BattleEditorUtility.Set(parts.Fighter, "_respawnDelay", 0f);
+            CharacterModelComponent model = parts.Animator.GetComponent<CharacterModelComponent>();
+            model.SetFemale(false);
+
+            foreach (OutfitPart part in s_guardianOutfit)
+                model.Show(part, null, Color.white);
+
+            Material stone = DungeonPropBuilder.StoneWall;
+
+            foreach (Renderer renderer in parts.Animator.GetComponentsInChildren<Renderer>(true))
+                renderer.sharedMaterials = System.Array.ConvertAll(renderer.sharedMaterials, _ => stone);
+
+            MonsterComponent monster = AddMonsterLogic(parts, def, config, database, pieceSet, Vector3.zero, Vector3.one);
+            StatueComponent statue = root.AddComponent<StatueComponent>();
+            SerializedObject so = new SerializedObject(statue);
+            BattleEditorUtility.Set(so, "_monster", monster);
+            BattleEditorUtility.Set(so, "_animator", parts.Animator);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            BattleEditorUtility.Set(root.GetComponent<MonsterBrainComponent>(), "_statue", statue);
             BattleEditorUtility.Set(root.AddComponent<FootstepComponent>(), "_fighter", parts.Fighter);
             BattleContentBuilder.SavePrefab(root, Prefab(def.Name));
         }
@@ -1577,11 +1620,7 @@ namespace Game.Scripts.Editor.Dungeon
         private static void BuildFigures()
         {
             OutfitPart[] peasant = { OutfitPart.PeasantBody, OutfitPart.PeasantArms, OutfitPart.PeasantLegs, OutfitPart.PeasantFeet };
-            OutfitPart[] ranger =
-            {
-                OutfitPart.RangerBody, OutfitPart.RangerArms, OutfitPart.RangerBracers, OutfitPart.RangerBelt1, OutfitPart.RangerBelt2,
-                OutfitPart.RangerPauldron, OutfitPart.RangerHood, OutfitPart.RangerLegs, OutfitPart.RangerBoots
-            };
+            OutfitPart[] ranger = s_guardianOutfit;
             OutfitPart[] mage = { OutfitPart.PeasantBody, OutfitPart.PeasantArms, OutfitPart.PeasantLegs, OutfitPart.PeasantFeet, OutfitPart.RangerHood };
             OutfitPart[] rags = { OutfitPart.PeasantBody, OutfitPart.PeasantLegs, OutfitPart.PeasantFeet };
 

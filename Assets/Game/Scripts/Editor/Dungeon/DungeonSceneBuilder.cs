@@ -68,6 +68,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_matchPrefab", LoadNetworkObject("Match"));
             BattleEditorUtility.Set(so, "_config", config);
             BattleEditorUtility.Set(so, "_testChests", new[] { "SmallOakChest", "LargeOakChest", "GoldenChest" }.Select(LoadNetworkObject).ToArray());
+            BattleEditorUtility.Set(so, "_testExtras", new[] { "BoneSpider", "LivingStatue" }.Select(LoadNetworkObject).ToArray());
             SerializedProperty monsters = so.FindProperty("_monsters");
             (string name, float weight)[] kinds = { ("SkeletonSwordsman", 1f), ("SkeletonArcher", 0.6f), ("SkeletonCrossbowman", 0.4f), ("SkeletonWarrior", 0.5f), ("FlyingHead", 0.8f), ("SkeletonMage", 0.4f) };
             monsters.arraySize = kinds.Length;

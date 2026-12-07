@@ -53,8 +53,8 @@ namespace Game.Scripts.Dungeon
 
         public MatchComponent Match => _match;
         public IReadOnlyList<FloorLayout> Floors => _floors;
-        /// Dungeon Test: monsters an adventurer may call in, the floor's ones and the boss.
-        public IReadOnlyList<NetworkObject> TestMonsters => _testMonsters ??= Array.ConvertAll(_monsters, kind => kind.Prefab).Append(_bossPrefab).Where(prefab => prefab != null).ToArray();
+        /// Dungeon Test: monsters an adventurer may call in, the floor's ones, the room-only ones and the boss.
+        public IReadOnlyList<NetworkObject> TestMonsters => _testMonsters ??= Array.ConvertAll(_monsters, kind => kind.Prefab).Concat(_testExtras ?? Array.Empty<NetworkObject>()).Append(_bossPrefab).Where(prefab => prefab != null).ToArray();
 
         [SerializeField]
         private NetworkEvents _networkEvents;
@@ -85,6 +85,9 @@ namespace Game.Scripts.Dungeon
 
         [SerializeField]
         private NetworkObject _bossPrefab;
+
+        [SerializeField, Tooltip("Dungeon Test: monsters placed only by rooms or props (no random pick), callable from the F2 panel too")]
+        private NetworkObject[] _testExtras;
 
         [SerializeField, Range(0f, 1f)]
         private float _monsterSpawnChance = 0.8f;

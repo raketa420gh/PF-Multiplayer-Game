@@ -103,7 +103,8 @@ namespace Game.Scripts.Editor.Dungeon
             Crossbow,
             Warrior,
             Mage,
-            Skull
+            Skull,
+            Statue
         }
 
         private enum Loot
@@ -557,6 +558,7 @@ namespace Game.Scripts.Editor.Dungeon
                 Mob.Crossbow => "SkeletonCrossbowman",
                 Mob.Warrior => "SkeletonWarrior",
                 Mob.Skull => "FlyingHead",
+                Mob.Statue => "LivingStatue",
                 _ => "SkeletonSwordsman"
             };
         }

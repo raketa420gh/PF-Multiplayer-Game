@@ -389,10 +389,16 @@ namespace Game.Scripts.Editor.Battle
             }
 
             SwordMotion Find(string id) => Array.Find(motions, motion => motion.Id == id);
-            List<(string Name, Track Track)> clips = motions.Select(motion => (ClipName(motion), motion.Id == "idle" ? Still(Sample(motion, 0f), 1f) : Retime(motion))).ToList();
+            // The take-out keyed by the weapon library (one-handed: up from below the view) is left as built; any other is played
+            // in the library's take-out time.
+            bool isEquipKeyed = s_weapon != null && s_weapon.IsEquipKeyed;
+            float equipTime = s_weapon != null && s_weapon.EquipVia.Count > 0 ? s_weapon.EquipVia[^1].Time : 0f;
+            Track Take(SwordMotion motion) => equipTime > 0f ? Squeeze(Retime(motion), equipTime) : Retime(motion);
+            List<(string Name, Track Track)> clips = motions.Where(motion => !(isEquipKeyed && motion.Id == "equip"))
+                .Select(motion => (ClipName(motion), motion.Id == "idle" ? Still(Sample(motion, 0f), 1f) : motion.Id == "equip" ? Take(motion) : Retime(motion))).ToList();
 
-            if (Find("equip") is SwordMotion equip)
-                clips.Add((s_spec.Prefix + FighterAnimComponent.UnequipSuffix, Reverse(Retime(equip))));
+            if (!isEquipKeyed && Find("equip") is SwordMotion equip)
+                clips.Add((s_spec.Prefix + FighterAnimComponent.UnequipSuffix, Reverse(Take(equip))));
 
             if (Find("block") is SwordMotion block && Find("blockLower") is SwordMotion lower)
             {
@@ -869,6 +875,30 @@ namespace Game.Scripts.Editor.Battle
         private static Track Still((float[] Muscles, Quaternion Grip, float Slide) pose, float duration)
         {
             return Blend(duration, (0f, pose), (duration, pose));
+        }
+
+        /// The track played in the given seconds, its frames resampled.
+        private static Track Squeeze(Track track, float duration)
+        {
+            int count = Mathf.CeilToInt(duration * FrameRate - 1e-3f) + 1;
+            Track result = new Track { Muscles = new float[count][], Grips = new Quaternion[count], Slides = new float[count], Duration = duration };
+            int last = track.Muscles.Length - 1;
+
+            for (int frame = 0; frame < count; frame++)
+            {
+                float source = Mathf.Min(frame / FrameRate, duration) / duration * last;
+                int from = Mathf.Min((int)source, last), to = Mathf.Min(from + 1, last);
+                float t = source - from;
+                result.Muscles[frame] = new float[track.Muscles[from].Length];
+
+                for (int i = 0; i < result.Muscles[frame].Length; i++)
+                    result.Muscles[frame][i] = Mathf.Lerp(track.Muscles[from][i], track.Muscles[to][i], t);
+
+                result.Grips[frame] = Quaternion.Slerp(track.Grips[from], track.Grips[to], t);
+                result.Slides[frame] = Mathf.Lerp(track.Slides[from], track.Slides[to], t);
+            }
+
+            return result;
         }
 
         private static Track Reverse(Track track)

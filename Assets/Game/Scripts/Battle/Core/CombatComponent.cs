@@ -473,6 +473,13 @@ namespace Game.Scripts.Battle
             return true;
         }
 
+        /// The same slot's weapon taken out again (another belt item into the empty hands): its take-out alone, no put-away.
+        public void Retake()
+        {
+            if (State is CombatState.Idle or CombatState.Equip)
+                StartEquip(_pendingSlot, WeaponIndex, false);
+        }
+
         public void CancelBusy()
         {
             if (State == CombatState.Busy)

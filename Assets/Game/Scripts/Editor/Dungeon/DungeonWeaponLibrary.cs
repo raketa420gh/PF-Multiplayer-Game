@@ -262,7 +262,77 @@ namespace Game.Scripts.Editor.Dungeon
                     all.Add(WithShield(create(), s_shields[i].create(), withShield[i], s_shields[i].name));
             }
 
+            // Every take-out lasts FighterAnimComponent.EquipDuration (the user, 2026-12-07). A one-handed weapon comes straight up
+            // from below the view instead of over the shoulder; the rest keep their draw, retimed. The book keeps its own: its
+            // opening is timed to its clip.
+            foreach (WeaponDefinition weapon in all.Where(weapon => !weapon.IsHeldAcross))
+            {
+                if (weapon.Kind == WeaponKind.OneHanded)
+                    LiftFromBelow(weapon);
+                else
+                    Retime(weapon, FighterAnimComponent.EquipDuration);
+            }
+
             return all.ToArray();
+        }
+
+        /// Taken out from below the view: the hands sink out of sight, the weapon points ahead and down from the hip, it is in
+        /// them by FighterAnimComponent.HoldShown and they come straight up into the rest; put away the same way backwards.
+        private static void LiftFromBelow(WeaponDefinition weapon)
+        {
+            const float drop = 0.42f, back = 0.12f;
+            BodyPose idle = weapon.Idle;
+            BodyPose low = idle;
+            Vector3 shift = new(0f, -drop, -back);
+            // Bare hands only come up; a weapon is pointed ahead and down, its tip well under the view.
+            Quaternion turn = weapon.IsUnarmed ? Quaternion.identity : Quaternion.FromToRotation(idle.Main.Forward, new Vector3(0.1f, -0.55f, 0.83f).normalized);
+            low.Main.Position += shift;
+            low.Main.Elbow += idle.Main.ElbowWeight > 0f ? shift : Vector3.zero;
+            low.Main.Forward = turn * idle.Main.Forward;
+            low.Main.Up = turn * idle.Main.Up;
+            low.Edge = turn * idle.Edge;
+            low.Off.Position += shift;
+            low.Off.Elbow += idle.Off.ElbowWeight > 0f ? shift : Vector3.zero;
+            BodyPose start = Between(idle, low, 0.6f);
+            float end = FighterAnimComponent.EquipDuration, shown = FighterAnimComponent.HoldShown;
+            weapon.EquipVia = new() { new(0f, start), new(shown, low, Ease.Out), new(end, idle) };
+            weapon.EquipShown = shown;
+            weapon.UnequipVia = new() { new(0f, idle), new(end - shown, low, Ease.In), new(end, low) };
+            weapon.UnequipHidden = end - shown;
+            weapon.IsEquipKeyed = true;
+        }
+
+        /// The idle and the low pose of a lift mixed: positions and elbows lerped, the hand turned part of the way.
+        private static BodyPose Between(BodyPose a, BodyPose b, float t)
+        {
+            BodyPose pose = a;
+            pose.Main.Position = Vector3.Lerp(a.Main.Position, b.Main.Position, t);
+            pose.Main.Elbow = Vector3.Lerp(a.Main.Elbow, b.Main.Elbow, t);
+            pose.Main.Forward = Vector3.Slerp(a.Main.Forward, b.Main.Forward, t);
+            pose.Main.Up = a.Main.IsAutoRoll ? Vector3.zero : Vector3.Slerp(a.Main.Up, b.Main.Up, t);
+            pose.Edge = a.Edge == Vector3.zero ? Vector3.zero : Vector3.Slerp(a.Edge, b.Edge, t);
+            pose.Off.Position = Vector3.Lerp(a.Off.Position, b.Off.Position, t);
+            pose.Off.Elbow = Vector3.Lerp(a.Off.Elbow, b.Off.Elbow, t);
+
+            return pose;
+        }
+
+        /// Stretches a draw and its put-away to the given length, the moments the weapon shows and goes with them.
+        private static void Retime(WeaponDefinition weapon, float duration)
+        {
+            if (weapon.EquipVia.Count > 0)
+            {
+                float scale = duration / weapon.EquipVia[^1].Time;
+                weapon.EquipVia = weapon.EquipVia.Select(key => { key.Time *= scale; return key; }).ToList();
+                weapon.EquipShown *= scale;
+            }
+
+            if (weapon.UnequipVia.Count > 0)
+            {
+                float scale = duration / weapon.UnequipVia[^1].Time;
+                weapon.UnequipVia = weapon.UnequipVia.Select(key => { key.Time *= scale; return key; }).ToList();
+                weapon.UnequipHidden *= scale;
+            }
         }
 
         /// The morning star of Dark and Darker, swung in the right hand with the left one hanging free. It is carried

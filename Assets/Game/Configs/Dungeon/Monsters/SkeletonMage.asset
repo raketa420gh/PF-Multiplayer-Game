@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f4b7c75452071644b793555e4b7c19e, type: 3}
+  m_Name: SkeletonMage
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.MonsterConfig
+  _displayName: Skeleton Mage
+  _tier: 0
+  _maxHealth: 80
+  _damageMultiplier: 1
+  _moveSpeed: 200
+  _actionSpeed: 1
+  _aggroRange: 13
+  _leashRange: 24
+  _armorReduction: -0.22
+  _magicReduction: -0.17
+  _weaponIndex: 34
+  _experience: 35
+  _lootTable: {fileID: 11400000, guid: df7f0540825c68a49ba7b912e4caf505, type: 2}
+  _isRanged: 0
+  _canBlock: 0
+  _picksAttack: 0
+  _isDirect: 1
+  _isDormant: 0
+  _attackPause: {x: 0.7, y: 1.6}
+  _bodyMaterial: {fileID: 0}
+  _scale: 1
+  _isUndead: 1
+  _isBoss: 0
+  _lungeImpulse: 0
+  _chargeSpeed: 0
+  _hitSlow: 0
+  _attachments: []
+  _voice: 12
+  _sounds: {fileID: 11400000, guid: 388193ce8221ef04ca7eba492cf0e52c, type: 2}
+  _patrolRadius: 3.5
+  _spell:
+    Range: 12
+    CastTime: 3
+    TickInterval: 0.5
+    TickDamage: 5
+    StartAngle: 10
+    BackAngle: 100
+    TrackSpeed: 45

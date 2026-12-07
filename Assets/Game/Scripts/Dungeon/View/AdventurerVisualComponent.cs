@@ -105,7 +105,10 @@ namespace Game.Scripts.Dungeon
             if (_handItem != null && _handItem.activeSelf == isThrownOut)
                 _handItem.SetActive(!isThrownOut);
 
-            if (stack.ItemId == _shownHandItem)
+            // Into a take-out the hand keeps what it held until it is down below the view.
+            bool isSwitching = combat.State == CombatState.Equip && (combat.IsUnequipping || combat.EquipClipTime < FighterAnimComponent.HoldShown);
+
+            if (stack.ItemId == _shownHandItem || isSwitching)
                 return;
 
             _shownHandItem = stack.ItemId;

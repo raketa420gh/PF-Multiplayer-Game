@@ -45,6 +45,11 @@ namespace Game.Scripts.Battle
         /// A belt item or a torch taken into the hand from the belt.
         public const string HoldDrawState = "HoldDraw";
         public const string HoldTorchDrawState = "HoldTorchDraw";
+        /// Every weapon and belt item is taken out in this many seconds (the user's rule, 2026-12-07).
+        public const float EquipDuration = 0.5f;
+        /// Into a take-out the hands are down below the view: the weapon or the belt item shows in them from here on, the one
+        /// they held before is gone.
+        public const float HoldShown = 0.2f;
         public const string ThrowState = "Throw";
         public const string TorchAimState = "TorchAim";
         public const string TorchThrowState = "TorchThrow";

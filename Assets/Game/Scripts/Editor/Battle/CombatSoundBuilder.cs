@@ -28,7 +28,8 @@ namespace Game.Scripts.Editor.Battle
         {
             ("Skeleton", new[] { "SkeletonSwordsman", "SkeletonArcher", "SkeletonCrossbowman", "SkeletonWarrior" }),
             ("Spider", new[] { "BoneSpider" }),
-            ("SkeletonMage", new[] { "SkeletonMage" })
+            ("SkeletonMage", new[] { "SkeletonMage" }),
+            ("LivingStatue", new[] { "LivingStatue" })
         };
 
         /// A monster kind takes the categories it has no takes of from its parent: the mage's bones and voice are the skeleton's.
@@ -38,7 +39,7 @@ namespace Game.Scripts.Editor.Battle
         {
             ("Step", "_steps"), ("Foley", "_foley"), ("Idle", "_idle"), ("Alert", "_alert"), ("AttackVoice", "_attackVoice"), ("AttackWhoosh", "_attackWhoosh"),
             ("Pain", "_pain"), ("Death", "_death"), ("BoneDrop", "_boneDrop"), ("ReloadVoice", "_reloadVoice"),
-            ("CastLoop", "_castLoop"), ("BeamStart", "_beamStart"), ("BeamLoop", "_beamLoop"), ("BeamStop", "_beamStop")
+            ("CastLoop", "_castLoop"), ("BeamStart", "_beamStart"), ("BeamLoop", "_beamLoop"), ("BeamStop", "_beamStop"), ("MoveLoop", "_moveLoop")
         };
 
         /// Order is the network id: never reorder, only append.
@@ -99,7 +100,8 @@ namespace Game.Scripts.Editor.Battle
             ["Dungeon/SkeletonCrossbowman"] = (ImpactSurface.Bone, ImpactSurface.Clash, Footwear.Bare),
             ["Dungeon/SkeletonMage"] = (ImpactSurface.Bone, ImpactSurface.Clash, Footwear.Bare),
             ["Dungeon/FlyingHead"] = (ImpactSurface.Bone, ImpactSurface.Clash, Footwear.Bare),
-            ["Dungeon/Juggernaut"] = (ImpactSurface.Flesh, ImpactSurface.Clash, Footwear.Heavy)
+            ["Dungeon/Juggernaut"] = (ImpactSurface.Flesh, ImpactSurface.Clash, Footwear.Heavy),
+            ["Dungeon/LivingStatue"] = (ImpactSurface.Stone, ImpactSurface.Clash, Footwear.Heavy)
         };
 
         [MenuItem("Tools/Game/Battle/Build Combat Sounds")]
