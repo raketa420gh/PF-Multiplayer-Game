@@ -68,6 +68,12 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonTestView test = BattleEditorUtility.CreateChild("DungeonTest", root).AddComponent<DungeonTestView>();
             BattleEditorUtility.Set(test, "_context", inputs.Context);
 
+            SerializedObject fog = new SerializedObject(canvasObject.AddComponent<MapFogView>());
+            BattleEditorUtility.Set(fog, "_context", inputs.Context);
+            BattleEditorUtility.Set(fog, "_layers", new[] { hud.transform.Find("Minimap/Map/Fog").GetComponent<RawImage>(), map.transform.Find("Floor/Fog").GetComponent<RawImage>() });
+            BattleEditorUtility.Set(fog, "_floorSizes", DungeonMapBuilder.FloorSizes);
+            fog.ApplyModifiedPropertiesWithoutUndo();
+
             DungeonUiRoot uiRoot = canvasObject.AddComponent<DungeonUiRoot>();
             SerializedObject so = new SerializedObject(uiRoot);
             BattleEditorUtility.Set(so, "_context", inputs.Context);
@@ -652,6 +658,7 @@ namespace Game.Scripts.Editor.Dungeon
             mapImage.color = new Color(0.9f, 0.85f, 0.7f);
             mapImage.raycastTarget = false;
             minimapRoot.gameObject.AddComponent<RectMask2D>();
+            RawImage minimapFog = CreateFog(mapImage.transform);
             SwarmZoneGraphic minimapSwarm = CreateSwarmZone(mapImage.transform);
             Image arrow = CreateImage("Arrow", minimapRoot, center, Vector2.zero, new Vector2(14f, 14f), new Color(0.95f, 0.75f, 0.2f));
             arrow.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
@@ -672,6 +679,7 @@ namespace Game.Scripts.Editor.Dungeon
             SerializedObject mso = new SerializedObject(minimap);
             BattleEditorUtility.Set(mso, "_context", inputs.Context);
             BattleEditorUtility.Set(mso, "_map", mapImage);
+            BattleEditorUtility.Set(mso, "_fog", minimapFog);
             BattleEditorUtility.Set(mso, "_arrow", arrow.rectTransform);
             BattleEditorUtility.Set(mso, "_moduleText", moduleText);
             BattleEditorUtility.Set(mso, "_swarm", minimapSwarm);
@@ -2443,6 +2451,8 @@ namespace Game.Scripts.Editor.Dungeon
             }
 
             mapImage.gameObject.AddComponent<RectMask2D>();
+            // Over the names, under the swarm, the portals and the arrow.
+            CreateFog(mapImage.transform);
             SwarmZoneGraphic swarm = CreateSwarmZone(mapImage.transform);
             Image portalMarker = CreateImage("PortalMarker", mapImage.transform, center, Vector2.zero, new Vector2(24f, 24f), Color.white);
             portalMarker.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
@@ -2473,6 +2483,18 @@ namespace Game.Scripts.Editor.Dungeon
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return view;
+        }
+
+        /// Fog of war layer over a map; off until MapFogView gives it the fog, so a scene without one shows the map bare.
+        private static RawImage CreateFog(Transform map)
+        {
+            RawImage fog = CreateRect("Fog", map, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero).gameObject.AddComponent<RawImage>();
+            Stretch(fog.rectTransform, 0f);
+            fog.color = new Color(0.05f, 0.04f, 0.03f);
+            fog.raycastTarget = false;
+            fog.enabled = false;
+
+            return fog;
         }
 
         private static SwarmZoneGraphic CreateSwarmZone(Transform parent)

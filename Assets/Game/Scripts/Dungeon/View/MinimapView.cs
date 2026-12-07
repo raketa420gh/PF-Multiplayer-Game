@@ -13,6 +13,9 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private RawImage _map;
 
+        [SerializeField, Tooltip("Fog of war over the whole floor: follows the window of the map")]
+        private RawImage _fog;
+
         [SerializeField]
         private RectTransform _arrow;
 
@@ -62,6 +65,7 @@ namespace Game.Scripts.Dungeon
             float v = (position.z + size * 0.5f) / size;
             float window = _windowSizes[floor] / size;
             _map.uvRect = new Rect(u - window * 0.5f, v - window * 0.5f, window, window);
+            _fog.uvRect = _map.uvRect;
             _arrow.localRotation = Quaternion.Euler(0f, 0f, -adventurer.transform.eulerAngles.y);
             _swarm.Show(_context.Match, adventurer.Floor, position, _map.rectTransform.rect.width / _windowSizes[floor]);
 

@@ -6,7 +6,8 @@ using UnityEngine.UI;
 namespace Game.Scripts.Dungeon
 {
     /// Full map of the current floor (M), Dark and Darker style: the whole floor, module names, the player's arrow, the portals
-    /// that have shown up (blue escapes, red ways down) and the Dark Swarm.
+    /// that have shown up (blue escapes, red ways down) and the Dark Swarm. The fog of war (MapFogView) lies over the floor and
+    /// the names; the arrow, the portals and the swarm show through it.
     public sealed class MapView : DisplayableView
     {
         public bool HasFloors => _floorMaps.Length > 0;
