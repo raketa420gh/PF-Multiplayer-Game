@@ -1,0 +1,114 @@
+# Макеты → комнаты
+
+Уровни делаются через HTML-макеты в `Docs/`, а не руками в Unity. Модули катакомб берутся из атласа `Docs/LevelMockups/Atlas`, хаб «Устье» из `Docs/02_Gameplay/HubMockup`. Макет — источник правды: Unity-билдеры собирают из него префабы, и ручные правки этих префабов перезаписываются.
+
+## Атлас модулей катакомб
+
+`Docs/LevelMockups/Atlas/index.html` — живой атлас всех модулей (комнат) и превью генератора подземелья. Хэши: `#room/<Name>`, `#dungeon/<seed>`, `#room/<Name>/shot/…` для headless-снимков. Правила кода комнат, roomkit, одевание, прыжки и высокие залы описаны в [Сборка макетов катакомб (README атласа)](#/pipelines/atlas-readme) (здесь не дублируются).
+
+| Файл / папка | Что это |
+|---|---|
+| `data/<Room>.js`, `manifest.js` | Blockout комнаты (его читает Unity). `"edited":true` означает, что источник — макет: экспорт его пропускает, Apply Mockups строит из него префаб |
+| `data/detail/<Room>.js` | Упакованный декор (look-слой), грузится лениво при открытии модуля |
+| `data/detail/<Room>.look.json` → `data/looks.js` | Материалы базовых элементов, скрытые тела пропсов, материал сторон |
+| `data/stages.js` | Стадии модулей (ручные данные): `work` = комнаты в Dungeon Test (`_testRooms`), `ready` = одобренные пользователем, остальное `draft` |
+| `titles.js` | Ручные данные: русские названия и `story` всех модулей (не экспортируется) |
+| `tools/rooms/<Room>.js` | Код комнаты: `build` (геометрия) и `exports.dress = S => …` (одевание) |
+| `tools/build.js`, `dress.js`, `kits.js`, `detail.js`, `sets/` | Сборка комнаты, авто-проходы одевания, наборы пропсов, семейные хелперы |
+| `tools/validate.js` | Валидатор (первый фильтр): «марш упирается», «проход загорожен», хопы для прыжков |
+| `tools/shot.js` | `node tools/shot.js <Room> out.png "cam=…;at=…"` — headless-снимок |
+| `generator.js` | Порт `CatacombGenerator.Lay` + `System.Random`, совпадает с Unity на тестовых сидах |
+| `notes.json` | Выгрузка заметок пользователя из localStorage браузера (`atlas-notes`). Приложение её не читает |
+
+Правило по стадиям: `work` держать синхронно с `_testRooms`, переводить комнату в `ready` только после одобрения пользователя.
+
+### Цикл правки модуля
+
+```bash
+# 1. правка кода комнаты
+node Docs/LevelMockups/Atlas/tools/build.js <Room>     # только с аргументом: без него переписывается titles.js
+node Docs/LevelMockups/Atlas/tools/shot.js <Room> out.png "cam=…;at=…"
+```
+
+2. Unity: `Tools/Game/Dungeon/Catacombs/Apply Mockups` (все) или `Apply Mockups Of Selected Rooms`. Через reflection: `CatacombRoomBuilder.ApplyMockups("Arena", "MinersRow")`. Конец ждать по `Mockups applied` в `Editor.log`.
+3. Переоткрыть сцену (`EditorSceneManager.OpenScene`). Частичный apply оставляет её грязной, и тогда `BakeRooms` только пишет «Save the open scene before baking» и выходит.
+4. `Tools/Game/Dungeon/Catacombs/Bake Room Lightmaps` или `BakeRooms(new[] { names })`. Конец по `Room lightmaps baked`.
+5. `Check Rooms`: реальная проверка NavMesh.
+6. Если нужен dedicated-путь, пересобрать сервер. Иначе Dungeon Test захостит сам.
+
+Когда редактор закрыт, apply + bake + headless-прогон делаются тремя batch-mode вызовами `-executeMethod` чернового editor-класса (см. [Тестирование и запуск](testing.md)).
+
+### Look-слой в игре (.catdetail)
+
+- `CatacombDetailBuilder.Dress` работает внутри `ApplyMockup` после рендера миникарты: перекрашивает блоки кита по look-ключу, прячет тела пропсов, пишет `Assets/Game/Meshes/Dungeon/Detail/<Room>.catdetail`.
+- `CatacombDetailImporter` (ScriptedImporter) строит chunk-меши при импорте. При изменении мешинга поднимайте его версию. Хранить меши как `.asset` нельзя: это было 421 МБ YAML.
+- В игре пропускаются: имена створок дверей, куски `light` (кроме копоти), куски пропсов, у которых есть своя модель (`.fbx/.obj/.glb`).
+- Текстуры: Poly Haven CC0 в `Textures/PolyHaven`, подбирать по превью (имена врут: `rock_wall_08` — кирпич, `rusty_metal_02` — белая краска). `nor_gl` качать в jpg.
+- Edit-mode снимки не показывают игровой вид (baked-карты и real-time двойники ламп появляются только в play mode).
+
+### Освещение (DD-027)
+
+- В каждом модуле есть baked, switchable и тёмные места: `CatacombRoomLighting`, `CatacombLightBaker`, `RoomLightmapComponent`, `CatacombLampComponent`.
+- Лампы комнаты меняются только через макет, потом Apply + Bake. Пересобранная комната до запекания светит обычными real-time лампами.
+- `Balance` пропускает комнату, в которой уже есть маркеры `Trap Lamp *`. Чтобы заново поделить лампы в не-макетных комнатах, префаб восстанавливают из git.
+- Light layers: baked-камень только на `BakedStone`. Real-time двойник baked-лампы только на `Default`. Любой другой свет должен быть `Everything`. Новый `AddComponent<Light>` → `DungeonLightLayers.Set`, новый префаб со светом → `Let Prefab Lights Reach Baked Stone`.
+- Рантайм-лайтмапы требуют `LightmapSettings.lightmapsMode = NonDirectional`, иначе камень в ~1000 раз ярче.
+- `m_LightmapStripping` = Custom в GraphicsSettings, иначе Automatic вырежет варианты лайтмап из билда.
+
+### Правила геометрии (NavMesh, кит)
+
+- Агент NavMesh лезет на 0.75 м, а CharacterController шагает на 0.3 м. Уступы делать ≤ 0.25 м или ≥ 1 м, всё между ними — через `Stairs`.
+- Коридор уже 1.6 м не получает полигонов. Проходы > 1.0 м, результат зависит от фазы вокселей (комната, повёрнутая в ячейке, может провалиться).
+- Верх стены вровень с полом или подножием марша режет NavMesh. Внутренний дверной проём на y > 0 получает порог 0.15 м.
+- Низкий проп во всю ширину яруса трибуны отрезает ярусы над ним. Рядом оставлять ≥ 1.6 м.
+- Двери: одна створка, проём 1.1 × 2.4, `NavMeshModifier.ignoreFromBuild`. Агент 0.3 / voxel 0.15.
+- Миникарта рисует `Wall*` как тушь и прячет `Ceiling*`. Называйте меши соответственно.
+- Z-fighting внутри комнат убирает `Separate Coplanar Faces`, между комнатами — `CatacombGenerator.ShareUpperWalls`.
+- Вертикальный предел −10…24 (запекание останавливается на −11). Для высоких залов NavMesh-границы расширены до 46 м.
+- Перед плотными пропсами считать треугольники на комнату (Storeroom когда-то весил 1.1M). Целевой бюджет из плана оптимизации FPS: ≤ 60k tris / ≤ 150 рендереров на комнату, с проверкой в Check Rooms.
+
+### Слепые зоны JS-валидатора
+
+Валидатор — только первый фильтр, окончательный ответ даёт `Check Rooms`. Валидатор не видит: прутья 0.12 м на чётных десятых координатах (проваливаются между ячейками растра), коридоры < 1.6 м и стены вровень с полом, лампы-жаровни (не считаются препятствием). Известные «ложные» FAIL Check Rooms: FourChambers и контейнеры ямы Arena (доступны только лифтом).
+
+### Dungeon Test
+
+`CatacombGenerator._testRooms` содержит **имена префабов** комнат. Они выкладываются рядами по `TestColumns = 3` к востоку от средней ячейки, следующий ряд севернее. Ключевая комната (`GreatHallShaft`, 1×2) встаёт в среднюю ячейку. Старт и ряд сундуков (`_testChests`) есть только в первой комнате. Список задан и в коде, и в сериализованном поле `DungeonScene.unity`. Сейчас: Arena, MinersRow, Aqueduct, SleepersWarren, ColossusWorks, Chapel, GreatHallShaft.
+
+### Работа со страницей
+
+- В PATH нет Python, есть Node 24. Снимки делаются headless Edge (`msedge --headless=new --screenshot=… --virtual-time-budget=…`, для WebGL `--use-angle=swiftshader --enable-unsafe-swiftshader`). Ошибки страницы смотреть через `--enable-logging=stderr`.
+- Заметки пользователя лежат в localStorage Brave (`atlas-notes`). Читать профиль можно только с явного разрешения. Кнопка «Скопировать правки» даёт текст для чата.
+- Ревью-листы: снимать по 3 комнаты за раз (больше параллельно → пустые кадры).
+- Правка roomkit может перенумеровать id `Wa*` в других комнатах (заметки пользователя привязаны к id). После неё пересобрать все комнаты и убедиться, что `git status` показывает только нужную.
+- Для параллельной работы агентов: каждый правит только свой `rooms/<Room>.js` и запускает `build.js <Room>`.
+
+## Хаб: макет → hub.json → HubScene
+
+```
+Docs/02_Gameplay/HubMockup/index.html       (дизайн-страница, ID элементов A–H, I, M, R…)
+  └─ node Docs/02_Gameplay/HubMockup/tools/export.js     (headless Edge, хэш #export)
+       → HubMockup/export/hub.json                       (координаты Unity, z = −plan z)
+       → Assets/Game/Meshes/Dungeon/Detail/Hub.catdetail (look-слой)
+  └─ Tools/Game/Dungeon/Hub/Apply Mockup     (HubBlockoutBuilder → Prefabs/Dungeon/Hub/HubBlockout.prefab, ПЕРЕЗАПИСЬ)
+  └─ Tools/Game/Dungeon/Build Hub Scene      (HubSceneBuilder, берёт префаб как есть)
+```
+
+- `Hub/Rebuild Hub From Mockup` делает всё сразу (контент + префаб + сцены). После него активна CharacterSelect.
+- Пользователь будет менять примитивы на модели прямо в префабе. Поэтому Apply Mockup поверх ручных правок без вопроса не запускать.
+- Каждый mesh и свет страницы помечен `TAG` = ID элемента. Станция — это её модель: пропсы станции тегаются её ID (`A3`, `B2`, `M1`…), `HubBlockoutBuilder.s_stations` перечисляет теги. Новый проп станции без своего `TAG` даёт ошибку билдера.
+- Структура префаба: `Geometry/<ID>`, `Markers/…`, `Stations/<ID>`, `Spawns/Home|Anchor|Infirmary|Gate`, `Dummies/E2|E3`, `FencingHall`, `Detail`.
+- Правка геометрии: export → Apply Mockup → Build Hub Scene. Правка UI/логики: только Build Hub Scene.
+- Проверки страницы: `node tools/shot.js out.png x,z,yaw,pitch` (yaw/pitch целые). Данные проверяются в Node (data-скрипт страницы со стабом `document`). Каждый снимок оставляет ~50 МБ профиля `%TEMP%\hub-shot-*`, в конце задачи их удалять.
+- С закрытым редактором: два batch-прогона `-quit` (`…HubBlockoutBuilder.Build`, затем `…DungeonBuildMenu.BuildHubScene`). Коммитить только `HubBlockout.asset`, `HubBlockout.prefab`, `HubScene.unity`.
+
+## Другие HTML-страницы-макеты
+
+| Страница | Назначение |
+|---|---|
+| `Docs/Tasks/UI_Screens/index.html` | Порт всех экранов `DungeonUiBuilder` (1920×1080) по ID C/H/D/O/X. `#shot=<ID>` показывает один экран. Unity страница не читает, синхронизируется вручную |
+| `Docs/03_World/IntroAnimatic/index.html` | HTML-аниматик интро-ролика (сценарий-черновик в `Docs/03_World`) |
+| `Docs/02_Gameplay/ClassPages/<Class>/index.html` | Страницы классов |
+| `tools/RoomLayouts/index.html` | Страница «Катакомбы — макеты комнат» (отдельно от атласа) |
+
+**Источники:** `Docs/LevelMockups/Atlas/` (структура), `Assets/Game/Scripts/Editor/Dungeon/CatacombRoomBuilder.*.cs`, `CatacombLightBaker.cs`, `DungeonBuildMenu.cs`, `HubBlockoutBuilder.cs`, `Assets/Game/Scripts/Dungeon/System/CatacombGenerator.cs`; memory: `mockup-atlas.md`, `detail-in-game.md`, `room-lighting.md`, `level-design-rules.md`, `great-hall-shaft-task.md`, `hub-mockup.md`, `hub-in-game.md`, `ui-screens-page.md`.

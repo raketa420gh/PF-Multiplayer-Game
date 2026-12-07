@@ -1,0 +1,239 @@
+# Changelog
+
+## 2026-12-06
+- Новый моб **Skeleton Mage** (DD-034): патруль шагом, каст 3 с, затем непрерывный луч тёмной магии в грудь (5 маг. урона / 0.5 с, 12 м); уход из зоны луча — погоня, заход за спину — срыв каста. Эффекты: сгусток на посохе и сигил под ногами во время каста, извивающийся луч с ударом искр и тёмного огня. Звуки каста, старта, петли и обрыва луча (по DaD Skeleton Mage, CC0-слои). Модели — болванки (накидка процедурная, посох общий). Маркеры магов в комнатах ставят мага вместо лучника.
+
+## 2026-12-02
+- Атлас катакомб: стадии модулей — черновой / в работе / готов (`Atlas/data/stages.js`). В работе — 6 модулей Dungeon Test (Arena, MinersRow, Aqueduct, SleepersWarren, ColossusWorks, Chapel), готовых пока нет, остальные черновые. Метка на карточке и в панели модуля, фильтры в галерее; правила — `Atlas/tools/README.md` «Стадии модулей».
+
+## 2026-11-17 — v0.3.0
+- Версия игры 0.3.0 (`PlayerSettings.bundleVersion`), git tag `v0.3.0`, плейтест-сборка `Builds/Playtest.zip`.
+- Arena: столы и койки больше не врезаются в стены — модели стола и кровати разворачиваются по длинной стороне макета (`CatacombRoomBuilder`), мебель галерей переставлена; лавка, стоявшая вплотную к южным воротам арены, и стол перед западной дверью галереи убраны с прохода; стойка с оружием отодвинута от стены.
+- Модель кровати (`Medieval/Bed`) стоит на полу: раньше её пивот топил её на 0,8 м в пол и сдвигал на 0,47 м (`DungeonMedievalBuilder`, `s_grounded`).
+- Лобби: dev-кнопка **Max Level** — персонаж сразу получает максимальный уровень.
+
+## 2026-11-16
+- Confessor, общие перки: **Hair Shirt** (каждый удар наносит на 3 урона меньше, минимум 1) вместо Gravedigger's Back, **Clean Conscience** (+20% Debuff Reduction) вместо Night Vigil. Два новых параметра персонажа на листе: Flat Reduction (`StatType.FlatReduction`) и Debuff Reduction (`StatType.DebuffReduction`, список вредных эффектов — `StatusEffectComponent.IsHarmful`). В `Classes.md` стартовый набор приведён к коду: Round Shield в нём есть.
+- Confessor, навыки: **Psalm by Heart** (следующая молитва в течение 10 с читается мгновенно, КД 45 с) вместо Rosary, **Absolution** (снимает Slow, Burn, Poison и Cursed с себя и союзников в 3 м, КД 45 с) вместо Holy Water. Новый `AbilityKind.Cleanse` и `StatusEffectComponent.Cleanse`. Звуки и нарисованные иконки старых навыков переименованы под новые.
+- Mercenary / Shieldbearer: **Shield Drill** влит в **Steady Stance** — блок замедляет вдвое меньше (было: не замедляет совсем, как Brace) и поднимается на 20% быстрее. На месте Shield Drill — **Ready Again**: +15% Cooldown Recovery. У перка может быть второй эффект (`PerkDefinition.SecondEffect`); `CombatComponent.SetBlockSlowRelief` принимает долю вместо флага.
+- Mercenary, общие перки: **Head Down** (+20% Projectile Reduction) вместо Drill Arms, **Long Breath** (+25% Buff Duration) вместо Field Rations. Два новых параметра персонажа на листе: Projectile Reduction (`StatType.ProjectileReduction` — урон стрел, болтов и метательного) и Buff Duration (`StatType.BuffDuration` — длительность баффов и криков своих навыков).
+- Mercenary: **Over Here!** вместо замедления 20% на 4 с вешает на врагов в 8 м −10% физического урона на 6 с. Новый `StatusEffectKind.PhysicalWeakness` (п. п. из бонуса физического урона; у монстров — из множителя урона физических ударов). Провокация монстров по-прежнему 4 с.
+
+## 2026-11-14
+- Новая шкала атрибутов: сумма класса 64 вместо 90, нейтраль 10 вместо 15, пороги на 25 вместо 30, заряды памяти на 15 / 25 / 35 Знания. Цена очка прежняя (3%). Mercenary — 12 / 15 / 10 / 5 / 10 / 12 (раскладка пользователя), остальные классы пересчитаны пропорционально.
+- Mercenary / Shieldbearer: Shield Bash is now a shield strike in place with a short knockback (no stun), 16s cooldown; The Wall replaced by Brace: 6s unbreakable, unslowed block that throws back melee attackers.
+- Блок как в DaD: удар, попавший только в поднятый щит/оружие, не наносит урона; если лезвие задело и тело — полный урон. Процент поглощения (`BlockConfig.Mitigation`) и `PartialBlock` удалены.
+- Fighter perk **Shield Drill**: вместо +20% поглощения блок поднимается на 20% быстрее.
+- Mercenary / Captain: **Hold the Line!** даёт +15 п. Physical Reduction и +15 п. Magical Reduction на 8 с вместо −15% любого урона. Новый `StatusEffectKind.MagicalReduction`; `AreaBuff` накладывает и `SecondEffect`.
+
+## 2026-11-13
+
+### Added
+- Mercenary: общий навык **Over Here!** — крик-провокация: монстры в 8 м бьют тебя 4 с, все враги в 8 м замедлены на 20% на 4 с, перезарядка 30 с.
+- Эффект `StatusEffectKind.PhysicalReduction`: процентные пункты к Physical Reduction поверх кривой брони.
+- Прогрессия по уровням (`Progression.md`): слоты перков на 1/5/15/20, слот E на 10, подклассы по одному на 30/40/50, кап 50.
+
+### Changed
+- Mercenary: **Second Wind** как в DaD — 40% HP за 12 с, один заряд, возвращается отдыхом у костра 15 с (`AbilityFlags.Campfire`); костёр горит 18 с.
+- Mercenary: **Grit Your Teeth** — вместо −20% урона на 5 с теперь +15 п. Physical Reduction на 6 с, перезарядка 60 с вместо 40 с.
+
+## 2026-11-06
+
+### Added
+- Poniard: стилет для левой руки (обратный хват) по `D:\stileto_dagger_attack1_2_3.mp4` и `D:\stileto_dagger_block.mp4`: серия из трёх уколов, пауза 1 с после серии, блок над лицом, рипост. Слот левой руки; бьёт и блокирует, только когда он один в руках (двойного оружия нет). Процедурная модель, id предмета 76, лут обычных/богатых сундуков и босса, звуковой набор `poniard` (id 11, свой взмах, остальное от `dagger`).
+- Прицел метательного оружия: планки сужаются с силой броска и смыкаются на полной.
+- Анимация подбора левой рукой для всех предметов с пола (`D:\throwing_knife_and_pickup.mp4`).
+
+### Changed
+- Анимации замаха и броска метательного ножа переделаны по `D:\throwing_knife_and_pickup.mp4`; бросок 40 кадров вместо 27, нож вылетает на 10-м.
+
+## 2026-11-03
+
+### Changed
+- Roadmap: new stage 0 "Core mechanics" comes first: each class's main weapon (equip, attacks, block, hit sounds), then class skills, then a two-player playtest. Room blockouts count as done; what is left in stage 1 is polish and no longer blocks later stages.
+- Stage 0 also covers the shared consumables (healing and protection potions, bandages, surgical kit, campfire, throwing knives, francisca, torch, ale, invisibility potion; a Molotov-like flask is undecided) and doors and chests, with one playtest at the end; equipment opens stage 4, after the monster pool.
+- Favourite weapon per class in `Classes.md`: Mercenary Arming Sword + Écu, Wizard Magic Staff, Alchemist undecided, Confessor Morning Star, Huntsman bows and crossbows, Knave dagger (not made yet). Starting kits on paper: Mercenary takes the Écu instead of the Round Shield, Confessor starts without a shield.
+- Wizard renamed Librarian (Библиотекарь): a class name hints at what the prospector did above before the vein; he kept the College library and read the forbidden books of Mornheim from its vault. The class config asset is renamed with its GUID kept.
+
+## 2026-11-02
+
+### Changed
+- Catacomb lighting reworked in every module: neighbourhoods of lamps become baked, switchable or dark places (DD-027).
+- The generator lays every room once: `Limit` is gone, a pool smaller than the floor logs an error and starts a new round (DD-025).
+- 20 new rooms approved and added to the pool, 43 ordinary and 5 corner rooms in all; the atlas uses the same rule.
+- Stairs fixed in Fungus Terraces, Anatomy Theatre, Forge and Grave Furrows; the mockup check now tests both ends of every flight and rotated blocks by their real shape.
+- 20 catacomb modules redesigned from the atlas review notes; together with Crypt, Ossuary, Pillared Hall and Blade Corridors, 24 room prefabs are now built from their mockups (DD-026).
+- All 28 rooms are in the generator's pool, existing limits kept: repeats stay until the 20 new rooms exist.
+- Rooms span −10…+24 m; the NavMesh bake and the cell map follow.
+
+### Added
+- Lamps anyone can put out or light with F, networked, a part of them starts cold.
+- Per-prefab lightmaps for rooms: `Bake Room Lightmaps`, `Balance Room Lighting`, `Let Prefab Lights Reach Baked Stone` menus.
+- Mouse sensitivity in Settings, kept between launches.
+- Short story of every module in `Lore.md` and in the atlas.
+- Doors below the ground level stand on a threshold like the upper ones, the NavMesh passes them.
+- `Build Missing Rooms` menu; `Apply Mockups` also writes the room pool to the scene.
+- `Apply Mockups` and `Check Rooms` menus, mockup kit in `Docs/LevelMockups/Atlas/tools`.
+- Room mechanisms: levers, ordered levers and floor plates, secret slabs, lifts, monsters dropping on a wrong step; interior wooden doors and double doors.
+
+## 2026-11-01
+
+### Changed
+- DD-025: the dungeon stays 7×7, with no repeated rooms: 43 regular, 4 corner rooms and the 2-cell Mornheim Shaft. Replaces DD-024 (5×5) — decided, not implemented yet.
+
+### Added
+- Working roadmap: [Рабочий roadmap](#/plan/roadmap) — blockouts of all rooms, then props and dummy mobs, then the base monster pool.
+
+## 2026-10-25
+
+### Changed
+- DD-024: the dungeon is a 5×5 grid of 25 unique rooms (was 7×7 with repeats) — decided, not implemented yet.
+
+### Added
+- Closed beta test scope: [Closed Beta Test](#/plan/cbt) — dedicated server, 6×3 classes, 5×5 dungeon with 25 rooms, skeleton undead + 2 minibosses + screamer, 12 weapons, cloth/leather sets, consumables, location traps, menus, items, containers.
+
+## 2026-10-21
+
+### Changed
+- DD-023: the game is named **Marrowdeep**.
+
+## Unreleased — 2026-10-09
+
+### Changed
+- DD-020: floor 1 (Cursed Village) is cut from the game for now — nothing deleted; registering for the Dungeon leads straight to the former floor 2, the **Tangled Catacombs**.
+- Floor clock is 15 minutes (was 12); blue escape portals show up one by one at 7:00, 10:00, 12:00 and 14:30 (four portals, random spots over the whole floor); the HUD shows the time to the next portal.
+- Dark Swarm is switched off (`DungeonConfig._isSwarmEnabled`).
+- The Great Hall is the key room in the middle of the catacombs: doorways in the middle of all four walls, props moved off them; the floor is darker (ambient ×0.3, denser fog, weaker fill light).
+- HUD and map show the floor title instead of "Floor N"; the tavern Dungeon card shows the catacombs.
+- Safe starts: on populating a floor the host reserves up to 12 start rooms/houses spread apart (`DungeonDirector._safeStarts`); teams spawn only there and no monster is placed within 18 m (`_spawnSafety`) of them or of `PlayerSpawns`/`Arrivals`, so players are no longer killed while still loading in.
+- Load-in protection: a freshly spawned adventurer (`AdventurerComponent.IsLoadingIn`) is ignored by monsters until the player first moves or presses a button, at most 20 s (`DungeonConfig._loadInProtection`) — covers slow loading and monsters that walk up to the start anyway.
+
+### Added
+- Tangled Catacombs: 7×7 grid of rooms laid out anew every run from a networked seed (`CatacombGenerator`) — random spanning-tree maze with loops, eight room kinds turned at random: Crypt, Ossuary, Pillared Hall, Blade Corridors, Spike Gallery, Torture Chamber, Guard Room, Scriptorium. Rooms carry markers for monsters, containers, traps and team starts; the host bakes the NavMesh at runtime and spawns them.
+- Floor map stitched at runtime from per-room parchment cells, with room names on the map and under the minimap.
+
+## 2026-10-08
+
+### Changed
+- One-handed animations are universal across shields (DD-019): any one-handed weapon swings and ripostes with its own series whatever shield is in the off hand; the shield gives the off-arm pose, the block and Stability. Sword/Mace & Shield/Écu now use the Arming Sword / Morning Star footage series; Viking Sword works with the Round Shield and the Écu. Pairs are generated from `DungeonWeaponLibrary.ShieldPairs`.
+- Floor 1 (DD-017): teams start in a random farm house (7 houses); the farm has two weak monsters and poor loot. The village is the high-risk centre: a monster in every other house, Iron Juggernaut with two archers and two swordsmen on the square, rich house loot and a golden chest on the square.
+- Ways down to floor 2 are red portals on stone-ring shrines behind the chapel and on Crimson Isle in the swamp (were stone cellars with grates); they still open halfway through the clock.
+- The Old Mill POI became the Abandoned Windmill: three storeys with inner stairs, a gallery round the middle floor with a ramp from the yard, monsters on every level, medium loot (best chest at the top).
+- Versioning (DD-018): `Major.Minor.Patch.Build` replaced by separate Game Version (`MAJOR.MINOR.PATCH`), Build number, Stage and Steam branch; roadmap phases mapped to stages and version ranges (see [Сборка и релиз](#/tech/build-release), [Фазы и стадии](#/plan/phases)).
+
+### Added
+- Skeleton Warrior (DD-016): tank with arming sword and écu, blocks, 165 HP, light armour; body from the Zombie Warrior pack; guards the graveyard portal and spawns at random points (weight 0.5); drops swords, shields and Ironclad pieces on top of the common monster loot.
+
+### Planned
+- Skeleton enemy roster: Swordsman, Archer, Crossbowman, Warrior (sword + shield), Mage (staff + spells), Flying Skull (charging head) — see [PvE](#/world/pve), DD-016.
+- Lore-based enemy loot: each enemy drops gear of its own kind (bows and arrows from archers, swords from swordsmen, staffs and spellbooks from mages) plus universal loot — coins, bandages, consumables, gear, jewelry (see [Лут](#/world/loot)).
+
+## v0.8 — 2026-10-07
+
+### Added
+- Dedicated server topology: matchmaking for Solo (up to 8) and Trio (up to 12) queues, server allocation, Host fallback without a server build (see [Матчмейкинг](#/multiplayer/matchmaking), DD-011).
+- Parties: tavern party by four-digit code (up to 3), the leader registers everyone; a party of two may queue for Trio.
+- Late-join window: 180 s after the first player the dungeon closes for new registrations.
+- House spawns: every team starts in its own village house, teammates together.
+- Dedicated server build (`Tools/Game/Network/Build Dedicated Server`), ParrelSync clone accounts (`clone<N>.` save prefix).
+- Huntsman class (Marksman, Trapper, Skirmisher), Stalker outfit, single-use hunting trap.
+- Crossbow with manual reload: fires on press, R loads a Crossbow Bolt from the bag.
+- Spellbook as its own weapon (open on the palm, shut for block and a two-handed slam); Écu heater shield with Sword & Écu / Mace & Écu combos — the combo is picked by the shield in the off hand; block lowering clip.
+- Floor 1 "Cursed Village": 540 m terrain from the reference map, zone-based layout (village, farmstead, graveyard, swamp, wild POIs) with ridges and rim walls, misty night look.
+- Medieval props and Stylized Skeleton bodies for skeleton enemies.
+- Spell marker: ground circle where an area spell will land while it is cast.
+
+### Changed
+- Every floor is its own session: descending transfers the adventurer to the next floor's session with health, spell charges, kills and XP (DD-012).
+- Portals: escape portal rises on a pedestal at 60 s, is marked on the map and opens after holding F; the cellar grate opens by itself at half the clock (360 s); an open portal takes whoever steps in.
+- Dark Swarm starts in the second half of the floor clock (360 s), 3 dmg/s instead of 6, drawn on the map and minimap (DD-013).
+- One set of animations for first and third person; generated clips keep arms within human joint ranges (DD-014).
+- Charge-based spells no longer start a cooldown after a cast.
+
+### Removed
+- Every weapon except eight: Arming Sword, Morning Star, Battle Axe, Crossbow, Spellbook, Magic Staff, Round Shield, Écu (Halberd included); saved item ids migrated.
+- Skeleton Champion boss.
+
+## v0.7 — 2026-10-06
+
+### Added
+- First dungeon structure: two floors (see [Дизайн карты](#/world/map), DD-010).
+- Floor 1 "Cursed Village" (working name): fixed open 5×5 map — village, farm, graveyard, swamp.
+- Floor 2 "Tangled Tombs": 5×5 grid of premade square rooms placed at random (Forgotten Castle analogue), two doorways per side near the corners.
+- Floor transitions: graveyard tombs (stone door with a grate) and farm cellar (grate), both have to be opened.
+
+## v0.6 — 2026-10-05
+
+### Added
+- Sellsword class (Fighter analogue): every weapon but the magical ones, shields, skills Rally and Onslaught, perks Bulwark, Weapon Drill, Fleet Footwork, Quick Hands.
+- Chaplain class (Cleric analogue): blunt weapons, shields, one wheel of five prayers (Mending Prayer, Aegis, Benediction, Sunlance, Circle of Dawn), skills Prayer Memory, Hallow Weapon, Rebuke, perks Devotion, Litany, Zealot, Iron Vow.
+- Plate armor type and the Ironclad outfit (Sellsword; the Chaplain wears its cuirass, greaves and sabatons); Devout cloth outfit (Chaplain).
+- Heal, Shield and Buff spells target the adventurer under the crosshair, the caster on a miss.
+
+### Changed
+- Magic Staff is limited to Wizard and Chaplain.
+
+## v0.5 — 2026-10-05
+
+### Changed
+- Hexagram attributes renamed and reworked: Strength, Vitality, Spirit, Knowledge, Agility, Dexterity (see [Атрибуты (Гексаграмма)](#/gameplay/attributes)).
+- Move Speed comes only from Agility, Action Speed only from Dexterity.
+- Mending split into Physical Healing (bandages, surgical kits, campfires, resting) and Magical Healing (potions, spells).
+- Interaction Speed (doors, levers, portals) and new Magical Interaction (altars).
+- Barbarian, Wizard, outfits, jewelry, affixes and perks moved to the new attributes.
+
+- Character sheet: minor stats are dots on the hexagram sides, a Dark and Darker style list of all stats below; power → damage % and armor/resistance → reduction pairs are linked.
+- Physical / magical damage % grows only from Physical / Magical Power (plus gear % bonuses); the Strength and Spirit thresholds give +5 power instead of +10% damage.
+- Perception no longer changes how loud footsteps are; it only speeds up searching.
+
+### Removed
+- Weakpoint: head damage depends only on hit zone and gear.
+- Control Resistance and Toughness: debuffs last their full duration, slows are ignored at Agility 30.
+- Cooldown Recovery no longer grows from Knowledge; it comes from gear and perks only (`StatType.CooldownRecovery`).
+
+## v0.4 — 2026-10-04
+
+### Added
+- Dark and Darker-style prototype on top of the battle system (Fusion host): three scenes — `LobbyScene` → `DungeonScene` / `BattleScene` (test ground) with loading screen.
+- Lobby tabs: Home, Skills, Stash, Merchants (wares bought for coins, dev "Quartermaster" stall).
+- Stats view with hexagram chart and hover tooltips; item tooltip; generated ability/perk icons.
+- Hexagram attribute system, Barbarian class, item affixes rolled from item seed.
+- Loot search: loot is hidden until searched item by item (speed = Perception); monster corpses are containers.
+- Holster toggle: gear in weapon/shield/belt slots counts in stats only while in hands.
+- Generated weapon meshes with PBR textures, synthesized multi-take audio.
+- `AnimationEditor`: offline browser of every fighter controller state with any catalog weapon (scrub, frame step, orbit / first-person camera), see [Animation Test Scene](#/tech/anim-test-scene).
+
+### Changed
+- Swing peak of every melee attack lies on the screen crosshair (aimed hit always registers).
+- Melee swings rework: blade edge follows the cut trajectory, elbow path is planned per clip, no arm/weapon shake.
+- Round shields use disc block hitboxes.
+
+### Removed
+- Zombie monster; all classes from the original clone except Barbarian.
+
+## v0.3 — 2026-10-02
+
+### Added
+- First-person body/aim model.
+- Camera at eye level between the eyes.
+- Full-body yaw and independent upper-body pitch.
+- ±90° vertical look limit.
+- Independent crouch for legs/lower body.
+- Visible first-person hands.
+- Weapon-driven attack animations.
+- Weapon categories: one-handed, two-handed, shield, ranged/two-handed.
+- Hand-dependent attack input.
+- Weapon-specific 2–3 hit chains.
+- Combo continuation timing window.
+- Directional shield/weapon blocking.
+- Partial block behavior.
+- Shield block impact and temporary recovery/lockout.
+- Network state requirements for attack/block validation.
+
+### Left as TBD
+- Exact damage formula.
+- Exact block angle thresholds.
+- Exact block mitigation and stamina costs.
+- Hit detection implementation and Fusion authority model.
+- Early/late combo input behavior.
+- Detailed ranged combat rules.
