@@ -32,6 +32,7 @@ Assets/Game/Models/<Category>/<Name>/Textures/<Name>_Color|Normal|MetallicSmooth
 - Материал URP Lit собирает билдер (`DungeonSkeletonBuilder.TripoMaterial`), импортёр — `materialImportMode = None`.
 - Масштаб: Tripo отдаёт модель высотой около 1 м — `globalScale` в импортёре под реальный размер.
 - Риг Tripo — Generic: для гуманоидов импортёр переводится в `Human` (`DungeonSkeletonBuilder.Import`), тело надевается на риг бойца через `Retarget`.
+- Одежда из ткани (рубаха, штаны, обувь, наручи) сначала сажается на тело игрока в Blender: [Подгонка одежды в Blender](#/pipelines/clothes-fit).
 
 **Куда дальше:**
 

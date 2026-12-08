@@ -37,6 +37,7 @@
 | Путь | Что |
 |---|---|
 | `Assets/TripoModels` | Входящая папка Tripo3D Bridge. Разбирается вручную в `Assets/Game/Models` ([3D и арт](#/pipelines/art)) |
+| `ArtSource/Blender` | Исходники Blender вне `Assets` (Unity их не импортирует): посадка одежды на тело игрока, см. [Подгонка одежды в Blender](#/pipelines/clothes-fit) |
 | `Assets/SpecialFolder` | Только референсы (правило пользователя), в т. ч. `Screenshots References` |
 | `Assets/Settings` | URP-ассеты. `DefaultVolumeProfile.asset` содержит мусор (Lens Flare): сцены используют свои volume |
 | `Assets/ParrelSync`, `Photon`, `Plugins`, `TextMesh Pro` | Сторонние пакеты |
@@ -46,6 +47,7 @@
 | Путь | Что |
 |---|---|
 | `tools/video_to_animation/` | Скрипты чтения футажа (`sheet.py`, `sheet2.py`, `frames.py`, `cuts.py`, `slow.py`, `refseq.py`, `fpseq.py`, `oursheet.py`), `BRIEF.md` для читателей, `compare.html` |
+| `Tools/ClothesFit/` | Грубая посадка одежды Tripo на тело игрока в headless Blender (`lib.py`, `fit_pauper.py`), см. [Подгонка одежды в Blender](#/pipelines/clothes-fit) |
 | `tools/RoomLayouts/index.html` | Страница «Катакомбы — макеты комнат» |
 | `Builds/DedicatedServer/` | `DungeonServer.exe` (устаревание определять по `DungeonServer_Data/Managed/Assembly-CSharp.dll`) |
 | `Builds/Playtest/`, `Builds/Playtest.zip` | Сборка для тестеров |
