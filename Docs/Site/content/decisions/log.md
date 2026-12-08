@@ -1,5 +1,15 @@
 # Design & Architecture Decision Log
 
+Новые записи — в конец, номер по порядку (017 не используется: запись удалена решением DD-036). Шаблон записи:
+
+```text
+## DD-XXX — Title
+**Date:** …
+**Status:** Proposed / Accepted / Superseded
+
+**Context** · **Problem** · **Options** (A / B / C) · **Decision** · **Reason** · **Consequences** · **Related systems**
+```
+
 ## DD-001 — Combat Uses Weapon-Defined Attack Chains
 **Date:** 2026-10-02  
 **Status:** Accepted
@@ -198,7 +208,7 @@ Hit detection и сетевой authority должны учитывать ори
 Одну версию пересобирают много раз — без Build баг-репорт «сломалась эвакуация на 0.4.0» не указывает на конкретный бинарник. Стадия и аудитория меняются независимо от номера.
 
 **Consequences**
-Прежний формат `Major.Minor.Patch.Build` отменён. Нужны: генерация Build при сборке клиента и dedicated server, вывод версии в главном меню и логах, проверка совпадения Version/Build клиента и сервера. Детали — [Сборка и релиз](#/tech/build-release).
+Прежний формат `Major.Minor.Patch.Build` отменён. Нужны: генерация Build при сборке клиента и dedicated server, вывод версии в главном меню и логах, проверка совпадения Version/Build клиента и сервера. Детали — [Версии и релиз](#/pipelines/release).
 
 ## DD-019 — One-Handed Animations Are Universal Across Shields
 **Date:** 2026-10-09
@@ -319,35 +329,6 @@ C, тон — мрачный dark fantasy. Минерал **Оссарит** р�
 - Новые механизмы живут в одном сетевом префабе на комнату; после добавления префаба нужен `RebuildPrefabTable`, это делает меню.
 - Поверхность лифта не связана с NavMesh: монстры на лифте не ездят.
 - `Build Missing Rooms` строит только комнаты без префаба; оба меню записывают пул в `DungeonScene`.
-
-## Template
-
-### DD-XXX — `[Title]`
-**Date:** `[ ]`  
-**Status:** Proposed / Accepted / Superseded
-
-**Context**
-`[ ]`
-
-**Problem**
-`[ ]`
-
-**Options**
-- A — `[ ]`
-- B — `[ ]`
-- C — `[ ]`
-
-**Decision**
-`[ ]`
-
-**Reason**
-`[ ]`
-
-**Consequences**
-`[ ]`
-
-**Related systems**
-`[ ]`
 
 ## DD-027 — Свет катакомб: запечённые, выключаемые и тёмные места
 **Date:** 2026-11-02

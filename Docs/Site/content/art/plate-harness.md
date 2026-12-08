@@ -1,6 +1,6 @@
 # Латный доспех к большому бацинету (Plate Harness)
 
-**Статус (2026-11-14):** в игре — цельная модель Tripo в T-pose (раздел «Цельный доспех в T-pose») заскиннена на риг персонажа, предмет `Plate Harness` добавлен. Статы — предложение, не утверждены. Вариант из четырёх жёстких кусков (разделы «Состав», первые промпты, «Встраивание») не использован и оставлен как справка.
+**Статус (2026-12-06):** предмет `Plate Harness` удалён из игры вместе с одеждой Veinworker (`StashService.s_removedClothes`, см. [Предметы → Plate Harness](#/catalog/items#plate-harness)); модель, код посадки (`BattleCharacterBuilder.PlateHarness.cs`), `OutfitPart.PlateHarness` и `ArmorVisual.PlateHarness` оставлены неиспользуемыми. Ниже — состояние на 2026-11-14, когда доспех был в игре: цельная модель Tripo в T-pose (раздел «Цельный доспех в T-pose») заскиннена на риг персонажа, предмет `Plate Harness` добавлен. Статы — предложение, не утверждены. Вариант из четырёх жёстких кусков (разделы «Состав», первые промпты, «Встраивание») не использован и оставлен как справка.
 
 ## Как встроено (2026-11-14)
 - Модель: `Assets/Game/Models/Armor/PlateHarness/PlateHarness.fbx` (9.5k tris, только basecolor); маска металла/гладкости `PlateHarness_MetallicSmoothness.png` получена из цвета (серое — сталь, цветное и чёрное — кожа и ткань), материал `OutfitPlateHarness`.
@@ -102,7 +102,7 @@ Tripo: текстура — да, ~15k полигонов, высота от в�
 3. **`DungeonContentBuilder`**: `s_helmets` → общий список жёстких кусков `(Visual, Model, Bone, Mirrored, Position, Scale)`; `ArmorMapping`/`BuildArmorPieces`/`BuildOutfitModels` строятся из него; префабы `Armor_PlateHarness_<Part>.prefab`.
 4. **Equipment Fit** (`EquipmentFitView`): выбор куска внутри визуала, сохранение посадки в корень префаба каждого куска; зеркальные берут посадку левого.
 5. **Поддоспешник**: `ArmorOutfitEntry` для `PlateHarness` → `PeasantBody`, `PeasantArms` с новым материалом `ArmingDoublet` (тёмная стёганая ткань).
-6. **Предмет** — в конец списка `DungeonItemLibrary` (id = позиция), хелпер `Harness(...)` по образцу `Helmet(...)`, лут-таблицы `rich`/`ornate`, цитата в `Lore.md` → «Снаряжение».
+6. **Предмет** — в конец списка `DungeonItemLibrary` (id = позиция + 1), хелпер `Harness(...)` по образцу `Helmet(...)`, лут-таблицы `rich`/`ornate`, цитата в `Lore.md` → «Снаряжение».
 7. **Иконка**: фронтальная сборка (кираса + наплечники + наручи + тассеты) в `DungeonIconBuilder`.
 8. **Проверка**: подгонка в сцене AnimationEditor → Equipment Fit; FP — наплечники не лезут в камеру на замахах, наручи в кадре выглядят нормально; превью персонажа, труп/рэгдолл, звон по торсу.
 

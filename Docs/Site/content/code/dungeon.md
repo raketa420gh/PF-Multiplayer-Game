@@ -1,6 +1,6 @@
 # Рантайм подземелья
 
-Одна сессия Fusion — один этаж. Сервером этажа управляет `DungeonDirector` (обычный `MonoBehaviour` в сцене, логика только при `runner.IsServer`), общее сетевое состояние держит `MatchComponent`. Раскладку комнат каждый пир строит сам из общего зерна; по сети ходят только двери, сундуки, ловушки, механизмы и мобы. Дизайн — [Дизайн карты](#/world/map), [Extraction](#/world/extraction), DD-011; сборка комнат — [Макеты → комнаты](#/pipelines/mockups).
+Одна сессия Fusion — один этаж. Сервером этажа управляет `DungeonDirector` (обычный `MonoBehaviour` в сцене, логика только при `runner.IsServer`), общее сетевое состояние держит `MatchComponent`. Раскладку комнат каждый пир строит сам из общего зерна; по сети ходят только двери, сундуки, ловушки, механизмы и мобы. Дизайн и числа — [Дизайн карты](#/world/map), [Эвакуация](#/world/extraction), [Ловушки и секреты](#/world/traps), DD-011; сборка комнат — [Макеты → комнаты](#/pipelines/mockups).
 
 ## Жизнь этажа на сервере
 
@@ -37,7 +37,7 @@ s : никого InDungeon → Match.Finish, | затем ResetDungeon
 1. `OnPlayerJoined` — спавнит `MatchComponent` (один раз) и `PlayerSessionComponent` игрока. `MatchComponent.Spawned` регистрируется в `DungeonContext.SetMatch` на каждом пире.
 2. `Update` — для каждой сессии в `Lobby` с загруженным китом вызывает `SpawnAdventurer`.
 3. `SpawnAdventurer` для первого искателя на незаселённом этаже: `_seed = Environment.TickCount`, закрыть порталы, `Match.SetSeed(_seed | 1, isTest)` (ноль генератор игнорирует), `Generate`, `BakeNavMesh`, `Populate`, затем `StartMatch`. Потом — точка спавна команды, `Runner.Spawn(_adventurerPrefab, …)` с `Setup`, копией кита и `Arrive(carry)` при спуске сверху.
-4. `Populate` (`System.Random(_seed + floorIndex)`): двери на каждом проёме между комнатами, по маркерам комнат — сундуки (`ContainerComponent.Fill`), «ловушки как есть» (всё, что стоит на маркере Trap: ловушки, лампы, механизмы, гнёзда), мобы (префаб маркера или взвешенный выбор из `_monsters`), босс.
+4. `Populate` (`System.Random(_seed + floorIndex)`): двери на каждом проёме между комнатами, по маркерам комнат — сундуки (`ContainerComponent.Fill`), «ловушки как есть» (всё, что стоит на маркере Trap: ловушки, лампы, механизмы, гнёзда), мобы (префаб маркера или взвешенный выбор из `_monsters`), босс. Мобов и босса `SpawnMonster` ставит только при `DungeonConfig.IsMonstersEnabled` (сейчас false — в забеге мобов нет) и вне Dungeon Test; слот босса `_bossPrefab` в сцене пуст.
 5. `StartMatch` → `Match.Begin`: тик старта, центр и радиус этажа, финальная точка роя.
 6. `UpdateRunning`: порталы спуска и выхода по времени из `DungeonConfig` (выходной портал может переехать в случайную точку NavMesh).
 7. Конец: прошло больше 5 с и ни одной сессии в `InDungeon` → `Match.Finish`; через `_resetDelay` (или сразу при следующем входящем) `ResetDungeon` деспавнит всё из `_spawned` и возвращает `Waiting`.
@@ -118,7 +118,7 @@ pop -> net
 
 ## Dungeon Test и хаб
 
-- **Dungeon Test** — очередь `QueueMode.Test`: `Match.IsTest`, этаж из `_testRooms` без мобов (ловушки и гнёзда остаются), тестовые сундуки. F2 открывает `DungeonTestView` со списком `Director.TestMonsters` (`_monsters` + `_testExtras` + босс); кнопка → `PlayerSessionComponent.RpcSpawnTestMonster` → `DungeonDirector.SpawnTestMonster`. Рецепты — [Тестирование](#/pipelines/testing).
+- **Dungeon Test** — очередь `QueueMode.Test`: `Match.IsTest`, этаж из `_testRooms` без мобов (ловушки и гнёзда остаются), тестовые сундуки. F2 открывает `DungeonTestView` со списком `Director.TestMonsters` (`_monsters` + `_testExtras` + `_bossPrefab`, сейчас пустой); кнопка → `PlayerSessionComponent.RpcSpawnTestMonster` → `DungeonDirector.SpawnTestMonster`. Рецепты — [Тестирование](#/pipelines/testing).
 - **Хаб** — `HubDirector` (`Dungeon/System/HubDirector.cs`): спавнит сессии и тренировочные манекены, держит каждому жителю неубиваемое тело (пересоздаёт при смене билда), в фехтовальном зале включает спарринг, ставит прибывших по `session.HubArrival`. Станции — `HubStationComponent`, обычные объекты сцены, их читает `HubUiRoot`. Сборка хаба из макета — [Макеты → комнаты](#/pipelines/mockups).
 
 ## Точки расширения

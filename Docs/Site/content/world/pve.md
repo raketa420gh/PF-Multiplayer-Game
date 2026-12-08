@@ -21,7 +21,7 @@
 | Лут | нет (лут-тейбл снят 2026-12-02, тела-контейнера нет) |
 | Флаги | `IsDormant`, `PicksAttack`, `IsDirect`, `IsBursting`, `Limp` 0.8 |
 
-**Где встречается.** Катакомбы — маркер `Mob` по умолчанию в макетах комнат (`CatacombRoomBuilder.MonsterPrefab`); Great Hall — у западного входа в святилище. Вес в случайных точках — 1.
+**Где встречается.** Катакомбы — маркер `Mob` по умолчанию в макетах комнат (`CatacombRoomBuilder.MonsterPrefab`). Вес в случайных точках — 1.
 
 **Поведение.** Спит сложенной кучей костей, встаёт (2 с), когда игрок входит в агр или его бьют. Идёт к цели напрямую, без стрейфа (`IsDirect`). Не блокирует, серий нет (`PicksAttack`). Хромает на правую ногу (`Limp` 0.8). Умирая, разлетается на ~20 костей (`BoneBurstComponent`), кости лежат 60 с и уходят в пол.
 
@@ -50,7 +50,7 @@
 | Лут | `Monster` (1–2 броска, 30 % пусто): монеты, бинты, зелья, обрезки, камни, куски Veinworker |
 | Флаги | `IsDormant`, `IsRanged` |
 
-**Где встречается.** Катакомбы — маркер `Mob.Archer`; Great Hall. Вес в случайных точках — 0.6.
+**Где встречается.** Катакомбы — маркер `Mob.Archer`. Вес в случайных точках — 0.6.
 
 **Поведение.** Спит кучей костей до агра. Стоит на месте, пока цель в радиусе атаки.
 
@@ -58,7 +58,7 @@
 
 **Звуки / анимации / модель.** Stylized Skeleton; голос `Rattle`.
 
-**Статус.** Есть в игре (roadmap: «Есть»). Лорный лут (луки, стрелы по DD-016) в коде не задан — таблица общая `Monster`.
+**Статус.** Есть в игре. Лорный лут (луки, стрелы по DD-016) в коде не задан — таблица общая `Monster`.
 
 **Источник.** `DungeonContentBuilder.cs` BuildMonster("SkeletonArcher"), DD-016.
 
@@ -88,7 +88,7 @@
 
 **Звуки / анимации / модель.** Stylized Skeleton; голос `Rattle`.
 
-**Статус.** Своё оружие с 2026-12-02 (4e99ef2f), не проверено в игре. Roadmap ещё пишет «Нет, заменён лучником» — устарело. Лорный лут (арбалеты, болты) не задан.
+**Статус.** Своё оружие с 2026-12-02 (4e99ef2f), не проверено в игре. Лорный лут (арбалеты, болты) не задан.
 
 **Источник.** `DungeonContentBuilder.cs` BuildMonster("SkeletonCrossbowman"), `BuildMonsterConfig` (пауза 5/5), DD-016.
 
@@ -190,7 +190,7 @@
 | Броня / маг. сопр. | −22 % / −17 % |
 | Лут | `Monster` |
 
-**Где встречается.** Катакомбы — маркер `Mob.Skull`; Great Hall. Вес в случайных точках — 0.8.
+**Где встречается.** Катакомбы — маркер `Mob.Skull`. Вес в случайных точках — 0.8.
 
 **Поведение.** Assassin / charger: парит на высоте 1.55 м, визжит перед атакой и бросается рывком.
 
@@ -214,7 +214,7 @@
 | **Move Speed** | 250 | DaD; не подтверждено |
 | **Action Speed** | 1.0 | мой выбор, не подтверждено |
 | **Aggro** | 10 м | как у скелетов ближнего боя; не подтверждено |
-| **Опыт** | 5 — в коде; по дизайну 0, как в DaD, иначе гнездо — бесконечная ферма | не подтверждено |
+| **Опыт** | 5 — расхождение код ↔ дизайн: в коде 5, по дизайну 0 (как в DaD, иначе гнездо — бесконечная ферма) | не подтверждено |
 | Замедление | −15 % Move Speed на 7 с, стакается до 5 раз, снимаемый эффект (`HitSlow`, как Paralyze в DaD) | пользователь |
 | Укус | дальность 1.1 м (трасса до 1.4 м, метёт от ступней до колен), замах 0.5 с, активно 0.15 с, отход 0.6 с, стаггер 0.25 | код |
 | Масштаб | 0.6 | не подтверждено |
@@ -288,7 +288,7 @@
 ## Living Statue
 ![Living Statue](assets/mobs/living-statue.png)
 
-Сделанные · Stalker · по дизайну не нежить (в коде `IsUndead` ещё true) · в дизайне — Stone Statue · русское имя не задано
+Сделанные · Stalker · расхождение код ↔ дизайн: в коде нежить (`IsUndead` = true), по дизайну — нет · в дизайне — Stone Statue · русское имя не задано
 
 | Параметр | Значение |
 |---|---|
@@ -344,7 +344,7 @@
 ## Iron Juggernaut
 ![Iron Juggernaut](assets/mobs/iron-juggernaut.png)
 
-Семейство не задано · Melee, тяжёлый · `IsUndead` по умолчанию = true · русское имя не задано
+Семейство не задано · Melee, тяжёлый · в игре не размещён · `IsUndead` по умолчанию = true · русское имя не задано
 
 | Параметр | Значение |
 |---|---|
@@ -358,7 +358,7 @@
 | Броня / маг. сопр. | −22 % / −17 % |
 | Лут | `Monster` |
 
-**Где встречается.** Сейчас нигде: в катакомбах для него нет ни маркера, ни веса в случайных точках, в списке F2 его тоже нет.
+**Где встречается.** В игре не размещён: в катакомбах для него нет ни маркера, ни веса в случайных точках, слот босса (`DungeonDirector._bossPrefab`) пуст, в списке F2 его тоже нет.
 
 **Поведение.** Сильный ближний бой; сверх общего мозга ничего своего не задано.
 
@@ -366,7 +366,7 @@
 
 **Звуки / анимации / модель.** Пак Iron Juggernaut на своём аниматоре (`DungeonJuggernautBuilder`, `CreatureAnimComponent`): idle, walk, run, fall, punch, flinch, death из библиотеки анимаций. Голос `Growl`.
 
-**Статус.** Есть конфиг и префаб (roadmap: «Есть конфиг, 220 HP»), дизайна в DD нет; судьба в CBT не решена. В макете UI-экранов значится боссом — неизвестно, решение ли это.
+**Статус.** Есть конфиг и префаб, в игре не размещён; дизайна в DD нет; судьба в CBT не решена ([roadmap, этап 3](#/plan/roadmap#этап-3-базовый-пул-монстров)). В макете UI-экранов значится боссом — неизвестно, решение ли это.
 
 **Источник.** `DungeonContentBuilder.cs` BuildJuggernaut, BuildFist.
 
@@ -375,14 +375,21 @@
 ## Общие правила
 Конфиги — `Configs/Dungeon/Monsters/*.asset` (`MonsterConfig`). Скелеты — модель Stylized Skeleton поверх скрытого боевого рига (`RetargetedModelComponent`). Skeleton Champion (босс) удалён.
 
-Все — нежить (`IsUndead` по умолчанию); Living Statue по дизайну не нежить (Сделанные), но флаг в коде ещё не снят. Archer, Crossbowman, Flying Head и Iron Juggernaut — общий лут-тейбл `Monster`; Warrior — лорный `Warrior` (общий + мечи, щиты, Ironclad), Mage — лорный `Mage`; у Swordsman, Bone Spider и Living Statue лута нет. Опыт — 25–30 у рядовых (Swordsman, Archer, Crossbowman, Flying Head), точные значения — в карточках.
+Все — нежить (`IsUndead` по умолчанию). Archer, Crossbowman, Flying Head и Iron Juggernaut — общий лут-тейбл `Monster`; Warrior — лорный `Warrior` (общий + мечи, щиты, Ironclad), Mage — лорный `Mage`; у Swordsman, Bone Spider и Living Statue лута нет. Опыт — 25–30 у рядовых (Swordsman, Archer, Crossbowman, Flying Head), точные значения — в карточках.
 
-Агр: монстр берёт целью видимого игрока в радиусе Aggro (у присевшего — вдвое меньше). Игрока, который только что появился и ещё не шевелился (до 20 с), монстры не замечают; ближе 18 м к стартам монстры не ставятся — см. [Дизайн карты](#/world/map).
+Агр: монстр берёт целью видимого игрока в радиусе Aggro (у присевшего — вдвое меньше). Игрока, который только что появился и ещё не шевелился (до 20 с), монстры не замечают; ближе 18 м к стартам монстры не ставятся — см. [Дизайн карты → Spawn Rules](#/world/map#spawn-rules).
+
+Удары мобов не сбивают каст (2026-12-08): попадание монстра по игроку, который кастует (заклинание, канал, скилл), наносит урон, но не даёт стаггер — каст доигрывается. Удары других игроков сбивают каст как раньше.
+
+Расхождения код ↔ дизайн (код не правился, решение за пользователем):
+- **Living Statue** — в коде нежить (`MonsterConfig._isUndead` = true по умолчанию, билдер флаг не снимает); по дизайну DD-032 — Сделанные, не нежить.
+- **Bone Spider** — опыт 5 в коде; по дизайну 0 (как в DaD, иначе гнездо — бесконечная ферма).
+- **Iron Juggernaut** — конфиг и префаб собираются, но в игре он не размещён (ни маркера, ни веса, слот босса пуст, в F2 не вызывается); дизайна в DD нет.
 
 ## Расстановка
-- Запутанные катакомбы: мобы стоят на маркерах комнат — `Mob` (Swordsman), `Mob.Archer`, `Mob.Crossbow`, `Mob.Warrior`, `Mob.Mage`, `Mob.Skull` (Flying Head), `Mob.Statue`; префаб по маркеру — `CatacombRoomBuilder.MonsterPrefab`. Гнёзда пауков — маркер `Trap SpiderPot`.
-- Точка занимается с шансом `_monsterSpawnChance` (0.8). У случайной точки (без своего префаба) тип — по весам `DungeonDirector._monsters`: Swordsman 1, Flying Head 0.8, Archer 0.6, Warrior 0.5, Crossbowman 0.4, Mage 0.4.
-- Great Hall: Skeleton Archer, Skeleton Swordsman у западного входа в святилище, Flying Head.
+- **Сейчас монстры в забеге выключены** (2026-12-08): `DungeonConfig._isMonstersEnabled` = false (ставит `DungeonContentBuilder.BuildSwarmStages`), поэтому `DungeonDirector.SpawnMonster` никого не ставит. Гнёзда пауков — маркер-ловушка, они работают; в Dungeon Test мобы вызываются из F2.
+- Запутанные катакомбы: мобы стоят только на маркерах комнат — `Monster Sword` (Swordsman), `Monster Archer`, `Monster Crossbow`, `Monster Warrior`, `Monster Mage`, `Monster Skull` (Flying Head), `Monster Statue` (enum `Mob`, префаб по маркеру — `CatacombRoomBuilder.MonsterPrefab`). В макетах атласа 266 маркеров: Sword 86, Skull 52, Warrior 45, Archer 43, Crossbow 24, Mage 16, Statue 0; в Стволе Морнхейма монстров нет. Гнёзда пауков — маркер `Trap SpiderPot` (один, в Arena).
+- Точка занимается с шансом `_monsterSpawnChance` (0.8). Веса `DungeonDirector._monsters` (Swordsman 1, Flying Head 0.8, Archer 0.6, Warrior 0.5, Crossbowman 0.4, Mage 0.4) — для точек без своего префаба; в катакомбах таких сейчас нет, список задаёт кнопки F2 (плюс `_testExtras`: Bone Spider, Living Statue).
 
 ## Goals
 PvE должен:
@@ -393,29 +400,10 @@ PvE должен:
 - провоцировать PvP;
 - поддерживать progression.
 
-## Enemy Archetypes
-- Melee
-- Ranged
-- Tank
-- Assassin
-- Support
-- Elite
-- Mini-boss
-- Boss
+Архетипы: Melee, Ranged, Tank, Assassin, Support, Elite, Mini-boss, Boss.
 
 ## Planned Roster
-Решение DD-016. Все — нежить; оружие врага определяет его лут (см. [Лут](#/world/loot)).
-
-| Enemy | Role | Weapon | Lore loot | Status |
-|---|---|---|---|---|
-| [Skeleton Swordsman](#/world/pve#skeleton-swordsman) | Melee | Одноручный меч | Мечи | Есть |
-| [Skeleton Archer](#/world/pve#skeleton-archer) | Ranged | Лук | Луки, стрелы | Есть (лук вернуть в каталог) |
-| [Skeleton Crossbowman](#/world/pve#skeleton-crossbowman) | Ranged | Арбалет | Арбалеты, болты | Есть с 2026-12-02 (в DD-016 — «Новый») |
-| [Skeleton Warrior](#/world/pve#skeleton-warrior) | Tank | Одноручный меч + щит | Мечи, щиты | Есть |
-| [Skeleton Mage](#/world/pve#skeleton-mage) | Caster / Support | Посох + луч тёмной магии | Посохи, книги заклинаний | Есть, DD-034 |
-| [Flying Skull](#/world/pve#flying-head) (рабочее название) | Assassin / charger | — (рывок головой) | Только универсальный | Есть как Flying Head |
-| [Bone Spider](#/world/pve#bone-spider) + [Bone Nest](#/world/pve#spider-pot) (рабочие названия) | Swarm / spawner | — (укус) | Нет у пауков, лут в гнезде | Есть с 2026-11-23, DD-028 (гнездо — заглушка Spider Pot) |
-| [Living Statue](#/world/pve#living-statue) (Stone Statue) | Stalker | Кулаки (удар вплотную) | Не задан | Есть с 2026-12-07, DD-032 |
+Ростер — решение DD-016 (скелеты, оружие врага определяет его лут), DD-028 (Bone Spider), DD-032 (Living Statue), DD-034 (Skeleton Mage). Числа и состояние каждого моба — в карточках выше («Таблица» — сводка), лорный лут — [Лут → Enemy Loot](#/world/loot#enemy-loot). Чего ещё нет (моб-скример, 2 минибосса) и что решить — [roadmap, этап 3](#/plan/roadmap#этап-3-базовый-пул-монстров); скоуп CBT — [Closed Beta Test](#/plan/cbt#pve-враги); боссы — [Боссы](#/world/bosses).
 
 ## Шаблон карточки моба
 Карточка — блок от `##` до следующего `##`; всё выше линии `---` листается как карточки, ниже — обычный текст. Как добавить моба: вставь блок перед линией `---`.
@@ -444,7 +432,7 @@ PvE должен:
 
 **Статус.** …
 
-### Дизайн (DD-000)
+### Дизайн (`DD-NNN`)
 Длинные заметки, таблицы, списки.
 ```
 

@@ -1,32 +1,24 @@
-# Screens & Flows
+# Экраны и флоу
 
-## Screens
-- Main Menu
-- Lobby
-- Character
-- Inventory
-- Equipment
-- Quest
-- Shop
-- Matchmaking
-- Loading
-- HUD
-- Map
-- Death
-- Extraction Result
-- Post-Raid
-- Settings
+Вёрстка всех экранов по ID — HTML-страница `Docs/Tasks/UI_Screens` ([Инструменты и макеты](#/pipelines/tools)); как экраны собираются и связаны с сетью — [Код → UI и звук](#/code/ui); страницы станций хаба — [Хаб](#/gameplay/hub#элементы-хаба-и-ui).
 
-## Core Flow
+## Флоу (в игре)
 ```text
-Main Menu → Lobby → Loadout → Matchmaking → Raid → Result → Stash/Upgrade → Lobby
-```
-
-## Prototype Flow (current)
-```text
-LobbyScene (Home / Skills / Stash / Merchants) → Loading → DungeonScene | BattleScene → Result → LobbyScene
+CharacterSelectScene (выбор / создание персонажа) → Loading → HubScene → Loading → DungeonScene → Result → HubScene
 ```
 - Каждая сцена — отдельная Fusion-сессия; переход через `SceneTravel.Load`, экран загрузки — `LoadingView`.
-- Кит, стеш и профиль передаются через PlayerPrefs; `BattleScene` ничего не сохраняет.
-- Home, кнопки внизу справа: Change Character, Wipe Save, Squire Kit и dev-кнопка **Max Level** (`PlayerSessionComponent.RpcMaxLevel`: в таверне ставит персонажу кап уровня `DungeonConfig.MaxLevel`, опыт 0; открываются все слоты перков/навыков и подклассы).
+- Кит, стеш и профиль передаются через PlayerPrefs.
+- Dev-кнопки — в Книге спусков хаба (`A3`), внизу справа: Wipe Save, Squire Kit, **Max Level** (`PlayerSessionComponent.RpcMaxLevel`: ставит персонажу кап уровня `DungeonConfig.MaxLevel`, опыт 0; открываются все слоты перков/навыков и подклассы).
 
+## Экраны
+| Экран | Статус |
+|---|---|
+| Выбор и создание персонажа | в игре (`CharacterSelectScene`) |
+| Хаб: книга спусков, доска отряда, навыки, стеш, торговцы | в игре (страницы станций, `F`) |
+| Загрузка | в игре (`LoadingView`) |
+| HUD, инвентарь / экипировка, карта `M`, колёса заклинаний, помощь `H`, пауза `Esc` | в игре ([HUD](#/ui/hud)) |
+| Итог забега (смерть / выход) | в игре (`ResultView`) |
+| Главное меню, настройки, квесты, пост-рейд | нет |
+
+## Доступность и настройки (не сделано)
+Субтитры, режимы для дальтоников, FOV, чувствительность, переназначение клавиш, ползунки громкости, отключение эффектов движения, масштаб UI, настройки перекрестия, визуальные / звуковые альтернативы сигналов.

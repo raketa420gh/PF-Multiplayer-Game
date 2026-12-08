@@ -2,7 +2,7 @@
 
 Party hub: 3D-локация вместо меню-лобби, по ней ходят персонажем. Решение — DD-031. В игре с 2026-11-21: `HubScene` (хаб «Устье», загрузочный экран «The Mouth») заменила `LobbyScene`; геометрия — блокаут из примитивов по макету, торговцы и всё без моделей — болванчики.
 
-Макет: `HubMockup/index.html` — план с ID элементов, прогулка от первого лица, торговцы, маршруты, стиль. Утверждён как основа 2026-11-19; дизайн и расположение ещё дорабатываются (итерация 4, 2026-11-21), открытые вопросы — `Q1`–`Q11` на странице.
+Макет: [HubMockup](../02_Gameplay/HubMockup/index.html) — план с ID элементов, прогулка от первого лица, торговцы, маршруты, стиль. Утверждён как основа 2026-11-19; дизайн и расположение ещё дорабатываются (итерация 4, 2026-11-21), открытые вопросы — `Q1`–`Q11` на странице.
 
 ## Flow
 ```text
@@ -80,10 +80,4 @@ Party hub: 3D-локация вместо меню-лобби, по ней хо�
 Комната или зона с переходом в подземелье; командир запускает рейд для отряда ([Матчмейкинг](#/multiplayer/matchmaking)).
 
 ## Как собирается
-```text
-index.html ── node HubMockup/tools/export.js ──▶ export/hub.json ── Apply Mockup ──▶ HubBlockout.prefab ── Build Hub Scene ──▶ HubScene
-```
-- `tools/export.js` открывает макет с `#export` в headless Edge: каждый меш 3D-прогулки уходит в JSON с ID своего элемента.
-- `Tools/Game/Dungeon/Hub/Apply Mockup` пересобирает `Prefabs/Dungeon/Hub/HubBlockout.prefab` и **затирает ручные правки** в нём. Внутри: `Geometry/<ID>` (примитивы и огни), `Markers`, `Stations` (объёмы с `HubStationComponent`), `Spawns`, `Dummies`, `FencingHall`.
-- `Build Hub Scene` берёт префаб как есть: куски можно заменять моделями прямо в нём.
-- `Tools/Game/Dungeon/Hub/Rebuild Hub From Mockup` — всё сразу (контент хаба, префаб, сцена).
+Макет → `hub.json` → `HubBlockout.prefab` → `HubScene`; `Apply Mockup` затирает ручные правки префаба. Команды и структура префаба — [Макеты → комнаты](#/pipelines/mockups#хаб-макет--hubjson--hubscene).

@@ -89,7 +89,7 @@ Return -> Idle
 
 1. Определение `MonsterDef` в `Editor/Dungeon/DungeonContentBuilder.cs` (числа, оружие по имени из каталога, лут) → `BuildMonsterConfig` и `BuildMonster` соберут `Configs/Dungeon/Monsters/<Имя>.asset` и префаб: боец + `MonsterComponent` + `MonsterBrainComponent` + вид (`AddMonsterLogic`). Нестандартное тело — свой билдер по образцу `DungeonSpiderBuilder`, `DungeonJuggernautBuilder`, `BuildStatue`.
 2. Оружие и атаки моба — запись в `DungeonWeaponLibrary` (в конец `CatalogOrder`) и клипы; у мобов свои файлы движений, например `SkeletonSwordMotions`.
-3. Зарегистрировать в `DungeonSceneBuilder`: в `_monsters` директора (с весом) — если моб спавнится по общим маркерам; **иначе в `_testExtras`** — правило проекта: любой моб должен вызываться из списка F2 в Dungeon Test.
+3. Зарегистрировать: маркер комнаты — значение в `CatacombRoomBuilder.Mob` + ветка `MonsterPrefab` (маркер кита `Monster <Kind>`); в `DungeonSceneBuilder` — в `_monsters` директора (с весом: точки без своего префаба и список F2); моб, которого нет в `_monsters`, — **в `_testExtras`** — правило проекта: любой моб должен вызываться из списка F2 в Dungeon Test.
 4. Звуки — `Audio/Dungeon/Monsters/<Kind>` и `CombatSoundBuilder`.
 5. Пересборка: `Build Content` → `Build Combat Sounds` → `Build Scene`; затем таблица префабов Fusion и серверный билд. Пошагово — [Контент подземелья → как добавить монстра](#/pipelines/dungeon-content).
 
@@ -100,6 +100,8 @@ Return -> Idle
 - У клиентов нет NavMesh и нет мозга: любая логика «моб решил» должна выражаться сетевым состоянием бойца или `MonsterComponent`, иначе клиент её не увидит.
 - Таран нельзя прерывать сменой режима: чарджер «предан» своему рывку и не должен начинать погоню посреди атаки.
 - Удары с футажа рассчитаны на голову прямо перед мобом: если целиться ниже, дуги уйдут под цель (`MonsterBrainComponent`, выбор высоты прицела).
+- Спавн мобов в забеге целиком выключается флагом `DungeonConfig.IsMonstersEnabled` (сейчас false, ставит `DungeonContentBuilder.BuildSwarmStages`); в Dungeon Test мобы только из F2.
 - Мобы не спавнятся рядом с точками появления игроков, а `IsLoadingIn` делает вошедшего невидимым для них — иначе аггро случается, пока игрок смотрит на экран загрузки.
 - Скорость и урон моба идут через тот же `ICombatStats`, что у игрока: `ActionSpeed` масштабирует часы состояний, а не длину клипов.
+- Удар моба не сбивает каст игрока: `MonsterComponent.ModifyOutgoingHit` обнуляет `HitRequest.StaggerDuration`, если у жертвы `AdventurerComponent.Pending == PendingAction.Ability`. Сбивает каст только стаггер (состояние `Busy` пропадает → `CancelPending`), поэтому новый источник урона от моба должен передавать `Attacker` = приёмник моба.
 - Новый моб не появится у клиентов без записи в таблице сетевых префабов и со старым серверным билдом.

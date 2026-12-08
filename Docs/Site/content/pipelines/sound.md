@@ -61,7 +61,7 @@ py -I scripts/analyze.py D:/DaD_Sounds/<EventName>   # длина, пик, 6 п�
 
 1. Пользователь называет референс DaD (или категорию). Извлечь, измерить.
 2. Рецепт(ы) → 10–12 дублей в `D:\DaD_Sounds\Generated\…`.
-3. Локальная страница-подборщик для прослушивания (не artifact, см. [Правила работы](workflow.md)). Пользователь выбирает.
+3. Локальная страница-подборщик для прослушивания (не artifact, см. [Правила работы](#/pipelines/workflow)). Пользователь выбирает.
 4. Импорт выбранного в нужную папку `Assets/Game/Audio/…` по схеме имён `<category>_NN.wav`.
 5. Запись в `s_sets` / `s_monsterSounds` / семейство `ItemDef.Sounds` → Build Combat Sounds → Apply Combat Sounds To Scenes.
 6. Плей-тест.

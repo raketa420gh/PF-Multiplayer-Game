@@ -22,13 +22,13 @@
 | Подклассы | Assassin (Убийца), Poisoner (Отравитель), Thrower (Метатель) |
 | Разрешённое оружие (`WeaponClass`) | Sword, Dagger, Crossbow, Bow, Spear, Torch — мечи, кинжалы, арбалеты, луки, копья, факел |
 | Стартовый набор | Arming Sword, Veinworker Hood, Throwing Knife ×2, Lockpick, Bandage ×2, Torch |
-| Любимое оружие | кинжал (на 2026-11-03 «ещё не сделан»; сейчас в игре есть Misericorde и Poniard) |
-| Фокус каста | нет |
+| Любимое оружие | кинжал (Misericorde, Poniard); в стартовом наборе пока Arming Sword |
+| Фокус каста | `CastFocus.Magic` по умолчанию; заклинаний у класса нет |
 | Навыков / заклинаний / перков | 8 / 0 / 17 |
 
 Расхититель могил: яды, ножи, удар в спину. Стелса в игре нет.
 
-**Источник:** `DungeonClassLibrary.cs` CreateKnave(), `Classes.md` «Knave», `Lore.md` «Плут». Блоки ниже — из списков `CreateKnave()`: `Subclasses`, `Skills`, `Perks`; описания подклассов — ещё и из `Lore.md`. Иконки — те же, что в игре: `Assets/Game/Textures/Icons/Abilities` (рисованные исходники — `Icons/Painted`), копии для сайта лежат в `Docs/Site/assets/classes`.
+**Источник:** `DungeonClassLibrary.cs` CreateKnave(), [Лор](#/world/lore) «Плут». Блоки ниже — из списков `CreateKnave()`: `Subclasses`, `Skills`, `Perks`; описания подклассов — ещё и из лора. Иконки — те же, что в игре: `Assets/Game/Textures/Icons/Abilities` (рисованные исходники — `Icons/Painted`), копии для сайта лежат в `Docs/Site/assets/classes`.
 
 ```track
 Что открывает уровень

@@ -1,6 +1,6 @@
 # Правила кода и данных
 
-Что принято в проекте: стиль C#, имена и папки, привычки сетевого кода и — самое дорогое при ошибке — правила стабильности id и индексов. Страница заменяет прежние заготовки «Coding Standards» и «Data-Driven Design». Стиль кода дублирует `CLAUDE.md` в корне репозитория: при расхождении прав `CLAUDE.md`.
+Что принято в проекте: стиль C#, имена и папки, привычки сетевого кода и — самое дорогое при ошибке — правила стабильности id и индексов. Это единственный список правил кода на сайте; первоисточник стиля — `CLAUDE.md` в корне репозитория, при расхождении прав он. Правила процесса (коммиты, вопросы, уборка за собой) — [Правила работы](#/pipelines/workflow).
 
 ## Стиль C#
 
@@ -9,15 +9,36 @@
 - После `[SerializeField]` и других атрибутов — перенос строки:
 
 ```csharp
-[SerializeField]
-private CombatComponent _combat;
+public sealed class ExampleView : DisplayableView
+{
+    public event Action Closed;
 
-public CombatComponent Combat => _combat;
+    public int Count => _count;
+
+    [SerializeField]
+    private Button _close;
+
+    private int _count;
+
+    public void SetCount(int count) => _count = count;
+
+    private void Refresh()
+    {
+        if (_close == null)
+        {
+            Debug.LogWarning("No close button");
+
+            return;
+        }
+
+        _close.interactable = _count > 0;
+    }
+}
 ```
 
 - Свойства: `public X Value => _value;` + метод-сеттер (`SetValue`). `{ get; private set; }` не пишем. **Единственное исключение — `[Networked]`-свойства**: Fusion требует автосвойство, и все 80 `get; private set` в коде именно такие.
 - Пустая строка перед `return;`.
-- Меньше строк — лучше; SOLID, GRASP, KISS без церемоний: интерфейс появляется, когда у него есть второй реализатор или он разрывает зависимость слоёв (`ICombatStats`, `IHitModifier`, `IInputSource`).
+- Меньше строк — лучше; SOLID, OOP, GRASP, KISS без церемоний: интерфейс появляется, когда у него есть второй реализатор или он разрывает зависимость слоёв (`ICombatStats`, `IHitModifier`, `IInputSource`).
 - Булевы — с префиксом `Is / Has / Can`; приватные поля `_camelCase`, статические `s_camelCase`.
 - Комментарии — на английском, `///` над типом или членом: **зачем** так сделано и какая грабля обойдена, а не что делает строка. В коде много таких пояснений — читать их до правки.
 - Запрещён любой поиск по сцене: `FindObjectOfType`, `FindObjectsByType`, `GameObject.Find`, `FindWithTag` (в коде их нет ни одного). Ссылки приходят сериализованными полями, через локатор или статический реестр.
@@ -43,13 +64,7 @@ public CombatComponent Combat => _combat;
 
 ## Зависимости
 
-`CLAUDE.md` требует для Zenject внедрение только через метод (`[Inject] public void Construct(...)`). **Сейчас Zenject в проекте не используется вовсе** — ни одного `[Inject]`. Фактический способ:
-
-1. Сериализованные ссылки, которые прописывает билдер (`BattleEditorUtility.Set`).
-2. Локаторы `BattleContext.Instance`, `DungeonContext.Instance` — регистрируются в `Awake`, сетевые объекты регистрируют себя в `Spawned`.
-3. Статические реестры живых объектов (`FighterComponent.All`, `DamageReceiverComponent.All`) вместо поиска по сцене.
-
-Если DI-контейнер появится — действует правило `CLAUDE.md`; до тех пор новые зависимости добавляются одним из трёх способов.
+`CLAUDE.md` требует для Zenject внедрение только через метод (`[Inject] public void Construct(...)`), поля с `[Inject]` запрещены. **Сейчас Zenject в проекте не используется вовсе** — ни одного `[Inject]`. Фактические способы (сериализованные ссылки от билдера, локаторы `BattleContext` / `DungeonContext`, статические реестры) — [Структура и сцены → зависимости](#/code/structure#зависимости-сервис-локаторы-вместо-di); новые зависимости добавляются одним из них.
 
 ## Сетевой код
 
@@ -78,7 +93,7 @@ public CombatComponent Combat => _combat;
 | Движение, тело, зоны попадания | `MovementConfig`, `BodyConfig`, `HitZoneConfig` |
 | Настройки поведения компонента | `[SerializeField]` на префабе — значение задаёт билдер |
 
-Ассет-конфиг — производное: число меняют в библиотеке или билдере и пересобирают ([Изменил X — пересобери Y](#/code/editor#изменил-x--пересобери-y)). Правка в инспекторе пропадёт при следующей сборке.
+Ассет-конфиг — производное: число меняют в библиотеке или билдере и пересобирают ([что запустить](#/pipelines/build#порядки-пересборки)). Правка в инспекторе пропадёт при следующей сборке.
 
 ## Стабильность id и индексов
 
@@ -106,10 +121,10 @@ net -- asset
 |---|---|---|
 | Позиция в `DungeonItemLibrary.CreateItems()` | `ItemStack.ItemId` в сохранениях; зерно аффиксов | Только в конец. Удаление — `StashService.ItemsVersion++` и ветка в `Migrate` |
 | `DungeonWeaponLibrary.CatalogOrder` | `CombatComponent._loadout`, слоты оружия, `MonsterConfig.WeaponIndex` | Только в конец; после изменения — пересборка контента и сервера |
-| Порядок `Skills`, `Perks`, `Spells` в `ClassDef` | `SkillA/B`, `PerkMask`, `SpellLayout` в сохранённом билде | Только в конец; общие скиллы — первыми |
+| Порядок `Skills`, `Perks`, `Spells` в `ClassDef` | `SkillA/B`, `PerkMask` (бит = индекс перка), `SpellLayout` в сохранённом билде | Только в конец; общие скиллы — первыми. Перк заменяется на месте, из середины не удаляется |
 | `ClassDef.Id` | `ClassId` в сохранении персонажа | Не менять, не переиспользовать |
 | `EquipSlot` | индекс слота в сериализованном инвентаре | Новое — перед `Count`, после существующих |
-| `StatusEffectKind`, `AbilityKind`, `PerkEffect`, `ConsumableEffect`, `DungeonSound`, `FootstepSurface`, `Footwear`… | значения сериализованы в ассетах-конфигах и ходят по сети | Только в конец (у `PerkEffect` — перед `Count`) |
+| `StatusEffectKind`, `AbilityKind`, `PerkEffect`, `ConsumableEffect`, `DungeonSound`, `FootstepSurface`, `Footwear`… | значения сериализованы в ассетах-конфигах и ходят по сети | Только в конец (у `PerkEffect` — перед `Count`). Неиспользуемое значение не удалять: без пересборки сдвинутся сериализованные числа |
 | `CombatSoundBuilder.s_sets` | `WeaponSoundConfig.Id` в событии попадания | Только в конец |
 | `PlayerInputButtons` | номера битов сетевого ввода | Не переиспользовать занятые |
 | Пути ассетов в билдерах | GUID → ссылки из сцен и префабов | Переименование пути = новый ассет и битые ссылки |
@@ -118,10 +133,11 @@ net -- asset
 
 ## Проверка и коммит
 
-- После правки, затрагивающей Unity: один вызов `Game.Scripts.Editor.RebuildVerify.Run("Verify")` (или `Battle` / `Dungeon` / `All`); если сборка перекомпилировала код — `Verify` ещё раз. Ожидаемый ответ: `OK … compile: ok | logged errors: 0 | missing refs: 0`.
+- После правки, затрагивающей Unity: один вызов `Game.Scripts.Editor.RebuildVerify.Run("Verify")` — режимы и чтение отчёта в [Сборке и пересборке](#/pipelines/build#rebuildverify).
 - Игровые проверки — [Тестирование](#/pipelines/testing); новый моб обязан вызываться из F2 в Dungeon Test.
-- Коммит — в конце каждой задачи, без «шума» пересборки, не относящегося к задаче. Временные скрипты и черновые ассеты убираются тем же коммитом.
-- Логи: `Debug.Log` в рантайме редок (13 вызовов) — это события жизненного цикла сессии для лога сервера, обычно с префиксом `[ИмяКласса]`; `Debug.LogError` из билдеров — это провал сборки для `RebuildVerify`.
+- Коммит, шум пересборок, уборка временных файлов — [Правила работы](#/pipelines/workflow).
+- Логи: `Debug.Log` в рантайме редок — это события жизненного цикла сессии для лога сервера, обычно с префиксом `[ИмяКласса]`; `Debug.LogError` из билдеров — это провал сборки для `RebuildVerify`.
+- Каждый подкласс `ScriptableObject` — в своём файле.
 - Документация живёт в этой вики: новая подсистема — страница в разделе «Код», схема — [Как рисовать схемы](#/code/diagrams).
 
 ## Грабли

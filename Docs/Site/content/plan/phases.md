@@ -1,6 +1,6 @@
-# Roadmap
+# Фазы и вехи
 
-Roadmap должна описывать проверяемые результаты, а не только список фич.
+Roadmap описывает проверяемые результаты, а не только список фич. Текущий порядок работ — [Рабочий roadmap](#/plan/roadmap); скоуп закрытого бета-теста — [Closed Beta Test](#/plan/cbt). Правила версий — [Версии и релиз](#/pipelines/release), DD-018.
 
 ## Phases
 | # | Фаза | Stage | Ориентир версии |
@@ -16,8 +16,6 @@ Roadmap должна описывать проверяемые результа�
 
 Каждая фаза должна иметь Definition of Done.
 
-Текущий порядок работ — [Рабочий roadmap](#/plan/roadmap). Скоуп закрытого бета-теста — [Closed Beta Test](#/plan/cbt).
-
 ## Stages
 - **Pre-Alpha** — игра собирается как система: много прототипов, механики могут исчезать целиком.
 - **Alpha** — основные механики есть, но игра нестабильна и активно меняется.
@@ -26,4 +24,33 @@ Roadmap должна описывать проверяемые результа�
 - **Release Candidate** — если критических проблем не найдено, этот билд становится релизом.
 - **Release (1.0)** — первый полноценный релиз; дальше обновления, патчи, DLC.
 
-Alpha ≠ плохая игра, Beta ≠ почти готовая игра: стадия описывает, насколько стабилизировалась разработка. Правила версий — [Сборка и релиз](#/tech/build-release), DD-018.
+Alpha ≠ плохая игра, Beta ≠ почти готовая игра: стадия описывает, насколько стабилизировалась разработка.
+
+## MVP
+Цель — доказать, что базовый рейдовый цикл интересен: `Enter → Explore → Fight → Loot → Risk Decision → Extract/Die → Progress`.
+
+- [ ] 1 подземелье (7×7, DD-025)
+- [ ] Solo
+- [ ] 1 playable character
+- [ ] movement
+- [ ] melee combat
+- [ ] PvE enemies
+- [ ] loot
+- [ ] inventory
+- [ ] extraction
+- [ ] death/loss
+- [ ] persistence
+- [ ] multiplayer
+- [ ] basic matchmaking
+- [ ] basic UI
+
+## Vertical Slice
+Полный небольшой игровой опыт: `Hub → Loadout → Matchmaking → Spawn → Explore → PvE → Loot → PvP → Extraction → Death / Success → Rewards → Inventory → Next Raid`.
+
+- [ ] End-to-end flow works
+- [ ] Multiplayer stable
+- [ ] One compelling POI
+- [ ] PvE encounter
+- [ ] PvP encounter
+- [ ] Extraction tension
+- [ ] Persistent result

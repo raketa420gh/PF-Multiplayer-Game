@@ -23,12 +23,12 @@
 | Разрешённое оружие (`WeaponClass`) | Sword, Mace, Dagger, Staff, Spear, Torch — мечи, булавы, кинжалы, посохи, копья, факел |
 | Стартовый набор | Arming Sword, Potion of Healing ×2, Bandage ×2, Torch |
 | Любимое оружие | не решено |
-| Фокус каста | нет |
+| Фокус каста | `CastFocus.Magic` по умолчанию; заклинаний у класса нет |
 | Навыков / заклинаний / перков | 8 / 0 / 17 |
 
 Выгнанный подмастерье гильдии алхимиков: варева из своей фляги и бросаемые колбы.
 
-**Источник:** `DungeonClassLibrary.cs` CreateAlchemist(), `Classes.md` «Alchemist», `Lore.md` «Алхимик». Блоки ниже — из списков `CreateAlchemist()`: `Subclasses`, `Skills`, `Perks`; описания подклассов — ещё и из `Lore.md`. Иконки — те же, что в игре: `Assets/Game/Textures/Icons/Abilities` (рисованные исходники — `Icons/Painted`), копии для сайта лежат в `Docs/Site/assets/classes`.
+**Источник:** `DungeonClassLibrary.cs` CreateAlchemist(), [Лор](#/world/lore) «Алхимик». Блоки ниже — из списков `CreateAlchemist()`: `Subclasses`, `Skills`, `Perks`; описания подклассов — ещё и из лора. Иконки — те же, что в игре: `Assets/Game/Textures/Icons/Abilities` (рисованные исходники — `Icons/Painted`), копии для сайта лежат в `Docs/Site/assets/classes`.
 
 ```track
 Что открывает уровень

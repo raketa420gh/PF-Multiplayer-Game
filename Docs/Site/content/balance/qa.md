@@ -18,10 +18,7 @@
 - simultaneous loot
 
 ### Local Setup
-- Second editor: ParrelSync clone `PF-Multiplayer-Game_clone_0` (argument `client_0`); clones keep their own account (`clone<N>.` PlayerPrefs prefix) and start without characters.
-- Clone as server: argument containing `server` (optionally `solo` / `trio`) makes it a dedicated server in the editor.
-- Dedicated path: build the server first (`Tools/Game/Network/Build Dedicated Server`); without it or with a stale build the first player hosts.
-- Photon fixed region `eu`, so both editors meet.
+Second editor (ParrelSync clone), clone as dedicated server, server build, Photon region — [Тестирование и запуск → мультиплеер и dedicated server](#/pipelines/testing#мультиплеер-и-dedicated-server).
 
 ### Recipes
 - Solo vs solo: both register for Solo → same dungeon, different start rooms.
@@ -45,3 +42,25 @@
 - movement manipulation
 - damage manipulation
 - extraction abuse
+
+## Regression Checklist
+
+### Before Playtest
+- [ ] Build launches
+- [ ] Login works
+- [ ] Matchmaking works
+- [ ] Spawn works
+- [ ] Combat works
+- [ ] Loot works
+- [ ] Extraction works
+- [ ] Death works
+- [ ] Persistence works
+- [ ] Post-raid works
+
+### Multiplayer
+- [ ] Team formation
+- [ ] Player visibility
+- [ ] Damage authority
+- [ ] AI authority
+- [ ] Inventory authority
+- [ ] Disconnect handling

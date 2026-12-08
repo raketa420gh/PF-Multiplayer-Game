@@ -1,6 +1,6 @@
 # Генерация контента (Editor)
 
-Почти всё, что лежит в `Assets/Game` кроме исходных моделей и записанных звуков, **сгенерировано кодом** из `Assets/Game/Scripts/Editor`: клипы анимаций, контроллер аниматора, конфиги оружия, предметов и классов, префабы бойцов и мобов, комнаты, UI и сами сцены. Источник истины — C#-библиотеки с определениями; ассет — результат сборки. Правка ассета руками живёт до следующей пересборки (исключения — ниже). Пошаговые инструкции для контента — [Пайплайн сборки](#/pipelines/build), [Контент подземелья](#/pipelines/dungeon-content); здесь — как это устроено.
+Почти всё, что лежит в `Assets/Game` кроме исходных моделей и записанных звуков, **сгенерировано кодом** из `Assets/Game/Scripts/Editor`: клипы анимаций, контроллер аниматора, конфиги оружия, предметов и классов, префабы бойцов и мобов, комнаты, UI и сами сцены. Источник истины — C#-библиотеки с определениями; ассет — результат сборки. Правка ассета руками живёт до следующей пересборки (исключения — ниже). Здесь — как это устроено. Что запускать и в каком порядке, меню `Tools`, шум пересборок — [Сборка и пересборка](#/pipelines/build); пошагово про оружие и мобов — [Контент подземелья](#/pipelines/dungeon-content).
 
 ## Конвейер Build All
 
@@ -59,7 +59,7 @@ dcfg -> scene
 | `CombatSoundBuilder.s_sets` | `Battle/CombatSoundBuilder.cs` | Наборы звуков оружия | индекс + 1 = сетевой id набора в событии попадания |
 | `MonsterDef` | `Dungeon/DungeonContentBuilder.cs` | Мобы (прямо в `Build`) | — |
 
-Общее правило: **в библиотеки дописывают в конец**; удаление и перестановка — это миграция ([Предметы → версии и миграции](#/code/items#версии-и-миграции)) или сломанные билды игроков.
+Общее правило: **в библиотеки дописывают в конец**; удаление и перестановка — это миграция ([Предметы → версии и миграции](#/code/items#версии-и-миграции)) или сломанные билды игроков. Полная таблица — [Стабильность id и индексов](#/code/conventions#стабильность-id-и-индексов).
 
 ## Как пишется билдер
 
@@ -97,39 +97,11 @@ finish -> bake
 
 ## Анимации
 
-`BattlePoseRig` переводит позу, заданную целями рук и корпуса, в мышцы humanoid (IK), `BattleAnimationBuilder.Record` пишет клип с шагом 60 Гц. Движения новых оружий задаются текстовыми ключами в `*Motions.cs` и решаются `SwordFootage` (камера и клинок из футажа → позы). Проверочные инструменты: `SwingPreview`, `ClipPreview`, `BattlePosePreview`, `ClipMeasure`. Ручные правки клипов из сцены-редактора хранит `AnimationEditConfig` и накладывает `AnimationEditBaker`. Подробно — [Анимации](#/pipelines/animation), [Видео → анимация](#/tech/video-to-anim).
+`BattlePoseRig` переводит позу, заданную целями рук и корпуса, в мышцы humanoid (IK), `BattleAnimationBuilder.Record` пишет клип с шагом 60 Гц. Движения новых оружий задаются текстовыми ключами в `*Motions.cs` и решаются `SwordFootage` (камера и клинок из футажа → позы). Проверочные инструменты: `SwingPreview`, `ClipPreview`, `BattlePosePreview`, `ClipMeasure`. Ручные правки клипов из сцены-редактора хранит `AnimationEditConfig` и накладывает `AnimationEditBaker`. Подробно — [Анимации](#/pipelines/animation), [Видео → анимация](#/pipelines/video-to-anim).
 
-## RebuildVerify
+## RebuildVerify и порядок пересборки
 
-`Game.Scripts.Editor.RebuildVerify.Run(mode)` (`Editor/RebuildVerify.cs`, меню `Tools/Rebuild & Verify/*`) — одна точка «пересобрать и проверить»:
-
-| Режим | Что собирает |
-|---|---|
-| `Verify` | ничего, только проверки |
-| `Battle` | `BattleBuildMenu.BuildAnimationsAndContent`: анимации → боевой контент → звуки боя |
-| `Dungeon` | `DungeonBuildMenu.BuildContent` |
-| `All` | `DungeonBuildMenu.BuildAll` |
-
-Проверки: число ошибок в логе за время сборки, битые ссылки (`FindMissingReferences`: GUID-ы в сценах и префабах `Assets/Game/Prefabs`, которых нет в проекте), статус компиляции. Ответ — строка `OK|FAIL [mode] N.Ns` и `compile: … | logged errors: N | missing refs: N`. Если сборка вызвала перекомпиляцию — запустить `Verify` ещё раз.
-
-## Изменил X — пересобери Y
-
-| Что изменил | Что запустить (`Tools/Game/…`) |
-|---|---|
-| Позу, тайминг, движение атаки | `Battle/Rebuild Animations And Content` (режим `Battle`) — клипы **и** трассы |
-| Числа оружия (урон, блок, сила) | `Battle/Build Content` |
-| Новое оружие | `Battle/Rebuild Animations And Content` → `Dungeon/Build Content` (хитбокс блока и вложения в префабах тел) → сцены |
-| Модель или пропорции персонажа | `Battle/Build Character` → анимации и контент |
-| Предметы, классы, перки, способности, лут, мобы | `Dungeon/Build Content` (режим `Dungeon`) |
-| Состав компонентов бойца (`CreateFighter`) | `Dungeon/Build Content` — искатель и мобы собираются из него заново |
-| Экран UI, состав `[System]`, директор, пул мобов | `Dungeon/Build Scene` (хаб — `Build Hub Scene`, выбор персонажа — `Build Character Select Scene`) |
-| Макет комнаты | `Dungeon/Catacombs/Apply Mockups` (или `… Of Selected Rooms`) → `Bake Room Lightmaps` → `Check Rooms` |
-| Макет хаба | `Dungeon/Hub/Rebuild Hub From Mockup` или `Hub/Apply Mockup` |
-| Записанные звуки | `Battle/Build Combat Sounds` (+ `Apply Combat Sounds To Scenes`) |
-| Синтезированные звуки | `Dungeon/Build Audio` |
-| Эффекты способностей | `Dungeon/Build Ability Vfx` |
-| Новый сетевой префаб | `Tools/Fusion/Rebuild Prefab Table` (сам вызывается только при применении макетов) |
-| Что угодно, что исполняет сервер | `Network/Build Dedicated Server` — иначе клиент и сервер разойдутся |
+`Game.Scripts.Editor.RebuildVerify.Run(mode)` (`Editor/RebuildVerify.cs`) — одна точка «пересобрать и проверить»: режим `Verify` ничего не собирает, `Battle` / `Dungeon` / `All` вызывают те же `Build()`, что и меню. Режимы, формат отчёта и таблица «что изменил → что запустить» — [Сборка и пересборка](#/pipelines/build#rebuildverify).
 
 ## Точки расширения
 

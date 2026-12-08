@@ -2,11 +2,12 @@
 
 Каталог оружия по коду: боевые определения — `Assets/Game/Scripts/Editor/Dungeon/DungeonWeaponLibrary.cs` (урон, тайминги, досягаемость, Impact/Stability), предметы — `DungeonItemLibrary.cs` (размер в сумке, штраф скорости, цена, классы), звуки — `Editor/Battle/CombatSoundBuilder.cs` (`s_weapons`, `s_sets`), модели — `BattleContentBuilder.cs` / `DungeonWeaponPrefabBuilder.cs`. Статус анимаций — из памяти проекта (задачи по оружию). Русских имён оружия в коде и документах нет — везде «не задано».
 
-- **Тайминги.** Замах / активная фаза / восстановление записаны в кадрах футажа DaD (60 fps) × `FootagePace` 0.75 = 0,0125 с на кадр при базовой скорости действий. У оружия, собранного `FromFootage` (Zweihander, Club, Flanged Mace, War Maul) и `FootageAttacks` (Misericorde, Poniard), тайминги берутся из ключей `*Motions.cs` / `*Attacks.cs`; в таблицах — длины клипов по кадрам футажа из памяти (×0,75), помечены «≈».
+- **Тайминги.** Замах / активная фаза / восстановление записаны в кадрах футажа DaD (60 fps) × `FootagePace` 0.75 = 0,0125 с клипа на кадр. Это секунды клипа: в игре удар длится `клип / (0,525 × Action Speed)`, примерно вдвое дольше (`CombatComponent._baseActionSpeed`). У оружия, собранного `FromFootage` (Zweihander, Club, Flanged Mace, War Maul) и `FootageAttacks` (Misericorde, Poniard), тайминги берутся из ключей `*Motions.cs` / `*Attacks.cs`; в таблицах — длины клипов по кадрам футажа из памяти (×0,75), помечены «≈».
 - **Блок.** Удар с Impact больше Stability блока пробивает блок (`s_force`, шкала 1..10). Оружие со щитом бьёт своим Impact и блокирует Stability щита. Prop Power — сила удара по пропам (двери, горшки) по вики DaD, патч 6.13.
 - **Классы.** Доступ — по `WeaponClass` класса (`ClassConfig.AllowedWeapons`) плюс ограничение предмета (`WeaponItemConfig.Classes`). Перк Hewer **Anything Sharp** снимает ограничение.
-- **Одноручное + щит.** Каждое одноручное оружие имеет связки с Round Shield и Écu (`ShieldPairs`): серия и рипост — как у оружия, блок — щита.
-- Расхождение с документами: [Оружие (арт)](#/art/weapons) пишет «десять предметов-оружия, Recurve Bow и Torch удалены», а в библиотеке предметов сейчас 16 предметов-оружия, Recurve Bow и Torch есть. [Баланс боя](#/balance/combat) (Arming Sword 1.35 с на третий удар, Spellbook 18 урона, Stability книги 1) расходится с кодом — ниже значения кода.
+- **Одноручное + щит.** Каждое одноручное оружие имеет связки с Round Shield и Écu (`ShieldPairs`): серия и урон — как у оружия, блок — щита. Рипост у связки собран, но в бою не срабатывает: его открывает только блок самим оружием (`CombatComponent.Simulate`, `!weapon.HasShield`), после блока щитом идёт обычный первый удар.
+- **Рипост** в таблицах — урон и стаггер удара-ответа после блока оружием.
+- В библиотеке предметов 16 предметов-оружия; Torch — расходник с боевыми данными, метательное — утилиты пояса. Общие для всех числа (зоны, углы блока, скорость действий) — [Баланс боя](#/balance/combat), правила — [Бой](#/gameplay/combat).
 
 ## Arming Sword
 **Русское имя: не задано** · одноручное, меч (`WeaponClass.Sword`)
@@ -289,7 +290,8 @@
 | Параметр | Значение |
 |---|---|
 | Руки / слот | две руки |
-| Урон | не задан в библиотеке (`ArrowMinDamage/ArrowMaxDamage` у лука не выставлены) |
+| Урон | 14–31 за стрелу по силе натяжения (в библиотеке не задан — значения по умолчанию `BattleContentBuilder`) |
+| Скорость стрелы | 14–30 м/с |
 | Тайминги | полное натяжение 0.9 с, отпускание 0.6 с; ресток R ≈ 2.58 с |
 | Боеприпасы | 10 стрел на бедре; R пополняет из Arrows, затем Quiver в сумке |
 | Impact / Stability / Prop Power | 3 / 1 / 3 |
@@ -334,7 +336,7 @@
 | Классы | Mercenary, Confessor |
 | Модель | Tripo `Models/Weapons/Ecu`, 48×65 см |
 
-Шире прикрывает сверху, острый низ, блок крепче круглого. Анимации сделаны по FP-футажу DaD. В `Classes.md` — часть любимого оружия Mercenary (Arming Sword + Écu).
+Шире прикрывает сверху, острый низ, блок крепче круглого. Анимации сделаны по FP-футажу DaD. В [Классах (дизайн)](#/gameplay/classes) — часть любимого оружия Mercenary (Arming Sword + Écu).
 
 **Источник:** `DungeonItemLibrary.cs` Écu; `DungeonWeaponLibrary.cs` CreateEcu(); [Оружие (арт)](#/art/weapons)
 
@@ -443,7 +445,7 @@ Arming Sword в руке скелета по DaD Skeleton Footman: диагон�
 | Impact / Stability / Prop Power | 4 / 4 / 4 |
 | Звуковой набор | `staff` |
 
-Добавлено 2026-12-06 (829df2a3) последним в каталог. Боевой ребилд (клипы и конфиг SkeletonStaff) ещё не запускался, позы не проверены рендером.
+Добавлено 2026-12-06 (829df2a3) последним в каталог; клипы и конфиг собраны 2026-12-07 (`Configs/Battle/SkeletonStaff.asset`). Позы человеком не проверены. Моб — [Skeleton Mage](#/world/pve#skeleton-mage).
 
 **Источник:** `DungeonWeaponLibrary.cs` CreateSkeletonStaff(); memory skeleton-mage-task.md
 

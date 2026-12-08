@@ -16,7 +16,7 @@
 |---|---|---|
 | Сила | `Strength` | урон оружием |
 | Живучесть | `Vitality` | здоровье |
-| Дух | `Spirit` | урон и лечение заклинаний |
+| Дух | `Spirit` | урон заклинаний; лечение — через ребро с Живучестью |
 | Знание | `Knowledge` | скорость чтения заклинаний, память (заряды) |
 | Ловкость | `Agility` | скорость бега — единственный источник |
 | Проворство | `Dexterity` | скорость действий — единственный источник |
@@ -49,7 +49,7 @@
 |---|---|---|---|
 | Сила | Physical Power → Physical Damage | Power = `Strength + плоские бонусы`; +% физ. урона = `k(PhysicalPower)` + бонусы % экипировки. Сила влияет на урон только через Physical Power | `GetDamageMultiplier` |
 | Живучесть | Health | `125 × Scale(Vitality, 1.0) × (1 + бонусы%)` | `HealthComponent.SetMaxHealth` |
-| Дух | Magical Power → Magical Damage | Power = `Spirit + плоские бонусы`; +% маг. урона = `k(MagicalPower)` + бонусы % экипировки, сила лечения заклинаний = `1 + k/2`. Дух влияет на урон только через Magical Power | `GetDamageMultiplier`, `HealScale` |
+| Дух | Magical Power → Magical Damage | Power = `Spirit + плоские бонусы`; +% маг. урона = `k(MagicalPower)` + бонусы % экипировки. Дух влияет на урон только через Magical Power; лечение заклинаний Magical Power не усиливает — его множит ребро Magical Healing | `GetDamageMultiplier` |
 | Знание | Cast Speed | `Scale(Knowledge, 0.8)` | каст заклинаний и спелл-навыков |
 | Знание | Spell Memory (Bonus Charges) | +1 заряд каждому заклинанию с зарядами на 15 / 25 / 35 | `AdventurerComponent.GetMaxCharges` |
 | Ловкость | Move Speed | `300 × Scale(Agility, 0.2)` + штрафы брони и оружия как есть, потолок 330 | `MoveSpeedRating` |
@@ -60,7 +60,7 @@
 | Ребро | Характеристика | Формула | Где работает |
 |---|---|---|---|
 | Сила × Живучесть | Physical Healing | `Scale(E, 0.6)` | бинты, хирургические наборы, костёр, регенерация во время отдыха |
-| Живучесть × Дух | Magical Healing | `Scale(E, 0.6)` | зелья лечения, лечащие заклинания |
+| Живучесть × Дух | Magical Healing | `Scale(E, 0.6)` | зелья лечения, лечащие заклинания (`AdventurerComponent.HealScale`) |
 | Дух × Знание | Magical Interaction | `Scale(E, 1.5)` | алтари (`InteractableComponent.IsMagical`) |
 | Знание × Ловкость | Perception | `Scale(E, 1.0)`: только скорость обнаружения предметов (`SearchTime(rarity) / Perception`); на громкость шагов не влияет | `AdventurerComponent.SimulateSearch` |
 | Ловкость × Проворство | Interaction Speed | `Scale(E, 1.5)` | двери, рычаги, порталы, подбор предметов, отдых у костра |
@@ -75,17 +75,18 @@
 | Сила | +5 Physical Power (`DungeonFormulas.ThresholdPower`) |
 | Живучесть | Отдых лечит вдвое быстрее |
 | Дух | +5 Magical Power |
-| Знание | Первое заклинание после отдыха у костра (и в начале забега) не тратит заряд |
+| Знание | Первое заклинание после того, как отдых вернул все заряды (и в начале забега), не тратит заряд |
 | Ловкость | Замедления не действуют |
 | Проворство | Запертые двери открываются без отмычки |
 
 ## Не зависит от атрибутов
 
-- Armor Rating → PDR и Magic Resistance (база 30 + экипировка) → MDR: кривые `DungeonFormulas.ArmorReduction / MagicReduction`, потолок 65%. К PDR после кривой прибавляются эффекты `StatusEffectKind.PhysicalReduction` в процентных пунктах (Grit Your Teeth +15) и вычитается Rage — они могут вывести PDR за потолок.
+- Armor Rating → PDR и Magic Resistance (база 30 + экипировка) → MDR: кривые `DungeonFormulas.ArmorReduction / MagicReduction`, потолок 65%. К PDR после кривой прибавляются эффекты `StatusEffectKind.PhysicalReduction` в процентных пунктах (Grit Your Teeth +15) и вычитаются Rage и Rot (`StatusEffectKind.Rotting`, режет и MDR) — они могут вывести PDR за потолок.
 - Урон по голове: только множитель зоны и экипировка.
 - Projectile Reduction (`StatType.ProjectileReduction`, доля, только экипировка и перки): урон от стрел, болтов и метательного оружия (`DamageTag.Ranged | Thrown`) умножается на `1 − значение` поверх PDR; на снаряды заклинаний не действует.
 - Flat Reduction (`StatType.FlatReduction`, очки, только экипировка и перки): вычитается из каждого удара после PDR / MDR и остальных процентных снижений, перед поглощающим щитом; удар всегда наносит минимум 1 (`AdventurerComponent.ModifyIncomingDamage`). Действует на всё, что идёт через `ApplyHit` — оружие, заклинания, тики зон, ловушки; тики Burn / Poison / Drain и плата здоровьем за навыки ударами не считаются.
 - Длительность дебаффов на цели умножается на `1 − Debuff Reduction` цели (`StatType.DebuffReduction`, доля, только экипировка и перки; `AdventurerStats.GetDurationScale`). Вредными считаются Slow, Burn, Poison, Silence, Root, Vulnerable, Weakened, Cursed, Marked, Festering, PhysicalWeakness (`StatusEffectComponent.IsHarmful`); побочки микстур (Sluggish, Drain) и стаггер — нет. У Burn и Poison вместе с длительностью на ту же долю падает суммарный урон. Порог Ловкости по-прежнему делает замедления недействующими. Длительность баффов умножается на Buff Duration кастующего: `1 + бонусы` (`StatType.BuffDuration`, только экипировка и перки) — баффы на себя и союзников, крики, щиты, невидимость, зачарование оружия (`ApplyAbility`, `ApplySecond`, `StartAura`); лечение во времени, зоны, побочные эффекты микстур и эффекты на врагах не меняются.
+- Bonus Healing (`StatType.BonusHealing`, очки, только экипировка и перки; строка в листе персонажа): плоское здоровье к каждой магической лечащей молитве до множителя Magical Healing; лечение во времени получает его раз в 5 с покрытого времени, зелья и физическое лечение — нет (`AdventurerComponent.HealTarget`).
 - Cooldown Recovery: `1 + бонусы% / 100` (`StatType.CooldownRecovery`, только экипировка и перки); откат навыков и восстановление зарядов у костра делятся на это значение (`GetCooldownDuration`, `SimulateSpellRecovery`).
 - Стаггер: длительность задаёт только атака (`MeleeAttackConfig.StaggerDuration`), статы на неё не влияют.
 - Сбитие блока: у оружия `Impact` 1–10, у блока `Stability` 1–10 (`WeaponConfig`, таблица `DungeonWeaponLibrary.s_force`; у пары «оружие + щит» Impact берётся от оружия, Stability — от щита). Impact > Stability — блок сбит, защитник в стаггере `BlockConfig.BreakDuration`; иначе обычная отдача блока. Урон гасится `Mitigation` блока без модификаторов.

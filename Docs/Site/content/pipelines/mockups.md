@@ -30,13 +30,13 @@ node Docs/LevelMockups/Atlas/tools/build.js <Room>     # только с арг�
 node Docs/LevelMockups/Atlas/tools/shot.js <Room> out.png "cam=…;at=…"
 ```
 
-2. Unity: `Tools/Game/Dungeon/Catacombs/Apply Mockups` (все) или `Apply Mockups Of Selected Rooms`. Через reflection: `CatacombRoomBuilder.ApplyMockups("Arena", "MinersRow")`. Конец ждать по `Mockups applied` в `Editor.log`.
+2. Unity: `Tools/Game/Dungeon/Catacombs/Apply Mockups` (все комнаты с `"edited":true`) или `Apply Mockups Of Selected Rooms`. Через reflection: `CatacombRoomBuilder.ApplyMockups("Arena", "MinersRow")`. Конец ждать по `Mockups applied` в `Editor.log`.
 3. Переоткрыть сцену (`EditorSceneManager.OpenScene`). Частичный apply оставляет её грязной, и тогда `BakeRooms` только пишет «Save the open scene before baking» и выходит.
 4. `Tools/Game/Dungeon/Catacombs/Bake Room Lightmaps` или `BakeRooms(new[] { names })`. Конец по `Room lightmaps baked`.
 5. `Check Rooms`: реальная проверка NavMesh.
 6. Если нужен dedicated-путь, пересобрать сервер. Иначе Dungeon Test захостит сам.
 
-Когда редактор закрыт, apply + bake + headless-прогон делаются тремя batch-mode вызовами `-executeMethod` чернового editor-класса (см. [Тестирование и запуск](testing.md)).
+Когда редактор закрыт, apply + bake + headless-прогон делаются тремя batch-mode вызовами `-executeMethod` чернового editor-класса (см. [Тестирование и запуск](#/pipelines/testing)).
 
 ### Look-слой в игре (.catdetail)
 
@@ -57,6 +57,7 @@ node Docs/LevelMockups/Atlas/tools/shot.js <Room> out.png "cam=…;at=…"
 
 ### Правила геометрии (NavMesh, кит)
 
+- Как билдер строит формы: возвышения — слоями ≤ 1,5 м (чтобы NavMesh не находил пол внутри); лестницы — видимые ступени + скрытый выпуклый пандус и заполнители под ним; ямы — пол режется прямоугольниками, стенки `Pit Wall` (на карте обводятся чернилами); вода — поверхность + мелкий триггер на слое Ignore Raycast; решётки — прутья через 0,25 м (тело не пролезает, свет и выстрелы проходят); пропсы — модели или блоки по размерам макета, верх непроходим для NavMesh (`Wall Prop …`).
 - Агент NavMesh лезет на 0.75 м, а CharacterController шагает на 0.3 м. Уступы делать ≤ 0.25 м или ≥ 1 м, всё между ними — через `Stairs`.
 - Коридор уже 1.6 м не получает полигонов. Проходы > 1.0 м, результат зависит от фазы вокселей (комната, повёрнутая в ячейке, может провалиться).
 - Верх стены вровень с полом или подножием марша режет NavMesh. Внутренний дверной проём на y > 0 получает порог 0.15 м.
@@ -77,7 +78,7 @@ node Docs/LevelMockups/Atlas/tools/shot.js <Room> out.png "cam=…;at=…"
 
 ### Работа со страницей
 
-- В PATH нет Python, есть Node 24. Снимки делаются headless Edge (`msedge --headless=new --screenshot=… --virtual-time-budget=…`, для WebGL `--use-angle=swiftshader --enable-unsafe-swiftshader`). Ошибки страницы смотреть через `--enable-logging=stderr`.
+- `python` в PATH — заглушка Windows Store; Python запускается лаунчером `py`, инструменты атласа — на Node 24. Снимки делаются headless Edge (`msedge --headless=new --screenshot=… --virtual-time-budget=…`, для WebGL `--use-angle=swiftshader --enable-unsafe-swiftshader`). Ошибки страницы смотреть через `--enable-logging=stderr`.
 - Заметки пользователя лежат в localStorage Brave (`atlas-notes`). Читать профиль можно только с явного разрешения. Кнопка «Скопировать правки» даёт текст для чата.
 - Ревью-листы: снимать по 3 комнаты за раз (больше параллельно → пустые кадры).
 - Правка roomkit может перенумеровать id `Wa*` в других комнатах (заметки пользователя привязаны к id). После неё пересобрать все комнаты и убедиться, что `git status` показывает только нужную.
@@ -102,12 +103,8 @@ Docs/02_Gameplay/HubMockup/index.html       (дизайн-страница, ID �
 - Проверки страницы: `node tools/shot.js out.png x,z,yaw,pitch` (yaw/pitch целые). Данные проверяются в Node (data-скрипт страницы со стабом `document`). Каждый снимок оставляет ~50 МБ профиля `%TEMP%\hub-shot-*`, в конце задачи их удалять.
 - С закрытым редактором: два batch-прогона `-quit` (`…HubBlockoutBuilder.Build`, затем `…DungeonBuildMenu.BuildHubScene`). Коммитить только `HubBlockout.asset`, `HubBlockout.prefab`, `HubScene.unity`.
 
-## Другие HTML-страницы-макеты
+## Другие HTML-страницы
 
-| Страница | Назначение |
-|---|---|
-| `Docs/Tasks/UI_Screens/index.html` | Порт всех экранов `DungeonUiBuilder` (1920×1080) по ID C/H/D/O/X. `#shot=<ID>` показывает один экран. Unity страница не читает, синхронизируется вручную |
-| `Docs/03_World/IntroAnimatic/index.html` | HTML-аниматик интро-ролика (сценарий-черновик в `Docs/03_World`) |
-| `tools/RoomLayouts/index.html` | Страница «Катакомбы — макеты комнат» (отдельно от атласа) |
+UI-экраны, аниматик интро, ревью-страницы анимаций, страница `tools/RoomLayouts` — в списке [Инструменты и макеты](#/pipelines/tools).
 
 **Источники:** `Docs/LevelMockups/Atlas/` (структура), `Assets/Game/Scripts/Editor/Dungeon/CatacombRoomBuilder.*.cs`, `CatacombLightBaker.cs`, `DungeonBuildMenu.cs`, `HubBlockoutBuilder.cs`, `Assets/Game/Scripts/Dungeon/System/CatacombGenerator.cs`; memory: `mockup-atlas.md`, `detail-in-game.md`, `room-lighting.md`, `level-design-rules.md`, `great-hall-shaft-task.md`, `hub-mockup.md`, `hub-in-game.md`, `ui-screens-page.md`.

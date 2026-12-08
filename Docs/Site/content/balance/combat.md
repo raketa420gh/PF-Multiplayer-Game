@@ -1,66 +1,48 @@
 # Combat Balance
 
+Числа, общие для всего оружия. Урон, тайминги, досягаемость и Impact/Stability каждого оружия — в карточках [Оружия](#/catalog/weapons) (единственный источник, по `DungeonWeaponLibrary.cs`); правила — [Бой](#/gameplay/combat); статы и кривые брони — [Атрибуты](#/gameplay/attributes).
+
 ## Time To Kill
-`[Target]`
+Цель не задана.
 
 ## Attack Chain
-Урон и длительность удара (замах + активная фаза + восстановление) при базовой скорости действий; источник — `Editor/Dungeon/DungeonWeaponLibrary.cs`.
-
-| Weapon | Chain Length | Damage | Attack Time, s | Riposte | Notes |
-|---|---:|---|---|---|---|
-| Arming Sword | 3 | 27 / 27 / 30 | 1.2 / 1.18 / 1.35 | ×1.5 урона, 1.11 с | без щита |
-| Sword & Shield / Sword & Écu | 3 | 22 / 22 / 30 | `[ ]` | `[ ]` | связка выбирается по щиту |
-| Morning Star | 3 | 34 / 36 / 37 | 1.13 / 1.13 / 1.13 | 51, 0.9 с | без щита |
-| Mace & Shield / Mace & Écu | 3 | 31 / 31 / 31 | `[ ]` | `[ ]` | третий удар — стаггер 0.3 |
-| Battle Axe | 3 | 43 / 43 / 50 | 1.84 / 1.79 / 1.83 | 65, 1.49 с | двуручное |
-| Magic Staff | 2 | 29 / 32 | 1.2 / 1.53 | 44, 1.01 с | двуручное, фокус |
-| Spellbook | 1 | 18 | 1.19 | — | фокус |
-| Crossbow | 1 | 30–39 | натяжение 0.3 | — | ручная перезарядка 1.8 с, болты из сумки |
+| Параметр | Значение | Где |
+|---|---|---|
+| Базовая скорость действий | ×0,525: удар, импакт блока и натяжение лука длятся `клип / (0,525 × Action Speed)` — примерно вдвое дольше клипа | `CombatComponent._baseActionSpeed` |
+| Темп клипов из футажа DaD | 0,75 с клипа на 1 с футажа (0,0125 с на кадр 60 fps) | `DungeonWeaponLibrary.FootagePace` |
+| Окно продолжения серии | от середины активной фазы до 65% восстановления | `ComboStart` / `ComboEnd` |
+| Пауза после последнего удара серии | 1 с | `WeaponConfig._comboCooldown` |
+| Блок из удара | после половины восстановления | `CombatComponent.SimulateAttack` |
+| Рипост | ≈ ×1,5 урона первого удара серии; только после блока самим оружием, не щитом | `Create…` в библиотеке, `CombatComponent.Simulate` |
+| Смена оружия | доставание 0,5 с; перезарядка и смена идут по Handling Speed, не по Action Speed | `FighterAnimComponent.EquipDuration` |
 
 ## Block
-| Parameter | Value |
-|---|---:|
-| Block Angle Tolerance | `[TBD]` |
-| Block Damage Mitigation | 100% — блок бинарный, см. Combat.md |
-| Block Impact Duration | `[TBD]` |
-| Block Recovery | `[TBD]` |
-| Partial Block Damage | Нет — задетое тело = полный урон |
-| Block Stamina Cost | Нет — стамины в игре нет |
+Блок бинарный: 100% урона снято или полный урон, частичного блока нет.
 
-### Impact / Stability
-Удар с Impact больше Stability блока пробивает блок.
+| Параметр | Значение |
+|---|---|
+| Угол блока (между направлением блока и направлением на атакующего, по горизонтали) | щиты 100°; оружие 80°; кинжалы, лук, арбалет 70° |
+| Подъём блока | 0,15–0,25 с клипа (Écu 0,15; Round Shield 0,18; лук 0,25) |
+| Импакт / возврат после принятого удара | щиты и кинжалы 0,25 / 0,35 с; мечи и булавы в одной руке 0,28 / 0,4 с; двуручное 0,3 / 0,45 с |
+| Стан при пробитом блоке (Impact > Stability) | 0,8 с |
+| Стамина блока | нет — стамины в игре нет |
 
-| Weapon | Impact | Stability |
-|---|---:|---:|
-| Arming Sword | 4 | 3 |
-| Morning Star | 6 | 3 |
-| Battle Axe | 7 | 4 |
-| Magic Staff | 4 | 4 |
-| Spellbook | 1 | 1 |
-| Crossbow | 5 | 1 |
-| Sword & Shield / Mace & Shield | 4 / 6 | 7 |
-| Sword & Écu / Mace & Écu | 4 / 6 | 8 |
+Шкала Impact / Stability — 1..10 (`DungeonWeaponLibrary.s_force`); пара со щитом бьёт Impact оружия и блокирует Stability щита (Round Shield 7, Écu 8).
 
 ## Damage
-`[ ]`
-
-## Armor
-`[ ]`
+| Параметр | Значение | Где |
+|---|---|---|
+| Множитель зоны | голова ×1,5; торс ×1; ноги ×0,6 | `Configs/Battle/HitZones.asset` |
+| Снижение урона бронёй и сопротивлением | по кривым, потолок 65% | `DungeonFormulas.MaxDamageReduction` |
+| Защита головы шлемом | до 50% поверх брони | `AdventurerStats.MaxHeadshotReduction` |
+| Падение | урон с 4 м: 8 за метр сверх порога; с 10 м — смерть | `DungeonConfig` |
 
 ## Stamina
 Стамины нет (решение проекта).
 
-## Weapon Table
-| Weapon | Type | Hand | Damage | Speed | Range | Stamina | Block | Chain |
-|---|---|---|---:|---:|---:|---:|---|---:|
-| `[ ]` | One-handed | Right/Left | `[ ]` | `[ ]` | `[ ]` | `[ ]` | Yes/No | 2–3 |
-| `[ ]` | Two-handed | Both | `[ ]` | `[ ]` | `[ ]` | `[ ]` | Yes/No | 2–3 |
-| `[ ]` | Shield | One hand | `[ ]` | `[ ]` | `[ ]` | `[ ]` | Yes | N/A |
-| `[ ]` | Ranged | Both | `[ ]` | `[ ]` | `[ ]` | `[ ]` | TBD | `[ ]` |
-
 ## Test Scenarios
 - Vertical attack vs correctly aligned shield.
-- Vertical attack vs partially misaligned shield.
+- Vertical attack vs misaligned shield (blade reaches the body → full damage).
 - Attack during block impact lockout.
 - Right-hand one-handed weapon input mapping.
 - Left-hand one-handed weapon input mapping.

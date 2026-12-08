@@ -20,9 +20,9 @@ reg import backup.reg
 
 - Запуск в редакторе: play в `HubScene` (стартует сразу в хабе) → книга спусков (`HubBoardView`) → назначение Dungeon Test → Start. Без ввода: private `ShowDestination(…)` + `StartRun()` через reflection. Сейчас у книги одно назначение, `ShowDestination(0)`.
 - `DungeonScene` поднимается за ~40 с как Host, если серверный билд устарел. Свежий `DungeonServer` делает редактор клиентом, поэтому host-side вещи тестировать до пересборки сервера.
-- Комнаты: `CatacombGenerator._testRooms` (см. [Макеты → комнаты](mockups.md)). Старт и ряд сундуков (Small/Large Oak, Golden) в первой комнате.
-- **F2** (только при `MatchComponent.IsTest`) открывает панель `DungeonTestView` «Dungeon Test · F2»: по кнопке на каждый монстр из `DungeonDirector.TestMonsters` (`_monsters` этажа + `_testExtras` + босс), монстр появляется в нескольких шагах перед игроком лицом к нему. «Clear monsters» убирает всех. RPC `PlayerSessionComponent.RpcSpawnTestMonster`.
-- Новый монстр должен попасть в этот список, иначе его не протестировать (см. [Контент подземелья](dungeon-content.md)).
+- Комнаты: `CatacombGenerator._testRooms` (см. [Макеты → комнаты](#/pipelines/mockups)). Старт и ряд сундуков (Small/Large Oak, Golden) в первой комнате.
+- **F2** (только при `MatchComponent.IsTest`) открывает панель `DungeonTestView` «Dungeon Test · F2»: по кнопке на каждый монстр из `DungeonDirector.TestMonsters` (`_monsters` этажа + `_testExtras` + `_bossPrefab`; босс сейчас не назначен, поэтому Iron Juggernaut в списке нет), монстр появляется в нескольких шагах перед игроком лицом к нему. «Clear monsters» убирает всех. RPC `PlayerSessionComponent.RpcSpawnTestMonster`.
+- Новый монстр должен попасть в этот список, иначе его не протестировать (см. [Контент подземелья](#/pipelines/dungeon-content)).
 - В Dungeon Test нет случайного спавна монстров, нет босса, рой сходится к средней комнате.
 - Туман войны без глаз: private `MapFogView._fog` (Color32[256×256], альфа 255 = закрыто, 0 = открыто) на объекте `[UI]`; пиксель игрока `(x + size/2) · 256 / size`, `size` = 239,4 м. После `FighterMoveComponent.Teleport` число открытых пикселей растёт на ~230 за круг.
 
@@ -99,6 +99,19 @@ Unity.exe -batchmode -quit -projectPath D:\GameDevelopment\PF-Multiplayer-Game -
 
 ## Производительность
 
-Цель пользователя — 60+ FPS в подземелье на GTX 1660 Super, в editor Play Mode было 35–40. Есть упорядоченный план (шаги 0–9, начиная с dev-билда с оверлеем FPS/CPU/GPU-ms). До и после каждого шага мерить. Технические детали: [Производительность](#/tech/performance).
+Цель пользователя (2026-11-04) — 60+ FPS в подземелье на GTX 1660 Super с запасом под пропсы и мобов; в editor Play Mode было 35–40 (не билд). План идёт по порядку, до и после каждого шага мерить:
 
-**Источники:** `Assets/Game/Scripts/Dungeon/View/DungeonTestView.cs`, `DungeonUiRoot.cs`, `Dungeon/System/DungeonDirector.cs`, `CatacombGenerator.cs`, `Editor/Dungeon/NetworkBuildMenu.cs`; memory: `play-test-recipes.md`, `multiplayer-dedicated-server.md`, `fusion-quirks.md`, `compile-check-without-unity.md`, `unity-mcp-quirks.md`, `hub-in-game.md`, `mockup-atlas.md`, `great-hall-shaft-task.md`, `fps-optimization-task.md`, `new-weapon-pipeline-quirks.md`.
+0. Dev-билд с оверлеем FPS / CPU / GPU-ms, профиль Great Hall и MinersRow (упор в CPU или GPU) — **следующий шаг**.
+1. Настройки URP и пресеты качества (тени солнца под землёй выкл., soft shadows High → Low, атлас теней доп. света выкл., SSAO только на High, HDR под вопросом).
+2. Тяжёлые меши комнат (MinersRow 307k, CornerBarracks 277k, PrisonBlock 160k tris; бюджет ≤ 60k tris / ≤ 150 рендереров на комнату, проверка в Check Rooms).
+3. Портальный куллинг вместо 3×3 `CatacombCullingView`.
+4. GPU Resident Drawer / static batching / слияние материалов.
+5. Свет (real-time двойники ламп, Flicker).
+6. Куллинг аниматоров (кроме хитбоксов монстров на хосте), GC, NavMesh.
+7. Частицы и overdraw.
+8. Мелочи.
+9. Бюджеты контента.
+
+Не заданы: целевые разрешение, CPU, RAM и время загрузки клиента; для сервера — tick rate, бюджет CPU и памяти, число игроков, трафик. Ещё не разобранные кандидаты: LOD, пул объектов, сетевой куллинг, дистанция симуляции ИИ, стриминг сцен.
+
+**Источники:** `Assets/Game/Scripts/Dungeon/View/DungeonTestView.cs`, `DungeonUiRoot.cs`, `Dungeon/System/DungeonDirector.cs`, `CatacombGenerator.cs`, `Editor/Dungeon/NetworkBuildMenu.cs`; memory: `play-test-recipes.md`, `multiplayer-dedicated-server.md`, `fusion-quirks.md`, `compile-check-without-unity.md`, `unity-mcp-quirks.md`, `hub-in-game.md`, `mockup-atlas.md`, `great-hall-shaft-task.md`, `fps-optimization-task.md` (план FPS), `new-weapon-pipeline-quirks.md`.

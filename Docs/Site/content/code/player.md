@@ -76,7 +76,7 @@ all : Render: анимация, оружие в руках, | одежда, зв
 
 ## Движение
 
-`FighterMoveComponent` работает поверх штатного `NetworkCharacterController` Fusion и `CharacterController` Unity; параметры — в `MovementConfig`. Поворот корпуса (yaw) пишется прямо в transform, pitch хранится в `[Networked] Pitch`.
+`FighterMoveComponent` работает поверх штатного `NetworkCharacterController` Fusion и `CharacterController` Unity; параметры — в `MovementConfig` (значения — [Передвижение](#/gameplay/movement)). Поворот корпуса (yaw) пишется прямо в transform, pitch хранится в `[Networked] Pitch`.
 
 - Скорость (`GetSpeed`): базовый бег × ходьба (кнопка Sprint — это *ходьба*) × присед × движение назад или вбок × внешний множитель × вода (`IsWading`).
 - Присед меняет высоту капсулы (`UpdateCollider`); прыжок запрещён в глубоком приседе; в воздухе присед поджимает ноги.
@@ -93,7 +93,7 @@ all : Render: анимация, оружие в руках, | одежда, зв
 - Синхронизация с боем: `UpdateUpperBody` переводит `CombatState` в состояние аниматора и вызывает `CrossFadeInFixedTime(state, 0.1, UpperLayer, combat.StateTime)`; повторный запуск того же состояния ловится по смене `StateTick`. Скорость клипа = `combat.TimeScale`.
 - `LateUpdate`: зеркалирование сокетов для левшей (`SocketMirror`), наклон позвоночника по pitch, реакция на удар, удержание таза и IK ног (`HoldUpperBody`). Руки владельца на экране неподвижны — отдачу видят только другие.
 
-Как клипы появляются и правятся — [Анимации](#/pipelines/animation), [Видео → анимация](#/tech/video-to-anim).
+Как клипы появляются и правятся — [Анимации](#/pipelines/animation), [Видео → анимация](#/pipelines/video-to-anim).
 
 ## Оружие в руках и вещи на теле
 
@@ -106,11 +106,11 @@ all : Render: анимация, оружие в руках, | одежда, зв
 | Оружие за спиной, вещи на бёдрах | `CarriedGear.Apply(inventory, heldSet, heldBelt)` | `InventoryComponent`, `HeldWeaponSet` |
 | Заряд заклинания в руке | `SpellChargeComponent` | `IsHoldingCast`, `CastCharge`, `ReadiedSpellConfig` |
 
-Путь «вещь надета → оружие в бою»: `AdventurerComponent.RefreshStats` (хост) → `ApplyWeaponSlots` → `ResolveWeaponIndex` (`CombatComponent.FindCatalogIndex`) → `CombatComponent.SetSlotWeapon(slot, index, isPutAway, offIndex)`. Пустой набор — кулаки, один щит — «кулак со щитом».
+Путь «вещь надета → оружие в бою»: `AdventurerComponent.RefreshStats` (хост) → `ApplyWeaponSlots` → `ResolveWeaponIndex` (`CombatComponent.FindCatalogIndex`) → `CombatComponent.SetSlotWeapon(slot, index, isPutAway, offIndex)`. Пустой набор — кулаки, один щит — «кулак со щитом». Из четырёх слотов `CombatComponent` искатель занимает два (`ApplyWeaponSlots`: наборы `Weapon1*` и `Weapon2*`, клавиши 1 и 2).
 
 ## Смерть
 
-`AdventurerComponent.FixedUpdateNetwork` на хосте видит `Health.IsDead` → `Die()`: `SpawnCorpse` (сетевой `CorpseComponent` получает копию инвентаря и толчок последнего удара, инвентарь тела очищается) → `session.OnDied` → деспавн тела через 2,5 с. Рэгдолл (`RagdollComponent`) локальный и у каждого клиента падает по-своему; сервер разрешает обыскивать труп после задержки. Камера владельца следит за телом, пока `CorpseComponent.IsDeathCamActive`, и лишь потом `DungeonUiRoot` показывает экран итога.
+Что теряется и что остаётся — [Смерть и потери](#/gameplay/death). `AdventurerComponent.FixedUpdateNetwork` на хосте видит `Health.IsDead` → `Die()`: `SpawnCorpse` (сетевой `CorpseComponent` получает копию инвентаря и толчок последнего удара, инвентарь тела очищается) → `session.OnDied` → деспавн тела через 2,5 с. Рэгдолл (`RagdollComponent`) локальный и у каждого клиента падает по-своему; сервер разрешает обыскивать труп после задержки. Камера владельца следит за телом, пока `CorpseComponent.IsDeathCamActive`, и лишь потом `DungeonUiRoot` показывает экран итога.
 
 ## Точки расширения
 

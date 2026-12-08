@@ -1,6 +1,6 @@
 # Бой
 
-Весь бой — в `Assets/Game/Scripts/Battle`. Центр — `Core/CombatComponent.cs`: машина состояний, привязанная к тикам, одна и та же для игроков, мобов и ботов. Дизайн-правила (нет стамины, нет отмены удара, рипост после блока) — в [Бое](#/gameplay/combat) и [Балансе боя](#/balance/combat).
+Весь бой — в `Assets/Game/Scripts/Battle`. Центр — `Core/CombatComponent.cs`: машина состояний, привязанная к тикам, одна и та же для игроков, мобов и ботов. Дизайн-правила (нет стамины, нет отмены удара, рипост после блока) — в [Бое](#/gameplay/combat), общие числа — в [Балансе боя](#/balance/combat), числа оружия — в [Оружии](#/catalog/weapons).
 
 Коротко, как проходит удар:
 
@@ -58,7 +58,7 @@ BlockImpact -> Attack : рипост
 | Idle / Block → Equip | клавиша слота; `StartEquip`: убрать старое, затем достать новое за `GetEquipTime` |
 | Idle → Busy | `StartBusy(duration, kind)` из слоя Dungeon; отказ во время Attack, Stagger, Busy |
 
-Скорость (`TimeScale`): Attack, BlockImpact, Draw — `stats.ActionSpeed × _baseActionSpeed`; BlockRaise — ещё и `× _blockRaiseSpeed`; Equip, Reload, Restock — `stats.HandlingSpeed`; Busy — своя `_busySpeed`.
+Скорость (`TimeScale`): Attack, BlockImpact, Draw — `stats.ActionSpeed × _baseActionSpeed` (0,525: удар длится примерно вдвое дольше клипа); BlockRaise — ещё и `× _blockRaiseSpeed`; Equip, Reload, Restock — `stats.HandlingSpeed`; Busy — своя `_busySpeed`.
 
 Чего нет: отмены и финтов (взмах всегда доигрывается), хит-стопа, замедления от полученного урона. Парное оружие: кнопка блока запускает серию второй руки (`IsOffAttack`), блокировать таким набором нельзя.
 

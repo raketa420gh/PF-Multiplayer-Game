@@ -1,16 +1,14 @@
 # Где что лежит
 
-Структура проекта и её правила описаны в [Структура и сцены](#/code/structure). Ниже практическая карта: где лежит генерированный контент и где искать инструменты.
+Практическая карта: где лежит генерированный контент и где искать инструменты. Папки кода, слои и namespace — [Структура и сцены](#/code/structure).
 
 ## Assets/Game
 
-Почти всё в `Configs`, `Prefabs`, `Animations`, `Meshes`, `Materials`, `Lightmaps`, `Textures/Icons` и в сценах **генерируется** билдерами ([Сборка и пересборка](build.md)). Источник — код в `Scripts/Editor`.
+Почти всё в `Configs`, `Prefabs`, `Animations`, `Meshes`, `Materials`, `Lightmaps`, `Textures/Icons` и в сценах **генерируется** билдерами ([Сборка и пересборка](#/pipelines/build)). Источник — код в `Scripts/Editor`.
 
 | Путь | Содержимое |
 |---|---|
-| `Scripts/Battle` | Боевая система (бойцы, оружие, трейсы, аниматор) |
-| `Scripts/Dungeon/{AI,Config,Content,Core,Network,System,View}` | Игра-подземелье. Все типы в namespace `Game.Scripts.Dungeon`, в какой бы папке ни лежали |
-| `Scripts/Common`, `System`, `Player`, `GameObjects` | Общий код |
+| `Scripts/{Battle,Dungeon,Common,System,Player,GameObjects}` | Рантайм-код — см. [Структура и сцены](#/code/structure#папки-и-слои) |
 | `Scripts/Editor` | `RebuildVerify.cs`, `MedkitPickUpVfxBuilder.cs` |
 | `Scripts/Editor/Battle` | Анимационный и боевой пайплайн: `BattleAnimationBuilder`, `BattleAnimationLibrary`, `BattleContentBuilder`, `BattleCharacterBuilder`, `CombatSoundBuilder`, `SwordFootage`, `SwingPreview`, `ClipPreview`, файлы атак `*Attacks.cs` / `*Motions.cs`, меши и материалы оружия |
 | `Scripts/Editor/Dungeon` | Контент и уровни: `DungeonContentBuilder`, библиотеки `DungeonItemLibrary` / `DungeonClassLibrary` / `DungeonWeaponLibrary`, `Catacomb*` (комнаты, кит, detail, свет, проверки), `Hub*`, `DungeonUiBuilder`, `NetworkBuildMenu`, `TripoPropBuilder` |
@@ -28,7 +26,7 @@
 | `Prefabs/Battle` | `Fighter`, `Character`, оружие, снаряды |
 | `Prefabs/Dungeon` | Adventurer, монстры, контейнеры, двери, порталы, `Mech*` (механизмы комнат), `Catacombs/` (комнаты и кит, **принадлежат пользователю**), `Hub/` (`HubBlockout.prefab`), `Tripo/`, `Armor/`, `Items/`, `UI/`, `Medieval/` |
 | `Prefabs/Vfx` | VFX |
-| `Scenes` | `HubScene`, `DungeonScene`, `CharacterSelectScene`, `AnimationEditor` |
+| `Scenes` | `CharacterSelectScene`, `HubScene`, `DungeonScene`; `AnimationEditor` (инструмент, не в билде), `SampleScene` (первый прототип) |
 | `Shaders` | `WorldStone` (мировая проекция кладки), `InteractOutline`, `XRaySilhouette`, `Mirror` |
 | `Textures/{Battle,Dungeon,Weapons,UI,Vfx,Minimap}` | Сгенерированные/служебные текстуры |
 | `Textures/Icons` | Иконки (`Painted/` — ComfyUI, предпочитаются процедурным) |
@@ -38,7 +36,7 @@
 
 | Путь | Что |
 |---|---|
-| `Assets/TripoModels` | Входящая папка Tripo3D Bridge. Разбирается вручную в `Assets/Game/Models` ([3D и арт](art.md)) |
+| `Assets/TripoModels` | Входящая папка Tripo3D Bridge. Разбирается вручную в `Assets/Game/Models` ([3D и арт](#/pipelines/art)) |
 | `Assets/SpecialFolder` | Только референсы (правило пользователя), в т. ч. `Screenshots References` |
 | `Assets/Settings` | URP-ассеты. `DefaultVolumeProfile.asset` содержит мусор (Lens Flare): сцены используют свои volume |
 | `Assets/ParrelSync`, `Photon`, `Plugins`, `TextMesh Pro` | Сторонние пакеты |
@@ -53,22 +51,15 @@
 | `Builds/Playtest/`, `Builds/Playtest.zip` | Сборка для тестеров |
 | `.claude/skills/dad-sound-alike/` | Скилл DaD-подобных звуков |
 
-## Инструменты в Docs
+## Docs
 
-| Папка | Что там | Как запускать |
-|---|---|---|
-| `Docs/LevelMockups/Atlas/` | Атлас модулей катакомб + превью генератора. Данные `data/`, код комнат `tools/rooms/`, правила `tools/README.md` | `index.html#room/<Name>`, `node tools/build.js <Room>`, `node tools/shot.js …` |
-| `Docs/02_Gameplay/HubMockup/` | Макет хаба «Устье» (`index.html`, `look.js`, `scenes.js`), экспорт `tools/export.js` → `export/hub.json` | `index.html#at=x,z,yaw,pitch,full`, `node tools/export.js`, `node tools/shot.js` |
-| `Docs/Site/content/catalog/class-*.md`, `Docs/Site/assets/classes/` | Страницы классов на сайте (по одной на класс, индекс — `catalog/classes.md`) и их иконки: копии игровых `Assets/Game/Textures/Icons/Abilities/*.png`, 128 px WebP | [Классы, перки и скиллы](#/catalog/classes) |
-| `Docs/03_World/IntroAnimatic/` | HTML-аниматик интро (`shots.js`, `sets.js`, `data/`, `tools/build.js`) | `index.html` |
-| `Docs/Tasks/UI_Screens/` | HTML-порт всех экранов `DungeonUiBuilder` (`engine.js`, `screens.js`, `data.js`, `sprites.js`) | `index.html#shot=<ID>` |
-| `Docs/Tasks/<X>_Animations/` | Ревью-страницы анимаций: `ArmingSword_Animations`, `Club_Animations`, `Zweihander_Animations`, `BoneSpider_Animations` | `index.html` / `mockup/index.html` |
-| `Docs/Tasks/*.md` | Списки задач (`Daily Tasks.md`, `Sleeping Tasks.md`) | выполненное отмечать `[x]` |
-| `Docs/References/` | `3D Objects Refs` (виды front/left/back для Tripo), `DarkAndDarker`, `DungeonRooms`, `catacomb-room-choice.json` | — |
-| `Docs/06_Art/Logo/` | Логотип `marrowdeep_logo.png` | — |
-| `Docs/06_Art/TripoRefs/` | Референс-виды из ComfyUI для Tripo (`<Name>_front|left|back|sheet.png`) | — |
-| `Docs/07_Audio/` | `Audio_Design.md`, атрибуция CC0 `AbilitySoundSources.csv`, `ItemSoundSources.csv` | — |
-| `Docs/05_Technical/` | Архитектура, структура проекта, data-driven, производительность, билд/релиз, стандарты кода, тестовая сцена анимаций, журнал Video → Animation | — |
+HTML-инструменты, макеты и референсы (атлас, макет хаба, UI-экраны, аниматик, ревью-страницы анимаций, `References/`, `06_Art/`, `07_Audio/`) с командами запуска — [Инструменты и макеты](#/pipelines/tools).
+
+| Папка | Что там |
+|---|---|
+| `Docs/Site/` | Эта вики: `content/<раздел>/<страница>.md`, `manifest.json`, `tags.json`; списки задач — `content/plan/sleeping-tasks.md`, `daily-tasks.md` (выполненное отмечать `[x]`). Запуск: `start.bat` → http://127.0.0.1:8765/Site/; после правок без сервера — `py Docs/Site/server.py --bundle` |
+| `Docs/Site/content/catalog/class-*.md`, `Docs/Site/assets/classes/` | Страницы классов (по одной на класс, индекс — [Классы, перки и скиллы](#/catalog/classes)) и их иконки: копии игровых `Assets/Game/Textures/Icons/Abilities/*.png`, 128 px WebP |
+| `Docs/03_World/Lore.md`, `Docs/06_Art/*.md`, `Docs/LevelMockups/Atlas/tools/README.md` | Исходники страниц, оставленные на старых местах (на них ссылается код или инструменты); сайт правит их там же |
 
 ## Вне репозитория
 

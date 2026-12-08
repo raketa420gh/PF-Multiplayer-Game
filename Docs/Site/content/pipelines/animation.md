@@ -1,6 +1,6 @@
 # Анимации
 
-Все боевые клипы генерируются кодом: позы и тайминги лежат в `BattleAnimationLibrary` / `DungeonWeaponLibrary` и в файлах атак (`ArmingSwordAttacks.cs`, `ClubMotions.cs`, `ZweihanderMotions.cs`, `MorningStarAttacks.cs`, `StaffAttacks.cs`, `MisericordeAttacks.cs`, `PoniardAttacks.cs`, `FlangedMaceMotions.cs`, `WarMaulMotions.cs`, `SkeletonSwordMotions.cs` в `Assets/Game/Scripts/Editor/Battle/`). Battle rebuild запекает их в `Assets/Game/Animations/Battle`. Подробный журнал процесса «видео → анимация» — технический документ [Видео → анимация](#/tech/video-to-anim). Здесь короткая выжимка.
+Все боевые клипы генерируются кодом: позы и тайминги лежат в `BattleAnimationLibrary` / `DungeonWeaponLibrary` и в файлах атак (`ArmingSwordAttacks.cs`, `ClubMotions.cs`, `ZweihanderMotions.cs`, `MorningStarAttacks.cs`, `StaffAttacks.cs`, `MisericordeAttacks.cs`, `PoniardAttacks.cs`, `FlangedMaceMotions.cs`, `WarMaulMotions.cs`, `SkeletonSwordMotions.cs` в `Assets/Game/Scripts/Editor/Battle/`). Battle rebuild запекает их в `Assets/Game/Animations/Battle`. Подробный журнал процесса «видео → анимация» — технический документ [Видео → анимация](#/pipelines/video-to-anim). Здесь короткая выжимка.
 
 ## Видео → анимация оружия
 
@@ -43,7 +43,7 @@
 - Правки пользователя хранятся в `Configs/Battle/AnimationEdits.asset`. `BakeEdits` переприменяет их на каждом ребилде. Перед переавторингом клипа удалите его запись (старые ключи давали разворот 103°) и сообщите об этом в отчёте.
 - `HandGrip._keepsPath` (оружие держит исходный путь, хват уступает) и `HandGrip._keepsLean` — флаги на запись клипа.
 - Хват щита: `ClipEdit._locksShield` («Lock shield»), позируется в каждом клипе отдельно. Подгонка щита: AnimationEditor → Upper body → Shield grip → Apply.
-- Сцена `AnimationEditor.unity`. После Battle rebuild её нужно переоткрыть.
+- Сцена `AnimationEditor.unity`: устройство просмотрщика и все функции редактора (pin, regrip, Lock weapon, точки хвата, хоткеи) — [Animation Test Scene](#/pipelines/anim-test-scene). После Battle rebuild сцену нужно переоткрыть.
 
 ## Грабли рига и аниматора
 
@@ -63,8 +63,8 @@
 
 ## FP-действия, ноги, мобы
 
-- FP busy-состояния и equip/unequip: `RebuildFirstPerson()` за секунды (что откатить после — [Сборка и пересборка](build.md)).
-- Ноги игрока: Mixamo/UAL через `RecordLegs` ([3D и арт](art.md)). В игре `HoldUpperBody` ставит таз в rest − `IdleDrop` и заново ставит стопы IK.
-- Мобы-скелеты используют своё оружие каталога и свои клипы (`SkeletonSwordMotions`). Монстры без гуманоидного рига получают свой аниматор или риг в коде ([Контент подземелья](dungeon-content.md)).
+- FP busy-состояния и equip/unequip: `RebuildFirstPerson()` за секунды (что откатить после — [Сборка и пересборка](#/pipelines/build)).
+- Ноги игрока: Mixamo/UAL через `RecordLegs` ([3D и арт](#/pipelines/art)). В игре `HoldUpperBody` ставит таз в rest − `IdleDrop` и заново ставит стопы IK.
+- Мобы-скелеты используют своё оружие каталога и свои клипы (`SkeletonSwordMotions`). Монстры без гуманоидного рига получают свой аниматор или риг в коде ([Контент подземелья](#/pipelines/dungeon-content)).
 
-**Источники:** [Видео → анимация](#/tech/video-to-anim), `tools/video_to_animation/BRIEF.md`; memory: `animation-design-rules.md`, `animation-rig-gotchas.md`, `battle-asset-pipeline.md`, `footage-reference.md`, `footage-solver-notes.md`, `video-to-animation-task.md`, `new-weapon-pipeline-quirks.md`, `mixamo-locomotion-import.md`, `play-test-recipes.md`, `spider-nest-task.md`.
+**Источники:** [Видео → анимация](#/pipelines/video-to-anim), `tools/video_to_animation/BRIEF.md`; memory: `animation-design-rules.md`, `animation-rig-gotchas.md`, `battle-asset-pipeline.md`, `footage-reference.md`, `footage-solver-notes.md`, `video-to-animation-task.md`, `new-weapon-pipeline-quirks.md`, `mixamo-locomotion-import.md`, `play-test-recipes.md`, `spider-nest-task.md`.

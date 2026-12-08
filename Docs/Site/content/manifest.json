@@ -11,24 +11,46 @@
      "file": "Site/content/overview/home.md"
     },
     {
-     "id": "overview/gdd",
-     "title": "Master GDD",
-     "file": "Site/content/overview/gdd.md"
-    },
-    {
      "id": "overview/vision",
-     "title": "Видение игры",
+     "title": "Видение и циклы",
      "file": "Site/content/overview/vision.md"
+    }
+   ],
+   "open": true
+  },
+  {
+   "id": "plan",
+   "title": "Планы и задачи",
+   "pages": [
+    {
+     "id": "plan/sleeping-tasks",
+     "title": "Ночные задачи",
+     "file": "Site/content/plan/sleeping-tasks.md"
     },
     {
-     "id": "overview/core-loops",
-     "title": "Core Loops",
-     "file": "Site/content/overview/core-loops.md"
+     "id": "plan/daily-tasks",
+     "title": "Задачи на день",
+     "file": "Site/content/plan/daily-tasks.md"
     },
     {
-     "id": "overview/docs-readme",
-     "title": "О документации",
-     "file": "Site/content/overview/docs-readme.md"
+     "id": "plan/roadmap",
+     "title": "Рабочий roadmap",
+     "file": "Site/content/plan/roadmap.md"
+    },
+    {
+     "id": "plan/cbt",
+     "title": "Closed Beta Test",
+     "file": "Site/content/plan/cbt.md"
+    },
+    {
+     "id": "plan/phases",
+     "title": "Фазы и вехи",
+     "file": "Site/content/plan/phases.md"
+    },
+    {
+     "id": "plan/backlog",
+     "title": "Backlog",
+     "file": "Site/content/plan/backlog.md"
     }
    ],
    "open": true
@@ -37,11 +59,6 @@
    "id": "gameplay",
    "title": "Геймплей",
    "pages": [
-    {
-     "id": "gameplay/index",
-     "title": "Обзор раздела",
-     "file": "Site/content/gameplay/index.md"
-    },
     {
      "id": "gameplay/combat",
      "title": "Бой",
@@ -59,7 +76,7 @@
     },
     {
      "id": "gameplay/classes",
-     "title": "Классы (дизайн)",
+     "title": "Классы: правила системы",
      "file": "Site/content/gameplay/classes.md"
     },
     {
@@ -148,13 +165,8 @@
   },
   {
    "id": "world",
-   "title": "Мир и лор",
+   "title": "Мир и подземелье",
    "pages": [
-    {
-     "id": "world/index",
-     "title": "Обзор раздела",
-     "file": "Site/content/world/index.md"
-    },
     {
      "id": "world/lore",
      "title": "Лор",
@@ -171,14 +183,14 @@
      "file": "Site/content/world/map.md"
     },
     {
-     "id": "world/dad-module-design",
-     "title": "Левел-дизайн модулей Dark and Darker — отчёт",
-     "file": "Site/content/world/dad-module-design.md"
+     "id": "world/extraction",
+     "title": "Эвакуация: порталы и рой",
+     "file": "Site/content/world/extraction.md"
     },
     {
-     "id": "world/poi",
-     "title": "Точки интереса",
-     "file": "Site/content/world/poi.md"
+     "id": "world/traps",
+     "title": "Ловушки и секреты",
+     "file": "Site/content/world/traps.md"
     },
     {
      "id": "world/pve",
@@ -202,14 +214,97 @@
      "file": "Site/content/world/quests.md"
     },
     {
-     "id": "world/extraction",
-     "title": "Extraction",
-     "file": "Site/content/world/extraction.md"
+     "id": "world/dad-module-design",
+     "title": "Левел-дизайн модулей DaD (отчёт)",
+     "file": "Site/content/world/dad-module-design.md"
+    }
+   ]
+  },
+  {
+   "id": "art",
+   "title": "Арт",
+   "pages": [
+    {
+     "id": "art/direction",
+     "title": "Арт-дирекшн",
+     "file": "Site/content/art/direction.md"
     },
     {
-     "id": "world/traps",
-     "title": "Ловушки и секреты",
-     "file": "Site/content/world/traps.md"
+     "id": "art/environment",
+     "title": "Окружение",
+     "file": "Site/content/art/environment.md"
+    },
+    {
+     "id": "art/weapons",
+     "title": "Оружие (арт)",
+     "file": "Site/content/art/weapons.md"
+    },
+    {
+     "id": "art/helmets",
+     "title": "Шлемы (справка)",
+     "file": "Site/content/art/helmets.md"
+    },
+    {
+     "id": "art/plate-harness",
+     "title": "Plate Harness",
+     "file": "Site/content/art/plate-harness.md"
+    },
+    {
+     "id": "art/bone-nest",
+     "title": "Костяное гнездо",
+     "file": "Site/content/art/bone-nest.md"
+    },
+    {
+     "id": "art/tripo-wellrest",
+     "title": "Tripo-пачка WellRest",
+     "file": "06_Art/Tripo_Batch_WellRest.md"
+    },
+    {
+     "id": "art/pbr",
+     "title": "Бесплатные PBR-текстуры",
+     "file": "06_Art/Free_PBR_Sources.md"
+    }
+   ]
+  },
+  {
+   "id": "ui",
+   "title": "Интерфейс и звук",
+   "pages": [
+    {
+     "id": "ui/hud",
+     "title": "HUD",
+     "file": "Site/content/ui/hud.md"
+    },
+    {
+     "id": "ui/screens",
+     "title": "Экраны и флоу",
+     "file": "Site/content/ui/screens.md"
+    },
+    {
+     "id": "ui/audio",
+     "title": "Звуковой дизайн",
+     "file": "Site/content/ui/audio.md"
+    }
+   ]
+  },
+  {
+   "id": "balance",
+   "title": "Баланс, аналитика, QA",
+   "pages": [
+    {
+     "id": "balance/combat",
+     "title": "Баланс боя",
+     "file": "Site/content/balance/combat.md"
+    },
+    {
+     "id": "balance/kpis",
+     "title": "KPI и аналитика",
+     "file": "Site/content/balance/kpis.md"
+    },
+    {
+     "id": "balance/qa",
+     "title": "Стратегия QA",
+     "file": "Site/content/balance/qa.md"
     }
    ]
   },
@@ -218,28 +313,13 @@
    "title": "Мультиплеер",
    "pages": [
     {
-     "id": "multiplayer/index",
-     "title": "Photon Fusion 2",
-     "file": "Site/content/multiplayer/index.md"
-    },
-    {
-     "id": "multiplayer/fusion",
-     "title": "Архитектура Fusion",
-     "file": "Site/content/multiplayer/fusion.md"
-    },
-    {
      "id": "multiplayer/matchmaking",
-     "title": "Матчмейкинг",
+     "title": "Матчмейкинг и сессии",
      "file": "Site/content/multiplayer/matchmaking.md"
     },
     {
-     "id": "multiplayer/networked",
-     "title": "Сетевые объекты",
-     "file": "Site/content/multiplayer/networked.md"
-    },
-    {
      "id": "multiplayer/security",
-     "title": "Безопасность и античит",
+     "title": "Сетевые правила и античит",
      "file": "Site/content/multiplayer/security.md"
     }
    ]
@@ -316,238 +396,6 @@
    ]
   },
   {
-   "id": "tech",
-   "title": "Техника",
-   "pages": [
-    {
-     "id": "tech/index",
-     "title": "Обзор раздела",
-     "file": "Site/content/tech/index.md"
-    },
-    {
-     "id": "tech/performance",
-     "title": "Производительность",
-     "file": "Site/content/tech/performance.md"
-    },
-    {
-     "id": "tech/build-release",
-     "title": "Сборка и релиз",
-     "file": "Site/content/tech/build-release.md"
-    },
-    {
-     "id": "tech/anim-test-scene",
-     "title": "Animation Test Scene",
-     "file": "Site/content/tech/anim-test-scene.md"
-    },
-    {
-     "id": "tech/video-to-anim",
-     "title": "Видео → анимация",
-     "file": "Site/content/tech/video-to-anim.md"
-    }
-   ]
-  },
-  {
-   "id": "art",
-   "title": "Арт",
-   "pages": [
-    {
-     "id": "art/index",
-     "title": "Обзор раздела",
-     "file": "Site/content/art/index.md"
-    },
-    {
-     "id": "art/direction",
-     "title": "Арт-дирекшн",
-     "file": "Site/content/art/direction.md"
-    },
-    {
-     "id": "art/characters",
-     "title": "Персонажи",
-     "file": "Site/content/art/characters.md"
-    },
-    {
-     "id": "art/environment",
-     "title": "Окружение",
-     "file": "Site/content/art/environment.md"
-    },
-    {
-     "id": "art/weapons",
-     "title": "Оружие (арт)",
-     "file": "Site/content/art/weapons.md"
-    },
-    {
-     "id": "art/helmets",
-     "title": "Шлемы (справка)",
-     "file": "Site/content/art/helmets.md"
-    },
-    {
-     "id": "art/plate-harness",
-     "title": "Plate Harness",
-     "file": "Site/content/art/plate-harness.md"
-    },
-    {
-     "id": "art/bone-nest",
-     "title": "Костяное гнездо",
-     "file": "Site/content/art/bone-nest.md"
-    },
-    {
-     "id": "art/vfx",
-     "title": "VFX",
-     "file": "Site/content/art/vfx.md"
-    },
-    {
-     "id": "art/tripo-models",
-     "title": "Модели из Tripo AI",
-     "file": "Site/content/art/tripo-models.md"
-    },
-    {
-     "id": "art/tripo-wellrest",
-     "title": "Tripo-пачка WellRest",
-     "file": "06_Art/Tripo_Batch_WellRest.md"
-    },
-    {
-     "id": "art/pbr",
-     "title": "Бесплатные PBR-текстуры",
-     "file": "06_Art/Free_PBR_Sources.md"
-    }
-   ]
-  },
-  {
-   "id": "ui",
-   "title": "Звук и интерфейс",
-   "pages": [
-    {
-     "id": "ui/audio",
-     "title": "Звуковой дизайн",
-     "file": "Site/content/ui/audio.md"
-    },
-    {
-     "id": "ui/index",
-     "title": "UI / UX",
-     "file": "Site/content/ui/index.md"
-    },
-    {
-     "id": "ui/hud",
-     "title": "HUD",
-     "file": "Site/content/ui/hud.md"
-    },
-    {
-     "id": "ui/screens",
-     "title": "Экраны и флоу",
-     "file": "Site/content/ui/screens.md"
-    },
-    {
-     "id": "ui/accessibility",
-     "title": "Доступность",
-     "file": "Site/content/ui/accessibility.md"
-    }
-   ]
-  },
-  {
-   "id": "balance",
-   "title": "Баланс, аналитика, QA",
-   "pages": [
-    {
-     "id": "balance/index",
-     "title": "Баланс",
-     "file": "Site/content/balance/index.md"
-    },
-    {
-     "id": "balance/combat",
-     "title": "Баланс боя",
-     "file": "Site/content/balance/combat.md"
-    },
-    {
-     "id": "balance/economy",
-     "title": "Баланс экономики",
-     "file": "Site/content/balance/economy.md"
-    },
-    {
-     "id": "balance/events",
-     "title": "События аналитики",
-     "file": "Site/content/balance/events.md"
-    },
-    {
-     "id": "balance/kpis",
-     "title": "KPI",
-     "file": "Site/content/balance/kpis.md"
-    },
-    {
-     "id": "balance/qa",
-     "title": "Стратегия QA",
-     "file": "Site/content/balance/qa.md"
-    },
-    {
-     "id": "balance/regression",
-     "title": "Регрессионный чеклист",
-     "file": "Site/content/balance/regression.md"
-    }
-   ]
-  },
-  {
-   "id": "plan",
-   "title": "Планы и задачи",
-   "pages": [
-    {
-     "id": "plan/sleeping-tasks",
-     "title": "Ночные задачи",
-     "file": "Site/content/plan/sleeping-tasks.md"
-    },
-    {
-     "id": "plan/daily-tasks",
-     "title": "Задачи на день",
-     "file": "Site/content/plan/daily-tasks.md"
-    },
-    {
-     "id": "plan/roadmap",
-     "title": "Рабочий roadmap",
-     "file": "Site/content/plan/roadmap.md"
-    },
-    {
-     "id": "plan/phases",
-     "title": "Фазы и стадии",
-     "file": "Site/content/plan/phases.md"
-    },
-    {
-     "id": "plan/cbt",
-     "title": "Closed Beta Test",
-     "file": "Site/content/plan/cbt.md"
-    },
-    {
-     "id": "plan/mvp",
-     "title": "MVP",
-     "file": "Site/content/plan/mvp.md"
-    },
-    {
-     "id": "plan/vertical-slice",
-     "title": "Vertical Slice",
-     "file": "Site/content/plan/vertical-slice.md"
-    },
-    {
-     "id": "plan/backlog",
-     "title": "Backlog",
-     "file": "Site/content/plan/backlog.md"
-    }
-   ],
-   "open": true
-  },
-  {
-   "id": "decisions",
-   "title": "Решения и история",
-   "pages": [
-    {
-     "id": "decisions/log",
-     "title": "Decision Log",
-     "file": "Site/content/decisions/log.md"
-    },
-    {
-     "id": "decisions/changelog",
-     "title": "Changelog",
-     "file": "Site/content/decisions/changelog.md"
-    }
-   ]
-  },
-  {
    "id": "pipelines",
    "title": "Пайплайны и инструменты",
    "pages": [
@@ -560,6 +408,11 @@
      "id": "pipelines/build",
      "title": "Сборка и пересборка",
      "file": "Site/content/pipelines/build.md"
+    },
+    {
+     "id": "pipelines/release",
+     "title": "Версии и релиз",
+     "file": "Site/content/pipelines/release.md"
     },
     {
      "id": "pipelines/dungeon-content",
@@ -580,6 +433,16 @@
      "id": "pipelines/animation",
      "title": "Анимации",
      "file": "Site/content/pipelines/animation.md"
+    },
+    {
+     "id": "pipelines/anim-test-scene",
+     "title": "Animation Test Scene",
+     "file": "Site/content/pipelines/anim-test-scene.md"
+    },
+    {
+     "id": "pipelines/video-to-anim",
+     "title": "Видео → анимация",
+     "file": "Site/content/pipelines/video-to-anim.md"
     },
     {
      "id": "pipelines/sound",
@@ -605,6 +468,22 @@
      "id": "pipelines/tools",
      "title": "Инструменты и макеты",
      "file": "Site/content/pipelines/tools.md"
+    }
+   ]
+  },
+  {
+   "id": "decisions",
+   "title": "Решения и история",
+   "pages": [
+    {
+     "id": "decisions/log",
+     "title": "Decision Log",
+     "file": "Site/content/decisions/log.md"
+    },
+    {
+     "id": "decisions/changelog",
+     "title": "Changelog",
+     "file": "Site/content/decisions/changelog.md"
     }
    ]
   }

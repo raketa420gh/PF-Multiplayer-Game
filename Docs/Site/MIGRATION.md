@@ -93,3 +93,28 @@
 - `Docs/Tasks/ArmingSword_Animations/Task_Rework.txt` → страница `plan/arming-rework`
 
 Не тронуты: HTML-инструменты и макеты (`LevelMockups/Atlas`, `02_Gameplay/HubMockup`, `03_World/IntroAnimatic`, `Tasks/UI_Screens`, `Tasks/*_Animations`), `References/`, `06_Art/Logo`, `06_Art/TripoRefs`, `07_Audio/*.csv`.
+
+## Перегруппировка 2026-12-08
+
+Правило: у факта одна страница-источник (Геймплей — правила, Каталоги — числа, Код — «как устроено», Пайплайны — «как сделать»). Удалённые страницы есть в истории git.
+
+| Было | Стало |
+|---|---|
+| `overview/gdd`, `overview/core-loops` | слиты в `overview/vision` (Видение и циклы) |
+| `overview/docs-readme` | удалена (устарела), карта разделов — `overview/home` |
+| `gameplay/index`, `world/index`, `art/index`, `ui/index`, `tech/index` | удалены (списки ссылок, дублировали меню) |
+| `world/poi` | строка Ствола Морнхейма — в `world/map`, шаблон удалён |
+| `world/map` «Escape», «Floor Transitions», рой | `world/extraction` (Эвакуация: порталы и рой) |
+| `multiplayer/index`, `multiplayer/fusion` | слиты в `multiplayer/matchmaking` (Матчмейкинг и сессии) |
+| `multiplayer/networked` | требования — `multiplayer/security` (Сетевые правила и античит), фактическая authority — `code/network` |
+| `tech/build-release` | `pipelines/release` (Версии и релиз) |
+| `tech/anim-test-scene`, `tech/video-to-anim` | `pipelines/anim-test-scene`, `pipelines/video-to-anim` |
+| `tech/performance` | `pipelines/testing#производительность` |
+| `art/characters`, `art/vfx` | слиты в `art/direction` |
+| `art/tripo-models` | `pipelines/art#tripo` |
+| `ui/accessibility` | раздел в `ui/screens` |
+| `balance/index`, `balance/events` | слиты в `balance/kpis` (KPI и аналитика) |
+| `balance/economy` | слита в `gameplay/economy` |
+| `balance/regression` | раздел в `balance/qa` |
+| `plan/mvp`, `plan/vertical-slice` | разделы в `plan/phases` |
+| `plan/arming-task`, `plan/arming-rework` | страниц нет, файлы `Docs/Tasks/ArmingSword_Animations/Task*.txt` открываются ссылкой из `pipelines/tools` |

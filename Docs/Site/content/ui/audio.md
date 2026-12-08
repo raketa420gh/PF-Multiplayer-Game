@@ -1,5 +1,7 @@
 # Audio Design
 
+Шаблон дизайна звука. Откуда берутся и как подключаются звуки — [Пайплайн звука](#/pipelines/sound); кто их играет в коде — [Код → UI и звук](#/code/ui#звук).
+
 ## Audio Pillars
 - Footsteps
 - Weapon sounds

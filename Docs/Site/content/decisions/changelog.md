@@ -2,6 +2,8 @@
 
 ## 2026-12-08
 - **Проклятая деревня вырезана окончательно, Запутанные катакомбы — этаж 1** (DD-036): каждый забег начинается в катакомбах, этаж один (`MatchComponent.FloorCount` = 1, `EntryFloor` = 1, в сцене один `[Dungeon]/Floor1`). Удалены билдеры деревни (`Village*`, `DungeonVillageKitBuilder`, `DungeonVegetationBuilder`, уличные текстуры `DungeonTextureBuilder.Outdoor`, `FootstepTerrainSurfaceTag`), префаб `HouseDoor`, volume и ночная атмосфера деревни, запекание её NavMesh и ~390 сгенерированных ассетов (префабы, материалы, меши, текстуры, terrain layers, террейн и NavMesh сцены, миникарта). `Textures/Minimap/Floor1.png` — теперь пример карты катакомб. Механика этажей (этаж = отдельная сессия, `FloorTransfer`, `DungeonTicket.Deeper`, префаб портала спуска) оставлена под этажи глубже; путей вниз сейчас нет. Монстры не вырезаны. `DungeonScene` пересобрана, упоминания деревни убраны из документации.
+- **Удары мобов не сбивают каст**: попадание монстра по игроку, который кастует (заклинание, канал, скилл), наносит урон, но не даёт стаггер — каст доигрывается. Удары игроков по-прежнему сбивают. `MonsterComponent.ModifyOutgoingHit`.
+- **Два кинжала в двух руках**: оружие больше не съезжает в кулаке в начале и в конце удара второй руки (Misericorde + Poniard). Левая рука играет свой удар на своём слое аниматора (`OffArm` теперь держит и удары), правая держит idle до конца перехода, вес слоя гаснет плавно. Причина: после правки хвата Poniard (`PalmDepth` 0.08) клипы двух оружий расходились по глубине сокета второй руки, а слои рук переключались рывком. Траектории оружия в самих клипах Poniard совпадают с прежними (сокет ≤ 1.4 см). `FighterAnimComponent.UpdateArms`, `BattleAnimationBuilder.BuildArms`.
 
 ## 2026-12-07
 - **Туман войны** на карте M и миникарте, как в Dark and Darker (DD-035): этаж закрыт тёмным туманом и открывается только там, где прошёл сам игрок (12 м вокруг, мягкий край). Туман личный, отряду не передаётся, живёт до конца раскладки этажа. Названия модулей на карте M скрыты под туманом; стрелка игрока, метки порталов и зона роя видны сквозь него. `MapFogView`, слой `Fog` в `DungeonUiBuilder`; `DungeonScene` пересобрана.
@@ -122,7 +124,7 @@
 
 ### Changed
 - One-handed animations are universal across shields (DD-019): any one-handed weapon swings and ripostes with its own series whatever shield is in the off hand; the shield gives the off-arm pose, the block and Stability. Sword/Mace & Shield/Écu now use the Arming Sword / Morning Star footage series; Viking Sword works with the Round Shield and the Écu. Pairs are generated from `DungeonWeaponLibrary.ShieldPairs`.
-- Versioning (DD-018): `Major.Minor.Patch.Build` replaced by separate Game Version (`MAJOR.MINOR.PATCH`), Build number, Stage and Steam branch; roadmap phases mapped to stages and version ranges (see [Сборка и релиз](#/tech/build-release), [Фазы и стадии](#/plan/phases)).
+- Versioning (DD-018): `Major.Minor.Patch.Build` replaced by separate Game Version (`MAJOR.MINOR.PATCH`), Build number, Stage and Steam branch; roadmap phases mapped to stages and version ranges (see [Версии и релиз](#/pipelines/release), [Фазы и стадии](#/plan/phases)).
 
 ### Added
 - Skeleton Warrior (DD-016): tank with arming sword and écu, blocks, 165 HP, light armour; body from the Zombie Warrior pack; spawns at random points (weight 0.5); drops swords, shields and Ironclad pieces on top of the common monster loot.
@@ -200,7 +202,7 @@
 - Loot search: loot is hidden until searched item by item (speed = Perception); monster corpses are containers.
 - Holster toggle: gear in weapon/shield/belt slots counts in stats only while in hands.
 - Generated weapon meshes with PBR textures, synthesized multi-take audio.
-- `AnimationEditor`: offline browser of every fighter controller state with any catalog weapon (scrub, frame step, orbit / first-person camera), see [Animation Test Scene](#/tech/anim-test-scene).
+- `AnimationEditor`: offline browser of every fighter controller state with any catalog weapon (scrub, frame step, orbit / first-person camera), see [Animation Test Scene](#/pipelines/anim-test-scene).
 
 ### Changed
 - Swing peak of every melee attack lies on the screen crosshair (aimed hit always registers).

@@ -1,6 +1,6 @@
 # Структура и сцены
 
-Unity 6 (6000.5), Photon Fusion 2.1, весь игровой код — в `Assets/Game/Scripts`, без asmdef: рантайм собирается в `Assembly-CSharp`, папка `Editor` — в `Assembly-CSharp-Editor`. Около 320 файлов, из них ~95 — Editor-билдеры.
+Unity 6 (6000.5), Photon Fusion 2.1, весь игровой код — в `Assets/Game/Scripts`, без asmdef: рантайм собирается в `Assembly-CSharp`, папка `Editor` — в `Assembly-CSharp-Editor`. Около 310 файлов `.cs`, из них 87 — в `Editor`.
 
 ## Папки и слои
 
@@ -65,7 +65,7 @@ hub -> dun : Start
 dun -> hub : итог
 ```
 
-Порядок в Build Settings: `CharacterSelectScene`, `HubScene`, `SampleScene` (прототип), `DungeonScene`. `AnimationEditor.unity` — инструмент, в билд не входит ([Animation Test Scene](#/tech/anim-test-scene)).
+Порядок в Build Settings: `CharacterSelectScene`, `HubScene`, `SampleScene` (прототип), `DungeonScene`. `AnimationEditor.unity` — инструмент, в билд не входит ([Animation Test Scene](#/pipelines/anim-test-scene)).
 
 | Сцена | Что в ней работает | Сессия Fusion |
 |---|---|---|

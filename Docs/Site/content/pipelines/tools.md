@@ -6,14 +6,15 @@ HTML-инструменты и данные, которые лежат в `Docs/
 
 | Инструмент | Что это | Кто читает |
 |---|---|---|
-| [Атлас макетов катакомб](../LevelMockups/Atlas/index.html) | Модули комнат 7×7, превью подземелья, look-слой, стадии draft/work/ready. Сборка — [README атласа](#/pipelines/atlas-readme) | `CatacombRoomBuilder.Mockups` (`Docs/LevelMockups/Atlas/data`), `CatacombDetailBuilder` (`data/detail`) |
-| [Макет хаба «Устье»](../02_Gameplay/HubMockup/index.html) | Раскладка хаба, станции, look-слой (`look.js`, `scenes.js`); экспорт `export/hub.json` | `HubBlockoutBuilder` (`export/hub.json`), `CatacombDetailBuilder` (`look.js`) |
+| [Атлас макетов катакомб](../LevelMockups/Atlas/index.html) | Модули комнат 7×7, превью подземелья, look-слой, стадии draft/work/ready. Данные `data/`, код комнат `tools/rooms/`; `index.html#room/<Name>`, `node tools/build.js <Room>`, `node tools/shot.js …`. Сборка — [README атласа](#/pipelines/atlas-readme), цикл правки — [Макеты → комнаты](#/pipelines/mockups) | `CatacombRoomBuilder.Mockups` (`Docs/LevelMockups/Atlas/data`), `CatacombDetailBuilder` (`data/detail`) |
+| `tools/RoomLayouts/index.html` (корень репозитория, сайт её не отдаёт) | Страница «Катакомбы — макеты комнат», отдельно от атласа | — |
+| [Макет хаба «Устье»](../02_Gameplay/HubMockup/index.html) | Раскладка хаба, станции, look-слой (`look.js`, `scenes.js`); `index.html#at=x,z,yaw,pitch,full`, экспорт `node tools/export.js` → `export/hub.json`, снимки `node tools/shot.js` | `HubBlockoutBuilder` (`export/hub.json`), `CatacombDetailBuilder` (`look.js`) |
 
 ## Интерфейс
 
 | Инструмент | Что это |
 |---|---|
-| [UI-экраны](../Tasks/UI_Screens/index.html) | Все экраны билдера по ID (C/H/D/O/X), проверка `#shot=ID` |
+| [UI-экраны](../Tasks/UI_Screens/index.html) | HTML-порт всех экранов `DungeonUiBuilder` (1920×1080) по ID C/H/D/O/X (`engine.js`, `screens.js`, `data.js`, `sprites.js`); `#shot=<ID>` показывает один экран. Unity страницу не читает — синхронизируется вручную |
 
 Отдельных HTML-страниц классов (`Docs/02_Gameplay/ClassPages`) больше нет: с 2026-12-08 классы с иконками, гексаграммой и открытием по уровням — страницы сайта, см. [Классы, перки и скиллы](#/catalog/classes).
 
@@ -21,8 +22,8 @@ HTML-инструменты и данные, которые лежат в `Docs/
 
 | Инструмент | Что это |
 |---|---|
-| [Аниматик «Договор»](../03_World/IntroAnimatic/index.html) | HTML-аниматик вступительного ролика, сценарий — [Вступительный ролик](#/world/intro) |
-| [Arming Sword — макет атак](../Tasks/ArmingSword_Animations/mockup/index.html) | 3D-макет атак по футажу; кадры — `Tasks/ArmingSword_Animations/arming_sword_refs`; задачи — [Задача: Arming Sword](#/plan/arming-task), [переделка](#/plan/arming-rework) |
+| [Аниматик «Договор»](../03_World/IntroAnimatic/index.html) | HTML-аниматик вступительного ролика (`shots.js`, `sets.js`, `data/`, `tools/build.js`), сценарий — [Вступительный ролик](#/world/intro) |
+| [Arming Sword — макет атак](../Tasks/ArmingSword_Animations/mockup/index.html) | 3D-макет атак по футажу; кадры — `Tasks/ArmingSword_Animations/arming_sword_refs`; задачи — [Task.txt](../Tasks/ArmingSword_Animations/Task.txt), [Task_Rework.txt](../Tasks/ArmingSword_Animations/Task_Rework.txt) |
 | [Club — макет атак](../Tasks/Club_Animations/mockup/index.html) | Макет атак дубины; кадры — `Tasks/Club_Animations/club_refs` |
 | [Zweihander — макет атак](../Tasks/Zweihander_Animations/mockup/index.html) | Макет атак цвайхендера; кадры — `Tasks/Zweihander_Animations/zweihander_refs` |
 | [Bone Spider — анимации](../Tasks/BoneSpider_Animations/index.html) | Раскадровки (strips) анимаций костяного паука |
@@ -32,8 +33,8 @@ HTML-инструменты и данные, которые лежат в `Docs/
 | Папка | Что там |
 |---|---|
 | [Логотип](../06_Art/Logo/marrowdeep_logo.png) | `06_Art/Logo/marrowdeep_logo.png` |
-| `Docs/06_Art/TripoRefs/` | Референсы для генерации моделей в Tripo, см. [Модели из Tripo AI](#/art/tripo-models) |
+| `Docs/06_Art/TripoRefs/` | Референсы для генерации моделей в Tripo, см. [3D и арт → Tripo](#/pipelines/art#tripo) |
 | `Docs/References/DarkAndDarker/` | Скриншоты Dark and Darker (лобби, меню, блок, перки) |
-| `Docs/References/DungeonRooms/` | Референсы комнат подземелья |
-| `Docs/References/3D Objects Refs/` | Ракурсы пропсов (b/f/l) для моделирования |
+| `Docs/References/DungeonRooms/`, `catacomb-room-choice.json` | Референсы комнат подземелья и выбор комнат |
+| `Docs/References/3D Objects Refs/` | Ракурсы пропсов (front / left / back) для Tripo |
 | [AbilitySoundSources.csv](../07_Audio/AbilitySoundSources.csv), [ItemSoundSources.csv](../07_Audio/ItemSoundSources.csv) | Учёт CC0-исходников звуков: файл, ссылка, автор, лицензия (OpenGameArt) |

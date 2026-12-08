@@ -1,29 +1,20 @@
-# Teamplay
+# Командная игра
 
-## Modes
-- Solo
-- Trio
+Очереди, вместимость подземелья и жизнь сессий — [Матчмейкинг и сессии](#/multiplayer/matchmaking); хаб отряда — [Хаб](#/gameplay/hub#кто-в-хабе).
 
-## Parties
-- Created in the tavern (Home tab), known by a four-digit code; others join by the code. Max 3.
-- The creator is the leader: picks the queue and starts the run for everyone; members follow with the same ticket.
-- A party of two may register for Trio; Solo takes no party ("switch to Trio or leave the party").
-- After a run the party meets again in its tavern session; the first member back hosts it.
-- Matchmaking details — [Матчмейкинг](#/multiplayer/matchmaking).
+## Отряд
+- Создаётся у Доски отряда в хабе (`B2`), известен по четырёхзначному коду; остальные входят по коду. Максимум 3.
+- Создатель — командир: выбирает очередь и запускает забег для всех (Книга спусков `A3`); участники едут с тем же билетом.
+- Отряд из двоих может идти в Trio; Solo отряд не принимает («switch to Trio or leave the party»).
+- После забега отряд снова собирается в своей сессии хаба; хостит тот, кто вернулся первым.
 
-## Trio
-- Max players: 3
-- Spawn: teammates share a start room; every team gets its own room, at least 45 m from other teams while such rooms are left.
-- Deeper floors (none yet — the dungeon has one floor): a teammate who descends first holds the place — the rest of the party is matched into the same session.
-- Revive:
-- Downed state:
-- Loot sharing:
-- Ping:
-- Voice:
-- Friendly fire:
+## Старт команд
+- Команда стартует в одной комнате; у каждой команды своя стартовая комната, не ближе 45 м от других команд, пока такие комнаты есть (`DungeonDirector._houseSpacing`). Стартовые комнаты — только клетки рядом с ключевой комнатой в центре этажа ([Дизайн карты → Spawn Rules](#/world/map#spawn-rules)).
+- Solo: каждый игрок — команда из одного.
+- Нижние этажи (пока их нет — этаж один): спустившийся первым «держит место» — остальных из отряда подбирает в ту же сессию.
 
-## Solo
-- Matchmaking: Solo queue, up to 8 players per dungeon, each a team of one.
-- Loot modifiers:
-- PvE modifiers:
-- Solo-only rules:
+## Огонь по своим
+Выключен: удары не проходят по членам своей команды (`DamageReceiverComponent.CanBeHitBy`). Исключение — спарринг в тренировочном зале хаба, когда оба внутри ([Хаб](#/gameplay/hub#1-тренировочная-комната)).
+
+## Не решено
+Состояние «повержен», делёж лута, пинги, голос, модификаторы лута и PvE для соло.

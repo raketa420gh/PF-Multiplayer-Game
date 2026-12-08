@@ -5,8 +5,9 @@
 
 - Сцена: `Assets/Game/Scenes/AnimationEditor.unity` (в Build Settings не входит)
 - Сборка: `Tools/Game/Battle/Build Animation Test Scene`
-- Код: `Scripts/Battle/View/AnimationTestView.cs`, `Scripts/Battle/View/HandItem.cs`,
+- Код: `Scripts/Battle/View/AnimationTestView.cs`, `AnimationEditorView.cs`, `HandItem.cs`,
   `Scripts/Editor/Battle/BattleAnimationTestSceneBuilder.cs`
+- Пайплайн клипов, правила качества и грабли рига — [Анимации](#/pipelines/animation)
 
 ## Схема
 

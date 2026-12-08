@@ -23,14 +23,14 @@
 | Разрешённое оружие (`WeaponClass`) | Bow, Crossbow, Sword, Spear, Torch — луки, арбалеты, армейский меч, копья, факел |
 | Стартовый набор | Crossbow, Arming Sword, Veinworker Hood, Throwing Knife ×2, Bandage ×2, Torch, Crossbow Bolts ×20 (в сумке) |
 | Любимое оружие | луки и арбалеты |
-| Фокус каста | нет |
+| Фокус каста | `CastFocus.Magic` по умолчанию; заклинаний у класса нет |
 | Навыков / заклинаний / перков | 8 / 0 / 17 |
 
 Охотник из мёртвых лесов: арбалет и лук, меч на крайний случай. Без магии.
 
 Из луков в игре есть Recurve Bow.
 
-**Источник:** `DungeonClassLibrary.cs` CreateHuntsman(), `Classes.md` «Huntsman», `Lore.md` «Ловчий». Блоки ниже — из списков `CreateHuntsman()`: `Subclasses`, `Skills`, `Perks`; описания подклассов — ещё и из `Lore.md`. Иконки — те же, что в игре: `Assets/Game/Textures/Icons/Abilities` (рисованные исходники — `Icons/Painted`), копии для сайта лежат в `Docs/Site/assets/classes`.
+**Источник:** `DungeonClassLibrary.cs` CreateHuntsman(), [Лор](#/world/lore) «Ловчий». Блоки ниже — из списков `CreateHuntsman()`: `Subclasses`, `Skills`, `Perks`; описания подклассов — ещё и из лора. Иконки — те же, что в игре: `Assets/Game/Textures/Icons/Abilities` (рисованные исходники — `Icons/Painted`), копии для сайта лежат в `Docs/Site/assets/classes`.
 
 ```track
 Что открывает уровень

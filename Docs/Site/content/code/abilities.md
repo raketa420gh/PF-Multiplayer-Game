@@ -1,6 +1,6 @@
 # Классы, скиллы, эффекты
 
-Классы, перки, скиллы и заклинания — это **данные** (`ClassConfig`, `AbilityConfig`), а поведение — `switch` по перечислениям в `AdventurerComponent`. Скриптов-на-способность и полиморфизма нет: новая способность — это либо новые числа для существующего `AbilityKind`, либо новая ветка в одном методе. Дизайн классов — [Классы (дизайн)](#/gameplay/classes), каталог — [Классы, перки и скиллы](#/catalog/classes).
+Классы, перки, скиллы и заклинания — это **данные** (`ClassConfig`, `AbilityConfig`), а поведение — `switch` по перечислениям в `AdventurerComponent`. Скриптов-на-способность и полиморфизма нет: новая способность — это либо новые числа для существующего `AbilityKind`, либо новая ветка в одном методе. Правила системы классов — [Классы: правила системы](#/gameplay/classes), уровни и слоты — [Прогрессия](#/gameplay/progression), формулы статов — [Атрибуты](#/gameplay/attributes), каталог — [Классы, перки и скиллы](#/catalog/classes).
 
 ## От библиотеки до тела
 
@@ -43,7 +43,7 @@ fx -> stats
 | `AbilityZoneComponent` | `Dungeon/Content/AbilityZoneComponent.cs` | Сетевая зона на земле (огонь, лечение, дым…), бьёт «от имени» владельца |
 | `AbilityVfx`, `AbilityVfxConfig` | `Dungeon/View/AbilityVfx.cs`, `Dungeon/Config/AbilityVfxConfig.cs` | Статический конструктор частиц: `Cast`, `Burst`, `Zone`, `Beam`, `Projectile`, `Status`… Не сетевой |
 
-Правила уровней (`ClassConfig`): слоты перков открываются на уровнях 1 / 5 / 15 / 20, второй слот скилла (E) — на 10, подклассы — на 30 / 40 / 50. Принадлежность подклассу — число на записи (`AbilityConfig.Subclass`, `PerkDefinition.Subclass`; −1 — общее).
+Правила уровней — таблицы `s_perkSlotLevels`, `s_skillSlotLevels`, `s_subclassLevels` в `ClassConfig` (значения — в [Прогрессии](#/gameplay/progression#unlocks)). Принадлежность подклассу — число на записи (`AbilityConfig.Subclass`, `PerkDefinition.Subclass`; −1 — общее).
 
 Билд фиксируется при спавне тела: `DungeonDirector.SpawnAdventurer` → `AdventurerComponent.Setup(classId, session, floor, team)` копирует `SkillA/B`, `PerkMask`, `Subclass`, `SpellLayout`; `Spawned` строит `_abilities` (`BuildAbilityList`: сначала выбранные скиллы, затем все заклинания класса). **Индекс способности в рантайме — позиция в этом списке**, а не слот и не id.
 
@@ -68,7 +68,7 @@ all : AbilityVfx + звук
 ```
 
 - Каст готов через `CastTime / SpellCastSpeed`; отпустить раньше — отмена без траты; Silence или F прерывают.
-- Нужен фокус (`HasFocus`): посох или книга, инструмент либо пустые руки — зависит от `ClassConfig.CastFocus`. Пока заклинание наготове, блок подавлен (`SetBlockSuppressed`).
+- Нужен фокус (`HasFocus`): посох или книга, инструмент либо пустые руки — зависит от `ClassConfig.Focus` (перечисление `CastFocus`; сейчас у всех классов `Magic`). Пока заклинание наготове, блок подавлен (`SetBlockSuppressed`).
 - **Скилл (Q / E)** проще: `OnSimulateInput` → `TryUseAbility(i)` — кулдаун, заряды, `CanAfford` (Silence, здоровье, ресурс подкласса), `RequiresShield`; затем `StartBusy(AbilityTime / speed, BusyAbility)` и эффект в момент `AbilityPeak` (`SimulatePending` → `ApplyAbility`). Канальные скиллы (`Channel > 0`) держат игрока на месте.
 - Любое действие с длительностью — одна схема: `PendingAction` (Ability, Consumable, Interact, Utility, Shapeshift, Throw) + `CombatComponent.StartBusy` + `_pendingCompleteTick`. Отмена — `CancelPending`.
 
@@ -76,7 +76,7 @@ all : AbilityVfx + звук
 
 `AdventurerComponent.ApplyAbility(index, …)` — единственная точка входа: тратит ресурс подкласса, шлёт `RpcCast`, выполняет `switch (ability.Kind)`, потом списывает заряд или запускает `_cooldowns[index]`. Ветки зовут помощников того же файла: лечение, аура, очищение, `FireSpell` (снаряд через `combat.Projectiles.Fire(..., ability: index)`), цепная молния, удар, `Blink`, `AreaDamage`, `Push`, `SpawnZone` (`AbilityZoneComponent`), `SpawnObject` (`ability.SpawnPrefab`, например капкан). Попадание снаряда возвращается в `OnProjectileHit` / `OnProjectileImpact`.
 
-Заряды заклинаний восстанавливает отдых: `SimulateSpellRecovery` копит долю следующего заряда в `_recovery[i]`; у костра (`CampfireComponent.IsWarming`) — в 4 раза быстрее. Скиллы с флагом Campfire возвращаются только у костра.
+Заряды заклинаний восстанавливает отдых сидя (`IsResting`): `SimulateSpellRecovery` копит долю следующего заряда в `_recovery[i]`; у костра (`CampfireComponent.IsWarming`) — в 4 раза быстрее (`FireRestBoost`). Скиллы с флагом Campfire возвращаются только у костра.
 
 ## Перки
 
