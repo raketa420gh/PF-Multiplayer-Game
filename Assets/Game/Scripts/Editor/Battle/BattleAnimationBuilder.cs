@@ -746,8 +746,9 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// Two weapons in two hands: the hand that does not strike holds its own weapon's idle on an arm layer over the swing
-        /// of the other (arm muscles ride on the chest, so it turns with the torso). Each layer carries its own hand's sockets
-        /// only; FighterAnimComponent weights them.
+        /// of the other (arm muscles ride on the chest, so it turns with the torso). The off hand's layer holds the swings as
+        /// well: it plays the off weapon's own swing, so the arm and the grip never blend through the main weapon's clip.
+        /// Each layer carries its own hand's sockets only; FighterAnimComponent weights them.
         private static void BuildArms(AnimatorController controller)
         {
             GameObject model = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(BattleEditorUtility.ModelPath));
@@ -757,8 +758,9 @@ namespace Game.Scripts.Editor.Battle
             bool[] isLeft = sockets.Select(socket => socket.IsChildOf(animator.GetBoneTransform(HumanBodyBones.LeftHand))).ToArray();
             UnityEngine.Object.DestroyImmediate(model);
 
-            AnimatorState[] idles = controller.layers[1].stateMachine.states.Select(child => child.state)
-                .Where(state => state.name.EndsWith(FighterAnimComponent.IdleSuffix) && state.motion != null).ToArray();
+            AnimatorState[] states = controller.layers[1].stateMachine.states.Select(child => child.state).Where(state => state.motion != null).ToArray();
+            AnimatorState[] idles = states.Where(state => state.name.EndsWith(FighterAnimComponent.IdleSuffix)).ToArray();
+            AnimatorState[] swings = states.Where(state => state.name.Contains(FighterAnimComponent.AttackSuffix)).ToArray();
 
             foreach ((string name, bool left) in new[] { (FighterAnimComponent.OffArmLayerName, true), (FighterAnimComponent.MainArmLayerName, false) })
             {
@@ -786,11 +788,14 @@ namespace Game.Scripts.Editor.Battle
                 foreach (ChildAnimatorState child in stateMachine.states)
                     stateMachine.RemoveState(child.state);
 
-                foreach (AnimatorState idle in idles)
+                foreach (AnimatorState source in left ? idles.Concat(swings) : idles)
                 {
-                    AnimatorState state = stateMachine.AddState(idle.name);
-                    state.motion = idle.motion;
+                    AnimatorState state = stateMachine.AddState(source.name);
+                    state.motion = source.motion;
                     state.writeDefaultValues = false;
+                    // A swing keeps the pace of the one on the upper body.
+                    state.speedParameterActive = !source.name.EndsWith(FighterAnimComponent.IdleSuffix);
+                    state.speedParameter = FighterAnimComponent.ActionSpeedParam;
                 }
             }
         }

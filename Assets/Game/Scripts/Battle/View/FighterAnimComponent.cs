@@ -237,6 +237,9 @@ namespace Game.Scripts.Battle
         private int _mainArmLayer;
         private int _offArmState;
         private int _mainArmState;
+        private int _offArmToken;
+        private float _offArmWeight;
+        private float _mainArmLeft;
 
         private void Awake()
         {
@@ -295,7 +298,7 @@ namespace Game.Scripts.Battle
             UpdateLocomotion(isAlive, deltaTime);
             UpdateUpperBody(isAlive, deltaTime);
             float pickUp = UpdatePickUp(isAlive);
-            UpdateArms(pickUp);
+            UpdateArms(pickUp, deltaTime);
             UpdatePitch();
         }
 
@@ -587,9 +590,11 @@ namespace Game.Scripts.Battle
             return weight;
         }
 
-        /// With a weapon in each hand, the hand that does not strike keeps its own weapon's idle: the left one over the main
-        /// weapon's idle and swings, the right one over the off hand's swings. A pick-up takes the left hand over.
-        private void UpdateArms(float pickUp)
+        /// With a weapon in each hand, each hand stays on its own weapon's clips: the left one plays the off weapon's idle
+        /// over the main weapon's idle and swings and the off weapon's own swings, the right one keeps the main weapon's idle
+        /// over the off hand's swings. So neither arm nor its grip passes through the other weapon's clip, and the weapon
+        /// does not slide in the fist. A pick-up takes the left hand over.
+        private void UpdateArms(float pickUp, float deltaTime)
         {
             if (_offArmLayer < 0 || _mainArmLayer < 0)
                 return;
@@ -599,17 +604,27 @@ namespace Game.Scripts.Battle
             bool isArmed = off != CombatComponent.NoWeapon && !_isHolding && combat.State is CombatState.Idle or CombatState.Attack or CombatState.Stagger
                 or CombatState.Deflected or CombatState.Equip;
             bool isOffSwing = isArmed && combat.State == CombatState.Attack && combat.IsOffAttack;
-            _animator.SetLayerWeight(_offArmLayer, isArmed && !isOffSwing ? _upperWeight * (1f - pickUp) : 0f);
-            _animator.SetLayerWeight(_mainArmLayer, isOffSwing ? _upperWeight : 0f);
+            bool hasSwing = isOffSwing && _animator.HasState(_offArmLayer, _upperState);
+            // The main hand holds its idle until the upper body has faded back from the off hand's swing.
+            _mainArmLeft = isOffSwing ? FadeTime * 1.5f : _mainArmLeft - deltaTime;
+            _offArmWeight = Mathf.MoveTowards(_offArmWeight, isArmed && (!isOffSwing || hasSwing) ? 1f : 0f, deltaTime / FadeTime);
+            bool isMainHeld = isOffSwing || (isArmed && _mainArmLeft > 0f && combat.State != CombatState.Attack);
+            _animator.SetLayerWeight(_offArmLayer, _offArmWeight * _upperWeight * (1f - pickUp));
+            _animator.SetLayerWeight(_mainArmLayer, isMainHeld ? _upperWeight : 0f);
 
             if (!isArmed)
                 return;
 
-            int offIdle = _weaponStates[off].Idle;
+            int offState = hasSwing ? _upperState : _weaponStates[off].Idle;
+            int offToken = hasSwing ? _upperToken : 0;
             int mainIdle = _weaponStates[combat.WeaponIndex].Idle;
 
-            if (offIdle != _offArmState)
-                _animator.CrossFadeInFixedTime(_offArmState = offIdle, FadeTime, _offArmLayer);
+            if (offState != _offArmState || offToken != _offArmToken)
+            {
+                _offArmState = offState;
+                _offArmToken = offToken;
+                _animator.CrossFadeInFixedTime(offState, FadeTime, _offArmLayer, hasSwing ? combat.StateTime : 0f);
+            }
 
             if (mainIdle != _mainArmState)
                 _animator.CrossFadeInFixedTime(_mainArmState = mainIdle, FadeTime, _mainArmLayer);
