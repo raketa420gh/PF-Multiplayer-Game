@@ -112,6 +112,8 @@ all : Render: анимация, оружие в руках, | одежда, зв
 
 Что теряется и что остаётся — [Смерть и потери](#/gameplay/death). `AdventurerComponent.FixedUpdateNetwork` на хосте видит `Health.IsDead` → `Die()`: `SpawnCorpse` (сетевой `CorpseComponent` получает копию инвентаря и толчок последнего удара, инвентарь тела очищается) → `session.OnDied` → деспавн тела через 2,5 с. Рэгдолл (`RagdollComponent`) локальный и у каждого клиента падает по-своему; сервер разрешает обыскивать труп после задержки. Камера владельца следит за телом, пока `CorpseComponent.IsDeathCamActive`, и лишь потом `DungeonUiRoot` показывает экран итога.
 
+Воскрешение (DD-037): `SpawnCorpse` кладёт в труп «Сердце души» (`ItemStack.Seed` = `PlayerId` павшего; взять может только союзник — `IOwner.CanTake`, `InventoryActionsComponent.IsLocked`). `ResurrectionAltarComponent.Complete` → `DungeonDirector.Revive(session, point, rotation, health)`: новый `AdventurerComponent` для той же сессии с пустым инвентарём, сессия `Dead` → `InDungeon`. Пока игрок мёртв и жив союзник, `SpectatorCameraView` ставит камеру за союзником. Правила — [Смерть и потери → Воскрешение](#/gameplay/death#воскрешение).
+
 ## Точки расширения
 
 - **Новая кнопка:** бит в `PlayerInputButtons` → `Accumulate` в `BattleInputPolling.Update` → чтение в `CombatComponent.Simulate` (если это бой и должно предсказываться) или в `AdventurerComponent.OnSimulateInput` (всё остальное).

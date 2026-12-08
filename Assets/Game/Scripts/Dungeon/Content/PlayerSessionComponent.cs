@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Fusion;
+using Game.Scripts.Battle;
 using UnityEngine;
 
 namespace Game.Scripts.Dungeon
@@ -74,6 +75,11 @@ namespace Game.Scripts.Dungeon
 
         [Networked]
         public NetworkBehaviourId AdventurerId { get; private set; }
+
+        /// Party the player entered the dungeon with (AdventurerComponent.Team); it outlives the body, so the fallen one's
+        /// soul heart is known to its allies.
+        [Networked]
+        public int Team { get; private set; }
 
         [Networked]
         public int LastRunValue { get; private set; }
@@ -224,6 +230,30 @@ namespace Game.Scripts.Dungeon
             FloorTransfer.Descend(Runner, new FloorTransfer.Carry(NextFloor, CarriedHealth, LastRunKills, LastRunExperience, charges));
         }
 
+        /// The session of the player a soul heart belongs to (ItemStack.Seed keeps the PlayerId); null once the player has left.
+        public static PlayerSessionComponent Find(NetworkRunner runner, int playerId)
+        {
+            foreach (PlayerRef player in runner.ActivePlayers)
+            {
+                if (player.PlayerId == playerId && runner.TryGetPlayerObject(player, out NetworkObject session))
+                    return session.GetComponent<PlayerSessionComponent>();
+            }
+
+            return null;
+        }
+
+        /// A living adventurer of the party, who may carry the fallen one's soul heart to an altar; null for a lone or wiped party.
+        public AdventurerComponent FindLivingAlly()
+        {
+            foreach (FighterComponent fighter in FighterComponent.All)
+            {
+                if (fighter != null && fighter.TryGetComponent(out AdventurerComponent ally) && ally.State == AdventurerState.Alive && ally.Team == Team)
+                    return ally;
+            }
+
+            return null;
+        }
+
         /// Stores the kit, stash, profile and build of the local player; they are what the next scene loads.
         public void SaveLocal()
         {
@@ -277,6 +307,7 @@ namespace Game.Scripts.Dungeon
             LastRunExperience = adventurer.RunExperience + 5;
             AddExperience(5);
             _kit.CopyFrom(adventurer.Inventory);
+            DropSoulHearts();
             State = SessionState.Extracted;
             AdventurerId = default;
         }
@@ -293,6 +324,7 @@ namespace Game.Scripts.Dungeon
                 _carriedCharges.Set(i, (byte)adventurer.GetCharges(i));
 
             _kit.CopyFrom(adventurer.Inventory);
+            DropSoulHearts();
             State = SessionState.Descending;
             AdventurerId = default;
         }
@@ -303,9 +335,11 @@ namespace Game.Scripts.Dungeon
             AdventurerId = adventurer.Id;
         }
 
+        /// A fresh body in the dungeon: at the start of a run and when an altar of resurrection raises the fallen.
         public void OnAdventurerSpawned(AdventurerComponent adventurer)
         {
             AdventurerId = adventurer.Id;
+            Team = adventurer.Team;
             State = SessionState.InDungeon;
         }
 
@@ -562,6 +596,13 @@ namespace Game.Scripts.Dungeon
             }
         }
 
+        /// A soul heart is of use only by an altar of its dungeon: none is carried out.
+        private void DropSoulHearts()
+        {
+            for (int index = _kit.FindSoulHeart(); index >= 0; index = _kit.FindSoulHeart(index))
+                _kit.RemoveAt(index);
+        }
+
         /// Everything the kit carries goes into the stash pages, grid positions of the kit ignored.
         private void StoreKit()
         {
@@ -785,6 +826,11 @@ namespace Game.Scripts.Dungeon
         bool InventoryActionsComponent.IOwner.CanAccess(InventoryComponent other)
         {
             return IsOpenStash(other) && State == SessionState.Lobby;
+        }
+
+        bool InventoryActionsComponent.IOwner.CanTake(in ItemStack stack)
+        {
+            return true;
         }
 
         void InventoryActionsComponent.IOwner.OnUseItem(InventoryComponent source, int bagIndex)

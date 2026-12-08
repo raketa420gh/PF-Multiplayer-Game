@@ -99,6 +99,7 @@ pop -> net
 | `RoomMechanismComponent` | `_openTick`, `_progress`, `_liftTick`… | Плиты открываются от любого рычага, по порядку или набором; ошибка сбрасывает и может уронить моба; лифт — `RoomLiftComponent : IMovingPlatform` |
 | `RoomPlateComponent`, `CollapsingFloorComponent` | `_isDown` / `_triggerTick` | Нажимная плита; пол, который трясётся, падает и отрастает |
 | `ShrineComponent`, `CampfireComponent` | — | Бафф святилища; костёр для отдыха |
+| `ResurrectionAltarComponent` | `Revivals`, `_channelEndTick` | Алтарь воскрешения (DD-037): доступность зависит от подошедшего (`CanUse(adventurer)` — сердце союзника в сумке и здоровье больше цены); `Complete` снимает сердце и цену, зовёт `DungeonDirector.Revive`. Расставляет `DungeonDirector.SpawnAltars` |
 
 Звук интерактива — `InteractableSoundComponent`: смотрит на сетевое состояние в `Render` и играет нужное на каждом пире.
 

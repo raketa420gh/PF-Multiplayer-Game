@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0255bec208c51a4881cb737b7c71a84, type: 3}
+  m_Name: SoulHeart
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.TreasureItemConfig
+  _id: 80
+  _displayName: Soul Heart
+  _description: What is left of a fallen adventurer. Their party may carry it to
+    an Altar of Resurrection and raise them; it weighs on the one who carries it
+    and does not leave the dungeon.
+  _baseRarity: 6
+  _width: 2
+  _height: 2
+  _maxStack: 1
+  _value: 0
+  _iconColor: {r: 0.85, g: 0.93, b: 1, a: 1}
+  _iconGlyph: Sh
+  _modifiers:
+  - Stat: 9
+    Value: -10
+  _canRollRarity: 0
+  _icon: {fileID: 21300000, guid: 96c762296fcc5d648b50362a6f3c3bfa, type: 3}
+  _worldModel: {fileID: 122098881131962923, guid: 0d1abd03992582d408d54cefa45955f7, type: 3}
+  _sounds: {fileID: 0}
+  _coinCapacity: 0
+  _coin: {fileID: 0}

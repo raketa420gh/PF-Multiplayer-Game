@@ -56,6 +56,12 @@ namespace Game.Scripts.Dungeon
         /// Dungeon Test: monsters an adventurer may call in, the floor's ones, the room-only ones and the boss.
         public IReadOnlyList<NetworkObject> TestMonsters => _testMonsters ??= Array.ConvertAll(_monsters, kind => kind.Prefab).Concat(_testExtras ?? Array.Empty<NetworkObject>()).Append(_bossPrefab).Where(prefab => prefab != null).ToArray();
 
+        private const int AltarAttempts = 60;
+        /// Metres the floor around an altar may differ in height.
+        private const float AltarFloorTolerance = 0.05f;
+        /// The level's own colliders.
+        private const int WorldMask = 1;
+
         [SerializeField]
         private NetworkEvents _networkEvents;
 
@@ -103,6 +109,21 @@ namespace Game.Scripts.Dungeon
 
         [SerializeField]
         private float _testChestGap = 1.45f;
+
+        [SerializeField, Tooltip("Altar of resurrection: a few stand on a generated floor, in Dungeon Test one by the start")]
+        private NetworkObject _altarPrefab;
+
+        [SerializeField]
+        private int _altarCount = 4;
+
+        [SerializeField, Tooltip("Altars of one floor stand at least this far from each other")]
+        private float _altarSpacing = 70f;
+
+        [SerializeField, Tooltip("Free floor an altar wants around itself: off the walls, the chests and the props")]
+        private float _altarClearance = 1.6f;
+
+        [SerializeField, Tooltip("Dungeon Test: the altar stands this far from the start spots")]
+        private float _testAltarDistance = 5f;
 
         [SerializeField]
         private float _resetDelay = 8f;
@@ -204,6 +225,27 @@ namespace Game.Scripts.Dungeon
             Vector3 position = NavMesh.SamplePosition(point, out NavMeshHit hit, _testSpawnDistance, NavMesh.AllAreas) ? hit.position : point;
             Quaternion rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(-body.forward, Vector3.up), Vector3.up);
             _spawned.Add(_runner.Spawn(TestMonsters[index], position, rotation, PlayerRef.None, (_, obj) => obj.GetComponent<MonsterComponent>().Setup(adventurer.Floor)));
+        }
+
+        /// Host: an altar of resurrection raises the fallen at the point, bare (the gear stays in the body) and with a share of
+        /// the health; the run's kills and experience go on.
+        public void Revive(PlayerSessionComponent session, Vector3 position, Quaternion rotation, float healthShare)
+        {
+            if (session.State != SessionState.Dead)
+                return;
+
+            byte floor = (byte)Mathf.Clamp(_admission != null ? _admission.Floor : MatchComponent.EntryFloor, 1, _floors.Length);
+            AdventurerComponent adventurer = _runner.Spawn(_adventurerPrefab, position, rotation, session.Object.InputAuthority,
+                (_, obj) => obj.GetComponent<AdventurerComponent>().Setup(session.ClassId, session, floor, session.Team)).GetComponent<AdventurerComponent>();
+            int health = Mathf.Max(1, Mathf.RoundToInt(adventurer.Fighter.Health.MaxHealth * healthShare));
+            adventurer.Arrive(new FloorTransfer.Carry(floor, health, session.LastRunKills, session.LastRunExperience, Array.Empty<byte>()));
+            session.OnAdventurerSpawned(adventurer);
+        }
+
+        /// What an adventurer leaves behind for the whole run (the body, a soul heart on the floor) is gone with the dungeon.
+        public void Track(NetworkObject spawned)
+        {
+            _spawned.Add(spawned);
         }
 
         private void SpawnAdventurer(PlayerSessionComponent session)
@@ -514,6 +556,116 @@ namespace Game.Scripts.Dungeon
                         SpawnMonster(placement.Prefab != null ? placement.Prefab : Pick(_monsters, random, m => m.Weight).Prefab, placement.Point, level);
                 }
             }
+
+            SpawnAltars(random);
+        }
+
+        /// Altars of resurrection of a generated floor: a few in rooms far from each other and from the starts, the same ones
+        /// for a seed; in Dungeon Test one by the start of the first room, at the same spot every run.
+        private void SpawnAltars(System.Random random)
+        {
+            if (_altarPrefab == null)
+                return;
+
+            List<Vector3> altars = new();
+
+            if (_match.IsTest)
+            {
+                CatacombRoomComponent room = _catacombs.Rooms[0];
+                Transform start = room.StartSpots != null ? room.StartSpots : room.transform;
+                TrySpawnAltar(start.position, _testAltarDistance, _testAltarDistance * 1.5f, new System.Random(0), altars);
+
+                return;
+            }
+
+            List<CatacombRoomComponent> rooms = new(_catacombs.Rooms);
+
+            while (rooms.Count > 0 && altars.Count < _altarCount)
+            {
+                int pick = random.Next(rooms.Count);
+                TrySpawnAltar(rooms[pick].transform.position, 0f, _catacombs.Pitch * 0.4f, random, altars);
+                rooms.RemoveAt(pick);
+            }
+        }
+
+        /// Tries points of the ring around the centre until one will do; the altar faces the centre.
+        private void TrySpawnAltar(Vector3 center, float minRadius, float maxRadius, System.Random random, List<Vector3> altars)
+        {
+            for (int i = 0; i < AltarAttempts; i++)
+            {
+                float angle = (float)random.NextDouble() * Mathf.PI * 2f;
+                Vector3 point = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Mathf.Lerp(minRadius, maxRadius, (float)random.NextDouble());
+
+                if (!NavMesh.SamplePosition(point, out NavMeshHit hit, 1f, NavMesh.AllAreas) || !IsAltarSpot(hit.position, altars) || !IsLevelFloor(hit.position, out Vector3 floor))
+                    continue;
+
+                Vector3 facing = Vector3.ProjectOnPlane(center - floor, Vector3.up);
+                _spawned.Add(_runner.Spawn(_altarPrefab, floor, facing.sqrMagnitude > 0.01f ? Quaternion.LookRotation(facing) : Quaternion.identity));
+                altars.Add(floor);
+
+                return;
+            }
+        }
+
+        /// The floor under a NavMesh point (the mesh floats a little over it), if it is level and bare all around: no step, no
+        /// edge of a dais, no rubble, nothing overhead.
+        private bool IsLevelFloor(Vector3 position, out Vector3 floor)
+        {
+            floor = position;
+
+            if (!Physics.Raycast(position + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 1f, WorldMask, QueryTriggerInteraction.Ignore))
+                return false;
+
+            floor = hit.point;
+
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 around = floor + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * _altarClearance;
+
+                if (!Physics.Raycast(around + Vector3.up * 0.5f, Vector3.down, out hit, 1f, WorldMask, QueryTriggerInteraction.Ignore) || Mathf.Abs(hit.point.y - floor.y) > AltarFloorTolerance)
+                    return false;
+            }
+
+            return !Physics.CheckBox(floor + Vector3.up * 1.5f, new Vector3(_altarClearance, 1.35f, _altarClearance), Quaternion.identity, WorldMask, QueryTriggerInteraction.Ignore);
+        }
+
+        /// Off the walls and whatever is spawned already, away from the other altars and (in a run) from the starts, and on the
+        /// walkable surface the doorways are on, not on an island of it.
+        private bool IsAltarSpot(Vector3 position, List<Vector3> altars)
+        {
+            if (!NavMesh.FindClosestEdge(position, out NavMeshHit edge, NavMesh.AllAreas) || edge.distance < _altarClearance || (!_match.IsTest && IsNearSpawn(position)))
+                return false;
+
+            foreach (Vector3 altar in altars)
+            {
+                if ((altar - position).sqrMagnitude < _altarSpacing * _altarSpacing)
+                    return false;
+            }
+
+            foreach (NetworkObject spawned in _spawned)
+            {
+                if (spawned != null && (spawned.transform.position - position).sqrMagnitude < _altarClearance * _altarClearance * 4f)
+                    return false;
+            }
+
+            Vector3 doorway = position;
+            float nearest = float.MaxValue;
+
+            foreach (Pose pose in _catacombs.Doorways)
+            {
+                float distance = (pose.position - position).sqrMagnitude;
+
+                if (distance >= nearest)
+                    continue;
+
+                nearest = distance;
+                doorway = pose.position;
+            }
+
+            NavMeshPath path = new();
+
+            return NavMesh.SamplePosition(doorway, out NavMeshHit door, 2f, NavMesh.AllAreas) && NavMesh.CalculatePath(position, door.position, NavMesh.AllAreas, path)
+                && path.status == NavMeshPathStatus.PathComplete;
         }
 
         private bool IsGenerated(int floorIndex)

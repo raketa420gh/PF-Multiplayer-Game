@@ -56,6 +56,13 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonContentBuilder.Build();
         }
 
+        /// The soul heart item and the altar of resurrection, without the full content build.
+        [MenuItem("Tools/Game/Dungeon/Build Resurrection")]
+        public static void BuildResurrection()
+        {
+            DungeonContentBuilder.BuildResurrection();
+        }
+
         [MenuItem("Tools/Game/Dungeon/Build Scene")]
         public static void BuildScene()
         {

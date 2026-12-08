@@ -123,6 +123,13 @@ namespace Game.Scripts.Dungeon
                 }
             }
 
+            // A soul heart weighs on whoever carries it in the bag, though it is not worn.
+            if (inventory != null && inventory.FindSoulHeart() >= 0)
+            {
+                foreach (StatModifier modifier in inventory.Database.SoulHeart.Modifiers)
+                    Apply(modifier);
+            }
+
             int applied = 0;
 
             for (int i = 0; i < config.Perks.Length && applied < perkCount; i++)

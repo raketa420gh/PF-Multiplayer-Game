@@ -430,6 +430,27 @@ namespace Game.Scripts.Editor.Dungeon
             return root;
         }
 
+        /// Altar of resurrection: a gravestone slab over a stepped plinth with a dish, a pale orb floats above the dish. Its front is +Z.
+        public static GameObject ResurrectionAltar(out Transform orb, out Light light)
+        {
+            Mesh stone = new DungeonMeshBuilder(0.5f)
+                .Box(new Vector3(0f, 0.1f, 0f), new Vector3(1.8f, 0.2f, 1.5f))
+                .Box(new Vector3(0f, 0.45f, 0.15f), new Vector3(1.1f, 0.5f, 0.8f))
+                .Cylinder(new Vector3(0f, 0.74f, 0.15f), 0.34f, 0.08f, 12, 0.26f)
+                .Box(new Vector3(0f, 1.2f, -0.5f), new Vector3(1.1f, 2f, 0.24f))
+                .Box(new Vector3(0f, 2.32f, -0.5f), new Vector3(0.75f, 0.24f, 0.24f))
+                .Box(new Vector3(0f, 2.52f, -0.5f), new Vector3(0.36f, 0.16f, 0.24f))
+                .Save("ResurrectionAltar");
+            Material glow = Emissive("SoulGlow", new Color(0.85f, 0.93f, 1f), 2f);
+            GameObject root = new GameObject("ResurrectionAltar");
+            MeshObject("Stone", root.transform, stone, Ashlar, default, default, true, false);
+            orb = BattleEditorUtility.CreatePrimitive(PrimitiveType.Sphere, "Orb", root.transform, new Vector3(0f, 1.3f, 0.15f), Vector3.zero, Vector3.one * 0.34f, glow).transform;
+            orb.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            light = PointLight(orb, Vector3.zero, glow.GetColor("_BaseColor"), 7f, 2.2f, false, true);
+
+            return root;
+        }
+
         /// A pedestal portal stands in place; one without it is a bare floating ring that shows up out of nowhere.
         public static GameObject Portal(Material material, bool hasPedestal)
         {

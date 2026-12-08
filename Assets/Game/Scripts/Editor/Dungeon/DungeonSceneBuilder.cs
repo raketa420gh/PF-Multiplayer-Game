@@ -68,6 +68,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_config", config);
             BattleEditorUtility.Set(so, "_testChests", new[] { "SmallOakChest", "LargeOakChest", "GoldenChest" }.Select(LoadNetworkObject).ToArray());
             BattleEditorUtility.Set(so, "_testExtras", new[] { "BoneSpider", "LivingStatue" }.Select(LoadNetworkObject).ToArray());
+            BattleEditorUtility.Set(so, "_altarPrefab", LoadNetworkObject("ResurrectionAltar"));
             SerializedProperty monsters = so.FindProperty("_monsters");
             (string name, float weight)[] kinds = { ("SkeletonSwordsman", 1f), ("SkeletonArcher", 0.6f), ("SkeletonCrossbowman", 0.4f), ("SkeletonWarrior", 0.5f), ("FlyingHead", 0.8f), ("SkeletonMage", 0.4f) };
             monsters.arraySize = kinds.Length;
@@ -88,6 +89,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_config", config);
             BattleEditorUtility.Set(so, "_director", director);
             so.ApplyModifiedPropertiesWithoutUndo();
+            BattleEditorUtility.Set(camera.gameObject.AddComponent<SpectatorCameraView>(), "_context", context);
 
             Transform dungeon = DungeonMapBuilder.Build(director, out Texture2D[] floorMaps);
             Transform hall = dungeon.Find("Floor1");

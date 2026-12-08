@@ -2313,7 +2313,8 @@ namespace Game.Scripts.Editor.Dungeon
             Vector2 center = new Vector2(0.5f, 0.5f);
             RectTransform panel = CreateRect("Result", root, center, Vector2.zero, Vector2.zero);
             Stretch(panel, 0f);
-            CreateImage("Back", panel, center, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.85f)).rectTransform.StretchFill();
+            Image backdrop = CreateImage("Back", panel, center, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.85f));
+            backdrop.rectTransform.StretchFill();
             OrnamentGraphic[] ornaments = { CreateOrnament(panel, 196f, false), CreateOrnament(panel, 44f, true) };
             TMP_Text title = CreateText("Title", panel, center, new Vector2(0f, 120f), new Vector2(1200f, 110f), 84f, TextAlignmentOptions.Center);
             title.fontStyle = FontStyles.Bold;
@@ -2323,6 +2324,11 @@ namespace Game.Scripts.Editor.Dungeon
             details.image.color = new Color(0.05f, 0.045f, 0.04f, 0.9f);
             Border((RectTransform)details.transform, 1f, new Color(0.6f, 0.57f, 0.5f));
             Button back = CreateButton("Return", panel, center, new Vector2(0f, -104f), new Vector2(300f, 54f), "Return to the hub");
+            // Only for a fallen member of a party still inside (ResultView): waiting is the way to an altar of resurrection.
+            TMP_Text hint = CreateText("Hint", panel, center, new Vector2(0f, -186f), new Vector2(900f, 60f), 20f, TextAlignmentOptions.Center);
+            hint.text = "Your party can still carry your soul heart to an Altar of Resurrection.\nStay to be raised, or return to the hub and give the run up.";
+            hint.color = s_gold;
+            hint.gameObject.SetActive(false);
 
             Image window = CreateImage("DetailsWindow", panel, center, new Vector2(0f, -40f), new Vector2(900f, 560f), Color.white);
             window.sprite = DungeonUiSpriteBuilder.Load("Panel");
@@ -2346,6 +2352,8 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_detailsButton", details);
             BattleEditorUtility.Set(so, "_details", runDetails);
             BattleEditorUtility.Set(so, "_returnButton", back);
+            BattleEditorUtility.Set(so, "_hintText", hint);
+            BattleEditorUtility.Set(so, "_back", backdrop);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return view;

@@ -303,6 +303,18 @@ namespace Game.Scripts.Dungeon
             return count;
         }
 
+        /// Bag index of the first soul heart from the given index on, -1 when there is none.
+        public int FindSoulHeart(int from = 0)
+        {
+            for (int i = from; i < Capacity; i++)
+            {
+                if (_database.IsSoulHeart(_bag[i]))
+                    return i;
+            }
+
+            return -1;
+        }
+
         /// Coins of the bag: loose stacks and what the coin purses hold.
         public int CountCoins(int coinId)
         {

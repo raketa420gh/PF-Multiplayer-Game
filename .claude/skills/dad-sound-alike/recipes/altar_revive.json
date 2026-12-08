@@ -1,0 +1,17 @@
+{
+ "name": "altar_revive",
+ "about": "Altar of resurrection raises the fallen: a bright flash - a short heavy boom under a teleport-like whoosh, high magic swirls and a ringing shimmer tail with a ghostly breath in it",
+ "length_ms": 4200,
+ "variants": 4,
+ "seed": 73000,
+ "layers": [
+  {"src": "portal_slices/boom/deep_*.wav", "at_ms": [0, 0], "gain_db": [-2, 0], "pitch": [1, 4], "snap": {"hold": [250, 400], "tau": [500, 700]}},
+  {"src": "teleport_spell/teleport.wav", "at_ms": [0, 30], "gain_db": [-4, -2], "pitch": [1, 4]},
+  {"src": "mage_slices/magic/*.wav", "count": [2, 3], "at_ms": [40, 120], "gap_ms": [250, 450], "until_ms": 1400, "gain_db": [-9, -6], "pitch": [3, 8]},
+  {"src": "portal_slices/shimmer/*.wav", "at_ms": [80, 200], "gain_db": [-9, -6], "pitch": [4, 8], "hp": 500},
+  {"src": "ghost_breath/*.flac", "at_ms": [150, 350], "gain_db": [-16, -13], "pitch": [0, 3], "hp": 1500}
+ ],
+ "room": {"db": -16, "decay_ms": 500, "len_ms": 1800, "band": [200, 6000]},
+ "fade_ms": 1500,
+ "peak_db": -1
+}

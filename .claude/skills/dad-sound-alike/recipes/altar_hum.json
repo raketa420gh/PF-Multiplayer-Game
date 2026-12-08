@@ -1,0 +1,93 @@
+{
+ "name": "altar_hum",
+ "about": "Altar of resurrection idle hum (looped on the altar's own source, quiet): a soft steady low drone with a thin airy shimmer drifting over it, lighter and higher than the portal's roar; made seamless afterwards by a crossfade of the last second into the first",
+ "length_ms": 7300,
+ "variants": 1,
+ "seed": 71000,
+ "layers": [
+  {
+   "src": "portal_slices/bed/deep_*.wav",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -3,
+    -3
+   ],
+   "pitch": [
+    4,
+    4
+   ],
+   "lp": 900
+  },
+  {
+   "src": "portal_slices/bed/rumble_*.wav",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -10,
+    -10
+   ],
+   "pitch": [
+    7,
+    7
+   ],
+   "lp": 1200
+  },
+  {
+   "src": "portal_slices/shimmer_loop/*.wav",
+   "count": [
+    4,
+    4
+   ],
+   "at_ms": [
+    0,
+    200
+   ],
+   "gap_ms": [
+    1600,
+    1900
+   ],
+   "until_ms": 6600,
+   "gain_db": [
+    -15,
+    -12
+   ],
+   "pitch": [
+    3,
+    7
+   ],
+   "hp": 900
+  },
+  {
+   "src": "ghost_breath/*.flac",
+   "count": [
+    3,
+    3
+   ],
+   "at_ms": [
+    600,
+    1200
+   ],
+   "gap_ms": [
+    2000,
+    2400
+   ],
+   "until_ms": 6200,
+   "gain_db": [
+    -22,
+    -19
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "hp": 1800
+  }
+ ],
+ "fade_ms": 1,
+ "peak_db": -6
+}

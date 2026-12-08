@@ -205,6 +205,21 @@ namespace Game.Scripts.Editor.Dungeon
             if (BuildValuable(def, parent, metal))
                 return;
 
+            // A heart of pale glowing crystal: a square on its corner and a lobe on each of its upper sides. It glows weaker
+            // than the altar's orb, or the icon would be a flat white patch.
+            if (def.Name == DungeonItemLibrary.SoulHeart)
+            {
+                const float side = 0.12f;
+                float lobe = side / (2f * Mathf.Sqrt(2f));
+                Material glow = DungeonPropBuilder.Emissive("SoulHeart", new Color(0.6f, 0.78f, 1f), 0.4f);
+                BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Point", parent, new Vector3(0f, 0.1f, 0f), new Vector3(0f, 0f, 45f), new Vector3(side, side, 0.08f), glow);
+
+                foreach (float x in new[] { -lobe, lobe })
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Sphere, "Lobe", parent, new Vector3(x, 0.1f + lobe, 0f), Vector3.zero, new Vector3(side, side, 0.09f), glow);
+
+                return;
+            }
+
             if (def.Name.Contains("Coin"))
             {
                 int count = def.Name.Contains("Chest") ? 0 : def.Name.Contains("Bag") ? 0 : 7;

@@ -760,6 +760,12 @@ namespace Game.Scripts.Dungeon
             Kills++;
         }
 
+        /// A soul heart is given only to the party of the fallen one; anything else to anyone.
+        public bool CanTake(in ItemStack stack)
+        {
+            return !_database.IsSoulHeart(stack) || (PlayerSessionComponent.Find(Runner, stack.Seed) is { } owner && owner.Team == Team);
+        }
+
         public void ApplyDamageOverTime(float amount)
         {
             _fighter.Health.TakeDamage(Mathf.RoundToInt(amount));
@@ -1210,7 +1216,7 @@ namespace Game.Scripts.Dungeon
         {
             InteractableComponent target = FindInteractable();
 
-            if (target == null || !target.IsAvailable)
+            if (target == null || !target.CanUse(this))
                 return;
 
             if (target.HoldTime <= 0f)
@@ -1392,7 +1398,7 @@ namespace Game.Scripts.Dungeon
             switch (action)
             {
                 case PendingAction.Interact:
-                    if (Runner.TryFindBehaviour(_pendingTarget, out NetworkBehaviour behaviour) && behaviour is InteractableComponent target && target.IsAvailable)
+                    if (Runner.TryFindBehaviour(_pendingTarget, out NetworkBehaviour behaviour) && behaviour is InteractableComponent target && target.CanUse(this))
                         target.Complete(this);
                     break;
                 case PendingAction.Ability:
@@ -2584,15 +2590,31 @@ namespace Game.Scripts.Dungeon
             // The ragdoll is pushed only by the blow that killed, not by an earlier one before bleeding out.
             DamageReceiverComponent receiver = _fighter.Receiver;
             bool isStruck = (Runner.Tick - receiver.LastHitTick) * Runner.DeltaTime <= KillingBlowTime;
+            // A death in a run leaves the soul heart in the body: an ally may carry it to an altar of resurrection.
+            bool hasHeart = _session is { State: SessionState.InDungeon } && _database.SoulHeart != null;
+            ItemStack heart = hasHeart ? ItemStack.Create(_database.SoulHeart, 1, _database.SoulHeart.BaseRarity, _session.Object.InputAuthority.PlayerId) : default;
 
-            Runner.Spawn(_corpsePrefab, position, rotation, PlayerRef.None, (_, corpse) =>
+            NetworkObject spawned = Runner.Spawn(_corpsePrefab, position, rotation, PlayerRef.None, (_, corpse) =>
             {
                 CorpseComponent body = corpse.GetComponent<CorpseComponent>();
                 body.Setup(_inventory, _class, _session != null ? _session.DisplayName : "Adventurer", Object.Id, _fighter.Move.Velocity,
                     receiver.LastHitPoint, isStruck ? receiver.LastHitPush : Vector3.zero);
+                hasHeart &= !body.Container.Inventory.TryAdd(heart);
             });
 
             _inventory.Clear();
+            KeepForRun(spawned);
+
+            // No room for it in a packed bag: the heart lies beside the body.
+            if (hasHeart)
+                DropItem(heart);
+        }
+
+        /// A body and a soul heart on the floor lie for as long as the run lasts and are gone with the dungeon.
+        private static void KeepForRun(NetworkObject spawned)
+        {
+            if (DungeonContext.Instance != null && DungeonContext.Instance.Director != null)
+                DungeonContext.Instance.Director.Track(spawned);
         }
 
         private InteractableComponent FindInteractable()
@@ -2748,9 +2770,14 @@ namespace Game.Scripts.Dungeon
             if (Physics.Raycast(position + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 position = hit.point;
 
-            Runner.Spawn(_worldItemPrefab, position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), PlayerRef.None,
-                (_, item) => item.GetComponent<WorldItemComponent>().Setup(stack));
+            // A soul heart does not expire on the floor: it is gone with the dungeon.
+            bool isHeart = _database.IsSoulHeart(stack);
+            NetworkObject dropped = Runner.Spawn(_worldItemPrefab, position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), PlayerRef.None,
+                (_, item) => item.GetComponent<WorldItemComponent>().Setup(stack, isHeart));
             RpcItemSound(stack.ItemId, ItemSound.Drop, position);
+
+            if (isHeart)
+                KeepForRun(dropped);
         }
 
         void InventoryActionsComponent.IOwner.OnLoadChunk(byte kind, byte chunk, byte chunkCount, byte[] data)

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Game.Scripts.Dungeon
 {
-    /// Watches networked door / container / portal / lever state and plays the matching sound on every peer.
+    /// Watches networked door / container / portal / lever / altar state and plays the matching sound on every peer.
     public sealed class InteractableSoundComponent : NetworkBehaviour
     {
         [SerializeField]
@@ -31,6 +31,12 @@ namespace Game.Scripts.Dungeon
         private LeverComponent _lever;
 
         [SerializeField]
+        private ResurrectionAltarComponent _altar;
+
+        [SerializeField, Tooltip("The flash of a resurrection")]
+        private AudioClip[] _altarRevive;
+
+        [SerializeField, Tooltip("Hum of an open portal; the chant of an altar while the ritual is held")]
         private AudioSource _loop;
 
         [SerializeField, Tooltip("The door's creak while someone holds it open; stops when the hold ends")]
@@ -42,6 +48,7 @@ namespace Game.Scripts.Dungeon
         private bool _portalShown;
         private int _portalPasses;
         private bool _leverPulled;
+        private int _altarRevivals;
         private bool _isFirst = true;
 
         public override void Render()
@@ -71,7 +78,7 @@ namespace Game.Scripts.Dungeon
 
                 // A way down opens the moment it shows up: its open sound covers that.
                 if (!_isFirst && (!_portalShown || _portal.Kind == PortalKind.Escape))
-                    PlayPortal(_portalShown ? _portalAppear : _portalClose);
+                    PlayOneOf(_portalShown ? _portalAppear : _portalClose);
             }
 
             if (_portal != null && _portal.Passes != _portalPasses)
@@ -79,7 +86,7 @@ namespace Game.Scripts.Dungeon
                 _portalPasses = _portal.Passes;
 
                 if (!_isFirst)
-                    PlayPortal(_portalEnter);
+                    PlayOneOf(_portalEnter);
             }
 
             if (_portal != null && _portal.IsOpen != _portalActive)
@@ -87,7 +94,7 @@ namespace Game.Scripts.Dungeon
                 _portalActive = _portal.IsOpen;
 
                 if (!_isFirst && _portalActive)
-                    PlayPortal(_portalOpen);
+                    PlayOneOf(_portalOpen);
 
                 if (_loop != null)
                 {
@@ -106,10 +113,26 @@ namespace Game.Scripts.Dungeon
                     DungeonAudioComponent.Play(DungeonSound.Lever, transform.position);
             }
 
+            if (_altar != null && _altar.IsChanneling != _loop.isPlaying)
+            {
+                if (_altar.IsChanneling)
+                    _loop.Play();
+                else
+                    _loop.Stop();
+            }
+
+            if (_altar != null && _altar.Revivals != _altarRevivals)
+            {
+                _altarRevivals = _altar.Revivals;
+
+                if (!_isFirst)
+                    PlayOneOf(_altarRevive);
+            }
+
             _isFirst = false;
         }
 
-        private void PlayPortal(AudioClip[] clips)
+        private void PlayOneOf(AudioClip[] clips)
         {
             if (clips != null && clips.Length > 0)
                 DungeonAudioComponent.Play(clips[Random.Range(0, clips.Length)], transform.position + Vector3.up * 1.2f);

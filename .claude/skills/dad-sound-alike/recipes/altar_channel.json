@@ -1,0 +1,17 @@
+{
+ "name": "altar_channel",
+ "about": "Altar of resurrection ritual (looped while an adventurer holds it, up to 20 s): a gathering low swell bed, a slow whispered ghostly chant over it, dark magic swirls and a rising drain; made seamless afterwards by a crossfade of the last second into the first",
+ "length_ms": 9000,
+ "variants": 1,
+ "seed": 72000,
+ "layers": [
+  {"src": "portal_slices/bed/deep_*.wav", "at_ms": [0, 0], "gain_db": [-2, -2], "pitch": [1, 1]},
+  {"src": "portal_slices/bed/engine_*.wav", "at_ms": [0, 0], "gain_db": [-9, -9], "pitch": [3, 3]},
+  {"src": "ghost_moans/qubodup-GhostMoans/wav/*.wav", "count": [4, 4], "at_ms": [200, 500], "gap_ms": [1900, 2300], "until_ms": 8000, "gain_db": [-8, -5], "pitch": [-5, -2], "hp": 220, "max_ms": 2600},
+  {"src": "mage_slices/magic/*.wav", "count": [4, 5], "at_ms": [600, 1100], "gap_ms": [1500, 2000], "until_ms": 8000, "gain_db": [-13, -9], "pitch": [-3, 2]},
+  {"src": "mage_slices/drain/*.wav", "count": [2, 2], "at_ms": [300, 800], "gap_ms": [3800, 4200], "until_ms": 7000, "gain_db": [-12, -9], "pitch": [-2, 1]},
+  {"src": "portal_slices/shimmer_loop/*.wav", "count": [4, 4], "at_ms": [0, 300], "gap_ms": [2000, 2400], "until_ms": 8200, "gain_db": [-12, -9], "pitch": [2, 6], "hp": 700}
+ ],
+ "fade_ms": 1,
+ "peak_db": -2
+}

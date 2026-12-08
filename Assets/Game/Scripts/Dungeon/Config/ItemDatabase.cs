@@ -8,9 +8,13 @@ namespace Game.Scripts.Dungeon
     public sealed class ItemDatabase : ScriptableObject
     {
         public ItemConfig[] Items => _items;
+        public ItemConfig SoulHeart => _soulHeart;
 
         [SerializeField]
         private ItemConfig[] _items = Array.Empty<ItemConfig>();
+
+        [SerializeField, Tooltip("Left in the body of a fallen adventurer; ItemStack.Seed keeps the PlayerId of its owner")]
+        private ItemConfig _soulHeart;
 
         [SerializeField]
         private Color[] _rarityColors =
@@ -27,6 +31,11 @@ namespace Game.Scripts.Dungeon
         public T Get<T>(int id) where T : ItemConfig
         {
             return Get(id) as T;
+        }
+
+        public bool IsSoulHeart(in ItemStack stack)
+        {
+            return _soulHeart != null && stack.ItemId == _soulHeart.Id;
         }
 
         public ItemConfig Find(string displayName)

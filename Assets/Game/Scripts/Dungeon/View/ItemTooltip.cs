@@ -79,6 +79,11 @@ namespace Game.Scripts.Dungeon
             for (int i = 0; i < affixCount; i++)
                 s_builder.AppendLine($"<color=#6cf>{ItemAffixes.Describe(s_affixes[i])}</color>");
 
+            // Whose soul heart it is: several may be carried at once.
+            if (database.IsSoulHeart(stack) && DungeonContext.Instance != null && DungeonContext.Instance.LocalSession is { } session
+                && PlayerSessionComponent.Find(session.Runner, stack.Seed) is { } fallen)
+                s_builder.AppendLine($"<color=#ffd98c>{fallen.DisplayName}</color>");
+
             if (TreasureItemConfig.PurseOf(config) is { } purse)
                 s_builder.AppendLine($"<color=#ffd98c>Coins {stack.Coins} / {purse.CoinCapacity}</color>");
 

@@ -5,7 +5,8 @@ using UnityEngine.UI;
 namespace Game.Scripts.Dungeon
 {
     /// Shown after death or extraction until the player returns to the hub: the title between two ornamental rules,
-    /// Show details (a window whose contents are not decided yet) and Return to the hub.
+    /// Show details (a window whose contents are not decided yet) and Return to the hub. A fallen member of a party that is
+    /// still inside may stay on it and wait for an altar of resurrection: the screen says so and lets the ally be watched.
     public sealed class ResultView : DisplayableView
     {
         [SerializeField]
@@ -29,6 +30,18 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private Color _diedColor = new(0.9f, 0.2f, 0.15f);
 
+        [SerializeField, Tooltip("Shown while a living ally may still carry the soul heart to an altar")]
+        private TMP_Text _hintText;
+
+        [SerializeField]
+        private Graphic _back;
+
+        [SerializeField, Tooltip("Opacity of the backdrop, and while waiting for a resurrection: the ally is watched through it")]
+        private float _dim = 0.85f;
+
+        [SerializeField]
+        private float _waitingDim = 0.45f;
+
         private PlayerSessionComponent _session;
 
         private void Awake()
@@ -36,6 +49,20 @@ namespace Game.Scripts.Dungeon
             _returnButton.onClick.AddListener(Return);
             _detailsButton.onClick.AddListener(OnDetailsClicked);
             _details.Hide();
+        }
+
+        private void Update()
+        {
+            bool isWaiting = _session != null && _session.Object != null && _session.Object.IsValid && _session.State == SessionState.Dead
+                && _session.FindLivingAlly() != null;
+
+            if (_hintText.gameObject.activeSelf == isWaiting)
+                return;
+
+            _hintText.gameObject.SetActive(isWaiting);
+            Color back = _back.color;
+            back.a = isWaiting ? _waitingDim : _dim;
+            _back.color = back;
         }
 
         public void Bind(PlayerSessionComponent session)

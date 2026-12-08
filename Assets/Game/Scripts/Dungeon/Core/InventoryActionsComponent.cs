@@ -11,6 +11,8 @@ namespace Game.Scripts.Dungeon
         {
             bool CanEquip(ItemConfig item, EquipSlot slot);
             bool CanAccess(InventoryComponent other);
+            /// Whether the owner may take the stack out of another inventory: a soul heart is given only to the fallen one's party.
+            bool CanTake(in ItemStack stack);
             void OnUseItem(InventoryComponent source, int bagIndex);
             void OnDropItem(ItemStack stack);
             void OnLoadChunk(byte kind, byte chunk, byte chunkCount, byte[] data);
@@ -39,7 +41,7 @@ namespace Game.Scripts.Dungeon
             ItemStack stack = from.Bag[fromIndex];
             ItemConfig config = from.GetConfig(stack);
 
-            if (config == null || stack.IsHidden)
+            if (config == null || IsLocked(from, stack))
                 return;
 
             int occupied = to.FindBagIndexAt(x, y);
@@ -51,7 +53,7 @@ namespace Game.Scripts.Dungeon
             {
                 ItemStack other = to.Bag[occupied];
 
-                if (other.IsHidden)
+                if (IsLocked(to, other))
                     return;
 
                 // Coins dropped on a coin purse go inside, as many as fit.
@@ -141,7 +143,7 @@ namespace Game.Scripts.Dungeon
             ItemStack stack = from.Bag[index];
             ItemConfig config = from.GetConfig(stack);
 
-            if (config == null || stack.IsHidden)
+            if (config == null || IsLocked(from, stack))
                 return;
 
             EquipSlot slot = FindFreeSlot(config);
@@ -198,7 +200,7 @@ namespace Game.Scripts.Dungeon
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
         public void RpcDrop(NetworkBehaviourId source, int index)
         {
-            if (!TryResolve(source, out InventoryComponent from) || from.Bag[index].IsHidden)
+            if (!TryResolve(source, out InventoryComponent from) || IsLocked(from, from.Bag[index]))
                 return;
 
             ItemStack stack = from.RemoveAt(index);
@@ -223,7 +225,7 @@ namespace Game.Scripts.Dungeon
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
         public void RpcUse(NetworkBehaviourId source, int index)
         {
-            if (TryResolve(source, out InventoryComponent from) && !from.Bag[index].IsHidden)
+            if (TryResolve(source, out InventoryComponent from) && !IsLocked(from, from.Bag[index]))
                 _owner?.OnUseItem(from, index);
         }
 
@@ -238,7 +240,7 @@ namespace Game.Scripts.Dungeon
                 ItemStack stack = from.Bag[i];
                 int count = stack.Count;
 
-                if (!stack.IsEmpty && !stack.IsHidden && (_inventory.TryLoot(ref stack) || stack.Count < count))
+                if (!stack.IsEmpty && !IsLocked(from, stack) && (_inventory.TryLoot(ref stack) || stack.Count < count))
                     from.RemoveAt(i, count - stack.Count);
             }
 
@@ -329,6 +331,12 @@ namespace Game.Scripts.Dungeon
             }
 
             return EquipSlot.Count;
+        }
+
+        /// Unsearched loot stays where it lies, and so does what the owner may not take out of another inventory.
+        private bool IsLocked(InventoryComponent from, in ItemStack stack)
+        {
+            return stack.IsHidden || (from != _inventory && _owner != null && !_owner.CanTake(stack));
         }
 
         private bool TryResolve(NetworkBehaviourId id, out InventoryComponent inventory)

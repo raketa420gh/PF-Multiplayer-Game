@@ -443,7 +443,7 @@ namespace Game.Scripts.Dungeon
                 return;
             }
 
-            _promptText.text = target != null ? (target.IsAvailable ? $"[F] {target.Prompt}" : target.Prompt) : "[F] Cancel";
+            _promptText.text = target != null ? (target.CanUse(adventurer) ? $"[F] {target.Prompt}" : target.Prompt) : "[F] Cancel";
             _promptRing.SetFill(adventurer.InteractProgress);
             _promptRing.enabled = adventurer.InteractProgress > 0f;
         }

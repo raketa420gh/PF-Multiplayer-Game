@@ -24,6 +24,9 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private float _holdTime = 1f;
 
+        /// Whether this very adventurer may hold F on it: an altar of resurrection asks for a soul heart and the health to pay.
+        public virtual bool CanUse(AdventurerComponent adventurer) => IsAvailable;
+
         /// Called on the state authority when the hold completes.
         public abstract void Complete(AdventurerComponent adventurer);
 

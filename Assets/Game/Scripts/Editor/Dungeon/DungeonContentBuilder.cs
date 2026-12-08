@@ -21,6 +21,7 @@ namespace Game.Scripts.Editor.Dungeon
         public const string ClassesFolder = ConfigsFolder + "/Classes";
         public const string AbilitySoundsFolder = "Assets/Game/Audio/Dungeon/Abilities";
         public const string PortalSoundsFolder = "Assets/Game/Audio/Dungeon/Portal";
+        public const string AltarSoundsFolder = "Assets/Game/Audio/Dungeon/Altar";
         private const string SpiderPotModel = "Assets/Game/Models/Environment/TerracottaPot/TerracottaPot.fbx";
         private const string PotteryShardsPrefab = "Assets/Game/Prefabs/Dungeon/Tripo/PotteryShards.prefab";
         /// The bone spider model is a metre across; DaD spider mummies are smaller.
@@ -131,6 +132,7 @@ namespace Game.Scripts.Editor.Dungeon
             BuildShrine(ShrineKind.Protection, 30f, 60f);
             BuildShrine(ShrineKind.Power, 15f, 60f);
             BuildShrine(ShrineKind.Speed, 10f, 60f);
+            BuildAltar();
             BuildLever();
             BuildBridgeLever();
             BuildAcidMoat();
@@ -220,6 +222,44 @@ namespace Game.Scripts.Editor.Dungeon
             Dictionary<ArmorVisual, GameObject> outfitModels = BuildOutfitModels(defs);
 
             for (int i = 0; i < defs.Count; i++)
+                configs[i] = BuildItem(defs, i, configs, weapons, outfitModels);
+
+            // Ammunition may come later in the list than its weapon.
+            for (int i = 0; i < defs.Count; i++)
+            {
+                if (configs[i] is WeaponItemConfig)
+                    BattleEditorUtility.Set(configs[i], "_ammo", (defs[i].Ammo ?? new string[0]).Select(name => configs[defs.FindIndex(def => def.Name == name)]).ToArray());
+            }
+
+            ItemDatabase database = BattleEditorUtility.LoadOrCreate<ItemDatabase>(DatabasePath);
+            BattleEditorUtility.Set(database, "_items", configs);
+            BattleEditorUtility.Set(database, "_soulHeart", configs[defs.FindIndex(def => def.Name == DungeonItemLibrary.SoulHeart)]);
+
+            return database;
+        }
+
+        /// The soul heart and the altar of resurrection alone (DD-037), without the full build: the heart is the last item,
+        /// so the database gets it appended.
+        public static void BuildResurrection()
+        {
+            List<ItemDef> defs = DungeonItemLibrary.CreateItems();
+            int index = defs.FindIndex(def => def.Name == DungeonItemLibrary.SoulHeart);
+            ItemDatabase database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(DatabasePath);
+            ItemConfig[] configs = database.Items.ToArray();
+
+            if (index != defs.Count - 1 || configs.Length < index)
+                throw new System.InvalidOperationException("The soul heart must be the last item and the items before it built: run Build Content");
+
+            System.Array.Resize(ref configs, defs.Count);
+            configs[index] = BuildItem(defs, index, configs, null, null);
+            BattleEditorUtility.Set(database, "_items", configs);
+            BattleEditorUtility.Set(database, "_soulHeart", configs[index]);
+            BuildAltar();
+            AssetDatabase.SaveAssets();
+        }
+
+        private static ItemConfig BuildItem(List<ItemDef> defs, int i, ItemConfig[] configs, Dictionary<string, WeaponConfig> weapons, Dictionary<ArmorVisual, GameObject> outfitModels)
+        {
             {
                 ItemDef def = defs[i];
                 string path = $"{ItemsFolder}/{Sanitize(def.Name)}.asset";
@@ -250,7 +290,8 @@ namespace Game.Scripts.Editor.Dungeon
                 BattleEditorUtility.Set(so, "_worldModel", def.Kind == ItemKind.Armor ? null : model);
                 BattleEditorUtility.Set(so, "_sounds", def.Sounds != null ? CombatSoundBuilder.LoadItemSet(def.Sounds) : null);
                 BattleEditorUtility.Set(so, "_icon", model != null ? DungeonIconBuilder.Render(model, Sanitize(def.Name), def.Width, def.Height, zoom, euler, shift,
-                    def.Kind == ItemKind.Armor || def.WeaponPrefix == DungeonWeaponLibrary.Spellbook, def.Kind == ItemKind.Armor && def.Parts == null) : null);
+                    def.Kind == ItemKind.Armor || def.WeaponPrefix == DungeonWeaponLibrary.Spellbook || def.Name == DungeonItemLibrary.SoulHeart,
+                    def.Kind == ItemKind.Armor && def.Parts == null) : null);
 
                 switch (def.Kind)
                 {
@@ -306,20 +347,9 @@ namespace Game.Scripts.Editor.Dungeon
                 }
 
                 so.ApplyModifiedPropertiesWithoutUndo();
-                configs[i] = config;
+
+                return config;
             }
-
-            // Ammunition may come later in the list than its weapon.
-            for (int i = 0; i < defs.Count; i++)
-            {
-                if (configs[i] is WeaponItemConfig)
-                    BattleEditorUtility.Set(configs[i], "_ammo", (defs[i].Ammo ?? new string[0]).Select(name => configs[defs.FindIndex(def => def.Name == name)]).ToArray());
-            }
-
-            ItemDatabase database = BattleEditorUtility.LoadOrCreate<ItemDatabase>(DatabasePath);
-            BattleEditorUtility.Set(database, "_items", configs);
-
-            return database;
         }
 
         /// Picks the 3D representation of an item: weapon attachments, outfit parts or a dedicated small model.
@@ -1718,7 +1748,7 @@ namespace Game.Scripts.Editor.Dungeon
             return new[]
             {
                 Merchant("Quartermaster", "Halvard Rik · Quartermaster", "House of Scales issue: tools, pouches and whatever the other counters do not carry. A single coin apiece.", scales,
-                    item => item is not (WeaponItemConfig or ArmorItemConfig or ConsumableItemConfig)),
+                    item => item is not (WeaponItemConfig or ArmorItemConfig or ConsumableItemConfig) && item != database.SoulHeart),
                 Merchant("Weaponsmith", "Jutta Kolb · Weaponsmith", "Blades, shields, arrows and bolts, quenched on ossarite. A single coin apiece.", new Color(0.88f, 0.54f, 0.24f),
                     item => item is WeaponItemConfig),
                 Merchant("Armourer", "Oswin Tarn · Armourer", "Armour and clothes, fitted to the wearer. A single coin apiece.", new Color(0.68f, 0.71f, 0.74f),
@@ -2144,6 +2174,65 @@ namespace Game.Scripts.Editor.Dungeon
             so.ApplyModifiedPropertiesWithoutUndo();
             AddInteractCollider(root, new Vector3(0f, 0.8f, 0f), new Vector3(1.8f, 1.8f, 1.2f));
             BattleContentBuilder.SavePrefab(root, Prefab(root.name));
+        }
+
+        /// Altar of resurrection (DD-037): hums quietly all the time, chants while the ritual is held, flashes as the fallen rises.
+        /// The ritual is as long as DaD's Altar of Sacrifice.
+        private static void BuildAltar()
+        {
+            GameObject root = DungeonPropBuilder.ResurrectionAltar(out Transform orb, out Light light);
+            root.AddComponent<NetworkObject>();
+            root.AddComponent<NetworkTransform>();
+            // Spawned after the floor's NavMesh is baked: it carves its own hole, so monsters walk round it.
+            root.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            UnityEngine.AI.NavMeshObstacle obstacle = root.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            obstacle.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+            obstacle.center = new Vector3(0f, 1f, 0f);
+            obstacle.size = new Vector3(1.8f, 2f, 1.5f);
+            obstacle.carving = true;
+            ResurrectionAltarComponent altar = root.AddComponent<ResurrectionAltarComponent>();
+            SerializedObject so = new SerializedObject(altar);
+            BattleEditorUtility.Set(so, "_holdTime", 20f);
+            BattleEditorUtility.Set(so, "_orb", orb);
+            BattleEditorUtility.Set(so, "_light", light);
+            // One burst of sparks out of the orb, in the additive glow of the spell charge.
+            ParticleSystem flash = SpellParticles(root.transform, "Flash", AssetDatabase.LoadAssetAtPath<Material>($"{DungeonPropBuilder.MaterialsFolder}/SpellGlow.mat"),
+                ParticleSystemSimulationSpace.World, 0f, 1.2f, 0.12f, 2.5f, 0.2f);
+            flash.transform.localPosition = orb.localPosition;
+            ParticleSystem.MainModule main = flash.main;
+            main.loop = false;
+            main.playOnAwake = false;
+            main.startColor = light.color;
+            ParticleSystem.EmissionModule emission = flash.emission;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 60) });
+            BattleEditorUtility.Set(so, "_flash", flash);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AddInteractCollider(root, new Vector3(0f, 0.9f, 0.2f), new Vector3(1.9f, 1.8f, 1.6f));
+
+            AudioSource Source(float volume, float maxDistance, string clip, bool isPlaying)
+            {
+                AudioSource source = root.AddComponent<AudioSource>();
+                source.clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AltarSoundsFolder}/{clip}.wav");
+                source.loop = true;
+                source.playOnAwake = isPlaying;
+                source.spatialBlend = 1f;
+                source.rolloffMode = AudioRolloffMode.Linear;
+                source.minDistance = 2f;
+                source.maxDistance = maxDistance;
+                source.dopplerLevel = 0f;
+                source.volume = volume;
+
+                return source;
+            }
+
+            Source(0.3f, 14f, "Hum", true);
+            so = new SerializedObject(root.AddComponent<InteractableSoundComponent>());
+            BattleEditorUtility.Set(so, "_altar", altar);
+            BattleEditorUtility.Set(so, "_loop", Source(0.6f, 22f, "Channel", false));
+            // Layered from CC0 recordings (dad-sound-alike recipes altar_*.json).
+            BattleEditorUtility.Set(so, "_altarRevive", BattleAudioBuilder.Load("Revive", AltarSoundsFolder));
+            so.ApplyModifiedPropertiesWithoutUndo();
+            BattleContentBuilder.SavePrefab(root, Prefab("ResurrectionAltar"));
         }
 
         private static void BuildLever()

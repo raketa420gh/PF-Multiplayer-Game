@@ -192,6 +192,7 @@ namespace Game.Scripts.Editor.Dungeon
         private const string Bolts = "Crossbow Bolts";
         private const string Arrows = "Arrows";
         private const string Quiver = "Quiver";
+        public const string SoulHeart = "Soul Heart";
 
         private static readonly Color s_steel = new(0.8f, 0.82f, 0.88f);
         private static readonly Color s_wood = new(0.65f, 0.45f, 0.25f);
@@ -340,6 +341,14 @@ namespace Game.Scripts.Editor.Dungeon
             items.Add(Purse("Small Coin Pouch", 1, 2, 250, 10, "Cp", "coinpurse", "A drawstring pouch of soft leather."));
             items.Add(Purse("Coin Sack", 2, 2, 2500, 40, "Cs", "coinpurse", "A heavy sack sewn twice over, a moneylender's."));
             items.Add(Purse("Coin Chest", 3, 2, 25000, 150, "Cc", "coinchest", "An iron-bound strongbox of a Mornheim treasurer."));
+            // Dark and Darker's soul heart (DD-037): left in the body of a fallen adventurer, an ally carries it to an altar of
+            // resurrection. It is in no loot table and no shop; its modifiers count in the bag (AdventurerStats).
+            items.Add(new ItemDef
+            {
+                Name = SoulHeart, Kind = ItemKind.Treasure, Width = 2, Height = 2, Value = 0, Glyph = "Sh", Color = new Color(0.85f, 0.93f, 1f), Rarity = ItemRarity.Unique,
+                Modifiers = new List<StatModifier> { new(StatType.MoveSpeed, -10f) },
+                Description = "What is left of a fallen adventurer. Their party may carry it to an Altar of Resurrection and raise them; it weighs on the one who carries it and does not leave the dungeon."
+            });
 
             return items;
         }

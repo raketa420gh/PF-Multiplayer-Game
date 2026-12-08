@@ -103,6 +103,8 @@ namespace Game.Scripts.Dungeon
             _yaw = Mathf.Atan2(velocity.x, velocity.z) * Mathf.Rad2Deg;
         }
 
+        public override bool CanUse(AdventurerComponent adventurer) => adventurer.CanTake(Stack);
+
         public override void Complete(AdventurerComponent adventurer)
         {
             // A burning torch is put out as it is picked up.
