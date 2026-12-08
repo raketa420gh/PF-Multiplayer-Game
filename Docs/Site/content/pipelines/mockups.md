@@ -108,7 +108,6 @@ Docs/02_Gameplay/HubMockup/index.html       (дизайн-страница, ID �
 |---|---|
 | `Docs/Tasks/UI_Screens/index.html` | Порт всех экранов `DungeonUiBuilder` (1920×1080) по ID C/H/D/O/X. `#shot=<ID>` показывает один экран. Unity страница не читает, синхронизируется вручную |
 | `Docs/03_World/IntroAnimatic/index.html` | HTML-аниматик интро-ролика (сценарий-черновик в `Docs/03_World`) |
-| `Docs/02_Gameplay/ClassPages/<Class>/index.html` | Страницы классов |
 | `tools/RoomLayouts/index.html` | Страница «Катакомбы — макеты комнат» (отдельно от атласа) |
 
 **Источники:** `Docs/LevelMockups/Atlas/` (структура), `Assets/Game/Scripts/Editor/Dungeon/CatacombRoomBuilder.*.cs`, `CatacombLightBaker.cs`, `DungeonBuildMenu.cs`, `HubBlockoutBuilder.cs`, `Assets/Game/Scripts/Dungeon/System/CatacombGenerator.cs`; memory: `mockup-atlas.md`, `detail-in-game.md`, `room-lighting.md`, `level-design-rules.md`, `great-hall-shaft-task.md`, `hub-mockup.md`, `hub-in-game.md`, `ui-screens-page.md`.

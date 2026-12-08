@@ -1,6 +1,6 @@
 # Где что лежит
 
-Структура проекта и её правила описаны в [Структура Unity-проекта](#/tech/structure). Ниже практическая карта: где лежит генерированный контент и где искать инструменты.
+Структура проекта и её правила описаны в [Структура и сцены](#/code/structure). Ниже практическая карта: где лежит генерированный контент и где искать инструменты.
 
 ## Assets/Game
 
@@ -13,7 +13,7 @@
 | `Scripts/Common`, `System`, `Player`, `GameObjects` | Общий код |
 | `Scripts/Editor` | `RebuildVerify.cs`, `MedkitPickUpVfxBuilder.cs` |
 | `Scripts/Editor/Battle` | Анимационный и боевой пайплайн: `BattleAnimationBuilder`, `BattleAnimationLibrary`, `BattleContentBuilder`, `BattleCharacterBuilder`, `CombatSoundBuilder`, `SwordFootage`, `SwingPreview`, `ClipPreview`, файлы атак `*Attacks.cs` / `*Motions.cs`, меши и материалы оружия |
-| `Scripts/Editor/Dungeon` | Контент и уровни: `DungeonContentBuilder`, библиотеки `DungeonItemLibrary` / `DungeonClassLibrary` / `DungeonWeaponLibrary`, `Catacomb*` (комнаты, кит, detail, свет, проверки), `Hub*`, `Village*`, `DungeonUiBuilder`, `NetworkBuildMenu`, `TripoPropBuilder` |
+| `Scripts/Editor/Dungeon` | Контент и уровни: `DungeonContentBuilder`, библиотеки `DungeonItemLibrary` / `DungeonClassLibrary` / `DungeonWeaponLibrary`, `Catacomb*` (комнаты, кит, detail, свет, проверки), `Hub*`, `DungeonUiBuilder`, `NetworkBuildMenu`, `TripoPropBuilder` |
 | `Animations/Battle` | Сгенерированные клипы оружия/тела, `Fighter.controller` |
 | `Animations/BattleSource` | Исходные клипы для ручных правок (Source записей `AnimationEdits`) |
 | `Animations/Dungeon` | Контроллеры и маски монстров со своим аниматором (BoneSpider, Juggernaut) |
@@ -26,7 +26,7 @@
 | `Meshes/{Battle,Dungeon,Vfx}` | Сгенерированные меши. `Meshes/Dungeon/Detail/<Room>.catdetail` — look-слой комнат и хаба |
 | `Models/{Animations,Armor,Characters,Environment,Items,Monsters,Weapons}` | Сторонние и Tripo-модели: `<Category>/<PascalName>/` (Mixamo в `Animations/Mixamo`, тело игрока `Characters/Player`) |
 | `Prefabs/Battle` | `Fighter`, `Character`, оружие, снаряды |
-| `Prefabs/Dungeon` | Adventurer, монстры, контейнеры, двери, порталы, `Mech*` (механизмы комнат), `Catacombs/` (комнаты и кит, **принадлежат пользователю**), `Hub/` (`HubBlockout.prefab`), `Tripo/`, `Armor/`, `Items/`, `UI/`, `Village/`, `Medieval/`, `Vegetation/` |
+| `Prefabs/Dungeon` | Adventurer, монстры, контейнеры, двери, порталы, `Mech*` (механизмы комнат), `Catacombs/` (комнаты и кит, **принадлежат пользователю**), `Hub/` (`HubBlockout.prefab`), `Tripo/`, `Armor/`, `Items/`, `UI/`, `Medieval/` |
 | `Prefabs/Vfx` | VFX |
 | `Scenes` | `HubScene`, `DungeonScene`, `CharacterSelectScene`, `AnimationEditor` |
 | `Shaders` | `WorldStone` (мировая проекция кладки), `InteractOutline`, `XRaySilhouette`, `Mirror` |
@@ -59,7 +59,7 @@
 |---|---|---|
 | `Docs/LevelMockups/Atlas/` | Атлас модулей катакомб + превью генератора. Данные `data/`, код комнат `tools/rooms/`, правила `tools/README.md` | `index.html#room/<Name>`, `node tools/build.js <Room>`, `node tools/shot.js …` |
 | `Docs/02_Gameplay/HubMockup/` | Макет хаба «Устье» (`index.html`, `look.js`, `scenes.js`), экспорт `tools/export.js` → `export/hub.json` | `index.html#at=x,z,yaw,pitch,full`, `node tools/export.js`, `node tools/shot.js` |
-| `Docs/02_Gameplay/ClassPages/` | Страницы классов (`Mercenary`, `Confessor`) с иконками | `index.html` |
+| `Docs/Site/content/catalog/class-*.md`, `Docs/Site/assets/classes/` | Страницы классов на сайте (по одной на класс, индекс — `catalog/classes.md`) и их иконки: копии игровых `Assets/Game/Textures/Icons/Abilities/*.png`, 128 px WebP | [Классы, перки и скиллы](#/catalog/classes) |
 | `Docs/03_World/IntroAnimatic/` | HTML-аниматик интро (`shots.js`, `sets.js`, `data/`, `tools/build.js`) | `index.html` |
 | `Docs/Tasks/UI_Screens/` | HTML-порт всех экранов `DungeonUiBuilder` (`engine.js`, `screens.js`, `data.js`, `sprites.js`) | `index.html#shot=<ID>` |
 | `Docs/Tasks/<X>_Animations/` | Ревью-страницы анимаций: `ArmingSword_Animations`, `Club_Animations`, `Zweihander_Animations`, `BoneSpider_Animations` | `index.html` / `mockup/index.html` |

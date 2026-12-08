@@ -30,7 +30,8 @@
      "title": "О документации",
      "file": "Site/content/overview/docs-readme.md"
     }
-   ]
+   ],
+   "open": true
   },
   {
    "id": "gameplay",
@@ -98,14 +99,39 @@
    "title": "Каталоги",
    "pages": [
     {
-     "id": "catalog/monsters",
-     "title": "Мобы",
-     "file": "Site/content/catalog/monsters.md"
-    },
-    {
      "id": "catalog/classes",
      "title": "Классы, перки и скиллы",
      "file": "Site/content/catalog/classes.md"
+    },
+    {
+     "id": "catalog/class-mercenary",
+     "title": "Mercenary · Наёмник",
+     "file": "Site/content/catalog/class-mercenary.md"
+    },
+    {
+     "id": "catalog/class-librarian",
+     "title": "Librarian · Библиотекарь",
+     "file": "Site/content/catalog/class-librarian.md"
+    },
+    {
+     "id": "catalog/class-alchemist",
+     "title": "Alchemist · Алхимик",
+     "file": "Site/content/catalog/class-alchemist.md"
+    },
+    {
+     "id": "catalog/class-confessor",
+     "title": "Confessor · Духовник",
+     "file": "Site/content/catalog/class-confessor.md"
+    },
+    {
+     "id": "catalog/class-huntsman",
+     "title": "Huntsman · Ловчий",
+     "file": "Site/content/catalog/class-huntsman.md"
+    },
+    {
+     "id": "catalog/class-knave",
+     "title": "Knave · Плут",
+     "file": "Site/content/catalog/class-knave.md"
     },
     {
      "id": "catalog/weapons",
@@ -145,14 +171,20 @@
      "file": "Site/content/world/map.md"
     },
     {
+     "id": "world/dad-module-design",
+     "title": "Левел-дизайн модулей Dark and Darker — отчёт",
+     "file": "Site/content/world/dad-module-design.md"
+    },
+    {
      "id": "world/poi",
      "title": "Точки интереса",
      "file": "Site/content/world/poi.md"
     },
     {
      "id": "world/pve",
-     "title": "PvE",
-     "file": "Site/content/world/pve.md"
+     "title": "PvE и мобы",
+     "file": "Site/content/world/pve.md",
+     "deck": true
     },
     {
      "id": "world/bosses",
@@ -213,6 +245,77 @@
    ]
   },
   {
+   "id": "code",
+   "title": "Код (программисту)",
+   "pages": [
+    {
+     "id": "code/index",
+     "title": "Карта кода",
+     "file": "Site/content/code/index.md"
+    },
+    {
+     "id": "code/structure",
+     "title": "Структура и сцены",
+     "file": "Site/content/code/structure.md"
+    },
+    {
+     "id": "code/network",
+     "title": "Сеть и сессии",
+     "file": "Site/content/code/network.md"
+    },
+    {
+     "id": "code/player",
+     "title": "Персонаж игрока",
+     "file": "Site/content/code/player.md"
+    },
+    {
+     "id": "code/combat",
+     "title": "Бой",
+     "file": "Site/content/code/combat.md"
+    },
+    {
+     "id": "code/abilities",
+     "title": "Классы, скиллы, эффекты",
+     "file": "Site/content/code/abilities.md"
+    },
+    {
+     "id": "code/items",
+     "title": "Предметы и сохранение",
+     "file": "Site/content/code/items.md"
+    },
+    {
+     "id": "code/dungeon",
+     "title": "Рантайм подземелья",
+     "file": "Site/content/code/dungeon.md"
+    },
+    {
+     "id": "code/monsters",
+     "title": "Мобы и ИИ",
+     "file": "Site/content/code/monsters.md"
+    },
+    {
+     "id": "code/ui",
+     "title": "UI и звук",
+     "file": "Site/content/code/ui.md"
+    },
+    {
+     "id": "code/editor",
+     "title": "Генерация контента (Editor)",
+     "file": "Site/content/code/editor.md"
+    },
+    {
+     "id": "code/conventions",
+     "title": "Правила кода и данных",
+     "file": "Site/content/code/conventions.md"
+    },
+    {
+     "id": "code/diagrams",
+     "title": "Как рисовать схемы",
+     "file": "Site/content/code/diagrams.md"
+    }
+   ]
+  },
+  {
    "id": "tech",
    "title": "Техника",
    "pages": [
@@ -220,21 +323,6 @@
      "id": "tech/index",
      "title": "Обзор раздела",
      "file": "Site/content/tech/index.md"
-    },
-    {
-     "id": "tech/architecture",
-     "title": "Архитектура",
-     "file": "Site/content/tech/architecture.md"
-    },
-    {
-     "id": "tech/structure",
-     "title": "Структура Unity-проекта",
-     "file": "Site/content/tech/structure.md"
-    },
-    {
-     "id": "tech/data-driven",
-     "title": "Data-Driven Design",
-     "file": "Site/content/tech/data-driven.md"
     },
     {
      "id": "tech/performance",
@@ -245,11 +333,6 @@
      "id": "tech/build-release",
      "title": "Сборка и релиз",
      "file": "Site/content/tech/build-release.md"
-    },
-    {
-     "id": "tech/coding",
-     "title": "Coding Standards",
-     "file": "Site/content/tech/coding.md"
     },
     {
      "id": "tech/anim-test-scene",
@@ -444,23 +527,9 @@
      "id": "plan/backlog",
      "title": "Backlog",
      "file": "Site/content/plan/backlog.md"
-    },
-    {
-     "id": "plan/catacomb-rooms",
-     "title": "Задача: комнаты катакомб",
-     "file": "Site/content/plan/catacomb-rooms.md"
-    },
-    {
-     "id": "plan/arming-task",
-     "title": "Задача: Arming Sword",
-     "file": "Tasks/ArmingSword_Animations/Task.txt"
-    },
-    {
-     "id": "plan/arming-rework",
-     "title": "Задача: Arming Sword (переделка)",
-     "file": "Tasks/ArmingSword_Animations/Task_Rework.txt"
     }
-   ]
+   ],
+   "open": true
   },
   {
    "id": "decisions",

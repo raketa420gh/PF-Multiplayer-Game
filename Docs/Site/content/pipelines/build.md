@@ -28,7 +28,7 @@
 | `Tools/Game/Dungeon/Build Audio` | Battle + Dungeon audio | `Dungeon/DungeonBuildMenu.cs` |
 | `Tools/Game/Dungeon/Build Textures` | Dungeon/Weapon textures + UI sprites | `Dungeon/DungeonBuildMenu.cs` |
 | `Tools/Game/Dungeon/Build Battle Content` | То же, что Battle/Build Content | `Dungeon/DungeonBuildMenu.cs` |
-| `Tools/Game/Dungeon/Build Kit` | Кит, medieval, деревенский кит, растительность, куски деревенской архитектуры | `Dungeon/DungeonBuildMenu.cs` |
+| `Tools/Game/Dungeon/Build Kit` | Кит пропсов (`DungeonKitBuilder`, Fantasy Props MegaKit) и medieval-префабы (`DungeonMedievalBuilder`) | `Dungeon/DungeonBuildMenu.cs` |
 | `Tools/Game/Dungeon/Build Content` | `DungeonContentBuilder.Build`: предметы, `ItemDatabase`, классы, лут, монстры, сундуки, двери, порталы, Adventurer, иконки | `Dungeon/DungeonContentBuilder.cs` |
 | `Tools/Game/Dungeon/Build Scene` | `DungeonScene.unity` (~30 с) | `Dungeon/DungeonSceneBuilder.cs` |
 | `Tools/Game/Dungeon/Build Hub Scene` | `HubScene.unity` из `HubBlockout.prefab` как есть | `Dungeon/HubSceneBuilder.cs` |

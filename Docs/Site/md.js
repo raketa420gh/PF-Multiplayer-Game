@@ -40,7 +40,10 @@ const MD = (() => {
       if ((m = /^(\s*)```\s*(\S*)/.exec(l))) {
         const buf = []; i++;
         while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]);
-        i++; out.push(`<pre><code${m[2] ? ` class="lang-${m[2]}"` : ''}>${esc(buf.join('\n'))}</code></pre>`); continue;
+        i++;
+        // ---------- diagrams ---------- ```diagram / ```sequence fences → inline SVG (diagram.js)
+        if (/^(diagram|sequence)$/.test(m[2]) && typeof Diagram !== 'undefined') { out.push(Diagram.render(m[2], buf)); continue; }
+        out.push(`<pre><code${m[2] ? ` class="lang-${m[2]}"` : ''}>${esc(buf.join('\n'))}</code></pre>`); continue;
       }
       if (/^(-{3,}|\*{3,}|_{3,})\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
       if (/^>/.test(l)) {

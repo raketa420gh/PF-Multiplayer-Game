@@ -16,7 +16,7 @@
 | Звуки предметов | `ItemDef.Sounds` (семейство) → `CombatSoundBuilder.LoadItemSet` | `Configs/Battle/Sounds/Items/<family>.asset` |
 | Спавн монстров на этаже | `DungeonSceneBuilder`: массив `kinds` (имя префаба + вес) → `DungeonDirector._monsters` | сцена `DungeonScene.unity` |
 
-Build Content дополнительно собирает кит (`DungeonKitBuilder`, `DungeonMedievalBuilder`, деревенский кит, растительность), оружие (`BattleContentBuilder.BuildWeapons`), VFX способностей, зону способностей, труп, превью-риг, сессию и матч.
+Build Content дополнительно собирает кит (`DungeonKitBuilder`, `DungeonMedievalBuilder`), оружие (`BattleContentBuilder.BuildWeapons`), VFX способностей, зону способностей, труп, превью-риг, сессию и матч.
 
 Каталог классов, идеи перков и прогрессия описаны в `Docs/02_Gameplay` (Classes, Progression, Attributes). Здесь только пайплайн.
 

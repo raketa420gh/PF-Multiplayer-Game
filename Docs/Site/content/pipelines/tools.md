@@ -9,13 +9,13 @@ HTML-инструменты и данные, которые лежат в `Docs/
 | [Атлас макетов катакомб](../LevelMockups/Atlas/index.html) | Модули комнат 7×7, превью подземелья, look-слой, стадии draft/work/ready. Сборка — [README атласа](#/pipelines/atlas-readme) | `CatacombRoomBuilder.Mockups` (`Docs/LevelMockups/Atlas/data`), `CatacombDetailBuilder` (`data/detail`) |
 | [Макет хаба «Устье»](../02_Gameplay/HubMockup/index.html) | Раскладка хаба, станции, look-слой (`look.js`, `scenes.js`); экспорт `export/hub.json` | `HubBlockoutBuilder` (`export/hub.json`), `CatacombDetailBuilder` (`look.js`) |
 
-## Интерфейс и классы
+## Интерфейс
 
 | Инструмент | Что это |
 |---|---|
 | [UI-экраны](../Tasks/UI_Screens/index.html) | Все экраны билдера по ID (C/H/D/O/X), проверка `#shot=ID` |
-| [Класс: Mercenary](../02_Gameplay/ClassPages/Mercenary/index.html) | Страница класса с иконками |
-| [Класс: Confessor](../02_Gameplay/ClassPages/Confessor/index.html) | Страница класса с иконками |
+
+Отдельных HTML-страниц классов (`Docs/02_Gameplay/ClassPages`) больше нет: с 2026-12-08 классы с иконками, гексаграммой и открытием по уровням — страницы сайта, см. [Классы, перки и скиллы](#/catalog/classes).
 
 ## Кино и анимации
 

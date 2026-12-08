@@ -13,8 +13,8 @@
 
 ## Trio
 - Max players: 3
-- Spawn: teammates share a village house; every team gets its own house, at least 45 m from other teams while such houses are left.
-- Deeper floors: a teammate who descends first holds the place — the rest of the party is matched into the same session.
+- Spawn: teammates share a start room; every team gets its own room, at least 45 m from other teams while such rooms are left.
+- Deeper floors (none yet — the dungeon has one floor): a teammate who descends first holds the place — the rest of the party is matched into the same session.
 - Revive:
 - Downed state:
 - Loot sharing:

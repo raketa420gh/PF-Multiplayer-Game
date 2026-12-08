@@ -38,7 +38,7 @@ reg import backup.reg
 | Что | Как |
 |---|---|
 | UI-кнопки | вызвать `onClick`: `[UI]/Select/Slot{i}`, `[UI]/Select/Enter Hub`, `[UI]/Create/Class<Name>`, `[UI]/Create/Create`, `[UI]/Result/Return`. Страницы хаба: private `HubUiRoot.Open(HubStation, index, title)`, затем `[UI]/Pages/Board/Descent/Map|Start|Queue|Characters`, `[UI]/Pages/Board/Party/…` |
-| Host-side вызовы | `RpcSelectClass`, `FighterMoveComponent.Teleport`, `BattleContext.Input.SetLook`, `Runner.Spawn(LoadAssetAtPath<NetworkObject>(…))`, `container.Complete(adventurer)`, `Descend`, `Extract`, `Fighter.Health.Kill()`, private `DungeonDirector.SetEscapePortals/SetDescendPortal(0,true)` |
+| Host-side вызовы | `RpcSelectClass`, `FighterMoveComponent.Teleport`, `BattleContext.Input.SetLook`, `Runner.Spawn(LoadAssetAtPath<NetworkObject>(…))`, `container.Complete(adventurer)`, `Descend`, `Extract`, `Fighter.Health.Kill()`, private `DungeonDirector.OpenEscapePortal(0, i)` (порталов спуска на этаже 1 нет — `SetDescendPortal` ничего не откроет) |
 | Фейковый ввод | бит в `BattleInputPolling._buttons` + `_resetButtons=false` через reflection (ЛКМ = `PlayerInputButtons.Primary`). Оси движения не подделать (`Input.GetAxisRaw`) |
 | Временные ряды | callback `EditorApplication.update`, пишущий в `UnityEditor.SessionState` |
 | Скриншот на пике | `ScreenCapture.CaptureScreenshot("Temp/x.png")` из update-callback, когда `StateTime` в активном окне. `manage_camera screenshot` не видит overlay UI |
@@ -58,7 +58,7 @@ reg import backup.reg
 - Устаревание определять по mtime `DungeonServer_Data/Managed/Assembly-CSharp.dll`, а не exe. Устаревший сервер даёт у клиента «Behaviour count mismatch» и двойное движение. `LocalServer.IsStale` читает dll и следит за `Prefabs/Dungeon`.
 - **ParrelSync:** клон `D:\GameDevelopment\PF-Multiplayer-Game_clone_0`, аргумент `client_0`. Аргументы с `server` / `trio` переключают роль/режим. Аккаунт клона использует PlayerPrefs `clone<N>.` и стартует без персонажей.
 - Photon `FixedRegion = eu`, чтобы два редактора встретились.
-- Рецепт: CharacterSelect → Enter Hub → Party/Queue/Start. Порталы форсировать через `DungeonDirector.SetEscapePortals/SetDescendPortal(0,true)`.
+- Рецепт: CharacterSelect → Enter Hub → Party/Queue/Start. Порталы побега форсировать через private `DungeonDirector.OpenEscapePortal(0, i)`; спуск не проверяется — этаж один, порталов спуска нет.
 - Ошибки Fusion, которые уже встречались: «guid failed to be translated into a prefab id» → `RebuildPrefabTable()`. Клиент завис в данже с `OutOfMemoryException … All buckets are full` → поднять `Heap.PageCount` в `NetworkProjectConfig.fusion` (сейчас 1024). Все мили-удары молча мажут → превышен бюджет хитбоксов (4096).
 - Плейтест-сборка для тестеров: `Tools/Game/Network/Build Playtest` → `Builds/Playtest.zip`.
 

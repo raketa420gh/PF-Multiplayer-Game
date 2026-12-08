@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-08
+- **Проклятая деревня вырезана окончательно, Запутанные катакомбы — этаж 1** (DD-036): каждый забег начинается в катакомбах, этаж один (`MatchComponent.FloorCount` = 1, `EntryFloor` = 1, в сцене один `[Dungeon]/Floor1`). Удалены билдеры деревни (`Village*`, `DungeonVillageKitBuilder`, `DungeonVegetationBuilder`, уличные текстуры `DungeonTextureBuilder.Outdoor`, `FootstepTerrainSurfaceTag`), префаб `HouseDoor`, volume и ночная атмосфера деревни, запекание её NavMesh и ~390 сгенерированных ассетов (префабы, материалы, меши, текстуры, terrain layers, террейн и NavMesh сцены, миникарта). `Textures/Minimap/Floor1.png` — теперь пример карты катакомб. Механика этажей (этаж = отдельная сессия, `FloorTransfer`, `DungeonTicket.Deeper`, префаб портала спуска) оставлена под этажи глубже; путей вниз сейчас нет. Монстры не вырезаны. `DungeonScene` пересобрана, упоминания деревни убраны из документации.
+
 ## 2026-12-07
 - **Туман войны** на карте M и миникарте, как в Dark and Darker (DD-035): этаж закрыт тёмным туманом и открывается только там, где прошёл сам игрок (12 м вокруг, мягкий край). Туман личный, отряду не передаётся, живёт до конца раскладки этажа. Названия модулей на карте M скрыты под туманом; стрелка игрока, метки порталов и зона роя видны сквозь него. `MapFogView`, слой `Fog` в `DungeonUiBuilder`; `DungeonScene` пересобрана.
 
@@ -103,12 +106,12 @@
 ## Unreleased — 2026-10-09
 
 ### Changed
-- DD-020: floor 1 (Cursed Village) is cut from the game for now — nothing deleted; registering for the Dungeon leads straight to the former floor 2, the **Tangled Catacombs**.
+- DD-020: registering for the Dungeon leads straight to the **Tangled Catacombs**.
 - Floor clock is 15 minutes (was 12); blue escape portals show up one by one at 7:00, 10:00, 12:00 and 14:30 (four portals, random spots over the whole floor); the HUD shows the time to the next portal.
 - Dark Swarm is switched off (`DungeonConfig._isSwarmEnabled`).
 - The Great Hall is the key room in the middle of the catacombs: doorways in the middle of all four walls, props moved off them; the floor is darker (ambient ×0.3, denser fog, weaker fill light).
 - HUD and map show the floor title instead of "Floor N"; the tavern Dungeon card shows the catacombs.
-- Safe starts: on populating a floor the host reserves up to 12 start rooms/houses spread apart (`DungeonDirector._safeStarts`); teams spawn only there and no monster is placed within 18 m (`_spawnSafety`) of them or of `PlayerSpawns`/`Arrivals`, so players are no longer killed while still loading in.
+- Safe starts: on populating a floor the host reserves up to 12 start rooms spread apart (`DungeonDirector._safeStarts`); teams spawn only there and no monster is placed within 18 m (`_spawnSafety`) of them or of `PlayerSpawns`/`Arrivals`, so players are no longer killed while still loading in.
 - Load-in protection: a freshly spawned adventurer (`AdventurerComponent.IsLoadingIn`) is ignored by monsters until the player first moves or presses a button, at most 20 s (`DungeonConfig._loadInProtection`) — covers slow loading and monsters that walk up to the start anyway.
 
 ### Added
@@ -119,13 +122,10 @@
 
 ### Changed
 - One-handed animations are universal across shields (DD-019): any one-handed weapon swings and ripostes with its own series whatever shield is in the off hand; the shield gives the off-arm pose, the block and Stability. Sword/Mace & Shield/Écu now use the Arming Sword / Morning Star footage series; Viking Sword works with the Round Shield and the Écu. Pairs are generated from `DungeonWeaponLibrary.ShieldPairs`.
-- Floor 1 (DD-017): teams start in a random farm house (7 houses); the farm has two weak monsters and poor loot. The village is the high-risk centre: a monster in every other house, Iron Juggernaut with two archers and two swordsmen on the square, rich house loot and a golden chest on the square.
-- Ways down to floor 2 are red portals on stone-ring shrines behind the chapel and on Crimson Isle in the swamp (were stone cellars with grates); they still open halfway through the clock.
-- The Old Mill POI became the Abandoned Windmill: three storeys with inner stairs, a gallery round the middle floor with a ramp from the yard, monsters on every level, medium loot (best chest at the top).
 - Versioning (DD-018): `Major.Minor.Patch.Build` replaced by separate Game Version (`MAJOR.MINOR.PATCH`), Build number, Stage and Steam branch; roadmap phases mapped to stages and version ranges (see [Сборка и релиз](#/tech/build-release), [Фазы и стадии](#/plan/phases)).
 
 ### Added
-- Skeleton Warrior (DD-016): tank with arming sword and écu, blocks, 165 HP, light armour; body from the Zombie Warrior pack; guards the graveyard portal and spawns at random points (weight 0.5); drops swords, shields and Ironclad pieces on top of the common monster loot.
+- Skeleton Warrior (DD-016): tank with arming sword and écu, blocks, 165 HP, light armour; body from the Zombie Warrior pack; spawns at random points (weight 0.5); drops swords, shields and Ironclad pieces on top of the common monster loot.
 
 ### Planned
 - Skeleton enemy roster: Swordsman, Archer, Crossbowman, Warrior (sword + shield), Mage (staff + spells), Flying Skull (charging head) — see [PvE](#/world/pve), DD-016.
@@ -137,18 +137,17 @@
 - Dedicated server topology: matchmaking for Solo (up to 8) and Trio (up to 12) queues, server allocation, Host fallback without a server build (see [Матчмейкинг](#/multiplayer/matchmaking), DD-011).
 - Parties: tavern party by four-digit code (up to 3), the leader registers everyone; a party of two may queue for Trio.
 - Late-join window: 180 s after the first player the dungeon closes for new registrations.
-- House spawns: every team starts in its own village house, teammates together.
+- Team spawns: every team starts at its own spot, teammates together.
 - Dedicated server build (`Tools/Game/Network/Build Dedicated Server`), ParrelSync clone accounts (`clone<N>.` save prefix).
 - Huntsman class (Marksman, Trapper, Skirmisher), Stalker outfit, single-use hunting trap.
 - Crossbow with manual reload: fires on press, R loads a Crossbow Bolt from the bag.
 - Spellbook as its own weapon (open on the palm, shut for block and a two-handed slam); Écu heater shield with Sword & Écu / Mace & Écu combos — the combo is picked by the shield in the off hand; block lowering clip.
-- Floor 1 "Cursed Village": 540 m terrain from the reference map, zone-based layout (village, farmstead, graveyard, swamp, wild POIs) with ridges and rim walls, misty night look.
 - Medieval props and Stylized Skeleton bodies for skeleton enemies.
 - Spell marker: ground circle where an area spell will land while it is cast.
 
 ### Changed
 - Every floor is its own session: descending transfers the adventurer to the next floor's session with health, spell charges, kills and XP (DD-012).
-- Portals: escape portal rises on a pedestal at 60 s, is marked on the map and opens after holding F; the cellar grate opens by itself at half the clock (360 s); an open portal takes whoever steps in.
+- Portals: escape portal rises on a pedestal at 60 s, is marked on the map and opens after holding F; the descend portal opens by itself at half the clock (360 s); an open portal takes whoever steps in.
 - Dark Swarm starts in the second half of the floor clock (360 s), 3 dmg/s instead of 6, drawn on the map and minimap (DD-013).
 - One set of animations for first and third person; generated clips keep arms within human joint ranges (DD-014).
 - Charge-based spells no longer start a cooldown after a cast.
@@ -160,10 +159,7 @@
 ## v0.7 — 2026-10-06
 
 ### Added
-- First dungeon structure: two floors (see [Дизайн карты](#/world/map), DD-010).
-- Floor 1 "Cursed Village" (working name): fixed open 5×5 map — village, farm, graveyard, swamp.
-- Floor 2 "Tangled Tombs": 5×5 grid of premade square rooms placed at random (Forgotten Castle analogue), two doorways per side near the corners.
-- Floor transitions: graveyard tombs (stone door with a grate) and farm cellar (grate), both have to be opened.
+- First dungeon structure (see [Дизайн карты](#/world/map), DD-010): "Tangled Tombs" — 5×5 grid of premade square rooms placed at random (Forgotten Castle analogue), two doorways per side near the corners.
 
 ## v0.6 — 2026-10-05
 

@@ -37,12 +37,12 @@
 | `Docs/04_Multiplayer/Networked_Objects.md` | `Docs/Site/content/multiplayer/networked.md` (Сетевые объекты) |
 | `Docs/04_Multiplayer/Security_AntiCheat.md` | `Docs/Site/content/multiplayer/security.md` (Безопасность и античит) |
 | `Docs/05_Technical/README.md` | `Docs/Site/content/tech/index.md` (Обзор раздела) |
-| `Docs/05_Technical/Architecture.md` | `Docs/Site/content/tech/architecture.md` (Архитектура) |
-| `Docs/05_Technical/Unity_Project_Structure.md` | `Docs/Site/content/tech/structure.md` (Структура Unity-проекта) |
-| `Docs/05_Technical/Data_Driven_Design.md` | `Docs/Site/content/tech/data-driven.md` (Data-Driven Design) |
+| `Docs/05_Technical/Architecture.md` | удалена 2026-12-08 (пустая заготовка) → `Docs/Site/content/code/index.md` (Карта кода) |
+| `Docs/05_Technical/Unity_Project_Structure.md` | удалена 2026-12-08 → `Docs/Site/content/code/structure.md` (Структура и сцены) |
+| `Docs/05_Technical/Data_Driven_Design.md` | удалена 2026-12-08 → `Docs/Site/content/code/conventions.md` (Правила кода и данных) |
 | `Docs/05_Technical/Performance.md` | `Docs/Site/content/tech/performance.md` (Производительность) |
 | `Docs/05_Technical/Build_And_Release.md` | `Docs/Site/content/tech/build-release.md` (Сборка и релиз) |
-| `Docs/05_Technical/Coding_Standards.md` | `Docs/Site/content/tech/coding.md` (Coding Standards) |
+| `Docs/05_Technical/Coding_Standards.md` | удалена 2026-12-08 (пустая заготовка) → `Docs/Site/content/code/conventions.md` (Правила кода и данных) |
 | `Docs/05_Technical/Animation_Test_Scene.md` | `Docs/Site/content/tech/anim-test-scene.md` (Animation Test Scene) |
 | `Docs/05_Technical/Video_To_Animation_Process.md` | `Docs/Site/content/tech/video-to-anim.md` (Видео → анимация) |
 | `Docs/06_Art/README.md` | `Docs/Site/content/art/index.md` (Обзор раздела) |
@@ -92,4 +92,4 @@
 - `Docs/Tasks/ArmingSword_Animations/Task.txt` → страница `plan/arming-task`
 - `Docs/Tasks/ArmingSword_Animations/Task_Rework.txt` → страница `plan/arming-rework`
 
-Не тронуты: HTML-инструменты и макеты (`LevelMockups/Atlas`, `02_Gameplay/HubMockup`, `02_Gameplay/ClassPages`, `03_World/IntroAnimatic`, `Tasks/UI_Screens`, `Tasks/*_Animations`), `References/`, `06_Art/Logo`, `06_Art/TripoRefs`, `07_Audio/*.csv`.
+Не тронуты: HTML-инструменты и макеты (`LevelMockups/Atlas`, `02_Gameplay/HubMockup`, `03_World/IntroAnimatic`, `Tasks/UI_Screens`, `Tasks/*_Animations`), `References/`, `06_Art/Logo`, `06_Art/TripoRefs`, `07_Audio/*.csv`.

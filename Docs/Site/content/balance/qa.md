@@ -24,11 +24,11 @@
 - Photon fixed region `eu`, so both editors meet.
 
 ### Recipes
-- Solo vs solo: both register for Solo → same dungeon, different houses.
-- Party: create a party, join by code from the clone, Trio queue → one session, one house.
+- Solo vs solo: both register for Solo → same dungeon, different start rooms.
+- Party: create a party, join by code from the clone, Trio queue → one session, one start room.
 - Late join: a second player registering within 180 s of the first joins the same dungeon; after the window a new one is opened.
-- Portals: escape portals show up at 60 s (pedestal + map mark, hold F, walk in); the cellar grate opens at half the clock and drops into the next floor's session. For quick tests force them via `DungeonDirector.SetEscapePortals` / `SetDescendPortal(0, true)`.
-- Descend: health, charges and kit arrive on floor 2; teammates descending later land in the same session.
+- Portals: four escape portals rise one by one at 7:00, 10:00, 12:00 and 14:30 of the floor clock (pedestal + map mark, hold F, walk in).
+- Descend: not testable now — the Tangled Catacombs are floor 1 and the only floor, no descend portals are placed (DD-036). The transfer code stays: health, charges and kit arrive on the next floor; teammates descending later land in the same session.
 
 ## Network
 - high latency

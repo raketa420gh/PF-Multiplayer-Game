@@ -125,8 +125,10 @@ function pageView(p) {
   if (!text.trim()) body.append(h('p', { class: 'muted' }, 'Страница пуста — нажми «Редактировать».'));
   main.append(h('div', { class: 'layout' }, body, toc(body) || ''));
   if (p.section.cards) cardify(body);
+  enhance(body);
   decorate(p, body);
   fillTags(main);
+  if (p.deck || p.section.deck) deckify(p, body);
   const sum = $('#statsum'); if (sum) statusSummary(sum);
 }
 function cardify(body) {
@@ -181,12 +183,184 @@ function tagMenu(key, anchor) {
 }
 document.addEventListener('click', () => $('.menu')?.remove());
 
+// ---------- class pages: fenced widgets + icon entries ----------
+// A fenced block whose language is a key of WIDGETS is replaced by the element the widget builds from its text.
+const WIDGETS = {
+  // ```hex — "Name value" per line: radar of the attributes, the dashed ring is the neutral 10.
+  hex(text) {
+    const A = text.split('\n').map(l => /^(.+?)\s+(\d+(?:\.\d+)?)\s*$/.exec(l.trim())).filter(Boolean).map(m => [m[1], +m[2]]);
+    if (A.length < 3) return null;
+    const cx = 180, cy = 116, R = 76, MAX = Math.max(16, ...A.map(a => a[1])), f = n => n.toFixed(1);
+    const pt = (i, v) => { const a = (-90 + i * 360 / A.length) * Math.PI / 180, r = R * v / MAX; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    const ring = v => A.map((a, i) => pt(i, v ?? a[1]).map(f).join(',')).join(' ');
+    const fig = h('figure', { class: 'hexagram' });
+    fig.innerHTML = `<svg viewBox="0 0 360 232" role="img" aria-label="${MD.esc(A.map(a => a.join(' ')).join(', '))}">
+      <polygon class="grid" points="${ring(MAX)}"/><polygon class="grid" points="${ring(5)}"/><polygon class="neutral" points="${ring(10)}"/>
+      ${A.map((a, i) => { const p = pt(i, MAX); return `<line class="grid" x1="${cx}" y1="${cy}" x2="${f(p[0])}" y2="${f(p[1])}"/>`; }).join('')}
+      <polygon class="shape" points="${ring()}"/>
+      ${A.map((a, i) => { const p = pt(i, a[1]); return `<circle class="dot" cx="${f(p[0])}" cy="${f(p[1])}" r="2.6"/>`; }).join('')}
+      ${A.map((a, i) => { const p = pt(i, MAX + 2.4), dx = p[0] - cx, dy = p[1] < cy - R ? -2 : p[1] > cy + R ? 14 : 5;
+        return `<text x="${f(p[0])}" y="${f(p[1] + dy)}" text-anchor="${Math.abs(dx) < 1 ? 'middle' : dx > 0 ? 'start' : 'end'}">${MD.esc(a[0])} <tspan class="v">${a[1]}</tspan></text>`; }).join('')}
+    </svg><figcaption>Гексаграмма: сумма ${A.reduce((s, a) => s + a[1], 0)}, пунктир — нейтральные 10</figcaption>`;
+    return fig;
+  },
+  // ```track — optional caption line, then "level | text" per line; "30* | …" is a milestone.
+  track(text) {
+    const L = text.split('\n').map(l => l.trim()).filter(Boolean), cap = L.length && !L[0].includes('|') ? L.shift() : null;
+    const steps = L.map(l => l.split('|').map(s => s.trim())).filter(s => s.length > 1);
+    return h('div', { class: 'trackbox' }, cap ? h('div', { class: 'cap' }, cap) : null,
+      h('ol', { class: 'track', style: `--n:${steps.length}` }, steps.map(([lvl, ...t]) =>
+        h('li', { class: lvl.endsWith('*') ? 'key' : null }, h('b', {}, lvl.replace('*', '')), t.join(' | ')))));
+  }
+};
+// Widgets, then icon entries: `![icon](path)` right under an H2/H3 turns that block (up to the next heading) into an .entry with the icon on the left.
+function enhance(body) {
+  $$('pre > code[class^="lang-"]', body).forEach(c => { const w = WIDGETS[c.className.slice(5)], e = w && w(c.textContent); if (e) c.parentNode.replaceWith(e); });
+  $$('h2,h3', body).forEach(hd => {
+    const p = hd.nextElementSibling, img = p && p.tagName === 'P' && p.firstChild?.nodeName === 'IMG' && p.firstChild.alt === 'icon' ? p.firstChild : null;
+    if (!img) return;
+    img.remove(); img.alt = hd.textContent;
+    if (p.firstChild && p.firstChild.nodeType === 3) p.firstChild.textContent = p.firstChild.textContent.replace(/^\s+/, '');
+    if (!p.textContent.trim() && !p.children.length) p.remove();
+    const box = h('div', { class: 'entry-body' }), e = h('section', { class: 'entry ' + hd.tagName.toLowerCase() }, img, box);
+    hd.before(e);
+    for (let n = hd, next; n && (n === hd || !/^(H[1-6]|HR|SECTION)$/.test(n.tagName)); n = next) { next = n.nextElementSibling; box.append(n); }
+  });
+  $$('h4', body).forEach(x => x.nextElementSibling?.classList.contains('entry') && x.classList.add('seclabel'));
+}
+
+// ---------- mob deck ----------
+// A page (or section) with "deck": true in the manifest: every H2 block above the first `---` is a card, shown one at a time
+// (roster strip, ‹ › buttons and arrow keys, the card in the URL as #/page#card); «Все» lists them, «Таблица» compares their key numbers.
+// Card markdown: optional picture line `![name](assets/….png)` (no file → monogram), a line of labels split by " · " (the first one is
+// the family and gives the colour), a parameter table whose **bold** rows become stat tiles, `**Label.** text` paragraphs become rows.
+const DECK_HUES = ['#d28e05', '#338ced', '#00a888', '#e24d8b', '#9887ef', '#e76624'], DECK_VIEWS = { one: 'По одной', all: 'Все', table: 'Таблица' };
+function deckify(p, body) {
+  const cards = []; let card = null, open = true;
+  [...body.children].forEach(el => {
+    if (!open) return;
+    if (el.tagName === 'H2') { card = h('section', { class: 'card deck-card' }); el.before(card); cards.push(card); }
+    else if (card && (el.tagName === 'H1' || el.tagName === 'HR')) { open = false; return; }
+    if (card) card.append(el);
+  });
+  if (!cards.length) return;
+  const store = 'deck:' + p.id, n = cards.length, groups = [], labels = [];
+  const deck = h('div', { class: 'deck' }), roster = h('div', { class: 'deck-roster' });
+  cards[0].before(deck);
+  const items = cards.map(card => {
+    const hd = card.firstElementChild, name = [...hd.childNodes].filter(x => x.nodeType === 3 || !/tags|anchor/.test(x.className)).map(x => x.textContent).join('').trim();
+    let el = hd.nextElementSibling;
+    const pic = el && el.tagName === 'P' && el.children.length === 1 && el.firstElementChild.tagName === 'IMG' && !el.textContent.trim() ? el : null;
+    if (pic) el = pic.nextElementSibling;
+    const lead = el && el.tagName === 'P' && el.innerHTML.includes(' · ') ? el : null, badges = h('div', { class: 'deck-badges' });
+    if (lead) badges.innerHTML = lead.innerHTML.split(' · ').map(b => `<span>${b}</span>`).join('');
+    const group = lead ? badges.firstChild.textContent.trim() : '';
+    if (group && !groups.includes(group)) groups.push(group);
+    const color = group ? DECK_HUES[groups.indexOf(group) % DECK_HUES.length] : null, src = pic && pic.firstElementChild.getAttribute('src');
+    const mono = name.split(/[\s/-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    const face = () => h('span', { class: 'deck-face' }, mono, src ? h('img', { src, alt: '', onerror: e => e.target.remove() }) : null);
+    const tiles = $$('tr', $('table', card) || h('i')).filter(tr => tr.cells.length > 1 && tr.cells[0].firstElementChild?.tagName === 'STRONG'
+      && tr.cells[0].textContent === tr.cells[0].firstElementChild.textContent)
+      .map(tr => ({ tr, label: tr.cells[0].textContent.trim(), full: tr.cells[1].textContent.trim(), head: tr.cells[1].textContent.trim().split(/\s+[—(]/)[0] }));
+    // A row the tile shows in full is not repeated in the table of the card.
+    tiles.forEach(t => t.tr.classList.toggle('tiled', t.tr.cells.length === 2 && t.full === t.head));
+    tiles.forEach(t => labels.includes(t.label) || labels.push(t.label));
+    $$(':scope > p', card).forEach(x => {
+      const s = x.firstChild;
+      if (x === lead || !s || s.nodeName !== 'STRONG' || !/[.:]$/.test(s.textContent.trim())) return;
+      const rest = h('div'); while (s.nextSibling) rest.append(s.nextSibling);
+      s.textContent = s.textContent.trim().replace(/[.:]$/, ''); x.classList.add('fact'); x.append(rest);
+    });
+    const tileBox = h('div', { class: 'deck-tiles' + (tiles.length > 4 ? ' many' : '') }), dots = h('i', { class: 'dots' });
+    card.prepend(h('header', { class: 'deck-head' }, face(), h('div', {}, hd, badges)), tileBox);
+    pic?.remove(); lead?.remove();
+    if (color) card.style.setProperty('--c', color);
+    const chip = h('button', { class: 'deck-chip', style: color ? `--c:${color}` : null, title: group ? `${name} — ${group}` : name }, face(), h('span', {}, name), dots);
+    const paint = () => dots.replaceChildren(...tagsOf(`${p.id}#${hd.id}`).map(t => h('b', { style: `background:${tagDef(t).color}`, title: tagDef(t).label })));
+    paint(); const box = $('.tags', hd); if (box) new MutationObserver(paint).observe(box, { childList: true });
+    roster.append(chip);
+    return { card, hd, id: hd.id, name, group, color, tiles, tileBox, chip };
+  });
+  // A thin meter under a tile when every card gives that parameter as a plain number in the same unit.
+  const num = s => /^(\d+(?:[.,]\d+)?)\s*(\D*)$/.exec(s), val = m => parseFloat(m[1].replace(',', '.'));
+  labels.forEach(l => {
+    const own = items.map(it => it.tiles.find(t => t.label === l)).filter(Boolean), ms = own.map(t => num(t.head));
+    if (own.length < 2 || !ms.every(m => m && m[2] === ms[0][2])) return;
+    const max = Math.max(...ms.map(val));
+    own.forEach((t, k) => { t.part = max ? val(ms[k]) / max : 0; t.max = `${max} ${ms[0][2]}`.trim(); });
+  });
+  items.forEach(it => it.tileBox.append(...it.tiles.map(t => h('div', { class: 'deck-tile' + (t.head.length > 9 ? ' xs' : t.head.length > 6 ? ' sm' : ''), title: t.full + (t.max ? ` · максимум среди карточек: ${t.max}` : '') },
+    h('span', {}, t.label), h('b', {}, t.head), t.max ? h('i', { style: `width:${Math.round(t.part * 100)}%` }) : null))));
+
+  const prev = h('button', { class: 'ghost deck-nav', title: 'Предыдущая (←)', onclick: () => step(-1) }), next = h('button', { class: 'ghost deck-nav', title: 'Следующая (→)', onclick: () => step(1) });
+  const count = h('div', { class: 'deck-count' });
+  const modes = h('div', { class: 'deck-modes' }, Object.entries(DECK_VIEWS).map(([v, t]) => h('button', { class: 'ghost', 'data-view': v, onclick: () => setView(v) }, t)));
+  const bar = h('div', { class: 'deck-bar' }, prev, count, next, modes);
+  // The table compares the parameters that at least two cards have.
+  const cols = labels.filter(l => n < 2 || items.filter(it => it.tiles.some(t => t.label === l)).length > 1);
+  const table = h('div', { class: 'tbl deck-table' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Карточка'), cols.map(l => h('th', {}, l)))),
+    h('tbody', {}, items.map((it, i) => h('tr', { title: 'Открыть карточку', onclick: e => { e.preventDefault(); setView('one'); pick(i); } },
+      h('td', {}, h('b', { class: 'deck-dot', style: it.color ? `background:${it.color}` : null }), h('a', { href: `#/${p.id}#${it.id}` }, it.name), it.group ? h('small', {}, it.group) : null),
+      cols.map(l => h('td', {}, it.tiles.find(t => t.label === l)?.head ?? '—')))))));
+  deck.append(roster, bar, table, ...cards);
+
+  let cur = 0, view = sessionStorage.getItem(store + ':view');
+  function pick(i, quiet) {
+    cur = (i + n) % n;
+    items.forEach((it, k) => { it.card.classList.toggle('on', k === cur); it.chip.classList.toggle('on', k === cur); });
+    prev.replaceChildren('‹', h('span', {}, items[(cur + n - 1) % n].name)); next.replaceChildren(h('span', {}, items[(cur + 1) % n].name), '›');
+    count.replaceChildren(h('b', {}, `${cur + 1} / ${n}`), h('span', {}, items[cur].name));
+    sessionStorage.setItem(store, items[cur].id); fit();
+    if (quiet) return;
+    try { history.replaceState(null, '', `#/${p.id}#${items[cur].id}`); } catch (e) { /* file:// may refuse: the card still switches */ }
+    if (view === 'all') items[cur].hd.scrollIntoView(); else if (deck.getBoundingClientRect().top < 0) deck.scrollIntoView();
+  }
+  function setView(v) {
+    view = DECK_VIEWS[v] ? v : 'one'; sessionStorage.setItem(store + ':view', view);
+    deck.className = 'deck ' + view;
+    $$('button', modes).forEach(b => b.classList.toggle('on', b.dataset.view === view));
+    fit();
+  }
+  // Scroll margin of the card heading: a link to a card lands with the roster in view (one) or with the card under the sticky bar (all).
+  function fit() {
+    const y = e => e.getBoundingClientRect().top, it = items[cur];
+    deck.style.setProperty('--deck-top', Math.round(view === 'one' ? y(it.hd) - y(deck) + 12 : y(it.hd) - y(it.card) + bar.offsetHeight + 14) + 'px');
+  }
+  const step = d => { if (view !== 'table') pick(cur + d); };
+  deck._step = step;
+  items.forEach((it, i) => it.chip.addEventListener('click', () => { if (view === 'table') setView('one'); pick(i); }));
+  const find = id => id ? items.findIndex(it => it.card.querySelector('#' + CSS.escape(id))) : -1, at = find(decodeURIComponent(location.hash.slice(2)).split('#')[1]);
+  setView(at >= 0 && view === 'table' ? 'one' : view);
+  pick(at >= 0 ? at : Math.max(0, find(sessionStorage.getItem(store))), true);
+
+  // The roster is the contents of the cards: the page TOC keeps only the plain sections.
+  const tocEl = $('.toc', body.parentNode);
+  if (tocEl) {
+    const links = $$('a', tocEl); $$('h2', body).forEach((x, i) => x.closest('.deck-card') && links[i]?.remove());
+    $('.cap', tocEl).after(h('a', { href: '#', onclick: e => { e.preventDefault(); deck.scrollIntoView(); } }, `Карточки · ${n}`));
+  }
+}
+document.addEventListener('keydown', e => {
+  const d = $('.deck'), dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!d || !dir || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+  e.preventDefault(); d._step(dir);
+});
+// The editor of a deck page opens at the card that was on screen.
+function deckSeek(p, ta, prev) {
+  const id = (p.deck || p.section.deck) && sessionStorage.getItem('deck:' + p.id), hd = id && headings(ta.value).find(x => x.id === id);
+  if (!hd) return;
+  const full = ta.value, off = full.split('\n').slice(0, hd.line).join('\n').length + 1;
+  ta.style.height = '0'; ta.value = full.slice(0, off); const y = ta.scrollHeight; ta.value = full; ta.style.height = '';
+  ta.setSelectionRange(off, off); ta.scrollTop = y - 40;
+  const t = prev.querySelector('#' + CSS.escape(id)); if (t) prev.scrollTop += t.getBoundingClientRect().top - prev.getBoundingClientRect().top - 8;
+}
+
 // ---------- edit ----------
 function editView(p) { location.hash = '#/edit/' + p.id; }
 function editor(p, text) {
   const ta = h('textarea', { spellcheck: 'false' }), prev = h('article', { class: 'doc preview' });
   ta.value = text;
-  const draw = () => { prev.innerHTML = /\.txt$/.test(p.file) ? `<div class="plain">${MD.esc(ta.value)}</div>` : MD.render(ta.value); };
+  const draw = () => { prev.innerHTML = /\.txt$/.test(p.file) ? `<div class="plain">${MD.esc(ta.value)}</div>` : MD.render(ta.value); enhance(prev); };
   let tm; ta.addEventListener('input', () => { S.dirty = true; clearTimeout(tm); tm = setTimeout(draw, 150); });
   const done = async ok => { if (ok) await save(p.file, ta.value); S.dirty = false; S.edit = null; if (location.hash.startsWith('#/edit/')) location.hash = '#/' + p.id; else { route(); nav(); } };
   ta.addEventListener('keydown', e => {
@@ -197,7 +371,7 @@ function editor(p, text) {
     h('button', { class: 'ghost', onclick: () => (!S.dirty || confirm('Отменить правки?')) && done(false) }, 'Отмена'),
     h('span', { class: 'muted' }, 'Markdown: # заголовки, **жирный**, `код`, | таблицы |, - [ ] задачи, [ссылка](#/раздел/страница)')),
     h('div', { class: 'editor' }, ta, prev));
-  draw(); ta.focus();
+  draw(); ta.focus(); deckSeek(p, ta, prev);
 }
 async function newPage(s) {
   const title = prompt(`Новая страница в «${s.title}»:`); if (!title) return;

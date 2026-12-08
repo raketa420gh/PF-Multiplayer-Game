@@ -7,7 +7,7 @@ Code: `Assets/Game/Scripts/Dungeon/Network` (`DungeonTicket`, `DungeonAdmission`
 Solo adventurers only; a party cannot register. Up to 8 players per dungeon, every player is a team of one.
 
 ### Trio
-Teams of up to 3 (a party of two may register; a lone player is a team of one). Up to 12 players per dungeon. Members of one party share a team and a spawn house.
+Teams of up to 3 (a party of two may register; a lone player is a team of one). Up to 12 players per dungeon. Members of one party share a team and a start room.
 
 ## Flow
 1. Tavern: the party is a hidden Fusion session `party-<code>` (four-digit code, lobby `parties`, capacity 3, `AutoHostOrClient` — the first member back from a run hosts it). Join by code.
@@ -22,7 +22,7 @@ Teams of up to 3 (a party of two may register; a lone player is a team of one). 
 - The loading screen shows how many are inside and when late entry closes.
 
 ## Deeper Floors
-Every floor is its own session. A descend portal hands the adventurer over to `DungeonTicket.Deeper(floor)` (same queue and party, size 1). On a deeper floor the session listing the player's party is preferred, else the fullest open one — players from different upper dungeons may or may not meet. Health, spell charges, run kills and XP ride along; the kit is saved like after an escape. Status effects and resource stacks are not carried.
+Every floor is its own session. The dungeon has one floor now (the Tangled Catacombs, `MatchComponent.FloorCount` = 1, DD-036), so no descend portals are placed; the machinery below stays for deeper floors. A descend portal hands the adventurer over to `DungeonTicket.Deeper(floor)` (same queue and party, size 1). On a deeper floor the session listing the player's party is preferred, else the fullest open one — players from different upper dungeons may or may not meet. Health, spell charges, run kills and XP ride along; the kit is saved like after an escape. Status effects and resource stacks are not carried.
 
 ## Session Properties
 - Region: Photon fixed region `eu` (dev).

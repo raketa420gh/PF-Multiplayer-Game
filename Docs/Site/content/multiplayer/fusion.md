@@ -1,5 +1,7 @@
 # Fusion Architecture
 
+Схемы и разбор по классам — [Код → Сеть и сессии](#/code/network).
+
 ## Topology
 - Dungeon: dedicated server (`GameMode.Server`, no local player), one session per floor (DD-011). Development fallback: the first player hosts (`GameMode.Host`, same server code with a local player).
 - Tavern: party session `party-<code>` (`AutoHostOrClient`, hidden, 3 players, the first member back hosts); outside a party the tavern starts with the scene defaults.

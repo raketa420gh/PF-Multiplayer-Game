@@ -4,6 +4,8 @@
 
 Атрибуты описаны в [Атрибуты (Гексаграмма)](#/gameplay/attributes) («Гексаграмма»): 6 атрибутов, сумма 64, нейтраль 10.
 
+Каталог с иконками, числами из кода и текстами тултипов — по странице на класс: [Mercenary](#/catalog/class-mercenary), [Librarian](#/catalog/class-librarian), [Alchemist](#/catalog/class-alchemist), [Confessor](#/catalog/class-confessor), [Huntsman](#/catalog/class-huntsman), [Knave](#/catalog/class-knave); сводка — [Классы, перки и скиллы](#/catalog/classes).
+
 ## Class Framework
 Для каждого класса:
 
