@@ -61,9 +61,6 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.EnsureLayer(InteractableLayer);
             DungeonKitBuilder.Build();
             DungeonMedievalBuilder.Build();
-            DungeonVillageKitBuilder.Build();
-            DungeonVegetationBuilder.Build();
-            VillageArchitectureBuilder.BuildPieces();
             BattleContentBuilder.Loadout[] loadouts = BattleContentBuilder.BuildWeapons(out GameObject arrow, out GameObject orb);
             Dictionary<string, WeaponConfig> weapons = new();
 
@@ -127,7 +124,6 @@ namespace Game.Scripts.Editor.Dungeon
             BuildBookshelf(loot["Bookshelf"]);
             BuildDoor("Door", DungeonPropBuilder.DoorLeaf());
             BuildDoor("CellDoor", DungeonMedievalBuilder.CellDoorLeaf(), endurance: 0);
-            BuildDoor("HouseDoor", HouseDoorLeaf(), DungeonVillageKitBuilder.DoorHalf - 0.03f, DungeonVillageKitBuilder.DoorHalf * 2f);
             BuildCatacombDoor();
             BuildPortal("EscapePortal", PortalKind.Escape, DungeonPropBuilder.PortalBlue, true);
             BuildPortal("DescendPortal", PortalKind.Descend, DungeonPropBuilder.PortalRed, false);
@@ -2083,20 +2079,6 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_creak", creak);
             so.ApplyModifiedPropertiesWithoutUndo();
             BattleContentBuilder.SavePrefab(root, Prefab(name));
-        }
-
-        /// Village door leaf: the kit's planked door, stretched to fill the opening of the door walls, hinged on its right edge.
-        private static GameObject HouseDoorLeaf()
-        {
-            GameObject leaf = new GameObject("Leaf");
-            Transform model = DungeonVillageKitBuilder.Model("Door_2_Flat", leaf.transform).transform;
-            model.localScale = Vector3.Scale(model.localScale, new Vector3((DungeonVillageKitBuilder.DoorHalf * 2f - 0.06f) / 1.1f, DungeonVillageKitBuilder.DoorHeight / 2.14f, 1f));
-            Bounds bounds = DungeonKitBuilder.Bounds(leaf);
-            BoxCollider collider = leaf.AddComponent<BoxCollider>();
-            collider.center = bounds.center;
-            collider.size = new Vector3(bounds.size.x, bounds.size.y, 0.14f);
-
-            return leaf;
         }
 
         private static void BuildPortal(string name, PortalKind kind, Material material, bool singleUse)

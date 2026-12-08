@@ -1,19 +1,15 @@
-using System.Collections.Generic;
 using System.Linq;
 using Game.Scripts.Dungeon;
 using Game.Scripts.Editor.Battle;
-using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace Game.Scripts.Editor.Dungeon
 {
-    /// The Great Hall (CatacombRoomBuilder.BuildHall): the shaft of Mornheim, two cells long, from its mockup. The escape portal opens at a random spot.
-    /// The cursed village (VillageMapBuilder) is floor 1, cut from the game for now. Floor 2, sunk below it, is the Tangled
-    /// Catacombs, where runs start: the hall is their key room in the middle of a 7x7 grid whose other rooms
-    /// (CatacombRoomBuilder) CatacombGenerator lays out anew every run; two doorways on each side lead on.
+    /// The Tangled Catacombs, the floor runs start on. The Great Hall (CatacombRoomBuilder.BuildHall), the shaft of Mornheim, two cells
+    /// long, from its mockup, is the key room in the middle of a 7x7 grid whose other rooms (CatacombRoomBuilder)
+    /// CatacombGenerator lays out anew every run; two doorways on each side lead on. The escape portals open at random spots.
     internal static class DungeonMapBuilder
     {
         /// Wall to wall in ten seconds at 300 move speed (run speed 3.36 m/s).
@@ -25,18 +21,16 @@ namespace Game.Scripts.Editor.Dungeon
         public const float Pitch = RoomSize + DungeonPropBuilder.WallThickness;
         public const int CatacombGrid = 7;
         public const float CatacombSize = Pitch * CatacombGrid;
-        /// Depth of the hall below the village, well under the deepest riverbed.
+        /// Depth of the catacombs below the scene origin.
         public const float FloorDrop = -60f;
         public const float AgentRadius = 0.3f;
-        public const string VillageNavMeshPath = "Assets/Game/Scenes/DungeonScene/VillageNavMesh.asset";
 
-        public static readonly string[] FloorTitles = { "Cursed Village", "Tangled Catacombs" };
-        public static readonly float[] FloorSizes = { VillageLayout.Size, CatacombSize };
-        public static readonly int[] FloorGrids = { VillageLayout.Grid, CatacombGrid };
+        public static readonly float[] FloorSizes = { CatacombSize };
+        public static readonly int[] FloorGrids = { CatacombGrid };
         /// How much of each floor the minimap window shows.
-        public static readonly float[] WindowSizes = { 110f, 70f };
-        public static readonly string[] ModuleNames = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Append(VillageLayout.ModuleNames, "Great Hall"));
+        public static readonly float[] WindowSizes = { 70f };
 
+        private const string FloorTitle = "Tangled Catacombs";
         private const float WallThickness = DungeonPropBuilder.WallThickness;
         private const float Half = RoomSize * 0.5f;
         private const float DoorOffset = 8.4f;
@@ -46,21 +40,15 @@ namespace Game.Scripts.Editor.Dungeon
             BuildPieces();
             CatacombRoomBuilder.Result rooms = CatacombRoomBuilder.Build();
             Transform root = new GameObject("[Dungeon]").transform;
-            Transform village = BattleEditorUtility.CreateChild("Floor1", root).transform;
-            Transform floor = BattleEditorUtility.CreateChild("Floor2", root, Vector3.up * FloorDrop).transform;
+            Transform floor = BattleEditorUtility.CreateChild("Floor1", root, Vector3.up * FloorDrop).transform;
             Transform spawns = new GameObject("[Spawns]").transform;
-            // The village is cut while runs start in the catacombs: an empty Floor1 keeps the floor indices, its hundreds of network
-            // objects, colliders and lights cost no peer anything.
-            bool isVillageCut = MatchComponent.EntryFloor > 1;
-            VillageMapBuilder.Result upper = isVillageCut
-                ? new VillageMapBuilder.Result { Map = AssetDatabase.LoadAssetAtPath<Texture2D>($"{DungeonMinimapBuilder.Folder}/Floor1.png") }
-                : VillageMapBuilder.Build(village, spawns);
             CatacombRoomComponent hall = CatacombRoomBuilder.BuildHall();
 
+            // Fallback starts in the hall for a layout whose rooms bring none.
             Transform[] arrivals =
             {
-                BattleEditorUtility.CreateChild("Arrival Graveyard", spawns, floor.TransformPoint(new Vector3(-DoorOffset, 0f, Half - 1.6f))).transform,
-                BattleEditorUtility.CreateChild("Arrival Swamp", spawns, floor.TransformPoint(new Vector3(DoorOffset, 0f, 1.6f - Half))).transform
+                BattleEditorUtility.CreateChild("Arrival North", spawns, floor.TransformPoint(new Vector3(-DoorOffset, 0f, Half - 1.6f))).transform,
+                BattleEditorUtility.CreateChild("Arrival South", spawns, floor.TransformPoint(new Vector3(DoorOffset, 0f, 1.6f - Half))).transform
             };
             arrivals[0].rotation = Quaternion.Euler(0f, 180f, 0f);
 
@@ -71,29 +59,12 @@ namespace Game.Scripts.Editor.Dungeon
                 portals[i] = Place(Load("EscapePortal"), floor, new Vector3(i * 2.5f - 3.75f, 0f, -Half * 0.5f), 0f, false).GetComponent<PortalComponent>();
 
             // The catacombs get their NavMesh at runtime, once the rooms of the run are laid out.
-            if (!isVillageCut)
-                BakeNavMesh(village.gameObject, VillageNavMeshPath, 0.2f, upper.Sources);
             CatacombGenerator catacombs = BuildCatacombs(floor, rooms, hall, out Texture2D catacombMap);
 
             SerializedObject so = new SerializedObject(director);
-            so.FindProperty("_floors").arraySize = 2;
-            const string first = "_floors.Array.data[0].";
-            BattleEditorUtility.Set(so, first + "Title", FloorTitles[0]);
-            BattleEditorUtility.Set(so, first + "PlayerSpawns", upper.PlayerSpawns);
-            BattleEditorUtility.Set(so, first + "SpawnHouses", upper.SpawnHouses);
-            BattleEditorUtility.Set(so, first + "MonsterSpawns", upper.MonsterSpawns);
-            SetMonsters(so, first, upper.Monsters.ToArray());
-            BattleEditorUtility.Set(so, first + "Containers", upper.Containers);
-            BattleEditorUtility.Set(so, first + "EscapePortals", upper.EscapePortals);
-            BattleEditorUtility.Set(so, first + "EscapeArea", VillageLayout.Playable - 12f);
-            BattleEditorUtility.Set(so, first + "DescendPortals", upper.DescendPortals);
-            BattleEditorUtility.Set(so, first + "Arrivals", new Transform[0]);
-            BattleEditorUtility.Set(so, first + "Center", Vector3.up * 2f);
-            // The circle starts wide enough to cover the corners of the square map.
-            BattleEditorUtility.Set(so, first + "Radius", VillageLayout.Half * 1.45f);
-
-            const string layout = "_floors.Array.data[1].";
-            BattleEditorUtility.Set(so, layout + "Title", FloorTitles[1]);
+            so.FindProperty("_floors").arraySize = 1;
+            const string layout = "_floors.Array.data[0].";
+            BattleEditorUtility.Set(so, layout + "Title", FloorTitle);
             BattleEditorUtility.Set(so, layout + "PlayerSpawns", new Transform[0]);
             BattleEditorUtility.Set(so, layout + "SpawnHouses", new Transform[0]);
             BattleEditorUtility.Set(so, layout + "MonsterSpawns", new Transform[0]);
@@ -107,7 +78,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, layout + "Radius", CatacombSize * 0.75f);
             BattleEditorUtility.Set(so, "_catacombs", catacombs);
             so.ApplyModifiedPropertiesWithoutUndo();
-            floorMaps = new[] { upper.Map, catacombMap };
+            floorMaps = new[] { catacombMap };
 
             return root;
         }
@@ -133,7 +104,7 @@ namespace Game.Scripts.Editor.Dungeon
             SetKinds(so, rooms.Kinds);
             so.ApplyModifiedPropertiesWithoutUndo();
             Texture2D sample = generator.Paint(generator.Lay(1));
-            sampleMap = DungeonMinimapBuilder.Save(sample, "Floor2");
+            sampleMap = DungeonMinimapBuilder.Save(sample, $"Floor{MatchComponent.EntryFloor}");
             Object.DestroyImmediate(sample);
 
             return generator;
@@ -188,41 +159,6 @@ namespace Game.Scripts.Editor.Dungeon
             }
 
             return instance;
-        }
-
-        internal static void BakeNavMesh(GameObject root, string path, float voxelSize = 0.12f, List<NavMeshBuildSource> extra = null)
-        {
-            NavMeshSurface surface = root.AddComponent<NavMeshSurface>();
-            surface.collectObjects = CollectObjects.All;
-            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-            surface.layerMask = 1;
-            surface.overrideVoxelSize = true;
-            surface.voxelSize = voxelSize;
-
-            // Paths are walked by character controllers 0.3 wide: the stock agent would not fit through narrow doorways.
-            NavMeshBuildSettings settings = surface.GetBuildSettings();
-            settings.agentRadius = AgentRadius;
-            List<NavMeshBuildMarkup> markups = new();
-            List<NavMeshBuildSource> sources = new();
-            Bounds bounds = new Bounds(root.transform.position, Vector3.zero);
-
-            foreach (NavMeshModifier modifier in root.GetComponentsInChildren<NavMeshModifier>())
-                markups.Add(new NavMeshBuildMarkup { root = modifier.transform, overrideArea = modifier.overrideArea, area = modifier.area, ignoreFromBuild = modifier.ignoreFromBuild });
-
-            foreach (Collider collider in root.GetComponentsInChildren<Collider>())
-                bounds.Encapsulate(collider.bounds);
-
-            UnityEngine.AI.NavMeshBuilder.CollectSources(null, surface.layerMask, surface.useGeometry, surface.defaultArea, markups, sources);
-
-            if (extra != null)
-                sources.AddRange(extra);
-            bounds.center -= root.transform.position;
-            NavMeshData data = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, root.transform.position, Quaternion.identity);
-
-            BattleEditorUtility.EnsureFolder(path.Substring(0, path.LastIndexOf('/')));
-            AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(data, path);
-            surface.navMeshData = AssetDatabase.LoadAssetAtPath<NavMeshData>(path);
         }
 
         internal static GameObject Load(string name)

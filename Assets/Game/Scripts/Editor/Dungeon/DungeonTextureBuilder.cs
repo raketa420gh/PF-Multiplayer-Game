@@ -27,7 +27,6 @@ namespace Game.Scripts.Editor.Dungeon
             Write("Bone", Bone, 0.5f);
             Write("Gold", Gold, 0.3f);
             WriteFlame();
-            BuildOutdoor();
 
             AssetDatabase.Refresh();
             Debug.Log($"[{nameof(DungeonTextureBuilder)}] Textures built in {Folder}");

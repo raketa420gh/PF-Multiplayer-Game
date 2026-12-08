@@ -19,7 +19,6 @@ namespace Game.Scripts.Editor.Dungeon
         public const string ScenePath = "Assets/Game/Scenes/DungeonScene.unity";
         public const string Title = SceneTravel.DungeonTitle;
         private const string ReflectionPath = DungeonTextureBuilder.Folder + "/Reflection.cubemap";
-        private const string NightReflectionPath = DungeonTextureBuilder.Folder + "/NightReflection.cubemap";
         private const string CatacombReflectionPath = DungeonTextureBuilder.Folder + "/CatacombReflection.cubemap";
 
         public static void Build()
@@ -91,32 +90,25 @@ namespace Game.Scripts.Editor.Dungeon
             so.ApplyModifiedPropertiesWithoutUndo();
 
             Transform dungeon = DungeonMapBuilder.Build(director, out Texture2D[] floorMaps);
-            Transform village = dungeon.Find("Floor1");
-            Transform hall = dungeon.Find("Floor2");
+            Transform hall = dungeon.Find("Floor1");
             // Darkness is a mechanic of the catacombs: no fill, only their own fires and the torches adventurers carry.
             Object.DestroyImmediate(fill.gameObject);
             BattleEditorUtility.Set(context, "_catacombs", hall.GetComponent<CatacombGenerator>());
             so = new SerializedObject(dungeon.gameObject.AddComponent<FloorVisibilityView>());
             BattleEditorUtility.Set(so, "_context", context);
             BattleEditorUtility.Set(so, "_camera", camera);
-            BattleEditorUtility.Set(so, "_floors", new[] { village, hall });
+            BattleEditorUtility.Set(so, "_floors", new[] { hall });
             SerializedObject culling = new SerializedObject(hall.gameObject.AddComponent<CatacombCullingView>());
             BattleEditorUtility.Set(culling, "_catacombs", hall.GetComponent<CatacombGenerator>());
             BattleEditorUtility.Set(culling, "_camera", camera);
             culling.ApplyModifiedPropertiesWithoutUndo();
             SerializedProperty atmospheres = so.FindProperty("_atmospheres");
-            atmospheres.arraySize = 2;
-            // Night over the village: cold moonlit mist that swallows everything past ~100 m (no long sight lines, nothing far
-            // to draw); the hall keeps the torch-lit gloom of the dungeon.
-            SetAtmosphere(atmospheres.GetArrayElementAtIndex(0), new Color(0.3f, 0.36f, 0.42f), new Color(0.19f, 0.22f, 0.25f), new Color(0.08f, 0.08f, 0.075f),
-                new Color(0.19f, 0.235f, 0.26f), 0.021f, 140f, BuildReflection(NightReflectionPath, new Color(0.07f, 0.085f, 0.11f), new Color(0.04f, 0.048f, 0.055f), new Color(0.01f, 0.011f, 0.01f)));
-            BuildVillageVolume(village);
+            atmospheres.arraySize = 1;
             // Nearly pitch black away from the fires: barely a silhouette at arm's length, no glint off metal.
-            SetAtmosphere(atmospheres.GetArrayElementAtIndex(1), new Color(0.4f, 0.4f, 0.46f) * 0.025f, new Color(0.32f, 0.31f, 0.33f) * 0.025f, new Color(0.22f, 0.2f, 0.18f) * 0.025f,
+            SetAtmosphere(atmospheres.GetArrayElementAtIndex(0), new Color(0.4f, 0.4f, 0.46f) * 0.025f, new Color(0.32f, 0.31f, 0.33f) * 0.025f, new Color(0.22f, 0.2f, 0.18f) * 0.025f,
                 new Color(0.004f, 0.004f, 0.006f), 0.024f, 70f, BuildReflection(CatacombReflectionPath, new Color(0.006f, 0.006f, 0.007f), new Color(0.004f, 0.004f, 0.004f), new Color(0.002f, 0.002f, 0.002f)));
             so.ApplyModifiedPropertiesWithoutUndo();
-            // Runs start in the catacombs while the village is cut: their air is the saved default.
-            ApplyAtmosphere(atmospheres.GetArrayElementAtIndex(MatchComponent.EntryFloor - 1), camera);
+            ApplyAtmosphere(atmospheres.GetArrayElementAtIndex(0), camera);
             DungeonUiBuilder.Build(new DungeonUiBuilder.Inputs
             {
                 Context = context,
@@ -125,7 +117,7 @@ namespace Game.Scripts.Editor.Dungeon
                 PreviewRig = AssetDatabase.LoadAssetAtPath<GameObject>(DungeonContentBuilder.Prefab("PreviewRig")),
                 PieceSet = AssetDatabase.LoadAssetAtPath<ArmorPieceSetConfig>($"{DungeonContentBuilder.ConfigsFolder}/ArmorPieces.asset"),
                 FloorMaps = floorMaps,
-                ModuleNames = DungeonMapBuilder.ModuleNames,
+                ModuleNames = new string[0],
                 Title = Title
             });
             BuildSwarmWall(context);
@@ -243,48 +235,6 @@ namespace Game.Scripts.Editor.Dungeon
 
             Volume volume = new GameObject("[Volume]").AddComponent<Volume>();
             volume.isGlobal = true;
-            volume.sharedProfile = profile;
-        }
-
-        /// The village's own grade on top of the shared one: cold shadows, warm lantern light blooming in the mist.
-        /// A child of floor 1, so the floor view switches it off below.
-        private static void BuildVillageVolume(Transform village)
-        {
-            string path = $"{DungeonContentBuilder.ConfigsFolder}/VillageVolume.asset";
-            VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
-
-            if (profile == null)
-            {
-                profile = ScriptableObject.CreateInstance<VolumeProfile>();
-                AssetDatabase.CreateAsset(profile, path);
-            }
-
-            foreach (VolumeComponent component in profile.components)
-                Object.DestroyImmediate(component, true);
-
-            profile.components.Clear();
-            Bloom bloom = Add<Bloom>(profile);
-            bloom.threshold.value = 0.85f;
-            bloom.intensity.value = 0.65f;
-            bloom.scatter.value = 0.72f;
-            bloom.tint.value = new Color(1f, 0.85f, 0.7f);
-            bloom.downscale.value = BloomDownscaleMode.Quarter;
-            ShadowsMidtonesHighlights grade = Add<ShadowsMidtonesHighlights>(profile);
-            grade.shadows.value = new Vector4(0.86f, 0.97f, 1.1f, 0f);
-            grade.highlights.value = new Vector4(1.08f, 1f, 0.9f, 0f);
-            Vignette vignette = Add<Vignette>(profile);
-            vignette.intensity.value = 0.28f;
-            vignette.smoothness.value = 0.5f;
-            ColorAdjustments color = Add<ColorAdjustments>(profile);
-            color.postExposure.value = 0.75f;
-            color.contrast.value = 12f;
-            color.saturation.value = -12f;
-            EditorUtility.SetDirty(profile);
-            AssetDatabase.SaveAssets();
-
-            Volume volume = BattleEditorUtility.CreateChild("[Village Volume]", village).AddComponent<Volume>();
-            volume.isGlobal = true;
-            volume.priority = 1f;
             volume.sharedProfile = profile;
         }
 

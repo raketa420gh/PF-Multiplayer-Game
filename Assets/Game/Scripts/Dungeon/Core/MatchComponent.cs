@@ -15,9 +15,9 @@ namespace Game.Scripts.Dungeon
     /// arrives, and its circle closes in stages from the whole floor towards a random point in the second half of the clock.
     public sealed class MatchComponent : NetworkBehaviour
     {
-        public const int FloorCount = 2;
-        /// Floor a run starts on. The cursed village (floor 1) is cut for now: registration leads straight to the catacombs.
-        public const int EntryFloor = 2;
+        public const int FloorCount = 1;
+        /// Floor a run starts on: the Tangled Catacombs.
+        public const int EntryFloor = 1;
 
         public DungeonConfig Config => _config;
         public float Elapsed => State == MatchState.Running ? Runner.SecondsSince(StartTick) : 0f;
