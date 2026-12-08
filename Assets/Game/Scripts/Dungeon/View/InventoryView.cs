@@ -28,6 +28,9 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private GameObject _otherPanel;
 
+        [SerializeField, Tooltip("Map slot of the other inventory: shown while a body still has the map of the fallen")]
+        private EquipSlotView _otherMap;
+
         [SerializeField]
         private Button _takeAllButton;
 
@@ -133,10 +136,18 @@ namespace Game.Scripts.Dungeon
 
         public void SetOther(InventoryComponent other, string title)
         {
+            if (_other != null)
+                _other.OnChanged -= RefreshOtherMap;
+
             _other = other;
             _otherPanel.SetActive(other != null);
             _otherTitle.text = title;
             _otherGrid.Bind(this, other);
+
+            if (_other != null)
+                _other.OnChanged += RefreshOtherMap;
+
+            RefreshOtherMap();
         }
 
         public override void Hide()
@@ -259,7 +270,7 @@ namespace Game.Scripts.Dungeon
 
         public void QuickAction(ItemView item)
         {
-            if (_actions == null)
+            if (_actions == null || TakeMap(item))
                 return;
 
             if (item.IsEquipped)
@@ -285,7 +296,7 @@ namespace Game.Scripts.Dungeon
         /// Plain click loots in the dungeon (onto the body, belt or bag); Shift moves between the two grids.
         public void QuickTransfer(ItemView item, bool isShift)
         {
-            if (_actions == null || item.IsEquipped)
+            if (_actions == null || TakeMap(item) || item.IsEquipped)
                 return;
 
             InventoryComponent target = item.Inventory == _primary ? _other : _primary;
@@ -379,6 +390,27 @@ namespace Game.Scripts.Dungeon
                 slot.Bind(this, _primary);
         }
 
+        private void RefreshOtherMap()
+        {
+            bool hasMap = _other != null && _other.Object != null && _other.Object.IsValid && !_other.GetEquipped(EquipSlot.Map).IsEmpty;
+            _otherMap.gameObject.SetActive(hasMap);
+
+            if (hasMap)
+                _otherMap.Bind(this, _other);
+        }
+
+        /// A click on a map: the own one stays where it is, the one in a body is stolen.
+        private bool TakeMap(ItemView item)
+        {
+            if (!item.IsMap)
+                return false;
+
+            if (item.Inventory != _primary)
+                _actions.RpcStealMap(item.Inventory.Id);
+
+            return true;
+        }
+
         /// In the dungeon consumables and utilities are stowed on the belt instead of being used from the bag.
         private bool IsBeltLoot(ItemView item)
         {
@@ -417,7 +449,7 @@ namespace Game.Scripts.Dungeon
 
                 EquipSlotView slotView = result.gameObject.GetComponentInParent<EquipSlotView>();
 
-                if (slotView != null)
+                if (slotView != null && slotView != _otherMap)
                 {
                     slot = slotView;
 

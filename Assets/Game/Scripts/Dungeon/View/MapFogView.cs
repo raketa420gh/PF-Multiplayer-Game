@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -44,6 +45,16 @@ namespace Game.Scripts.Dungeon
             }
         }
 
+        private void OnEnable()
+        {
+            _context.OnMapRevealed += OnMapRevealed;
+        }
+
+        private void OnDisable()
+        {
+            _context.OnMapRevealed -= OnMapRevealed;
+        }
+
         private void Update()
         {
             AdventurerComponent adventurer = _context.LocalAdventurer;
@@ -67,7 +78,10 @@ namespace Game.Scripts.Dungeon
                 return;
             }
 
-            Reveal(position, _floorSizes[floor]);
+            _revealed = position;
+
+            if (Reveal(position, _floorSizes[floor]))
+                Upload();
         }
 
         private void OnDestroy()
@@ -81,10 +95,9 @@ namespace Game.Scripts.Dungeon
             Upload();
         }
 
-        /// The border pixels never clear: past the edge of the floor the clamped fog stays whole.
-        private void Reveal(Vector3 position, float size)
+        /// The border pixels never clear: past the edge of the floor the clamped fog stays whole. True when some fog has gone.
+        private bool Reveal(Vector3 position, float size)
         {
-            _revealed = position;
             float scale = _pixels / size;
             Vector2 center = new Vector2(position.x + size * 0.5f, position.z + size * 0.5f) * scale;
             float radius = _radius * scale;
@@ -112,14 +125,28 @@ namespace Game.Scripts.Dungeon
                 }
             }
 
-            if (isChanged)
-                Upload();
+            return isChanged;
         }
 
         private void Upload()
         {
             _texture.SetPixels32(_fog);
             _texture.Apply(false);
+        }
+
+        /// A taken map: the floor clears around what it showed as if the local player had walked there too.
+        private void OnMapRevealed(IReadOnlyList<Vector3> points)
+        {
+            if (_floor < 0)
+                return;
+
+            bool isChanged = false;
+
+            foreach (Vector3 point in points)
+                isChanged |= Reveal(point, _floorSizes[_floor]);
+
+            if (isChanged)
+                Upload();
         }
     }
 }

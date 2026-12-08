@@ -17,6 +17,8 @@ namespace Game.Scripts.Dungeon
         public int BagIndex => _bagIndex;
         public EquipSlot Slot => _slot;
         public bool IsEquipped => _bagIndex < 0;
+        /// A map lies in its slot for good: it is never dragged; a click on one in a body takes it (InventoryView).
+        public bool IsMap => IsEquipped && _slot == EquipSlot.Map;
         /// Where the pointer took the item, 0..1 from its top-left corner.
         public Vector2 GrabPoint => _grabPoint;
 
@@ -101,7 +103,7 @@ namespace Game.Scripts.Dungeon
 
         public void OnBeginDrag(PointerEventData eventData)
         {
-            if (eventData.button != PointerEventData.InputButton.Left || _stack.IsHidden)
+            if (eventData.button != PointerEventData.InputButton.Left || _stack.IsHidden || IsMap)
                 return;
 
             _isSplitting = Input.GetKey(KeyCode.LeftControl) && (_stack.Count > 1 || (_inventory != null && _inventory.PurseCoins(_stack) > 0));

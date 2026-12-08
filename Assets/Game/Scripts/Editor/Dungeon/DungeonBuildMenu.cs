@@ -63,6 +63,13 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonContentBuilder.BuildResurrection();
         }
 
+        /// The map item (DD-038), without the full content build; its slot is in the UI of the dungeon and hub scenes.
+        [MenuItem("Tools/Game/Dungeon/Build Map")]
+        public static void BuildMap()
+        {
+            DungeonContentBuilder.BuildMap();
+        }
+
         [MenuItem("Tools/Game/Dungeon/Build Scene")]
         public static void BuildScene()
         {

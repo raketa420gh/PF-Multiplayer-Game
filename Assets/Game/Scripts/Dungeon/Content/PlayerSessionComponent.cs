@@ -308,6 +308,7 @@ namespace Game.Scripts.Dungeon
             AddExperience(5);
             _kit.CopyFrom(adventurer.Inventory);
             DropSoulHearts();
+            ResetMap();
             State = SessionState.Extracted;
             AdventurerId = default;
         }
@@ -554,10 +555,11 @@ namespace Game.Scripts.Dungeon
             GiveCoins(DungeonFormulas.SellPrice(_kit.GetConfig(stack), stack));
         }
 
-        /// Coins themselves are not for sale, nor a coin purse with coins still inside.
+        /// Coins themselves are not for sale, nor a coin purse with coins still inside, nor the map.
         public bool CanSell(in ItemStack stack)
         {
-            return !stack.IsEmpty && !stack.IsHidden && stack.ItemId != _currency.Id && _kit.GetConfig(stack) != null && _kit.PurseCoins(stack) == 0;
+            return !stack.IsEmpty && !stack.IsHidden && stack.ItemId != _currency.Id && _kit.GetConfig(stack) != null && _kit.PurseCoins(stack) == 0
+                && !_kit.Database.IsMap(stack);
         }
 
         public bool HasRoomInStash(ItemConfig item)
@@ -603,7 +605,17 @@ namespace Game.Scripts.Dungeon
                 _kit.RemoveAt(index);
         }
 
-        /// Everything the kit carries goes into the stash pages, grid positions of the kit ignored.
+        /// Every character has a map, always in its slot. Out of a run it is a blank sheet again: what the last run charted is
+        /// not kept (the item reads "not charted").
+        private void ResetMap()
+        {
+            MapItemConfig map = _kit.Database.Map;
+
+            if (map != null)
+                _kit.SetEquipment(EquipSlot.Map, ItemStack.Create(map, 1, map.BaseRarity));
+        }
+
+        /// Everything the kit carries but the map goes into the stash pages, grid positions of the kit ignored.
         private void StoreKit()
         {
             for (int i = 0; i < InventoryComponent.Capacity; i++)
@@ -614,7 +626,7 @@ namespace Game.Scripts.Dungeon
 
             for (int i = 0; i < InventoryComponent.EquipmentCapacity; i++)
             {
-                if (!_kit.Equipment[i].IsEmpty)
+                if (!_kit.Equipment[i].IsEmpty && i != (int)EquipSlot.Map)
                     AddToStash(_kit.Equipment[i]);
             }
         }
@@ -792,6 +804,7 @@ namespace Game.Scripts.Dungeon
                     _kit.TryAdd(stack);
             }
 
+            ResetMap();
             HasLoadedKit = true;
         }
 
@@ -831,6 +844,10 @@ namespace Game.Scripts.Dungeon
         bool InventoryActionsComponent.IOwner.CanTake(in ItemStack stack)
         {
             return true;
+        }
+
+        void InventoryActionsComponent.IOwner.OnStealMap(InventoryComponent from, ItemStack map)
+        {
         }
 
         void InventoryActionsComponent.IOwner.OnUseItem(InventoryComponent source, int bagIndex)
@@ -880,6 +897,10 @@ namespace Game.Scripts.Dungeon
                     GiveDefaultKit();
                 else
                     HasLoadedKit = true;
+
+                // A kit carried down from the floor above keeps its map as it is, stolen or not; any other gets a blank one.
+                if (_arrival == null)
+                    ResetMap();
             }
             else if (kind == LoadStash + _stashes.Length - 1 && Coins == 0)
             {

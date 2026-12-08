@@ -39,6 +39,9 @@ namespace Game.Scripts.Editor.Dungeon
                 case ItemKind.Pouch:
                     BuildPouch(parent);
                     break;
+                case ItemKind.Map:
+                    BuildMap(parent);
+                    break;
                 default:
                     Object.DestroyImmediate(root);
 
@@ -141,6 +144,38 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Body", parent, new Vector3(0f, 0.06f, 0f), Vector3.zero, new Vector3(0.14f, 0.12f, 0.06f), leather);
             BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Flap", parent, new Vector3(0f, 0.105f, 0.032f), new Vector3(-12f, 0f, 0f), new Vector3(0.145f, 0.06f, 0.012f), dark);
             BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Strap", parent, new Vector3(0f, 0.08f, -0.034f), Vector3.zero, new Vector3(0.05f, 0.1f, 0.008f), dark);
+        }
+
+        /// A sheet of parchment between its two rolled ends, inked with a few passages, rooms and a red cross. It faces +Z,
+        /// the side the icon is rendered from; a map never lies on the floor.
+        private static void BuildMap(Transform parent)
+        {
+            Material sheet = BattleEditorUtility.GetMaterial("MapSheet", new Color(0.86f, 0.78f, 0.6f), 0f, 0.1f);
+            Material roll = BattleEditorUtility.GetMaterial("MapRoll", new Color(0.72f, 0.62f, 0.44f), 0f, 0.1f);
+            Material wood = BattleEditorUtility.GetMaterial("DarkWood", new Color(0.22f, 0.14f, 0.08f));
+            Material ink = BattleEditorUtility.GetMaterial("MapInk", new Color(0.2f, 0.14f, 0.1f), 0f, 0.1f);
+            Material mark = BattleEditorUtility.GetMaterial("MapMark", new Color(0.7f, 0.12f, 0.1f), 0f, 0.1f);
+            const float face = 0.004f;
+            BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Sheet", parent, new Vector3(0f, 0.15f, 0f), Vector3.zero, new Vector3(0.15f, 0.22f, 0.004f), sheet);
+
+            foreach (float y in new[] { 0.035f, 0.265f })
+            {
+                BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Roll", parent, new Vector3(0f, y, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.03f, 0.082f, 0.03f), roll);
+
+                foreach (float x in new[] { -0.09f, 0.09f })
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Sphere, "Knob", parent, new Vector3(x, y, 0f), Vector3.zero, Vector3.one * 0.024f, wood);
+            }
+
+            // Passages (lines) and rooms (blocks), as on the floor map.
+            foreach ((float x, float y, float width, float height) in new[]
+                     {
+                         (-0.035f, 0.15f, 0.007f, 0.13f), (0.005f, 0.2f, 0.08f, 0.007f), (0.01f, 0.105f, 0.09f, 0.007f),
+                         (0.04f, 0.2f, 0.034f, 0.034f), (-0.035f, 0.085f, 0.04f, 0.034f), (-0.035f, 0.215f, 0.03f, 0.026f)
+                     })
+                BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Ink", parent, new Vector3(x, y, face), Vector3.zero, new Vector3(width, height, 0.002f), ink);
+
+            foreach (float turn in new[] { -45f, 45f })
+                BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Cross", parent, new Vector3(0.042f, 0.135f, face), new Vector3(0f, 0f, turn), new Vector3(0.036f, 0.008f, 0.003f), mark);
         }
 
         /// A drawstring pouch, a tied sack with coins spilt at its foot, an iron-bound strongbox with a round lid.

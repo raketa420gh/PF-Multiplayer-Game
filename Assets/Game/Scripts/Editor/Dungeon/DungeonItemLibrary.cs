@@ -193,6 +193,7 @@ namespace Game.Scripts.Editor.Dungeon
         private const string Arrows = "Arrows";
         private const string Quiver = "Quiver";
         public const string SoulHeart = "Soul Heart";
+        public const string Map = "Map";
 
         private static readonly Color s_steel = new(0.8f, 0.82f, 0.88f);
         private static readonly Color s_wood = new(0.65f, 0.45f, 0.25f);
@@ -348,6 +349,13 @@ namespace Game.Scripts.Editor.Dungeon
                 Name = SoulHeart, Kind = ItemKind.Treasure, Width = 2, Height = 2, Value = 0, Glyph = "Sh", Color = new Color(0.85f, 0.93f, 1f), Rarity = ItemRarity.Unique,
                 Modifiers = new List<StatModifier> { new(StatType.MoveSpeed, -10f) },
                 Description = "What is left of a fallen adventurer. Their party may carry it to an Altar of Resurrection and raise them; it weighs on the one who carries it and does not leave the dungeon."
+            });
+            // The map of every adventurer (DD-038): it lies in its own slot for good, is charted during a run and can only be
+            // stolen from the body of the fallen. It is in no loot table and no shop.
+            items.Add(new ItemDef
+            {
+                Name = Map, Kind = ItemKind.Map, Width = 1, Height = 2, Value = 0, Glyph = "Mp", Color = new Color(0.86f, 0.78f, 0.6f), Sounds = "fabric",
+                Description = "Charts the dungeon as its bearer walks it and never leaves its slot. The map of a fallen adventurer can be taken from the body: the paths it showed are added to your own."
             });
 
             return items;

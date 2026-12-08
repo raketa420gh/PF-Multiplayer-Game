@@ -51,6 +51,8 @@ namespace Game.Scripts.Dungeon
         /// Setup without a known party: the adventurer is a team of one.
         public const int NoTeam = int.MinValue;
         private const float ContainerRange = 5f;
+        /// Seconds between two marks the map makes of where its bearer stands.
+        private const float ChartInterval = 0.25f;
         private const float KillingBlowTime = 0.5f;
         private const float CastReleaseTime = 0.35f;
         private const float RootTurnLimit = 90f;
@@ -416,6 +418,8 @@ namespace Game.Scripts.Dungeon
         private bool _isChanneling;
         /// Health and spell charges brought down from the floor above, restored on the first server tick.
         private FloorTransfer.Carry _arrival;
+        /// Server only: the floor as the adventurer has walked it and as the maps taken from the fallen showed it.
+        private readonly MapChart _chart = new();
 
         public override void Spawned()
         {
@@ -515,6 +519,7 @@ namespace Game.Scripts.Dungeon
             SimulateSwarm();
             SimulateSearch();
             SimulateFall();
+            ChartMap();
         }
 
         public override void Render()
@@ -2558,6 +2563,20 @@ namespace Game.Scripts.Dungeon
             }
         }
 
+        /// A run charts the map. The fog on screen is the client's own, so the server keeps the walked cells itself: they are
+        /// what a thief of the map gets. The hub charts nothing.
+        private void ChartMap()
+        {
+            if (Runner.Tick % Mathf.CeilToInt(ChartInterval / Runner.DeltaTime) != 0 || _session is { State: SessionState.Lobby })
+                return;
+
+            _chart.Mark(transform.position);
+            ItemStack map = _inventory.GetEquipped(EquipSlot.Map);
+
+            if (!map.IsEmpty && !map.IsCharted)
+                _inventory.SetEquipment(EquipSlot.Map, map.WithCharted(true));
+        }
+
         private void RestoreArrival()
         {
             FloorTransfer.Carry carry = _arrival;
@@ -2597,7 +2616,7 @@ namespace Game.Scripts.Dungeon
             NetworkObject spawned = Runner.Spawn(_corpsePrefab, position, rotation, PlayerRef.None, (_, corpse) =>
             {
                 CorpseComponent body = corpse.GetComponent<CorpseComponent>();
-                body.Setup(_inventory, _class, _session != null ? _session.DisplayName : "Adventurer", Object.Id, _fighter.Move.Velocity,
+                body.Setup(_inventory, _chart, _class, _session != null ? _session.DisplayName : "Adventurer", Object.Id, _fighter.Move.Velocity,
                     receiver.LastHitPoint, isStruck ? receiver.LastHitPush : Vector3.zero);
                 hasHeart &= !body.Container.Inventory.TryAdd(heart);
             });
@@ -2682,6 +2701,46 @@ namespace Game.Scripts.Dungeon
                 return false;
 
             return (other.transform.position - transform.position).sqrMagnitude < ContainerRange * ContainerRange;
+        }
+
+        /// The thief keeps the own map and learns what the stolen one showed; one without a map (raised by an altar, the old
+        /// one left in the body or stolen) takes it for their own. Chains work: the chart holds every map taken before.
+        void InventoryActionsComponent.IOwner.OnStealMap(InventoryComponent from, ItemStack map)
+        {
+            if (_inventory.GetEquipped(EquipSlot.Map).IsEmpty)
+                _inventory.SetEquipment(EquipSlot.Map, map);
+
+            CorpseComponent corpse = from.GetComponentInParent<CorpseComponent>();
+
+            if (corpse == null)
+                return;
+
+            _chart.Merge(corpse.Chart);
+
+            for (int chunk = 0; chunk < MapChart.ChunkCount; chunk++)
+            {
+                if (corpse.Chart.GetChunk(chunk) is { } cells)
+                    RpcRevealMap((byte)chunk, cells);
+            }
+
+            RpcMapStolen(corpse.OwnerName);
+        }
+
+        /// Only the thief gets the chart: the fog is every player's own.
+        [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
+        private void RpcRevealMap(byte chunk, byte[] cells)
+        {
+            if (DungeonContext.Instance != null)
+                DungeonContext.Instance.RevealMap(MapChart.GetPoints(chunk, cells));
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
+        private void RpcMapStolen(NetworkString<_32> owner)
+        {
+            DungeonAudioComponent.PlayUi(_database.Map.PickSound(ItemSound.Pickup));
+
+            if (DungeonContext.Instance != null)
+                DungeonContext.Instance.Notify($"You took the map of {owner}: the paths it showed are now on yours");
         }
 
         void InventoryActionsComponent.IOwner.OnUseItem(InventoryComponent source, int bagIndex)

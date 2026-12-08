@@ -63,6 +63,7 @@ namespace Game.Scripts.Editor.Dungeon
             HelpView help = BuildHelp(root);
             SpellWheelView wheel = BuildWheel(root);
             MapView map = BuildMap(root, inputs);
+            BuildNotice(root, inputs);
             PauseMenuView pause = BuildPause(root);
             LoadingView loading = BuildLoading(root, inputs.Title);
             DungeonTestView test = BattleEditorUtility.CreateChild("DungeonTest", root).AddComponent<DungeonTestView>();
@@ -948,6 +949,7 @@ namespace Game.Scripts.Editor.Dungeon
                 Slot(equipPanel, EquipSlot.Back, "Cloak", 313f, 214f, 108f, 162f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Legs, "Legs", 250f, 394f, 108f, 162f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Necklace, "Neck", 376f, 115f, 54f, 54f, itemPrefab),
+                Slot(equipPanel, EquipSlot.Map, "Map", 178f, 88f, 54f, 108f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Hands, "Hands", 124f, 448f, 108f, 108f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Ring1, "Ring", 121f, 388f, 54f, 54f, itemPrefab),
                 Slot(equipPanel, EquipSlot.Ring2, "Ring", 181f, 388f, 54f, 54f, itemPrefab),
@@ -988,6 +990,11 @@ namespace Game.Scripts.Editor.Dungeon
             otherTitle.color = s_gold;
             ItemGridView other = Grid(otherPanel, "Other", new Vector2((680f - Cell * 10f) * 0.5f, -50f), itemPrefab, cellPrefab);
             Button takeAll = CreateButton("TakeAll", otherPanel, Vector2.one, new Vector2(-10f, -10f), new Vector2(140f, 32f), "Take all");
+            // The map of the fallen beside the bag of the body: a click steals it. Hidden while the other inventory has none.
+            RectTransform otherMapRect = CreateRect("SlotMap", otherPanel, topLeft, new Vector2(610f, -50f), new Vector2(Cell, Cell * 2f));
+            otherMapRect.pivot = new Vector2(0f, 1f);
+            EquipSlotView otherMap = Slot(otherMapRect, EquipSlot.Map, "Map", itemPrefab);
+            otherMap.gameObject.SetActive(false);
 
             statsTooltip.SetAsLastSibling();
             RectTransform tooltip = CreateRect("Tooltip", panel, new Vector2(0f, 1f), Vector2.zero, new Vector2(380f, 240f));
@@ -1016,6 +1023,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_otherGrid", other);
             BattleEditorUtility.Set(so, "_otherTitle", otherTitle);
             BattleEditorUtility.Set(so, "_otherPanel", otherPanel.gameObject);
+            BattleEditorUtility.Set(so, "_otherMap", otherMap);
             BattleEditorUtility.Set(so, "_takeAllButton", takeAll);
             BattleEditorUtility.Set(so, "_sortButton", sort);
             BattleEditorUtility.Set(so, "_slots", slots);
@@ -1031,6 +1039,17 @@ namespace Game.Scripts.Editor.Dungeon
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return view;
+        }
+
+        /// A line at the top of the screen over any open window, see NoticeView.
+        private static void BuildNotice(Transform root, Inputs inputs)
+        {
+            TMP_Text text = CreateText("Notice", root, new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(1100f, 32f), 20f, TextAlignmentOptions.Center);
+            text.color = new Color(1f, 0.85f, 0.55f);
+            SerializedObject so = new SerializedObject(text.gameObject.AddComponent<NoticeView>());
+            BattleEditorUtility.Set(so, "_context", inputs.Context);
+            BattleEditorUtility.Set(so, "_text", text);
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static CharacterPreviewView BuildPreview(RawImage target, Inputs inputs, int index, int width, int height, out Camera camera)
@@ -1106,7 +1125,11 @@ namespace Game.Scripts.Editor.Dungeon
 
         private static EquipSlotView Slot(RectTransform parent, EquipSlot slot, string label, float x, float y, float width, float height, ItemView itemPrefab)
         {
-            RectTransform rect = EquipRect("Slot" + slot, parent, x, y, width, height);
+            return Slot(EquipRect("Slot" + slot, parent, x, y, width, height), slot, label, itemPrefab);
+        }
+
+        private static EquipSlotView Slot(RectTransform rect, EquipSlot slot, string label, ItemView itemPrefab)
+        {
             Image background = rect.gameObject.AddComponent<Image>();
             background.color = new Color(0f, 0f, 0f, 0.6f);
             CreateImage("Frame", rect, new Vector2(0.5f, 0.5f), Vector2.zero, rect.sizeDelta + new Vector2(4f, 4f), new Color(0.3f, 0.25f, 0.18f, 0.9f)).transform.SetAsFirstSibling();

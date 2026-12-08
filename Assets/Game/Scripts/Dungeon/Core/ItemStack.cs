@@ -29,6 +29,9 @@ namespace Game.Scripts.Dungeon
         public int Burnt => Seed;
         /// Coins inside a coin purse. A purse rolls no modifiers either, so its seed keeps them.
         public int Coins => Seed;
+        /// A map is charted while its bearer is on a run; out of the dungeon it reads "not charted". A map rolls no modifiers
+        /// either, so its seed keeps the mark and it survives the save.
+        public bool IsCharted => Seed != 0;
 
         public static ItemStack Create(ItemConfig item, int count, ItemRarity rarity, int seed = 0)
         {
@@ -85,6 +88,14 @@ namespace Game.Scripts.Dungeon
         {
             ItemStack copy = this;
             copy.Seed = (ushort)coins;
+
+            return copy;
+        }
+
+        public ItemStack WithCharted(bool isCharted)
+        {
+            ItemStack copy = this;
+            copy.Seed = (ushort)(isCharted ? 1 : 0);
 
             return copy;
         }

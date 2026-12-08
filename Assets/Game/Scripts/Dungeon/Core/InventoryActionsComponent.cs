@@ -13,6 +13,8 @@ namespace Game.Scripts.Dungeon
             bool CanAccess(InventoryComponent other);
             /// Whether the owner may take the stack out of another inventory: a soul heart is given only to the fallen one's party.
             bool CanTake(in ItemStack stack);
+            /// The map was taken out of the slot of another inventory (the body of a fallen adventurer) and is gone from there.
+            void OnStealMap(InventoryComponent from, ItemStack map);
             void OnUseItem(InventoryComponent source, int bagIndex);
             void OnDropItem(ItemStack stack);
             void OnLoadChunk(byte kind, byte chunk, byte chunkCount, byte[] data);
@@ -169,7 +171,7 @@ namespace Game.Scripts.Dungeon
 
             ItemStack stack = _inventory.GetEquipped(slot);
 
-            if (stack.IsEmpty || !_inventory.CanTakeOff(slot, 0))
+            if (stack.IsEmpty || slot == EquipSlot.Map || !_inventory.CanTakeOff(slot, 0))
                 return;
 
             // Off first: a pouch must not land on the cells it opens itself.
@@ -214,11 +216,20 @@ namespace Game.Scripts.Dungeon
         {
             ItemStack stack = _inventory.GetEquipped(slot);
 
-            if (stack.IsEmpty || !_inventory.CanTakeOff(slot, 0))
+            if (stack.IsEmpty || slot == EquipSlot.Map || !_inventory.CanTakeOff(slot, 0))
                 return;
 
             _inventory.SetEquipment(slot, default);
             _owner?.OnDropItem(stack);
+        }
+
+        /// The one thing ever done with a map: taken out of the body of the fallen it is gone, and the taker learns what it
+        /// showed (IOwner.OnStealMap). The own map never leaves its slot.
+        [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+        public void RpcStealMap(NetworkBehaviourId source)
+        {
+            if (TryResolve(source, out InventoryComponent from) && from != _inventory)
+                StealMap(from);
         }
 
         /// A consumable from a bag or a container goes onto the belt; it is used only from the hand.
@@ -244,11 +255,13 @@ namespace Game.Scripts.Dungeon
                     from.RemoveAt(i, count - stack.Count);
             }
 
+            StealMap(from);
+
             for (int i = 0; i < InventoryComponent.EquipmentCapacity; i++)
             {
                 ItemStack stack = from.Equipment[i];
 
-                if (!stack.IsEmpty)
+                if (!stack.IsEmpty && i != (int)EquipSlot.Map)
                     from.SetEquipment((EquipSlot)i, _inventory.TryLoot(ref stack) ? default : stack);
             }
         }
@@ -289,6 +302,17 @@ namespace Game.Scripts.Dungeon
                 Array.Copy(data, i * chunkBytes, chunk, 0, chunk.Length);
                 RpcLoad(kind, (byte)i, (byte)chunkCount, chunk);
             }
+        }
+
+        private void StealMap(InventoryComponent from)
+        {
+            ItemStack map = from.GetEquipped(EquipSlot.Map);
+
+            if (map.IsEmpty || _owner == null)
+                return;
+
+            from.SetEquipment(EquipSlot.Map, default);
+            _owner.OnStealMap(from, map);
         }
 
         private void Equip(InventoryComponent from, int fromIndex, EquipSlot slot)

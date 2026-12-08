@@ -9,12 +9,16 @@ namespace Game.Scripts.Dungeon
     {
         public ItemConfig[] Items => _items;
         public ItemConfig SoulHeart => _soulHeart;
+        public MapItemConfig Map => _map;
 
         [SerializeField]
         private ItemConfig[] _items = Array.Empty<ItemConfig>();
 
         [SerializeField, Tooltip("Left in the body of a fallen adventurer; ItemStack.Seed keeps the PlayerId of its owner")]
         private ItemConfig _soulHeart;
+
+        [SerializeField, Tooltip("Lies in the map slot of every character")]
+        private MapItemConfig _map;
 
         [SerializeField]
         private Color[] _rarityColors =
@@ -36,6 +40,11 @@ namespace Game.Scripts.Dungeon
         public bool IsSoulHeart(in ItemStack stack)
         {
             return _soulHeart != null && stack.ItemId == _soulHeart.Id;
+        }
+
+        public bool IsMap(in ItemStack stack)
+        {
+            return _map != null && stack.ItemId == _map.Id;
         }
 
         public ItemConfig Find(string displayName)

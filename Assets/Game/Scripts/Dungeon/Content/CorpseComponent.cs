@@ -12,6 +12,8 @@ namespace Game.Scripts.Dungeon
         /// The owner watches their body fall before the death screen comes up.
         public static bool IsDeathCamActive => s_deathCam != null;
         public ContainerComponent Container => _container;
+        /// Server only: what the map of the fallen had charted; whoever takes the map gets it.
+        public MapChart Chart => _chart;
         /// The server sees no ragdoll: it lets a body be searched once any client's could have come to rest. Clients look at the bones,
         /// which take the look ray only after the body stops.
         public bool IsLootable => !HasStateAuthority || (Runner.Tick - _deathTick) * Runner.DeltaTime >= _lootDelay;
@@ -85,6 +87,7 @@ namespace Game.Scripts.Dungeon
         private static readonly List<CorpseComponent> s_all = new();
         private static CorpseComponent s_deathCam;
 
+        private readonly MapChart _chart = new();
         private ArmorDresser _dresser;
         private int _shownVersion = -1;
         private Vector3 _camFromPosition;
@@ -139,9 +142,10 @@ namespace Game.Scripts.Dungeon
         }
 
         /// State authority, before spawning: what the body carries and how it went down.
-        public void Setup(InventoryComponent source, ClassConfig config, string ownerName, NetworkId body, Vector3 velocity, Vector3 hitPoint, Vector3 push)
+        public void Setup(InventoryComponent source, MapChart chart, ClassConfig config, string ownerName, NetworkId body, Vector3 velocity, Vector3 hitPoint, Vector3 push)
         {
             _inventory.CopyFrom(source);
+            _chart.Merge(chart);
             ClassId = config.Id;
             OwnerName = ownerName;
             _source = body;

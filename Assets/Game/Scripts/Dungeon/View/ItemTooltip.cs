@@ -14,6 +14,9 @@ namespace Game.Scripts.Dungeon
             if (stack.IsHidden)
                 return "<b>Unknown item</b>\n<i><size=80%>Not searched yet. Keep the container open to discover it.</size></i>";
 
+            if (config is MapItemConfig)
+                return BuildMap(config, stack);
+
             s_builder.Clear();
             Color color = database.GetRarityColor(stack.RarityValue);
             s_builder.AppendLine($"<color=#{ColorUtility.ToHtmlStringRGB(color)}><b>{config.DisplayName}</b></color>  <size=80%>{stack.RarityValue} {config.Kind}</size>");
@@ -93,6 +96,14 @@ namespace Game.Scripts.Dungeon
             s_builder.Append($"<size=80%>Value {config.Value}g   Sells for {DungeonFormulas.SellPrice(config, stack)}g   {config.Width}x{config.Height}</size>");
 
             return s_builder.ToString();
+        }
+
+        /// A map has no price and no size to weigh: its card says whether it is being charted.
+        private static string BuildMap(ItemConfig config, ItemStack stack)
+        {
+            string mark = stack.IsCharted ? "<color=#8fd>Being charted</color>" : "<color=#ffd98c>Not charted</color>";
+
+            return $"<b>{config.DisplayName}</b>\n{mark}\n<i><size=80%>{config.Description}</size></i>";
         }
     }
 }

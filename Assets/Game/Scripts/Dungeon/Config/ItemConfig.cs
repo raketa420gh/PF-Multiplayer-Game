@@ -11,7 +11,8 @@ namespace Game.Scripts.Dungeon
         Consumable,
         Utility,
         Treasure,
-        Pouch
+        Pouch,
+        Map
     }
 
     public enum ItemRarity : byte
@@ -52,6 +53,8 @@ namespace Game.Scripts.Dungeon
         /// Rings 3 and 4 came after the pouches, so saved slot indices of the older slots stay valid.
         Ring3,
         Ring4,
+        /// The adventurer's map: always there, never moved; see MapItemConfig.
+        Map,
         Count
     }
 

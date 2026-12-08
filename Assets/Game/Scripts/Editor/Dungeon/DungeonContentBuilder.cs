@@ -234,28 +234,45 @@ namespace Game.Scripts.Editor.Dungeon
             ItemDatabase database = BattleEditorUtility.LoadOrCreate<ItemDatabase>(DatabasePath);
             BattleEditorUtility.Set(database, "_items", configs);
             BattleEditorUtility.Set(database, "_soulHeart", configs[defs.FindIndex(def => def.Name == DungeonItemLibrary.SoulHeart)]);
+            BattleEditorUtility.Set(database, "_map", configs[defs.FindIndex(def => def.Name == DungeonItemLibrary.Map)]);
 
             return database;
         }
 
-        /// The soul heart and the altar of resurrection alone (DD-037), without the full build: the heart is the last item,
-        /// so the database gets it appended.
+        /// The soul heart and the altar of resurrection alone (DD-037), without the full build.
         public static void BuildResurrection()
         {
+            BattleEditorUtility.Set(BuildLateItem(DungeonItemLibrary.SoulHeart, out ItemConfig heart), "_soulHeart", heart);
+            BuildAltar();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// The map item alone (DD-038), without the full build.
+        public static void BuildMap()
+        {
+            BattleEditorUtility.Set(BuildLateItem(DungeonItemLibrary.Map, out ItemConfig map), "_map", map);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// One item of the tail of the list built into the database, which gets it appended when it is new; the items before
+        /// it must be there already.
+        private static ItemDatabase BuildLateItem(string name, out ItemConfig config)
+        {
             List<ItemDef> defs = DungeonItemLibrary.CreateItems();
-            int index = defs.FindIndex(def => def.Name == DungeonItemLibrary.SoulHeart);
+            int index = defs.FindIndex(def => def.Name == name);
             ItemDatabase database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(DatabasePath);
             ItemConfig[] configs = database.Items.ToArray();
 
-            if (index != defs.Count - 1 || configs.Length < index)
-                throw new System.InvalidOperationException("The soul heart must be the last item and the items before it built: run Build Content");
+            if (configs.Length < index)
+                throw new System.InvalidOperationException($"The items before {name} are not built: run Build Content");
 
-            System.Array.Resize(ref configs, defs.Count);
-            configs[index] = BuildItem(defs, index, configs, null, null);
+            if (configs.Length == index)
+                System.Array.Resize(ref configs, index + 1);
+
+            config = configs[index] = BuildItem(defs, index, configs, null, null);
             BattleEditorUtility.Set(database, "_items", configs);
-            BattleEditorUtility.Set(database, "_soulHeart", configs[index]);
-            BuildAltar();
-            AssetDatabase.SaveAssets();
+
+            return database;
         }
 
         private static ItemConfig BuildItem(List<ItemDef> defs, int i, ItemConfig[] configs, Dictionary<string, WeaponConfig> weapons, Dictionary<ArmorVisual, GameObject> outfitModels)
@@ -270,6 +287,7 @@ namespace Game.Scripts.Editor.Dungeon
                     ItemKind.Consumable => BattleEditorUtility.LoadOrCreate<ConsumableItemConfig>(path),
                     ItemKind.Utility => BattleEditorUtility.LoadOrCreate<UtilityItemConfig>(path),
                     ItemKind.Pouch => BattleEditorUtility.LoadOrCreate<PouchItemConfig>(path),
+                    ItemKind.Map => BattleEditorUtility.LoadOrCreate<MapItemConfig>(path),
                     _ => BattleEditorUtility.LoadOrCreate<TreasureItemConfig>(path)
                 };
 
@@ -1748,7 +1766,7 @@ namespace Game.Scripts.Editor.Dungeon
             return new[]
             {
                 Merchant("Quartermaster", "Halvard Rik · Quartermaster", "House of Scales issue: tools, pouches and whatever the other counters do not carry. A single coin apiece.", scales,
-                    item => item is not (WeaponItemConfig or ArmorItemConfig or ConsumableItemConfig) && item != database.SoulHeart),
+                    item => item is not (WeaponItemConfig or ArmorItemConfig or ConsumableItemConfig or MapItemConfig) && item != database.SoulHeart),
                 Merchant("Weaponsmith", "Jutta Kolb · Weaponsmith", "Blades, shields, arrows and bolts, quenched on ossarite. A single coin apiece.", new Color(0.88f, 0.54f, 0.24f),
                     item => item is WeaponItemConfig),
                 Merchant("Armourer", "Oswin Tarn · Armourer", "Armour and clothes, fitted to the wearer. A single coin apiece.", new Color(0.68f, 0.71f, 0.74f),

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Game.Scripts.Battle;
 using UnityEngine;
 
@@ -11,6 +12,10 @@ namespace Game.Scripts.Dungeon
 
         public event Action<PlayerSessionComponent> OnLocalSessionChanged;
         public event Action<AdventurerComponent> OnLocalAdventurerChanged;
+        /// A line for the local player's screen (NoticeView).
+        public event Action<string> OnNotice;
+        /// Points of the floor a taken map has shown the local player (MapFogView clears the fog around them).
+        public event Action<IReadOnlyList<Vector3>> OnMapRevealed;
 
         public BattleContext Battle => _battle;
         public ItemDatabase Items => _items;
@@ -83,6 +88,16 @@ namespace Game.Scripts.Dungeon
         public void SetMatch(MatchComponent match)
         {
             _match = match;
+        }
+
+        public void Notify(string text)
+        {
+            OnNotice?.Invoke(text);
+        }
+
+        public void RevealMap(IReadOnlyList<Vector3> points)
+        {
+            OnMapRevealed?.Invoke(points);
         }
     }
 }
