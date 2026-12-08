@@ -138,11 +138,11 @@ namespace Game.Scripts.Dungeon
             return _config.DamageMultiplier * StatusDamage.Dealt(_effects, true, type == DamageType.Physical);
         }
 
-
-
-
+        /// A monster's blow hurts a casting adventurer but does not break the cast: no stagger.
         void DamageReceiverComponent.IHitModifier.ModifyOutgoingHit(DamageReceiverComponent victim, ref HitRequest request)
         {
+            if (victim.TryGetComponent(out AdventurerComponent adventurer) && adventurer.Pending == PendingAction.Ability)
+                request.StaggerDuration = 0f;
         }
 
         int DamageReceiverComponent.IHitModifier.ModifyIncomingDamage(int damage, in HitRequest request)
