@@ -21,7 +21,7 @@
 | Играбелен | да (`IsPlayable = true`) |
 | Подклассы | Assassin (Убийца), Poisoner (Отравитель), Thrower (Метатель) |
 | Разрешённое оружие (`WeaponClass`) | Sword, Dagger, Crossbow, Bow, Spear, Torch — мечи, кинжалы, арбалеты, луки, копья, факел |
-| Стартовый набор | Arming Sword, Veinworker Hood, Throwing Knife ×2, Lockpick, Bandage ×2, Torch |
+| Стартовый набор | Arming Sword, Veinworker Hood, Throwing Knife ×2, Lockpick, Bandage ×2, Torch; одежда всех классов: Pauper's Shirt, Pauper's Breeches, Bast Shoes |
 | Любимое оружие | кинжал (Misericorde, Poniard); в стартовом наборе пока Arming Sword |
 | Фокус каста | `CastFocus.Magic` по умолчанию; заклинаний у класса нет |
 | Навыков / заклинаний / перков | 8 / 0 / 17 |

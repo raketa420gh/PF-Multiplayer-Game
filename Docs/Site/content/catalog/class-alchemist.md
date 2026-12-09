@@ -21,7 +21,7 @@
 | Играбелен | нет: `IsPlayable` не выставлен, в выборе персонажа помечен «class unavailable» |
 | Подклассы | Physician (Лекарь), Bombardier (Подрывник), Mutagenist (Испытатель) |
 | Разрешённое оружие (`WeaponClass`) | Sword, Mace, Dagger, Staff, Spear, Torch — мечи, булавы, кинжалы, посохи, копья, факел |
-| Стартовый набор | Arming Sword, Potion of Healing ×2, Bandage ×2, Torch |
+| Стартовый набор | Arming Sword, Potion of Healing ×2, Bandage ×2, Torch; одежда всех классов: Pauper's Shirt, Pauper's Breeches, Bast Shoes |
 | Любимое оружие | не решено |
 | Фокус каста | `CastFocus.Magic` по умолчанию; заклинаний у класса нет |
 | Навыков / заклинаний / перков | 8 / 0 / 17 |

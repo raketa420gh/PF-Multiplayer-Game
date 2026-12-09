@@ -48,6 +48,7 @@ namespace Game.Scripts.Dungeon
         private InventoryComponent _inventory;
         private int _shownVersion = -1;
         private int _savedSlot = -1;
+        private ClassConfig _savedClass;
 
         private void OnEnable()
         {
@@ -109,6 +110,7 @@ namespace Game.Scripts.Dungeon
         {
             Bind(null, config);
             _savedSlot = savedSlot;
+            _savedClass = config;
         }
 
         public void SetCharacterShown(bool isShown)
@@ -143,7 +145,8 @@ namespace Game.Scripts.Dungeon
             if (_savedSlot < 0 || _dresser == null || DungeonContext.Instance == null)
                 return;
 
-            ItemConfig[] equipment = StashService.LoadEquipment(_savedSlot, DungeonContext.Instance.Items);
+            ItemConfig[] equipment = StashService.HasKit(_savedSlot) ? StashService.LoadEquipment(_savedSlot, DungeonContext.Instance.Items)
+                : _savedClass.StartingEquipment();
             _savedSlot = -1;
             _dresser.Apply(equipment);
             _carried.Show(equipment);

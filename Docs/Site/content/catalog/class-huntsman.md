@@ -21,7 +21,7 @@
 | Играбелен | нет: `IsPlayable` не выставлен, в выборе персонажа помечен «class unavailable» |
 | Подклассы | Marksman (Стрелок), Tracker (Следопыт), Trapper (Капканщик) |
 | Разрешённое оружие (`WeaponClass`) | Bow, Crossbow, Sword, Spear, Torch — луки, арбалеты, армейский меч, копья, факел |
-| Стартовый набор | Crossbow, Arming Sword, Veinworker Hood, Throwing Knife ×2, Bandage ×2, Torch, Crossbow Bolts ×20 (в сумке) |
+| Стартовый набор | Crossbow, Arming Sword, Veinworker Hood, Throwing Knife ×2, Bandage ×2, Torch, Crossbow Bolts ×20 (в сумке); одежда всех классов: Pauper's Shirt, Pauper's Breeches, Bast Shoes |
 | Любимое оружие | луки и арбалеты |
 | Фокус каста | `CastFocus.Magic` по умолчанию; заклинаний у класса нет |
 | Навыков / заклинаний / перков | 8 / 0 / 17 |

@@ -12,6 +12,12 @@ namespace Game.Scripts.Editor.Dungeon
         /// Prefab the Trapper's trap skill sets, built by DungeonContentBuilder.
         public const string HuntingTrap = "HuntingTrap";
 
+        /// Every class starts in the pauper set but the bracers, on top of its own kit.
+        public static readonly (string item, EquipSlot slot, int count, bool equipped)[] StartingClothes =
+        {
+            ("Pauper's Shirt", EquipSlot.Chest, 1, true), ("Pauper's Breeches", EquipSlot.Legs, 1, true), ("Bast Shoes", EquipSlot.Feet, 1, true)
+        };
+
         public static ClassDef[] CreateClasses()
         {
             return new[]

@@ -21,7 +21,7 @@
 | Играбелен | да (`IsPlayable = true`) |
 | Подклассы | Flamer (Пламенник), Frostbinder (Стужник), Stormcaller (Громовник) |
 | Разрешённое оружие (`WeaponClass`) | Staff, Spellbook, Torch — посохи, книга заклинаний, факел |
-| Стартовый набор | Spellbook, Magic Staff, Veinworker Hood, Campfire Kit, Bandage ×2, Torch |
+| Стартовый набор | Spellbook, Magic Staff, Veinworker Hood, Campfire Kit, Bandage ×2, Torch; одежда всех классов: Pauper's Shirt, Pauper's Breeches, Bast Shoes |
 | Любимое оружие | Magic Staff |
 | Фокус каста | `CastFocus.Magic` |
 | Навыков / заклинаний / перков | 3 / 11 / 17 |

@@ -21,7 +21,7 @@
 | Играбелен | да (`IsPlayable = true`) |
 | Подклассы | Shieldbearer (Щитоносец), Hewer (Рубака), Captain (Командир) |
 | Разрешённое оружие (`WeaponClass`) | Sword, Axe, Mace, Spear, Dagger, Shield, Torch — мечи, топоры, булавы, копья, кинжалы, щиты, факел |
-| Стартовый набор | Arming Sword, Round Shield, Battle Axe, Bandage ×3, Torch |
+| Стартовый набор | Arming Sword, Round Shield, Battle Axe, Bandage ×3, Torch; одежда всех классов: Pauper's Shirt, Pauper's Breeches, Bast Shoes |
 | Любимое оружие | Arming Sword + Écu |
 | Фокус каста | `CastFocus.Magic` по умолчанию; заклинаний у класса нет |
 | Навыков / заклинаний / перков | 10 / 0 / 17 |

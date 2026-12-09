@@ -418,6 +418,20 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private CastFocus _castFocus;
 
+        /// The equipped items of the starting kit, by EquipSlot.
+        public ItemConfig[] StartingEquipment()
+        {
+            ItemConfig[] equipment = new ItemConfig[InventoryComponent.EquipmentCapacity];
+
+            foreach (StartingItem entry in _startingKit)
+            {
+                if (entry.IsEquipped && entry.Item != null)
+                    equipment[(int)entry.Slot] = entry.Item;
+            }
+
+            return equipment;
+        }
+
         public static int WheelBit(int wheel, int spell)
         {
             return 1 << (wheel * WheelBits + spell);

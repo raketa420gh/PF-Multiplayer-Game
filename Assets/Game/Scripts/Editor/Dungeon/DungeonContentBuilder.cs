@@ -719,16 +719,17 @@ namespace Game.Scripts.Editor.Dungeon
                     entry.FindPropertyRelative("_icon").objectReferenceValue = DungeonAbilityIconBuilder.BuildOrPainted("Subclass_" + Sanitize(sub.Name), "Chevrons", sub.Color);
                 }
 
+                (string item, EquipSlot slot, int count, bool equipped)[] items = def.Kit.Concat(DungeonClassLibrary.StartingClothes).ToArray();
                 SerializedProperty kit = so.FindProperty("_startingKit");
-                kit.arraySize = def.Kit.Length;
+                kit.arraySize = items.Length;
 
-                for (int k = 0; k < def.Kit.Length; k++)
+                for (int k = 0; k < items.Length; k++)
                 {
                     SerializedProperty entry = kit.GetArrayElementAtIndex(k);
-                    entry.FindPropertyRelative("_item").objectReferenceValue = database.Find(def.Kit[k].item);
-                    entry.FindPropertyRelative("_slot").intValue = (int)def.Kit[k].slot;
-                    entry.FindPropertyRelative("_count").intValue = def.Kit[k].count;
-                    entry.FindPropertyRelative("_isEquipped").boolValue = def.Kit[k].equipped;
+                    entry.FindPropertyRelative("_item").objectReferenceValue = database.Find(items[k].item);
+                    entry.FindPropertyRelative("_slot").intValue = (int)items[k].slot;
+                    entry.FindPropertyRelative("_count").intValue = items[k].count;
+                    entry.FindPropertyRelative("_isEquipped").boolValue = items[k].equipped;
                 }
 
                 SerializedProperty weapons = so.FindProperty("_allowedWeapons");

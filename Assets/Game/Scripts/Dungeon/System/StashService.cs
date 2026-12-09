@@ -54,6 +54,8 @@ namespace Game.Scripts.Dungeon
         public static int LoadLevel(int slot) => PlayerPrefs.GetInt(Key(slot, LevelKey), 1);
         public static string LoadName(int slot) => PlayerPrefs.GetString(Key(slot, NameKey), string.Empty);
 
+        /// A character that has not been to the hub yet has no kit: there it gets the starting one of its class.
+        public static bool HasKit(int slot) => Load(Key(slot, KitKey)).Length > 0;
         public static byte[] LoadKit() => Load(Key(s_slot, KitKey));
 
         /// The equipped items of a slot's saved kit, by EquipSlot, read without an inventory (the character select).

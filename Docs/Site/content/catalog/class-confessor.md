@@ -21,7 +21,7 @@
 | Играбелен | да (`IsPlayable = true`) |
 | Подклассы | Infirmarian (Лазаретник), Smiter (Каратель), Apostate (Безбожник) |
 | Разрешённое оружие (`WeaponClass`) | Mace, Staff, Spellbook, Shield, Torch — булавы, посохи, книга заклинаний, щиты, факел |
-| Стартовый набор | Morning Star, Round Shield, Spellbook, Campfire Kit, Bandage ×2, Torch |
+| Стартовый набор | Morning Star, Round Shield, Spellbook, Campfire Kit, Bandage ×2, Torch; одежда всех классов: Pauper's Shirt, Pauper's Breeches, Bast Shoes |
 | Любимое оружие | Morning Star |
 | Фокус каста | `CastFocus.Magic` |
 | Навыков / заклинаний / перков | 4 / 15 / 18 |
