@@ -997,13 +997,16 @@ namespace Game.Scripts.Editor.Dungeon
             otherMap.gameObject.SetActive(false);
 
             statsTooltip.SetAsLastSibling();
-            RectTransform tooltip = CreateRect("Tooltip", panel, new Vector2(0f, 1f), Vector2.zero, new Vector2(380f, 240f));
+            // Item card: a tall panel as high as its text (InventoryView.PlaceTooltip), frame strip across the top.
+            RectTransform tooltip = CreateRect("Tooltip", panel, new Vector2(0f, 1f), Vector2.zero, new Vector2(300f, 360f));
             tooltip.pivot = new Vector2(0f, 1f);
             Image tooltipBack = CreateImage("Back", tooltip, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0.03f, 0.03f, 0.03f, 0.96f));
             tooltipBack.rectTransform.StretchFill();
-            CreateImage("Frame", tooltip, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(380f, 3f), s_frame).rectTransform.pivot = new Vector2(0.5f, 1f);
-            TMP_Text tooltipText = CreateText("Text", tooltip, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 15f, TextAlignmentOptions.TopLeft);
-            Stretch(tooltipText.rectTransform, 12f);
+            RectTransform tooltipFrame = CreateImage("Frame", tooltip, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 3f), s_frame).rectTransform;
+            tooltipFrame.anchorMin = new Vector2(0f, 1f);
+            tooltipFrame.anchorMax = Vector2.one;
+            TMP_Text tooltipText = CreateText("Text", tooltip, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 15f, TextAlignmentOptions.Left);
+            Stretch(tooltipText.rectTransform, 14f);
 
             RectTransform ghost = CreateRect("DragGhost", panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Cell, Cell));
             Image ghostImage = ghost.gameObject.AddComponent<Image>();

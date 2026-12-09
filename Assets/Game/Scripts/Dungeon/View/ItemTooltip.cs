@@ -3,59 +3,86 @@ using UnityEngine;
 
 namespace Game.Scripts.Dungeon
 {
-    /// Rich text card of an item stack: name in the rarity colour, kind specific numbers, modifiers and value.
+    /// Rich text card of an item stack, in blocks parted by gaps: centred header (name in the rarity colour, rarity and kind),
+    /// base numbers in white, random modifiers each in the colour of its stat, notes, description and price.
+    /// Stats always go in StatType order, so a stat sits at the same place on every card.
     public static class ItemTooltip
     {
+        private const string Base = "#e8e4dc";
+        private const string Muted = "#9a9286";
+        private const string Gold = "#ffd98c";
+
+        /// One colour per StatType, by index.
+        private static readonly string[] s_statColors =
+        {
+            "#e0604c", "#ff8a5c", "#c79bff", "#6fa8ff", "#7fe08a", "#f2d46b", "#ff7a8a", "#b9c4d6", "#8fb3ff", "#5fe0c0",
+            "#ff9a4d", "#b07cff", "#ffe27a", "#ff6f4f", "#d98cff", "#62d6ff", "#ffb870", "#d8e66b", "#ff5f8f", "#a0d8b0",
+            "#9ec8e8", "#ffd0a0", "#a8e0e0", "#c8b8a0", "#8cf0a8"
+        };
+
         private static readonly StringBuilder s_builder = new();
         private static readonly StatModifier[] s_affixes = new StatModifier[ItemAffixes.MaxCount];
+        private static readonly float[] s_base = new float[(int)StatType.Count];
+        private static readonly bool[] s_hasBase = new bool[(int)StatType.Count];
+
+        public static string StatColor(StatType stat) => s_statColors[(int)stat];
 
         public static string Build(ItemDatabase database, ItemConfig config, ItemStack stack)
         {
+            s_builder.Clear();
+
             if (stack.IsHidden)
-                return "<b>Unknown item</b>\n<i><size=80%>Not searched yet. Keep the container open to discover it.</size></i>";
+            {
+                Line("<b>Unknown item</b>", Base, 110);
+                Gap();
+                Line("<i>Not searched yet. Keep the container open to discover it.</i>", Muted, 85);
+
+                return Finish();
+            }
+
+            string rarity = ColorUtility.ToHtmlStringRGB(database.GetRarityColor(stack.RarityValue));
+            Line($"<b>{config.DisplayName}</b>", $"#{rarity}", 120);
 
             if (config is MapItemConfig)
-                return BuildMap(config, stack);
+            {
+                Gap();
+                Line(stack.IsCharted ? "Being charted" : "Not charted", stack.IsCharted ? "#8fd" : Gold);
+                Gap();
+                Line($"<i>{config.Description}</i>", Muted, 85);
 
-            s_builder.Clear();
-            Color color = database.GetRarityColor(stack.RarityValue);
-            s_builder.AppendLine($"<color=#{ColorUtility.ToHtmlStringRGB(color)}><b>{config.DisplayName}</b></color>  <size=80%>{stack.RarityValue} {config.Kind}</size>");
+                return Finish();
+            }
+
             int tier = Mathf.Max(0, stack.Rarity - (int)ItemRarity.Common);
+            System.Array.Clear(s_base, 0, s_base.Length);
+            System.Array.Clear(s_hasBase, 0, s_hasBase.Length);
+            string effect = null;
+            int damage = 0;
+            string damageLabel = null;
 
             switch (config)
             {
                 case WeaponItemConfig weapon:
-                    int damage = weapon.Weapon != null && weapon.Weapon.Attacks.Length > 0 ? weapon.Weapon.Attacks[0].Damage : weapon.Weapon != null ? weapon.Weapon.Ranged.MaxDamage : 0;
-                    s_builder.AppendLine($"{(weapon.IsTwoHanded ? "Two-handed" : weapon.IsOffHand ? "Off-hand" : "One-handed")} {weapon.WeaponClass}");
-
-                    if (weapon.Classes.Length > 0)
-                        s_builder.AppendLine($"Class: {string.Join(", ", System.Array.ConvertAll(weapon.Classes, c => c.DisplayName))}");
-
-                    if (damage > 0)
-                        s_builder.AppendLine($"Damage {damage + tier}  ({weapon.DamageType})");
-
-                    if (weapon.MoveSpeedPenalty > 0f)
-                        s_builder.AppendLine($"Move Speed -{weapon.MoveSpeedPenalty:0}");
+                    Line($"<color=#{rarity}>{stack.RarityValue}</color>  {(weapon.IsTwoHanded ? "Two-handed" : weapon.IsOffHand ? "Off-hand" : "One-handed")} {weapon.WeaponClass}", Muted, 85);
+                    Classes(weapon.Classes);
 
                     if (weapon.LightRange > 0f)
-                        s_builder.AppendLine("Light source");
+                        Line("Light source", Muted, 85);
+
+                    damage = weapon.Weapon == null ? 0 : weapon.Weapon.Attacks.Length > 0 ? weapon.Weapon.Attacks[0].Damage + tier : weapon.Weapon.Ranged.MaxDamage + tier;
+                    damageLabel = $"{weapon.DamageType} Damage";
+                    AddBase(StatType.MoveSpeed, -weapon.MoveSpeedPenalty);
                     break;
                 case ArmorItemConfig armor:
-                    s_builder.AppendLine($"{armor.ArmorType} {armor.Slot}");
-
-                    if (armor.Classes.Length > 0)
-                        s_builder.AppendLine($"Class: {string.Join(", ", System.Array.ConvertAll(armor.Classes, c => c.DisplayName))}");
-
-                    s_builder.AppendLine($"Armor Rating {armor.ArmorRating + tier * 2f:0}");
-
-                    if (armor.MagicResistance != 0f)
-                        s_builder.AppendLine($"Magic Resistance {armor.MagicResistance:+0;-0}");
-
-                    if (armor.MoveSpeedPenalty != 0f)
-                        s_builder.AppendLine($"Move Speed {armor.MoveSpeedPenalty:+0;-0}");
+                    Line($"<color=#{rarity}>{stack.RarityValue}</color>  {armor.ArmorType} {armor.Slot}", Muted, 85);
+                    Classes(armor.Classes);
+                    AddBase(StatType.ArmorRating, armor.ArmorRating + tier * 2f);
+                    AddBase(StatType.MagicResistance, armor.MagicResistance);
+                    AddBase(StatType.MoveSpeed, armor.MoveSpeedPenalty);
                     break;
                 case ConsumableItemConfig consumable:
-                    s_builder.AppendLine(consumable.Effect switch
+                    Line($"<color=#{rarity}>{stack.RarityValue}</color>  {config.Kind}", Muted, 85);
+                    effect = consumable.Effect switch
                     {
                         ConsumableEffect.HealInstant when consumable.IsFullHeal => $"Heals to full after {consumable.UseTime:0.#}s",
                         ConsumableEffect.HealInstant => $"Recovers up to {consumable.Magnitude + tier * 4f:0} lost health after {consumable.UseTime:0.#}s",
@@ -64,46 +91,124 @@ namespace Game.Scripts.Dungeon
                         ConsumableEffect.Invisibility => $"Invisible for {consumable.Duration + tier * 2f:0}s",
                         ConsumableEffect.Light => $"Lights {consumable.Magnitude:0} m around, burns {consumable.Duration:0}s",
                         _ => $"+{consumable.Magnitude:0} move speed for {consumable.Duration:0}s"
-                    });
+                    };
                     break;
                 case UtilityItemConfig utility:
-                    s_builder.AppendLine(utility.UtilityKind.ToString());
-
-                    if (utility.Damage > 0)
-                        s_builder.AppendLine($"Thrown damage {utility.Damage}");
+                    Line($"<color=#{rarity}>{stack.RarityValue}</color>  {utility.UtilityKind}", Muted, 85);
+                    damage = utility.Damage;
+                    damageLabel = "Thrown Damage";
+                    break;
+                default:
+                    Line($"<color=#{rarity}>{stack.RarityValue}</color>  {config.Kind}", Muted, 85);
                     break;
             }
 
             foreach (StatModifier modifier in config.Modifiers)
-                s_builder.AppendLine($"<color=#8fd>{ItemAffixes.Describe(modifier)}</color>");
+                AddBase(modifier.Stat, modifier.Value);
 
+            Gap();
+
+            // Base block: white numbers.
+            int mark = Mark();
+
+            if (damage > 0)
+                Row(damageLabel, damage.ToString(), Base);
+
+            for (StatType stat = 0; stat < StatType.Count; stat++)
+            {
+                if (s_hasBase[(int)stat])
+                    Row(ItemAffixes.Label(stat), stat == StatType.ArmorRating ? $"{s_base[(int)stat]:0}" : ItemAffixes.Value(new StatModifier(stat, s_base[(int)stat])), Base);
+            }
+
+            if (effect != null)
+                Line(effect, Base);
+
+            // Random modifiers: each stat in its own colour.
             int affixCount = ItemAffixes.Roll(config, stack, s_affixes);
 
-            for (int i = 0; i < affixCount; i++)
-                s_builder.AppendLine($"<color=#6cf>{ItemAffixes.Describe(s_affixes[i])}</color>");
+            if (affixCount > 0)
+            {
+                GapAfter(mark);
+                mark = Mark();
+
+                for (StatType stat = 0; stat < StatType.Count; stat++)
+                {
+                    for (int i = 0; i < affixCount; i++)
+                    {
+                        if (s_affixes[i].Stat == stat)
+                            Row(ItemAffixes.Label(stat), ItemAffixes.Value(s_affixes[i]), StatColor(stat));
+                    }
+                }
+            }
+
+            GapAfter(mark);
+            mark = Mark();
 
             // Whose soul heart it is: several may be carried at once.
             if (database.IsSoulHeart(stack) && DungeonContext.Instance != null && DungeonContext.Instance.LocalSession is { } session
                 && PlayerSessionComponent.Find(session.Runner, stack.Seed) is { } fallen)
-                s_builder.AppendLine($"<color=#ffd98c>{fallen.DisplayName}</color>");
+                Line(fallen.DisplayName, Gold);
 
             if (TreasureItemConfig.PurseOf(config) is { } purse)
-                s_builder.AppendLine($"<color=#ffd98c>Coins {stack.Coins} / {purse.CoinCapacity}</color>");
+                Row("Coins", $"{stack.Coins} / {purse.CoinCapacity}", Gold);
 
             if (!string.IsNullOrEmpty(config.Description))
-                s_builder.AppendLine($"<i><size=80%>{config.Description}</size></i>");
+                Line($"<i>{config.Description}</i>", Muted, 85);
 
-            s_builder.Append($"<size=80%>Value {config.Value}g   Sells for {DungeonFormulas.SellPrice(config, stack)}g   {config.Width}x{config.Height}</size>");
+            GapAfter(mark);
+            Row("Value", $"{config.Value}g", Muted, 85);
+            Row("Sells for", $"{DungeonFormulas.SellPrice(config, stack)}g", Muted, 85);
+            Row("Size", $"{config.Width}x{config.Height}", Muted, 85);
 
-            return s_builder.ToString();
+            return Finish();
         }
 
-        /// A map has no price and no size to weigh: its card says whether it is being charted.
-        private static string BuildMap(ItemConfig config, ItemStack stack)
+        private static void AddBase(StatType stat, float value)
         {
-            string mark = stack.IsCharted ? "<color=#8fd>Being charted</color>" : "<color=#ffd98c>Not charted</color>";
+            if (value == 0f)
+                return;
 
-            return $"<b>{config.DisplayName}</b>\n{mark}\n<i><size=80%>{config.Description}</size></i>";
+            s_base[(int)stat] += value;
+            s_hasBase[(int)stat] = true;
+        }
+
+        private static void Classes(ClassConfig[] classes)
+        {
+            if (classes.Length > 0)
+                Line(string.Join(", ", System.Array.ConvertAll(classes, c => c.DisplayName)), Muted, 85);
+        }
+
+        /// A centred line.
+        private static void Line(string text, string color, int size = 100)
+        {
+            s_builder.Append($"<align=center><color={color}><size={size}%>{text}</size></color>\n");
+        }
+
+        /// Label on the left and value on the right of one line: the zero line height puts the value back on the label's line.
+        private static void Row(string label, string value, string color, int size = 100)
+        {
+            s_builder.Append($"<color={color}><size={size}%><align=left>{label}<line-height=0>\n<align=right>{value}</line-height></size></color>\n");
+        }
+
+        private static int Mark() => s_builder.Length;
+
+        private static void GapAfter(int mark)
+        {
+            if (s_builder.Length > mark)
+                Gap();
+        }
+
+        private static void Gap()
+        {
+            s_builder.Append("<size=55%> </size>\n");
+        }
+
+        private static string Finish()
+        {
+            while (s_builder.Length > 0 && s_builder[s_builder.Length - 1] == '\n')
+                s_builder.Length--;
+
+            return s_builder.ToString();
         }
     }
 }

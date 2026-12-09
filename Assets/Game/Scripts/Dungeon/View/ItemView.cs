@@ -108,7 +108,8 @@ namespace Game.Scripts.Dungeon
 
             _isSplitting = Input.GetKey(KeyCode.LeftControl) && (_stack.Count > 1 || (_inventory != null && _inventory.PurseCoins(_stack) > 0));
 
-            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, eventData.position, eventData.pressEventCamera, out Vector2 local);
+            // Where the button went down, not where the drag threshold was passed.
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, eventData.pressPosition, eventData.pressEventCamera, out Vector2 local);
             Rect rect = ((RectTransform)transform).rect;
             _grabPoint = new Vector2(Mathf.InverseLerp(rect.xMin, rect.xMax, local.x), Mathf.InverseLerp(rect.yMax, rect.yMin, local.y));
             _group.alpha = 0.4f;

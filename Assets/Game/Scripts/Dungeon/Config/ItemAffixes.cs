@@ -70,30 +70,43 @@ namespace Game.Scripts.Dungeon
             return count;
         }
 
-        public static string Describe(in StatModifier modifier)
+        public static string Label(StatType stat)
+        {
+            return stat switch
+            {
+                StatType.MaxHealth => "Max Health",
+                StatType.ArmorRating => "Armor Rating",
+                StatType.MagicResistance => "Magic Resistance",
+                StatType.MoveSpeed => "Move Speed",
+                StatType.PhysicalPower => "Physical Power",
+                StatType.MagicalPower => "Magical Power",
+                StatType.ActionSpeed => "Action Speed",
+                StatType.PhysicalDamageBonus => "Physical Damage",
+                StatType.MagicalDamageBonus => "Magical Damage",
+                StatType.CooldownRecovery => "Cooldown Recovery",
+                StatType.RangedDamageBonus => "Ranged Damage",
+                StatType.ReloadSpeed => "Reload Speed",
+                StatType.HeadshotDamage => "Headshot Damage",
+                StatType.HeadshotReduction => "Headshot Reduction",
+                StatType.ProjectileReduction => "Projectile Reduction",
+                StatType.BuffDuration => "Buff Duration",
+                StatType.DebuffReduction => "Debuff Reduction",
+                StatType.FlatReduction => "Flat Reduction",
+                StatType.BonusHealing => "Bonus Healing",
+                _ => stat.ToString()
+            };
+        }
+
+        public static string Value(in StatModifier modifier)
         {
             return modifier.Stat switch
             {
-                StatType.MaxHealth => $"Max Health {modifier.Value:+0.#;-0.#}%",
-                StatType.ArmorRating => $"Armor Rating {modifier.Value:+0.#;-0.#}",
-                StatType.MagicResistance => $"Magic Resistance {modifier.Value:+0.#;-0.#}",
-                StatType.MoveSpeed => $"Move Speed {modifier.Value:+0.#;-0.#}",
-                StatType.PhysicalPower => $"Physical Power {modifier.Value:+0.#;-0.#}",
-                StatType.MagicalPower => $"Magical Power {modifier.Value:+0.#;-0.#}",
-                StatType.ActionSpeed => $"Action Speed {modifier.Value:+0.#;-0.#}%",
-                StatType.PhysicalDamageBonus => $"Physical Damage {modifier.Value * 100f:+0.#;-0.#}%",
-                StatType.MagicalDamageBonus => $"Magical Damage {modifier.Value * 100f:+0.#;-0.#}%",
-                StatType.CooldownRecovery => $"Cooldown Recovery {modifier.Value:+0.#;-0.#}%",
-                StatType.RangedDamageBonus => $"Ranged Damage {modifier.Value * 100f:+0.#;-0.#}%",
-                StatType.ReloadSpeed => $"Reload Speed {modifier.Value:+0.#;-0.#}%",
-                StatType.HeadshotDamage => $"Headshot Damage {modifier.Value * 100f:+0.#;-0.#}%",
-                StatType.HeadshotReduction => $"Headshot Damage Reduction {modifier.Value * 100f:0.#}%",
-                StatType.ProjectileReduction => $"Projectile Damage Reduction {modifier.Value * 100f:0.#}%",
-                StatType.BuffDuration => $"Buff Duration {modifier.Value * 100f:+0.#;-0.#}%",
-                StatType.DebuffReduction => $"Debuff Reduction {modifier.Value * 100f:0.#}%",
-                StatType.FlatReduction => $"Flat Damage Reduction {modifier.Value:0.#}",
-                StatType.BonusHealing => $"Bonus Healing {modifier.Value:0.#}",
-                _ => $"{modifier.Stat} {modifier.Value:+0.#;-0.#}"
+                StatType.MaxHealth or StatType.ActionSpeed or StatType.CooldownRecovery or StatType.ReloadSpeed => $"{modifier.Value:+0.#;-0.#}%",
+                StatType.PhysicalDamageBonus or StatType.MagicalDamageBonus or StatType.RangedDamageBonus or StatType.HeadshotDamage
+                    or StatType.BuffDuration => $"{modifier.Value * 100f:+0.#;-0.#}%",
+                StatType.HeadshotReduction or StatType.ProjectileReduction or StatType.DebuffReduction => $"{modifier.Value * 100f:0.#}%",
+                StatType.FlatReduction or StatType.BonusHealing => $"{modifier.Value:0.#}",
+                _ => $"{modifier.Value:+0.#;-0.#}"
             };
         }
 

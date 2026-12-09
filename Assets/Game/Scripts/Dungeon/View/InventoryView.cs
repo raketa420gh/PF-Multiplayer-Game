@@ -76,6 +76,7 @@ namespace Game.Scripts.Dungeon
         private ItemView _tooltipItem;
         private ItemDropZone _hoveredZone;
         private readonly List<RaycastResult> _raycastResults = new();
+        private static readonly Vector3[] s_corners = new Vector3[4];
 
         private void Awake()
         {
@@ -176,8 +177,10 @@ namespace Game.Scripts.Dungeon
             if (_dragged == null)
                 return;
 
-            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)_canvas.transform, eventData.position, _canvas.worldCamera, out Vector2 local);
-            _dragGhost.anchoredPosition = local - Vector2.Scale(_dragGhost.sizeDelta, new Vector2(_dragged.GrabPoint.x, -_dragged.GrabPoint.y));
+            // The grabbed point of the ghost stays under the pointer, whatever the ghost's pivot and parent.
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)_dragGhost.parent, eventData.position, _canvas.worldCamera, out Vector2 local);
+            Vector2 pivot = _dragGhost.pivot;
+            _dragGhost.localPosition = local + Vector2.Scale(_dragGhost.rect.size, new Vector2(pivot.x - _dragged.GrabPoint.x, pivot.y - 1f + _dragged.GrabPoint.y));
 
             ItemGridView grid = FindUnderPointer<ItemGridView>(eventData, out EquipSlotView slot);
             _bagGrid.ClearHighlight();
@@ -330,7 +333,7 @@ namespace Game.Scripts.Dungeon
             _tooltipItem = item;
             _tooltip.gameObject.SetActive(true);
             _tooltipText.text = ItemTooltip.Build(_database, item.Config, item.Stack);
-            _tooltip.position = item.transform.position;
+            PlaceTooltip((RectTransform)item.transform);
         }
 
         public void HideTooltip()
@@ -344,6 +347,40 @@ namespace Game.Scripts.Dungeon
         {
             if (_tooltipItem == item)
                 ShowTooltip(item);
+        }
+
+        /// A tall card as high as its text, beside the item (right, or left when there is no room), kept inside the screen.
+        private void PlaceTooltip(RectTransform item)
+        {
+            RectTransform parent = (RectTransform)_tooltip.parent;
+            RectTransform text = _tooltipText.rectTransform;
+            float padding = text.offsetMin.y - text.offsetMax.y;
+            float width = _tooltip.rect.width;
+            float height = Mathf.Max(width * 1.2f, _tooltipText.GetPreferredValues(_tooltipText.text, width - text.offsetMin.x + text.offsetMax.x, 0f).y + padding);
+            _tooltip.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+
+            GetLocalBounds(parent, item, out Vector2 itemMin, out Vector2 itemMax);
+            GetLocalBounds(parent, (RectTransform)_canvas.rootCanvas.transform, out Vector2 screenMin, out Vector2 screenMax);
+            const float gap = 6f;
+            float x = itemMax.x + gap + width <= screenMax.x ? itemMax.x + gap : itemMin.x - gap - width;
+            x = Mathf.Clamp(x, screenMin.x, Mathf.Max(screenMin.x, screenMax.x - width));
+            float y = Mathf.Clamp(itemMax.y, Mathf.Min(screenMax.y, screenMin.y + height), screenMax.y);
+            Vector2 pivot = _tooltip.pivot;
+            _tooltip.localPosition = new Vector2(x + pivot.x * width, y - (1f - pivot.y) * height);
+        }
+
+        private static void GetLocalBounds(RectTransform space, RectTransform rect, out Vector2 min, out Vector2 max)
+        {
+            Vector3[] corners = s_corners;
+            rect.GetWorldCorners(corners);
+            min = max = space.InverseTransformPoint(corners[0]);
+
+            for (int i = 1; i < 4; i++)
+            {
+                Vector2 point = space.InverseTransformPoint(corners[i]);
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
         }
 
         /// The cells the ghost covers most: its top-left cell rounded to the nearest one, kept inside the grid under the pointer.
