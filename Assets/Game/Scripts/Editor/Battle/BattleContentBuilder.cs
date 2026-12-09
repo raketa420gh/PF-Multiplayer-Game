@@ -86,8 +86,12 @@ namespace Game.Scripts.Editor.Battle
             GameObject morningStar = DungeonWeaponPrefabBuilder.BuildMorningStar();
             GameObject ecu = DungeonWeaponPrefabBuilder.BuildEcu();
             GameObject vikingSword = BattleWeaponPrefabBuilder.BuildSword("VikingSword", 0.11f, 0.88f, 0.058f, 0.16f, 0.09f, SwordStyle.Viking);
-            GameObject misericorde = BattleWeaponPrefabBuilder.BuildSword("Misericorde", 0.08f, 0.38f, 0.024f, 0.065f, 0.075f, SwordStyle.Rondel);
-            GameObject poniard = BattleWeaponPrefabBuilder.BuildSword("Poniard", 0.07f, 0.35f, 0.013f, 0.075f, 0.075f, SwordStyle.Stiletto);
+            // Tripo daggers at the generated ones' size: the guard (imported y 0.30 / 0.345) 6 / 5 cm ahead of the fist, the tip at 38 / 35 cm;
+            // the poniard is turned about its edge for the reverse grip, the blade to -Z.
+            GameObject misericorde = BattleWeaponPrefabBuilder.BuildTripo("Misericorde", "Misericorde", BattleWeaponPrefabBuilder.TripoRod, 0.47f,
+                new Vector3(0f, 0.3f, 0f), new Vector3(0f, 0f, 0.06f));
+            GameObject poniard = BattleWeaponPrefabBuilder.BuildTripo("Poniard", "Poniard", Quaternion.Euler(0f, 180f, 0f) * BattleWeaponPrefabBuilder.TripoRod, 0.48f,
+                new Vector3(0f, 0.345f, 0f), new Vector3(0f, 0f, -0.05f));
             // 1.8 m from the pommel to the point as the footage's: a 33 cm grip, the guard 42 cm wide, the lugs above the ricasso.
             GameObject zweihander = BattleWeaponPrefabBuilder.BuildSword(DungeonWeaponLibrary.Zweihander, 0.09f, 1.43f, 0.044f, 0.42f, 0.33f, SwordStyle.Greatsword);
             GameObject club = DungeonWeaponPrefabBuilder.BuildClub();
