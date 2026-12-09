@@ -77,6 +77,13 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonContentBuilder.BuildPauper();
         }
 
+        /// The leather coif (prefab with cloth straps, item, look, wares, loot), without the full content build.
+        [MenuItem("Tools/Game/Dungeon/Build Leather Coif")]
+        public static void BuildLeatherCoif()
+        {
+            DungeonContentBuilder.BuildLeatherCoif();
+        }
+
         [MenuItem("Tools/Game/Dungeon/Build Scene")]
         public static void BuildScene()
         {

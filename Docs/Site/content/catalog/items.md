@@ -65,6 +65,24 @@
 
 **Источник:** `DungeonItemLibrary.cs` Helmet("Great Bascinet")
 
+### Leather Coif
+**Русское имя: не задано** · броня, шлем (`ArmorType.Leather`) · id 86
+
+| Параметр | Значение |
+|---|---|
+| Слот | `EquipSlot.Head` |
+| Броня | 12 |
+| Штраф скорости | 2 |
+| Защита головы (`HeadshotReduction`) | 0.05 |
+| Размер / цена | 2×2 / 12 |
+| Классы | любой |
+| Звуки | `leather` |
+| Где | Armourer; обычные сундуки (0.8), гробы и повешенные (0.6) |
+
+Сшитая кожа на черепе и ушах, завязки под подбородком так и не завязаны. Tripo-модель на кости головы; модель режется по ободу на шапку (`Cap`) и лямки (`Straps`, Unity `Cloth`: верх пришит, кончики отходят до ~5 см). Посадка — AnimationEditor → Equipment Fit → `LeatherCoif`; отдельная сборка — Tools/Game/Dungeon/Build Leather Coif.
+
+**Источник:** `DungeonItemLibrary.cs` Helmet("Leather Coif"), `DungeonContentBuilder.BuildCoif`
+
 ### Plate Harness
 **Русское имя: не задано** · броня, грудь (`ArmorType.Plate`) — удалена
 

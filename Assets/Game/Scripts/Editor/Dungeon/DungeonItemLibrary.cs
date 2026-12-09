@@ -368,6 +368,13 @@ namespace Game.Scripts.Editor.Dungeon
             // Shoes count as boots: instead of a penalty they add speed.
             items.Add(Pauper("Bast Shoes", OutfitPart.BastShoes, EquipSlot.Feet, ArmorVisual.PauperFeet, 2f, -5f, 2, "Bt", "fabric",
                 "They tread quietly. Not for long."));
+            // A Tripo leather coif on the head bone like a helmet; its loose chin straps are cloth (DungeonContentBuilder.BuildCoif).
+            ItemDef coif = Helmet("Leather Coif", ArmorVisual.LeatherCoif, 12f, 2f, 12, 0.05f, "Stitched hide over the skull and the ears, the chin straps never tied.",
+                null);
+            coif.ArmorType = ArmorType.Leather;
+            coif.Color = s_leather;
+            coif.Sounds = "leather";
+            items.Add(coif);
 
             return items;
         }

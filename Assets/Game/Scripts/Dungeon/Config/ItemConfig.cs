@@ -207,6 +207,7 @@ namespace Game.Scripts.Dungeon
     }
 
     /// Rigid pieces on bones first; outfit looks go last, set by set in slot order (head, chest, hands, legs, feet): the item library counts on it.
+    /// Looks added later go at the very end: the values are saved in configs and prefabs.
     public enum ArmorVisual : byte
     {
         None,
@@ -223,7 +224,8 @@ namespace Game.Scripts.Dungeon
         PauperChest,
         PauperHands,
         PauperLegs,
-        PauperFeet
+        PauperFeet,
+        LeatherCoif
     }
 
     public enum ConsumableEffect : byte

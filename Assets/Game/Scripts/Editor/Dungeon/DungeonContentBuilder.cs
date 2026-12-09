@@ -48,7 +48,10 @@ namespace Game.Scripts.Editor.Dungeon
         };
 
         /// Rigid pieces whose prefab root a rebuild keeps: the ones the equipment fit editor offers.
-        public static ArmorVisual[] FittedVisuals => s_helmets.Select(helmet => helmet.Visual).Append(ArmorVisual.PeasantHead).ToArray();
+        public static ArmorVisual[] FittedVisuals => s_helmets.Select(helmet => helmet.Visual).Append(ArmorVisual.PeasantHead).Append(ArmorVisual.LeatherCoif).ToArray();
+
+        /// Where the coif's chin straps start, in units of the Tripo model (0.98 tall, Z up): below it the cloth hangs, above it the cap.
+        private const float CoifStrapTop = 0.33f;
 
         public static string Prefab(string name) => $"{DungeonPropBuilder.PrefabsFolder}/{name}.prefab";
 
@@ -274,6 +277,31 @@ namespace Game.Scripts.Editor.Dungeon
             BuildMerchants(database);
             BuildLootTables(database);
             LayerOutfitParts();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// The leather coif alone, without the full build: its prefab and look in the armor piece set, the item with its icon, the
+        /// armourer's wares and the loot tables.
+        public static void BuildLeatherCoif()
+        {
+            GameObject prefab = BuildCoif();
+            ArmorPieceSetConfig pieceSet = AssetDatabase.LoadAssetAtPath<ArmorPieceSetConfig>($"{ConfigsFolder}/ArmorPieces.asset");
+            SerializedObject so = new SerializedObject(pieceSet);
+            SerializedProperty entries = so.FindProperty("_entries");
+
+            if (pieceSet.Entries.All(entry => entry.Visual != ArmorVisual.LeatherCoif))
+            {
+                SerializedProperty element = entries.GetArrayElementAtIndex(entries.arraySize++);
+                element.FindPropertyRelative("Visual").intValue = (int)ArmorVisual.LeatherCoif;
+                element.FindPropertyRelative("Prefab").objectReferenceValue = prefab;
+                element.FindPropertyRelative("Bone").intValue = (int)HumanBodyBones.Head;
+                element.FindPropertyRelative("IsMirrored").boolValue = false;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            ItemDatabase database = BuildLateItem("Leather Coif", out ItemConfig _, new Dictionary<ArmorVisual, GameObject> { [ArmorVisual.LeatherCoif] = prefab });
+            BuildMerchants(database);
+            BuildLootTables(database);
             AssetDatabase.SaveAssets();
         }
 
@@ -740,7 +768,8 @@ namespace Game.Scripts.Editor.Dungeon
                 ("Silver Spoon", 0.6f, 1, 1), ("Tiger's Eye", 0.5f, 1, 1), ("Agate", 0.6f, 1, 1), ("Gold Chain", 0.2f, 1, 1), ("Silver Chain", 0.4f, 1, 1),
                 ("Gold Bracelet", 0.2f, 1, 1), ("Silver Bracelet", 0.4f, 1, 1), ("Leather Scraps", 1.2f, 1, 3), ("Simple Leather", 0.6f, 1, 2),
                 ("Thick Leather", 0.3f, 1, 1), ("Cloth Scraps", 1.2f, 1, 3), ("Simple Cloth", 0.6f, 1, 2), ("Sturdy Cloth", 0.3f, 1, 1),
-                ("Metal Scraps", 1.2f, 1, 3), ("Metal Ingot", 0.3f, 1, 1), ("Empty Bottle", 0.8f, 1, 1), ("Cervelliere", 0.6f, 1, 1), ("Great Bascinet", 0.3f, 1, 1), ("Small Coin Pouch", 0.4f, 1, 1)
+                ("Metal Scraps", 1.2f, 1, 3), ("Metal Ingot", 0.3f, 1, 1), ("Empty Bottle", 0.8f, 1, 1), ("Cervelliere", 0.6f, 1, 1), ("Great Bascinet", 0.3f, 1, 1), ("Small Coin Pouch", 0.4f, 1, 1),
+                ("Leather Coif", 0.8f, 1, 1)
             }.Concat(Pieces(0.9f, "Veinworker", BattleCharacterBuilder.PauperOutfit)).ToArray();
             (string name, float weight, int min, int max)[] ornate = new (string, float, int, int)[]
             {
@@ -760,7 +789,8 @@ namespace Game.Scripts.Editor.Dungeon
                 ("Arming Sword", 0.8f, 1, 1), ("Veinworker Hood", 0.8f, 1, 1), ("Bandage", 2f, 1, 2), ("Gold Goblet", 1f, 1, 1),
                 ("Silver Chalice", 1f, 1, 1), ("Pearl Necklace", 0.5f, 1, 1), ("Troll's Blood", 0.4f, 1, 1),
                 ("Gold Chain", 0.5f, 1, 1), ("Silver Chain", 0.5f, 1, 1), ("Gold Bracelet", 0.5f, 1, 1), ("Silver Bracelet", 0.5f, 1, 1), ("Gold Chalice", 0.4f, 1, 1),
-                ("Agate", 0.5f, 1, 1), ("Cloth Scraps", 1f, 1, 3), ("Sturdy Cloth", 0.4f, 1, 1), ("Leather Scraps", 0.6f, 1, 2)
+                ("Agate", 0.5f, 1, 1), ("Cloth Scraps", 1f, 1, 3), ("Sturdy Cloth", 0.4f, 1, 1), ("Leather Scraps", 0.6f, 1, 2),
+                ("Leather Coif", 0.6f, 1, 1)
             }.Concat(Pieces(0.8f, BattleCharacterBuilder.PauperOutfit)).ToArray();
             (string name, float weight, int min, int max)[] barrel = new (string, float, int, int)[]
             {
@@ -1087,6 +1117,7 @@ namespace Game.Scripts.Editor.Dungeon
                 models[visual] = BuildHelmet(visual);
 
             models[ArmorVisual.PeasantHead] = BuildHood();
+            models[ArmorVisual.LeatherCoif] = BuildCoif();
 
             return models;
         }
@@ -1151,7 +1182,7 @@ namespace Game.Scripts.Editor.Dungeon
             {
                 (ArmorVisual.Skull, 0, HumanBodyBones.Head, false), (ArmorVisual.Ribcage, 1, HumanBodyBones.Spine, false),
                 (ArmorVisual.Cervelliere, 2, HumanBodyBones.Head, false), (ArmorVisual.GreatBascinet, 3, HumanBodyBones.Head, false),
-                (ArmorVisual.PeasantHead, 4, HumanBodyBones.Head, false)
+                (ArmorVisual.PeasantHead, 4, HumanBodyBones.Head, false), (ArmorVisual.LeatherCoif, 5, HumanBodyBones.Head, false)
             };
         }
 
@@ -1197,8 +1228,95 @@ namespace Game.Scripts.Editor.Dungeon
                 }),
                 BuildHelmet(ArmorVisual.Cervelliere),
                 BuildHelmet(ArmorVisual.GreatBascinet),
-                BuildHood()
+                BuildHood(),
+                BuildCoif()
             };
+        }
+
+        /// The leather coif: the Tripo model cut at the rim. The cap is a plain mesh; the chin straps below CoifStrapTop are a cloth
+        /// held at the top and swinging more the lower it hangs. A prefab that exists keeps its root (the fit editor saves the fit there).
+        private static GameObject BuildCoif()
+        {
+            const ArmorVisual visual = ArmorVisual.LeatherCoif;
+            string path = $"{ArmorFolder}/Armor_{visual}.prefab";
+            Transform fitted = AssetDatabase.LoadAssetAtPath<GameObject>(path)?.transform;
+            Transform node = AssetDatabase.LoadAssetAtPath<GameObject>($"{HelmetModelsFolder}/{visual}/{visual}.fbx").GetComponentInChildren<MeshFilter>().transform;
+            Mesh source = node.GetComponent<MeshFilter>().sharedMesh;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>($"{HelmetModelsFolder}/{visual}/{visual}.mat");
+            Vector3[] vertices = source.vertices;
+            int[] triangles = source.triangles;
+            List<int> cap = new();
+            List<int> straps = new();
+
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                bool isStrap = Mathf.Min(vertices[triangles[i]].z, vertices[triangles[i + 1]].z, vertices[triangles[i + 2]].z) < CoifStrapTop;
+                (isStrap ? straps : cap).AddRange(new[] { triangles[i], triangles[i + 1], triangles[i + 2] });
+            }
+
+            GameObject root = new GameObject("Armor_" + visual);
+            root.transform.SetLocalPositionAndRotation(fitted != null ? fitted.localPosition : new Vector3(0f, -0.09f, 0f), fitted != null ? fitted.localRotation : Quaternion.identity);
+            root.transform.localScale = fitted != null ? fitted.localScale : Vector3.one * 0.3f;
+
+            GameObject capPart = BattleEditorUtility.CreateChild("Cap", root.transform);
+            capPart.transform.SetLocalPositionAndRotation(node.localPosition, node.localRotation);
+            capPart.AddComponent<MeshFilter>().sharedMesh = CoifPart(source, cap, $"{ArmorFolder}/Armor_{visual}_Cap.asset");
+            capPart.AddComponent<MeshRenderer>().sharedMaterial = material;
+
+            GameObject strapPart = BattleEditorUtility.CreateChild("Straps", root.transform);
+            strapPart.transform.SetLocalPositionAndRotation(node.localPosition, node.localRotation);
+            SkinnedMeshRenderer renderer = strapPart.AddComponent<SkinnedMeshRenderer>();
+            renderer.sharedMesh = CoifPart(source, straps, $"{ArmorFolder}/Armor_{visual}_Straps.asset");
+            renderer.sharedMaterial = material;
+            renderer.updateWhenOffscreen = true;
+            Cloth cloth = strapPart.AddComponent<Cloth>();
+            cloth.stretchingStiffness = 1f;
+            cloth.bendingStiffness = 0.7f;
+            cloth.damping = 0.4f;
+            cloth.friction = 0.5f;
+            cloth.worldVelocityScale = 0.6f;
+            cloth.worldAccelerationScale = 0.8f;
+            // The top of each strap is sewn to the cap; lower down it may stray further from the rest pose. Cloth vertices come in mesh
+            // axes times the scale (model Z is the root's Y); the distance is in metres.
+            float scale = root.transform.localScale.y;
+            cloth.coefficients = cloth.vertices.Select(vertex => new ClothSkinningCoefficient
+            {
+                maxDistance = Mathf.Max(0f, CoifStrapTop - 0.03f - vertex.z / scale) * scale * 0.6f,
+                collisionSphereDistance = float.MaxValue
+            }).ToArray();
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+
+            return prefab;
+        }
+
+        /// The triangles of a mesh as a mesh of their own (only the vertices they use), saved at the path.
+        private static Mesh CoifPart(Mesh source, List<int> triangles, string path)
+        {
+            Dictionary<int, int> map = new();
+            int[] remapped = triangles.Select(index => map.TryGetValue(index, out int mapped) ? mapped : map[index] = map.Count).ToArray();
+            int[] used = map.OrderBy(pair => pair.Value).Select(pair => pair.Key).ToArray();
+            Vector3[] vertices = source.vertices;
+            Vector3[] normals = source.normals;
+            Vector4[] tangents = source.tangents;
+            Vector2[] uvs = source.uv;
+            Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+
+            if (mesh == null)
+                AssetDatabase.CreateAsset(mesh = new Mesh(), path);
+
+            mesh.Clear();
+            mesh.name = System.IO.Path.GetFileNameWithoutExtension(path);
+            mesh.SetVertices(used.Select(i => vertices[i]).ToArray());
+            mesh.SetNormals(used.Select(i => normals[i]).ToArray());
+            mesh.SetTangents(used.Select(i => tangents[i]).ToArray());
+            mesh.SetUVs(0, used.Select(i => uvs[i]).ToArray());
+            mesh.SetTriangles(remapped, 0);
+            mesh.RecalculateBounds();
+            EditorUtility.SetDirty(mesh);
+
+            return mesh;
         }
 
         /// The veinworker hood: the skinned male cut baked in the rest pose into a plain mesh in head bone space, fitted on the head bone
