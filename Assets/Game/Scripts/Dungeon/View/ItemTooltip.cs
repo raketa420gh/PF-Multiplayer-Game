@@ -3,8 +3,20 @@ using UnityEngine;
 
 namespace Game.Scripts.Dungeon
 {
-    /// Rich text card of an item stack, in blocks parted by gaps: centred header (name in the rarity colour, rarity and kind),
-    /// base numbers in white, random modifiers each in the colour of its stat, notes, description and price.
+    /// The sections of an item card, each drawn on its own plate by ItemCardView; empty ones are hidden.
+    public struct ItemCard
+    {
+        public Color Rarity;
+        public string Header;
+        public string Stats;
+        public string Affixes;
+        public string Notes;
+        public string Description;
+        public string Footer;
+    }
+
+    /// Item card of a stack: centred header (name in the rarity colour, rarity and kind), base numbers in white,
+    /// random modifiers each in the colour of its stat, notes, description and price.
     /// Stats always go in StatType order, so a stat sits at the same place on every card.
     public static class ItemTooltip
     {
@@ -27,30 +39,51 @@ namespace Game.Scripts.Dungeon
 
         public static string StatColor(StatType stat) => s_statColors[(int)stat];
 
+        /// The whole card as one text, sections parted by gaps (merchant details).
         public static string Build(ItemDatabase database, ItemConfig config, ItemStack stack)
+        {
+            ItemCard card = BuildCard(database, config, stack);
+            s_builder.Clear();
+
+            string description = card.Description == null ? null : $"<align=center><color={Muted}><size=85%><i>{card.Description}</i></size></color>";
+
+            foreach (string section in new[] { card.Header, card.Stats, card.Affixes, card.Notes, description, card.Footer })
+            {
+                if (string.IsNullOrEmpty(section))
+                    continue;
+
+                if (s_builder.Length > 0)
+                    s_builder.Append("\n<size=55%> </size>\n");
+
+                s_builder.Append(section);
+            }
+
+            return s_builder.ToString();
+        }
+
+        public static ItemCard BuildCard(ItemDatabase database, ItemConfig config, ItemStack stack)
         {
             s_builder.Clear();
 
             if (stack.IsHidden)
             {
-                Line("<b>Unknown item</b>", Base, 110);
-                Gap();
-                Line("<i>Not searched yet. Keep the container open to discover it.</i>", Muted, 85);
+                Line("<b>Unknown item</b>", Base, 115);
 
-                return Finish();
+                return new ItemCard { Rarity = Color.gray, Header = Cut(), Description = "Not searched yet. Keep the container open to discover it." };
             }
 
-            string rarity = ColorUtility.ToHtmlStringRGB(database.GetRarityColor(stack.RarityValue));
+            Color rarityColor = database.GetRarityColor(stack.RarityValue);
+            string rarity = ColorUtility.ToHtmlStringRGB(rarityColor);
+            ItemCard card = new() { Rarity = rarityColor, Description = string.IsNullOrEmpty(config.Description) ? null : config.Description };
             Line($"<b>{config.DisplayName}</b>", $"#{rarity}", 120);
 
             if (config is MapItemConfig)
             {
-                Gap();
+                card.Header = Cut();
                 Line(stack.IsCharted ? "Being charted" : "Not charted", stack.IsCharted ? "#8fd" : Gold);
-                Gap();
-                Line($"<i>{config.Description}</i>", Muted, 85);
+                card.Notes = Cut();
 
-                return Finish();
+                return card;
             }
 
             int tier = Mathf.Max(0, stack.Rarity - (int)ItemRarity.Common);
@@ -103,14 +136,12 @@ namespace Game.Scripts.Dungeon
                     break;
             }
 
+            card.Header = Cut();
+
             foreach (StatModifier modifier in config.Modifiers)
                 AddBase(modifier.Stat, modifier.Value);
 
-            Gap();
-
-            // Base block: white numbers.
-            int mark = Mark();
-
+            // Base numbers in white.
             if (damage > 0)
                 Row(damageLabel, damage.ToString(), Base);
 
@@ -123,26 +154,21 @@ namespace Game.Scripts.Dungeon
             if (effect != null)
                 Line(effect, Base);
 
+            card.Stats = Cut();
+
             // Random modifiers: each stat in its own colour.
             int affixCount = ItemAffixes.Roll(config, stack, s_affixes);
 
-            if (affixCount > 0)
+            for (StatType stat = 0; stat < StatType.Count; stat++)
             {
-                GapAfter(mark);
-                mark = Mark();
-
-                for (StatType stat = 0; stat < StatType.Count; stat++)
+                for (int i = 0; i < affixCount; i++)
                 {
-                    for (int i = 0; i < affixCount; i++)
-                    {
-                        if (s_affixes[i].Stat == stat)
-                            Row(ItemAffixes.Label(stat), ItemAffixes.Value(s_affixes[i]), StatColor(stat));
-                    }
+                    if (s_affixes[i].Stat == stat)
+                        Row(ItemAffixes.Label(stat), ItemAffixes.Value(s_affixes[i]), StatColor(stat));
                 }
             }
 
-            GapAfter(mark);
-            mark = Mark();
+            card.Affixes = Cut();
 
             // Whose soul heart it is: several may be carried at once.
             if (database.IsSoulHeart(stack) && DungeonContext.Instance != null && DungeonContext.Instance.LocalSession is { } session
@@ -152,15 +178,13 @@ namespace Game.Scripts.Dungeon
             if (TreasureItemConfig.PurseOf(config) is { } purse)
                 Row("Coins", $"{stack.Coins} / {purse.CoinCapacity}", Gold);
 
-            if (!string.IsNullOrEmpty(config.Description))
-                Line($"<i>{config.Description}</i>", Muted, 85);
-
-            GapAfter(mark);
-            Row("Value", $"{config.Value}g", Muted, 85);
-            Row("Sells for", $"{DungeonFormulas.SellPrice(config, stack)}g", Muted, 85);
+            card.Notes = Cut();
+            Row("Value", $"<color={Gold}>{config.Value}g</color>", Muted, 85);
+            Row("Sells for", $"<color={Gold}>{DungeonFormulas.SellPrice(config, stack)}g</color>", Muted, 85);
             Row("Size", $"{config.Width}x{config.Height}", Muted, 85);
+            card.Footer = Cut();
 
-            return Finish();
+            return card;
         }
 
         private static void AddBase(StatType stat, float value)
@@ -190,25 +214,16 @@ namespace Game.Scripts.Dungeon
             s_builder.Append($"<color={color}><size={size}%><align=left>{label}<line-height=0>\n<align=right>{value}</line-height></size></color>\n");
         }
 
-        private static int Mark() => s_builder.Length;
-
-        private static void GapAfter(int mark)
-        {
-            if (s_builder.Length > mark)
-                Gap();
-        }
-
-        private static void Gap()
-        {
-            s_builder.Append("<size=55%> </size>\n");
-        }
-
-        private static string Finish()
+        /// The text written since the last cut, without its last line break; null when nothing was written.
+        private static string Cut()
         {
             while (s_builder.Length > 0 && s_builder[s_builder.Length - 1] == '\n')
                 s_builder.Length--;
 
-            return s_builder.ToString();
+            string text = s_builder.Length > 0 ? s_builder.ToString() : null;
+            s_builder.Clear();
+
+            return text;
         }
     }
 }

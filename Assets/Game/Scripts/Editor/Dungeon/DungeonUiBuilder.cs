@@ -997,16 +997,7 @@ namespace Game.Scripts.Editor.Dungeon
             otherMap.gameObject.SetActive(false);
 
             statsTooltip.SetAsLastSibling();
-            // Item card: a tall panel as high as its text (InventoryView.PlaceTooltip), frame strip across the top.
-            RectTransform tooltip = CreateRect("Tooltip", panel, new Vector2(0f, 1f), Vector2.zero, new Vector2(300f, 360f));
-            tooltip.pivot = new Vector2(0f, 1f);
-            Image tooltipBack = CreateImage("Back", tooltip, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0.03f, 0.03f, 0.03f, 0.96f));
-            tooltipBack.rectTransform.StretchFill();
-            RectTransform tooltipFrame = CreateImage("Frame", tooltip, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 3f), s_frame).rectTransform;
-            tooltipFrame.anchorMin = new Vector2(0f, 1f);
-            tooltipFrame.anchorMax = Vector2.one;
-            TMP_Text tooltipText = CreateText("Text", tooltip, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 15f, TextAlignmentOptions.Left);
-            Stretch(tooltipText.rectTransform, 14f);
+            ItemCardView tooltip = BuildItemCard(panel);
 
             RectTransform ghost = CreateRect("DragGhost", panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Cell, Cell));
             Image ghostImage = ghost.gameObject.AddComponent<Image>();
@@ -1034,7 +1025,6 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_titleText", titleText);
             BattleEditorUtility.Set(so, "_valueText", valueText);
             BattleEditorUtility.Set(so, "_tooltip", tooltip);
-            BattleEditorUtility.Set(so, "_tooltipText", tooltipText);
             BattleEditorUtility.Set(so, "_dragGhost", ghost);
             BattleEditorUtility.Set(so, "_dragGhostText", ghostText);
             BattleEditorUtility.Set(so, "_dragGhostIcon", ghostIcon);
@@ -2572,6 +2562,71 @@ namespace Game.Scripts.Editor.Dungeon
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.offsetMin = new Vector2(padding, padding);
             rect.offsetMax = new Vector2(-padding, -padding);
+        }
+
+        /// Item tooltip of the inventory: plates stacked by a vertical layout that fits the card's height (ItemCardView).
+        private static ItemCardView BuildItemCard(Transform parent)
+        {
+            RectTransform card = CreateRect("Tooltip", parent, new Vector2(0f, 1f), Vector2.zero, new Vector2(290f, 0f));
+            Image back = card.gameObject.AddComponent<Image>();
+            back.color = new Color(0.035f, 0.03f, 0.025f, 0.97f);
+            back.raycastTarget = false;
+            card.gameObject.AddComponent<Outline>().effectColor = s_frame;
+            VerticalLayoutGroup layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(7, 7, 7, 7);
+            layout.spacing = 5f;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            TMP_Text header = CardPlate("Header", card, Color.clear, new RectOffset(10, 10, 7, 9), 15f);
+            Image headerLine = CreateImage("Line", header.transform.parent, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 2f), Color.white);
+            headerLine.rectTransform.anchorMin = Vector2.zero;
+            headerLine.rectTransform.anchorMax = new Vector2(1f, 0f);
+            headerLine.rectTransform.pivot = new Vector2(0.5f, 0f);
+            headerLine.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            Color plate = new(1f, 1f, 1f, 0.04f);
+            TMP_Text stats = CardPlate("Stats", card, plate, new RectOffset(10, 10, 6, 6), 15f);
+            TMP_Text affixes = CardPlate("Affixes", card, plate, new RectOffset(10, 10, 6, 6), 15f);
+            affixes.transform.parent.gameObject.AddComponent<Outline>().effectColor = new Color(1f, 1f, 1f, 0.07f);
+            TMP_Text notes = CardPlate("Notes", card, Color.clear, new RectOffset(10, 10, 0, 0), 15f);
+            TMP_Text description = CardPlate("Description", card, new Color(0f, 0f, 0f, 0.4f), new RectOffset(12, 12, 8, 8), 13.5f);
+            description.transform.parent.gameObject.AddComponent<Outline>().effectColor = new Color(s_frame.r, s_frame.g, s_frame.b, 0.8f);
+            description.alignment = TextAlignmentOptions.Center;
+            description.fontStyle = FontStyles.Italic;
+            description.color = s_textDim;
+            TMP_Text footer = CardPlate("Footer", card, Color.clear, new RectOffset(10, 10, 0, 1), 15f);
+
+            ItemCardView view = card.gameObject.AddComponent<ItemCardView>();
+            SerializedObject so = new SerializedObject(view);
+            BattleEditorUtility.Set(so, "_headerBack", header.transform.parent.GetComponent<Image>());
+            BattleEditorUtility.Set(so, "_headerLine", headerLine);
+            BattleEditorUtility.Set(so, "_header", header);
+            BattleEditorUtility.Set(so, "_stats", stats);
+            BattleEditorUtility.Set(so, "_affixes", affixes);
+            BattleEditorUtility.Set(so, "_notes", notes);
+            BattleEditorUtility.Set(so, "_description", description);
+            BattleEditorUtility.Set(so, "_footer", footer);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            card.gameObject.SetActive(false);
+
+            return view;
+        }
+
+        /// A plate of the item card with its text: the plate pads the text and sizes to it.
+        private static TMP_Text CardPlate(string name, Transform card, Color color, RectOffset padding, float fontSize)
+        {
+            Image plate = CreateImage(name, card, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero, color);
+            VerticalLayoutGroup layout = plate.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = padding;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandHeight = false;
+            TMP_Text text = CreateText("Text", plate.transform, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero, fontSize, TextAlignmentOptions.TopLeft);
+            text.color = s_text;
+            text.textWrappingMode = TextWrappingModes.Normal;
+
+            return text;
         }
 
         private static void StretchFill(this RectTransform rect)

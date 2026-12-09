@@ -53,10 +53,7 @@ namespace Game.Scripts.Dungeon
         private TMP_Text _titleText;
 
         [SerializeField]
-        private RectTransform _tooltip;
-
-        [SerializeField]
-        private TMP_Text _tooltipText;
+        private ItemCardView _tooltip;
 
         [SerializeField]
         private RectTransform _dragGhost;
@@ -82,7 +79,7 @@ namespace Game.Scripts.Dungeon
         {
             _takeAllButton.onClick.AddListener(TakeAll);
             _sortButton.onClick.AddListener(Sort);
-            _tooltip.gameObject.SetActive(false);
+            _tooltip.Hide();
             _dragGhost.gameObject.SetActive(false);
         }
 
@@ -331,15 +328,15 @@ namespace Game.Scripts.Dungeon
         public void ShowTooltip(ItemView item)
         {
             _tooltipItem = item;
-            _tooltip.gameObject.SetActive(true);
-            _tooltipText.text = ItemTooltip.Build(_database, item.Config, item.Stack);
+            _tooltip.Show();
+            _tooltip.Bind(ItemTooltip.BuildCard(_database, item.Config, item.Stack));
             PlaceTooltip((RectTransform)item.transform);
         }
 
         public void HideTooltip()
         {
             _tooltipItem = null;
-            _tooltip.gameObject.SetActive(false);
+            _tooltip.Hide();
         }
 
         /// A view was rebound to another stack: the tooltip follows if it is the hovered one.
@@ -349,15 +346,13 @@ namespace Game.Scripts.Dungeon
                 ShowTooltip(item);
         }
 
-        /// A tall card as high as its text, beside the item (right, or left when there is no room), kept inside the screen.
+        /// The card (as high as its plates) beside the item: right, or left when there is no room, kept inside the screen.
         private void PlaceTooltip(RectTransform item)
         {
-            RectTransform parent = (RectTransform)_tooltip.parent;
-            RectTransform text = _tooltipText.rectTransform;
-            float padding = text.offsetMin.y - text.offsetMax.y;
-            float width = _tooltip.rect.width;
-            float height = Mathf.Max(width * 1.2f, _tooltipText.GetPreferredValues(_tooltipText.text, width - text.offsetMin.x + text.offsetMax.x, 0f).y + padding);
-            _tooltip.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            RectTransform card = _tooltip.Rect;
+            RectTransform parent = (RectTransform)card.parent;
+            float width = card.rect.width;
+            float height = card.rect.height;
 
             GetLocalBounds(parent, item, out Vector2 itemMin, out Vector2 itemMax);
             GetLocalBounds(parent, (RectTransform)_canvas.rootCanvas.transform, out Vector2 screenMin, out Vector2 screenMax);
@@ -365,8 +360,8 @@ namespace Game.Scripts.Dungeon
             float x = itemMax.x + gap + width <= screenMax.x ? itemMax.x + gap : itemMin.x - gap - width;
             x = Mathf.Clamp(x, screenMin.x, Mathf.Max(screenMin.x, screenMax.x - width));
             float y = Mathf.Clamp(itemMax.y, Mathf.Min(screenMax.y, screenMin.y + height), screenMax.y);
-            Vector2 pivot = _tooltip.pivot;
-            _tooltip.localPosition = new Vector2(x + pivot.x * width, y - (1f - pivot.y) * height);
+            Vector2 pivot = card.pivot;
+            card.localPosition = new Vector2(x + pivot.x * width, y - (1f - pivot.y) * height);
         }
 
         private static void GetLocalBounds(RectTransform space, RectTransform rect, out Vector2 min, out Vector2 max)
