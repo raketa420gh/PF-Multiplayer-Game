@@ -2,7 +2,7 @@
 
 Одежда из Tripo приходит нормализованной к 1 м и с чужими пропорциями. Её сажают на тело игрока в Blender: сначала грубо (скриптом, делает агент), потом руками — сдвигами в Sculpt Mode. Двигаются только вершины, поэтому UV, текстуры и веса не страдают. Потом агент экспортирует одежду в FBX и собирает её в Unity ([Из Blender в игру](#/pipelines/clothes-fit#из-blender-в-игру)).
 
-Файл комплекта «Голытьба»: `ArtSource/Blender/PauperSet.blend` (Blender 5.2, `D:\Soft\Blender`).
+Файл комплекта «Голытьба»: `Docs/ArtSource/Blender/PauperSet.blend` (Blender 5.2, `D:\Soft\Blender`).
 
 ## Что в файле
 
@@ -116,7 +116,7 @@
 
 | Шаг | Чем | Результат |
 |---|---|---|
-| Экспорт | `blender --background --factory-startup ArtSource/Blender/PauperSet.blend --python Tools/ClothesFit/export_fbx.py -- <путь>/Assets/Game/Models/Armor/Pauper/PauperSet.fbx [<папка рендеров>]` | Один FBX со скелетом и четырьмя мешами: `PauperShirt`, `PauperBreeches`, `RawhideBracers` (левый + правый), `BastShoes` (левый + правый). `.blend` только читается |
+| Экспорт | `blender --background --factory-startup Docs/ArtSource/Blender/PauperSet.blend --python Tools/ClothesFit/export_fbx.py -- <путь>/Assets/Game/Models/Armor/Pauper/PauperSet.fbx [<папка рендеров>]` | Один FBX со скелетом и четырьмя мешами: `PauperShirt`, `PauperBreeches`, `RawhideBracers` (левый + правый), `BastShoes` (левый + правый). `.blend` только читается |
 | Сборка | Unity: `Tools/Game/Dungeon/Build Pauper Set` (`DungeonContentBuilder.BuildPauper`) | Части на `Character.prefab`, материалы, 4 предмета с иконками, облики в `ArmorPieces.asset`, товар бронника, таблицы лута, слои новых частей в префабах, которые вкладывают персонажа |
 
 - **Срезка полигонов** — в экспорте (`ITEMS` в `export_fbx.py`, доля оставленных треугольников): рубаха 0,66, портки 0,68, наручи 0,45, лапти 0,57. Комплект: 46 → 25 тыс. треугольников (рубаха 6,0, портки 5,0, наручи 8,7, лапти 5,3). Веса ограничены 4 костями на вершину.
@@ -132,11 +132,11 @@
 
 | Шаг | Чем | Результат |
 |---|---|---|
-| Тело из игры | Unity: `Tools/Game/Art/Export Body For Blender` (`BodyBlenderExport`, работает и в batch-режиме) | `ArtSource/Blender/body.json` — запечённые мужские регионы `Character.prefab`, скелет, веса. В git не идёт, пересобирается |
+| Тело из игры | Unity: `Tools/Game/Art/Export Body For Blender` (`BodyBlenderExport`, работает и в batch-режиме) | `Docs/ArtSource/Blender/body.json` — запечённые мужские регионы `Character.prefab`, скелет, веса. В git не идёт, пересобирается |
 | Посадка | `blender --background --factory-startup --python Tools/ClothesFit/fit_pauper.py -- <файл.blend> [<папка рендеров>]` | `.blend` с телом, скелетом, одеждой, весами и клипом поз; контрольные рендеры |
 
 - `Tools/ClothesFit/lib.py` — общее: сборка тела и скелета из `body.json`, импорт FBX, материалы, рендер. `export_fbx.py` — экспорт готового комплекта в игру (выше). `fit_pauper.py` — посадка именно этого комплекта: у каждой модели Tripo свои пропорции, поэтому для нового комплекта пишется свой `fit_<set>.py` по этому образцу (профили сечений → посадка по сегментам → выталкивание из тела → поджатие нижнего предмета под верхний → веса).
 - Скрипт **пересобирает** файл из исходников Tripo и поэтому отказывается писать поверх существующего `.blend`: в нём ручная доводка.
 - Если тело в игре поменялось — заново экспортировать `body.json` и пересобрать.
 
-**Источники:** `ArtSource/Blender/PauperSet.blend`; `Tools/ClothesFit`; `BodyBlenderExport.cs`; `BattleCharacterBuilder.Pauper.cs`; `DungeonContentBuilder.BuildPauper`; [Pauper set](#/catalog/items#pauper-set); [3D и арт](#/pipelines/art).
+**Источники:** `Docs/ArtSource/Blender/PauperSet.blend`; `Tools/ClothesFit`; `BodyBlenderExport.cs`; `BattleCharacterBuilder.Pauper.cs`; `DungeonContentBuilder.BuildPauper`; [Pauper set](#/catalog/items#pauper-set); [3D и арт](#/pipelines/art).

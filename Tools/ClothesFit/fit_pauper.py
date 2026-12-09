@@ -2,7 +2,7 @@
 
   blender --background --factory-startup --python Tools/ClothesFit/fit_pauper.py -- <out.blend> [<folder for check renders>]
 
-The body comes from ArtSource/Blender/body.json (Unity: Tools/Game/Art/Export Body For Blender). The script REBUILDS the
+The body comes from Docs/ArtSource/Blender/body.json (Unity: Tools/Game/Art/Export Body For Blender). The script REBUILDS the
 file from the Tripo sources: it refuses to write over an existing .blend, because that file holds the hand sculpting.
 """
 import bpy, sys, os, random, math

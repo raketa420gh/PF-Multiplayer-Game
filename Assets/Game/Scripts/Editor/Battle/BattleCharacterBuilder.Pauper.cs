@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 
 namespace Game.Scripts.Editor.Battle
 {
-    /// Pauper set: four Tripo garments fitted on the male body and skinned in Blender (ArtSource/Blender/PauperSet.blend, exported by
+    /// Pauper set: four Tripo garments fitted on the male body and skinned in Blender (Docs/ArtSource/Blender/PauperSet.blend, exported by
     /// Tools/ClothesFit/export_fbx.py). The file carries the game skeleton under the game's bone names in its rest pose; each mesh is
     /// taken as it stands there and bound to the character's own bones.
     internal static partial class BattleCharacterBuilder

@@ -10,11 +10,11 @@ using Object = UnityEngine.Object;
 namespace Game.Scripts.Editor.Battle
 {
     /// The male body of Character.prefab for fitting clothes in Blender: the body renderers baked as the prefab stands, the
-    /// skeleton and the weights, as ArtSource/Blender/body.json (read by Tools/ClothesFit/lib.py). Outfits, hair and beards
+    /// skeleton and the weights, as Docs/ArtSource/Blender/body.json (read by Tools/ClothesFit/lib.py). Outfits, hair and beards
     /// are left out. Runs in batch mode too: -executeMethod Game.Scripts.Editor.Battle.BodyBlenderExport.Run.
     public static class BodyBlenderExport
     {
-        private const string OutputPath = "ArtSource/Blender/body.json";
+        private const string OutputPath = "Docs/ArtSource/Blender/body.json";
         private static readonly string[] s_skipped = { "Peasant", "Ranger", "PlateHarness", "Pauper", "Rawhide", "Bast", "Chin_", "Mustache", "Short_", "Soul_", "Stubble" };
 
         [MenuItem("Tools/Game/Art/Export Body For Blender")]

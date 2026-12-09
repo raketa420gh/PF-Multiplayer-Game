@@ -113,7 +113,7 @@
 
 **Весь комплект:** броня 14 (у Veinworker Hood одной 12). Штраф 8, бонус +5, итого −3. Лапти считаются ботами: ботинки не дают штрафа, а прибавляют скорость. Цитаты для тултипов — в [Lore.md](#/world/lore) → «Снаряжение».
 
-**Модели:** четыре модели Tripo, посаженные на тело игрока и доведённые руками в `ArtSource/Blender/PauperSet.blend` (петля наруча обведена вокруг большого пальца, правый наруч — зеркало левого); в игру идут одним FBX `Assets/Game/Models/Armor/Pauper/PauperSet.fbx`, 25 тыс. треугольников на комплект. Весь путь — [Подгонка одежды в Blender](#/pipelines/clothes-fit).
+**Модели:** четыре модели Tripo, посаженные на тело игрока и доведённые руками в `Docs/ArtSource/Blender/PauperSet.blend` (петля наруча обведена вокруг большого пальца, правый наруч — зеркало левого); в игру идут одним FBX `Assets/Game/Models/Armor/Pauper/PauperSet.fbx`, 25 тыс. треугольников на комплект. Весь путь — [Подгонка одежды в Blender](#/pipelines/clothes-fit).
 
 **В игре:** предметы в конце `DungeonItemLibrary` (`Pauper(...)`, id 82–85). Каждый — своя скиннинговая часть модели персонажа (`OutfitPart.PauperShirt / PauperBreeches / RawhideBracers / BastShoes`, облики `ArmorVisual.PauperChest / PauperHands / PauperLegs / PauperFeet`) со своим материалом. Тело под одеждой не скрывается, кроме ступней под лаптями: у рубахи открыт ворот, у портков дыры на коленях. Звуки: `fabric`, у наручей `leather`.
 

@@ -37,7 +37,7 @@
 | Путь | Что |
 |---|---|
 | `Assets/TripoModels` | Входящая папка Tripo3D Bridge. Разбирается вручную в `Assets/Game/Models` ([3D и арт](#/pipelines/art)) |
-| `ArtSource/Blender` | Исходники Blender вне `Assets` (Unity их не импортирует): посадка одежды на тело игрока, см. [Подгонка одежды в Blender](#/pipelines/clothes-fit) |
+| `Docs/ArtSource/Blender` | Исходники Blender вне `Assets` (Unity их не импортирует): посадка одежды на тело игрока, см. [Подгонка одежды в Blender](#/pipelines/clothes-fit) |
 | `Assets/SpecialFolder` | Только референсы (правило пользователя), в т. ч. `Screenshots References` |
 | `Assets/Settings` | URP-ассеты. `DefaultVolumeProfile.asset` содержит мусор (Lens Flare): сцены используют свои volume |
 | `Assets/ParrelSync`, `Photon`, `Plugins`, `TextMesh Pro` | Сторонние пакеты |
