@@ -160,12 +160,17 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// Scale per axis of the imported model: a rod (+Y its length) can be made slimmer than it is shortened.
-        public static GameObject BuildTripo(string name, string model, Quaternion turn, Vector3 scale, Vector3 pivot, Vector3 target)
+        /// An edited mesh (SlimHaft) takes the place of the model's own.
+        public static GameObject BuildTripo(string name, string model, Quaternion turn, Vector3 scale, Vector3 pivot, Vector3 target, Mesh edited = null)
         {
             string path = $"{TripoFolder}/{model}/{model}";
             GameObject root = new GameObject(name);
             GameObject mesh = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{path}.fbx"), root.transform);
             mesh.name = "Model";
+
+            if (edited != null)
+                mesh.GetComponentInChildren<MeshFilter>().sharedMesh = edited;
+
             // The scale is given in the imported frame; the import's own turn (Z-up files) maps it onto the mesh's axes.
             Vector3 local = Quaternion.Inverse(mesh.transform.localRotation) * scale;
             mesh.transform.localRotation = turn * mesh.transform.localRotation;
@@ -179,6 +184,52 @@ namespace Game.Scripts.Editor.Battle
             root.AddComponent<WeaponVisual>();
 
             return Save(root);
+        }
+
+        /// A Tripo model's mesh with a slimmer haft, saved next to the generated weapon meshes: below `from` (the imported
+        /// frame, +Y the length) the cross-section is scaled, easing back to the model's own by `to`.
+        public static Mesh SlimHaft(string model, float from, float to, float scale)
+        {
+            MeshFilter filter = AssetDatabase.LoadAssetAtPath<GameObject>($"{TripoFolder}/{model}/{model}.fbx").GetComponentInChildren<MeshFilter>();
+            Quaternion turn = filter.transform.rotation;
+            Mesh source = filter.sharedMesh;
+            Vector3[] vertices = source.vertices;
+
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 point = turn * vertices[i];
+                float factor = Mathf.Lerp(scale, 1f, Mathf.InverseLerp(from, to, point.y));
+                vertices[i] = Quaternion.Inverse(turn) * new Vector3(point.x * factor, point.y, point.z * factor);
+            }
+
+            BattleEditorUtility.EnsureFolder(WeaponMesh.Folder);
+            string path = $"{WeaponMesh.Folder}/{model}.asset";
+            Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            bool isNew = mesh == null;
+
+            if (isNew)
+                mesh = new Mesh { name = model };
+            else
+                mesh.Clear();
+
+            mesh.indexFormat = source.indexFormat;
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(source.normals);
+            mesh.SetTangents(source.tangents);
+            mesh.SetUVs(0, source.uv);
+            mesh.subMeshCount = source.subMeshCount;
+
+            for (int i = 0; i < source.subMeshCount; i++)
+                mesh.SetTriangles(source.GetTriangles(i), i);
+
+            mesh.RecalculateBounds();
+
+            if (isNew)
+                AssetDatabase.CreateAsset(mesh, path);
+            else
+                EditorUtility.SetDirty(mesh);
+
+            return mesh;
         }
 
         public static GameObject BuildArrow()

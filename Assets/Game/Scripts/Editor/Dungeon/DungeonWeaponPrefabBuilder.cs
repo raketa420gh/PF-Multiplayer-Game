@@ -123,65 +123,26 @@ namespace Game.Scripts.Editor.Dungeon
             return Save(root);
         }
 
-        /// The Tripo morning star: the butt 8.5 cm behind the fist, the ball's middle 55 cm ahead of it.
+        /// The Tripo morning star: the ball's middle 55 cm ahead of the fist, which takes the lower half of the wrap; the butt
+        /// 10 cm behind it.
         public static GameObject BuildMorningStar()
         {
-            return BattleWeaponPrefabBuilder.BuildTripo("MorningStar", "MorningStar", BattleWeaponPrefabBuilder.TripoRod, 0.737f, Vector3.zero, new Vector3(0f, 0f, -0.085f));
+            return BattleWeaponPrefabBuilder.BuildTripo("MorningStar", "MorningStar", BattleWeaponPrefabBuilder.TripoRod, 0.737f, new Vector3(0f, 0.884f, 0f), new Vector3(0f, 0f, 0.55f));
         }
 
+        /// The Tripo staff (StaffMeshBuilder): a gnarled stick 1.6 m long, a leather wrap under the fist, the claws of its head
+        /// shut on a crystal.
         public static GameObject BuildStaff()
         {
-            const int steps = 16;
-
-            Material wood = WeaponMaterials.DarkWood;
-            Material crystal = BattleEditorUtility.GetUnlitMaterial("Crystal", new Color(0.5f, 0.75f, 1f, 0.9f));
             GameObject root = new GameObject("Staff");
             // Gripped a third of the way down from the head, like a walking stick.
             Transform parent = BattleEditorUtility.CreateChild("Grip", root.transform, Vector3.zero).transform;
-            WeaponMesh mesh = new WeaponMesh();
-            List<Vector3> path = new(steps + 1);
-            List<Vector2> radii = new(steps + 1);
+            GameObject model = BattleEditorUtility.CreateChild("Model", parent);
+            model.AddComponent<MeshFilter>().sharedMesh = StaffMeshBuilder.Build("Staff", out Material[] materials);
+            model.AddComponent<MeshRenderer>().sharedMaterials = materials;
 
-            // A grown stick: it wanders a little and thickens into a knotted head.
-            for (int i = 0; i <= steps; i++)
-            {
-                float t = (float)i / steps;
-                float z = Mathf.Lerp(-1.2f, 0.23f, t);
-                float knot = 1f + 0.16f * Mathf.Max(0f, Mathf.Sin(t * 23f)) * Mathf.Max(0f, Mathf.Sin(t * 7f + 1f));
-                float radius = Mathf.Lerp(0.0165f, 0.021f, t * t) * knot;
-                float sway = Mathf.Clamp01((t - 0.42f) / 0.4f);
-                path.Add(new Vector3(Mathf.Sin(t * 9f) * 0.014f * sway, Mathf.Sin(t * 6f + 0.6f) * 0.016f * sway, z));
-                radii.Add(new Vector2(radius, radius * 0.94f));
-            }
-
-            mesh.Tube(wood, path, radii, 8, Vector3.up);
-            mesh.Revolve(WeaponMaterials.Iron, new[] { new Vector2(-1.24f, 0.008f), new Vector2(-1.22f, 0.018f), new Vector2(-1.17f, 0.0185f) }, 8);
-            WeaponParts.Grip(mesh, WeaponMaterials.DarkLeather, -0.07f, 0.09f, 0.019f, 0.03f, 0.96f);
-
-            // Four roots of the head close around the crystal.
-            Vector3 top = path[steps];
-
-            for (int i = 0; i < 4; i++)
-            {
-                Quaternion turn = Quaternion.Euler(0f, 0f, 45f + i * 90f);
-                mesh.Tube(wood, new[]
-                {
-                    top + turn * new Vector3(0.012f, 0f, -0.03f), top + turn * new Vector3(0.05f, 0f, 0.03f), top + turn * new Vector3(0.066f, 0f, 0.1f),
-                    top + turn * new Vector3(0.05f, 0f, 0.16f), top + turn * new Vector3(0.026f, 0f, 0.19f)
-                }, new[] { Vector2.one * 0.011f, Vector2.one * 0.01f, Vector2.one * 0.008f, Vector2.one * 0.0055f, Vector2.one * 0.002f }, 6, turn * Vector3.right);
-            }
-
-            Vector3 gem = new Vector3(top.x, top.y, StaffCrystal);
-            mesh.Loft(crystal, new[]
-            {
-                WeaponMesh.Ellipse(gem + Vector3.back * 0.062f, Vector3.right, Vector3.up, 0.001f, 0.001f, 6),
-                WeaponMesh.Ellipse(gem + Vector3.back * 0.018f, Vector3.right, Vector3.up, 0.04f, 0.04f, 6),
-                WeaponMesh.Ellipse(gem + Vector3.forward * 0.02f, Vector3.right, Vector3.up, 0.034f, 0.034f, 6, 0.5f),
-                WeaponMesh.Ellipse(gem + Vector3.forward * 0.075f, Vector3.right, Vector3.up, 0.001f, 0.001f, 6, 0.5f)
-            }, WeaponMesh.Hard);
-            mesh.Attach(parent, "Staff");
-
-            Light light = BattleEditorUtility.CreateChild("Glow", parent, gem).AddComponent<Light>();
+            // The glow hangs over the crystal's point: inside the claws it burnt them white.
+            Light light = BattleEditorUtility.CreateChild("Glow", parent, new Vector3(0f, 0f, StaffCrystal + 0.14f)).AddComponent<Light>();
             light.type = LightType.Point;
             light.color = new Color(0.5f, 0.75f, 1f);
             light.range = 3f;
@@ -294,60 +255,14 @@ namespace Game.Scripts.Editor.Dungeon
             return Save(root);
         }
 
-        /// Dark and Darker's war maul, 1.36 m long: a hewn square haft of dark wood cut to a blunt point at the butt, an iron collar
-        /// under the head; the head is two rough iron blocks, wider at their faces, either side of an eye bound with crossed
-        /// straps, the haft's end standing out of it. The faces look along the knuckles' line: the way the maul is swung.
+        /// The Tripo war maul scaled to the 1.36 m of Dark and Darker's: a square haft, the head a block bound with crossed
+        /// straps between two iron faces, its middle at the strike point. The faces look along the knuckles' line: the way
+        /// the maul is swung. At this size the model's haft is 6 cm thick and swallows the fingers: below the collar it is
+        /// made as thick as the fists close.
         public static GameObject BuildWarMaul()
         {
-            const float haft = 0.02f;
-            float from = WarMaulMotions.HeadFrom, to = WarMaulMotions.HeadTo, back = WarMaulMotions.Back, face = WarMaulMotions.Face;
-            float middle = (from + to) * 0.5f, half = (to - from) * 0.5f;
-
-            Material iron = WeaponMaterials.Iron;
-            GameObject root = new GameObject("WarMaul");
-            Transform parent = BattleEditorUtility.CreateChild("Grip", root.transform, Vector3.zero).transform;
-            WeaponMesh mesh = new WeaponMesh();
-
-            // The haft: square with its corners hewn off, it wanders a hair and is a little thicker toward the butt.
-            mesh.Loft(WeaponMaterials.DarkWood, new[]
-            {
-                WeaponParts.BoxRing(back, new Vector2(haft * 0.45f, haft * 0.45f), default, 0.3f),
-                WeaponParts.BoxRing(back + 0.035f, new Vector2(haft * 1.1f, haft * 1.15f), default, 0.3f),
-                WeaponParts.BoxRing(back * 0.4f, new Vector2(haft * 1.05f, haft * 1.1f), new Vector2(0.002f, -0.0015f), 0.3f),
-                WeaponParts.BoxRing(from * 0.5f, new Vector2(haft, haft * 1.05f), new Vector2(-0.0015f, 0.002f), 0.3f),
-                WeaponParts.BoxRing(WarMaulMotions.Tip - 0.008f, new Vector2(haft * 0.95f, haft), default, 0.3f),
-                WeaponParts.BoxRing(WarMaulMotions.Tip, new Vector2(haft * 0.7f, haft * 0.75f), default, 0.3f)
-            }, WeaponMesh.Hard);
-            WeaponParts.Box(mesh, iron, from - 0.035f, from + 0.004f, new Vector2(haft + 0.007f, haft + 0.009f), new Vector2(haft + 0.01f, haft + 0.012f));
-            // The eye the haft goes through, brighter where the straps have rubbed it.
-            WeaponParts.Box(mesh, WeaponMaterials.Steel, from, to, new Vector2(0.05f, 0.06f), new Vector2(0.05f, 0.06f), default, default, 0.25f);
-
-            Matrix4x4 matrix = mesh.Matrix;
-
-            for (int side = -1; side <= 1; side += 2)
-            {
-                // A block: narrow at the eye, swelling to its face, the face's edges beaten round.
-                mesh.Matrix = matrix * Matrix4x4.TRS(new Vector3(0f, 0f, middle), Quaternion.LookRotation(Vector3.up * side, Vector3.back), Vector3.one);
-                mesh.Loft(iron, new[]
-                {
-                    WeaponParts.BoxRing(0.04f, new Vector2(0.044f, half * 0.7f), default, 0.3f),
-                    WeaponParts.BoxRing(0.08f, new Vector2(0.068f, half), default, 0.3f),
-                    WeaponParts.BoxRing(face - 0.02f, new Vector2(0.084f, half + 0.006f), default, 0.3f),
-                    WeaponParts.BoxRing(face, new Vector2(0.068f, half - 0.01f), default, 0.3f)
-                }, WeaponMesh.Hard);
-                mesh.Matrix = matrix;
-
-                // Crossed straps over either flat of the eye, a rivet where they meet.
-                float x = side * 0.052f;
-                mesh.Rod(iron, new Vector3(x, -0.056f, from + 0.014f), new Vector3(x, 0.056f, to - 0.014f), 0.007f, 0.007f, 4);
-                mesh.Rod(iron, new Vector3(x, 0.056f, from + 0.014f), new Vector3(x, -0.056f, to - 0.014f), 0.007f, 0.007f, 4);
-                WeaponParts.Rivet(mesh, WeaponMaterials.Steel, new Vector3(x + side * 0.005f, 0f, middle), Vector3.right * side, 0.011f);
-            }
-
-            mesh.Attach(parent, "WarMaul");
-            root.AddComponent<WeaponVisual>();
-
-            return Save(root);
+            return BattleWeaponPrefabBuilder.BuildTripo("WarMaul", "WarMaul", BattleWeaponPrefabBuilder.TripoRod, Vector3.one * 1.385f, new Vector3(0f, 0.911f, 0f),
+                new Vector3(0f, 0f, (WarMaulMotions.HeadFrom + WarMaulMotions.HeadTo) * 0.5f), BattleWeaponPrefabBuilder.SlimHaft("WarMaul", 0.8f, 0.835f, 0.72f));
         }
 
         /// Below the muzzle line, how far the knuckles of the fist on the crossbow's grip point (degrees): the fist holds the
