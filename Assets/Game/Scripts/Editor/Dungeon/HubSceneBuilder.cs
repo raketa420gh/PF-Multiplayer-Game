@@ -59,6 +59,7 @@ namespace Game.Scripts.Editor.Dungeon
             Transform blockout = ((GameObject)PrefabUtility.InstantiatePrefab(HubBlockoutBuilder.Load())).transform;
             Transform spawns = Child(blockout, HubBlockoutBuilder.Spawns);
             Transform dummies = Child(blockout, HubBlockoutBuilder.Dummies);
+            BuildMirror();
 
             so = new SerializedObject(system.AddComponent<HubDirector>());
             BattleEditorUtility.Set(so, "_networkEvents", events);
@@ -123,6 +124,42 @@ namespace Game.Scripts.Editor.Dungeon
             camera.farClipPlane = 260f;
 
             return camera;
+        }
+
+        /// A full-length mirror in the Home (F) on the north wall between the door and the window, facing the bed, to look at
+        /// one's own kit. Glass = MirrorComponent's quad (visible side along the root's forward), wooden frame around it.
+        private static void BuildMirror()
+        {
+            const float width = 0.9f, height = 1.9f, bottom = 0.15f, bar = 0.08f, depth = 0.06f;
+            Transform root = new GameObject("[Mirror]").transform;
+            root.SetPositionAndRotation(new Vector3(55.7f, 0f, -51.2f), Quaternion.LookRotation(new Vector3(0.21f, 0f, -0.98f)));
+            Material wood = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Materials/Dungeon/Catacomb/CatacombWood.mat");
+            float middle = bottom + height * 0.5f;
+            Frame("Bottom", new Vector3(0f, bottom - bar * 0.5f, 0f), new Vector3(width + 2f * bar, bar, depth));
+            Frame("Top", new Vector3(0f, bottom + height + bar * 0.5f, 0f), new Vector3(width + 2f * bar, bar, depth));
+            Frame("Left", new Vector3(-(width + bar) * 0.5f, middle, 0f), new Vector3(bar, height, depth));
+            Frame("Right", new Vector3((width + bar) * 0.5f, middle, 0f), new Vector3(bar, height, depth));
+
+            GameObject glass = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            glass.name = "Glass";
+            UnityEngine.Object.DestroyImmediate(glass.GetComponent<Collider>());
+            glass.transform.SetParent(root, false);
+            glass.transform.SetLocalPositionAndRotation(new Vector3(0f, middle, depth * 0.5f - 0.01f), Quaternion.Euler(0f, 180f, 0f));
+            glass.transform.localScale = new Vector3(width, height, 1f);
+            Renderer surface = glass.GetComponent<Renderer>();
+            surface.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Materials/Mirror.mat");
+            surface.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            BattleEditorUtility.Set(root.gameObject.AddComponent<MirrorComponent>(), "_surface", surface);
+
+            void Frame(string name, Vector3 position, Vector3 size)
+            {
+                GameObject piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                piece.name = "Frame " + name;
+                piece.transform.SetParent(root, false);
+                piece.transform.localPosition = position + Vector3.forward * (depth * 0.5f);
+                piece.transform.localScale = size;
+                piece.GetComponent<Renderer>().sharedMaterial = wood;
+            }
         }
 
         private static Transform Child(Transform parent, string name)
