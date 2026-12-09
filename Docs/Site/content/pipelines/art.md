@@ -66,6 +66,7 @@ Assets/Game/Models/<Category>/<Name>/Textures/<Name>_Color|Normal|MetallicSmooth
 | TerracottaPot | `Models/Environment/TerracottaPot` | паучий горшок (`DungeonContentBuilder.SpiderPotModel`) |
 | Пропсы окружения | `Models/Environment/{Catacomb,Lights,Containers,Debris}` | `TripoPropBuilder.s_specs` → `Prefabs/Dungeon/Tripo`, список — [Tripo-пачка WellRest](#/art/tripo-wellrest) |
 | PlateHarness | `Models/Armor/PlateHarness` | латный доспех; предмет удалён из игры 2026-12-06, модель не используется — [Plate Harness](#/art/plate-harness) |
+| Pauper | `Models/Armor/Pauper` (`PauperSet.fbx` — посаженный комплект из Blender, `Source/` — исходники Tripo, `Textures/`) | комплект «Голытьба»: рубаха, портки, наручи, лапти — [Подгонка одежды в Blender](#/pipelines/clothes-fit) |
 | TerracottaVase, GoldenGoblet, SilverGoblet | `Models/Environment/TerracottaVase`, `Models/Items/<Name>` | пока не подключены |
 
 ## Локальная генерация изображений (ComfyUI)

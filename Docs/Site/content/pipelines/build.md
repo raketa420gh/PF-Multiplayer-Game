@@ -19,6 +19,8 @@
 | `Tools/Game/Battle/Build Character` | Только тело персонажа (`Character.prefab`, вложен в Fighter и Adventurer). Тело пересобирает и каждая сборка анимаций (`Build Animations`, `Rebuild Animations And Content`, оба `Build All`); `Rebuild First Person Actions` — нет | `Battle/BattleCharacterBuilder.cs` |
 | `Tools/Game/Battle/Build Cloth Materials` | Материалы одежды | `Battle/BattleCharacterBuilder.cs` |
 | `Tools/Game/Battle/Build Plate Harness` | Скиннированный доспех Plate Harness | `Battle/BattleCharacterBuilder.PlateHarness.cs` |
+| `Tools/Game/Battle/Build Pauper Set` | Только части комплекта «Голытьба» на `Character.prefab` (меши из `Models/Armor/Pauper/PauperSet.fbx`, материалы) | `Battle/BattleCharacterBuilder.Pauper.cs` |
+| `Tools/Game/Dungeon/Build Pauper Set` | Комплект «Голытьба» целиком без полной сборки контента: части тела, 4 предмета с иконками, облики `ArmorPieces.asset`, товар торговцев, таблицы лута, слои частей во вложенных префабах. Секунды | `Dungeon/DungeonContentBuilder.cs` (`BuildPauper`) |
 | `Tools/Game/Battle/Build Audio` | Синтезированные звуки (`AudioSynth`) | `Battle/BattleAudioBuilder.cs` |
 | `Tools/Game/Battle/Build Combat Sounds` | `Configs/Battle/Sounds/<set>.asset`, `Configs/Dungeon/Footsteps.asset`, звуки предметов и монстров, назначение в конфиги и префабы | `Battle/CombatSoundBuilder.cs` |
 | `Tools/Game/Battle/Apply Combat Sounds To Scenes` | Прописывает наборы звуков в `_weaponSounds` всех build-сцен | `Battle/CombatSoundBuilder.cs` |

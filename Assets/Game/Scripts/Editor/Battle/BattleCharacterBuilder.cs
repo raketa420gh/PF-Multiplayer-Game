@@ -74,7 +74,12 @@ namespace Game.Scripts.Editor.Battle
             ("Ranger", "Ranger_Head_Hood", "Ranger_Head_Hood", BodyRegion.None),
             ("Ranger", "Ranger_Legs", "Ranger_Legs", BodyRegion.Thighs | BodyRegion.Calves),
             ("Ranger", "Ranger_Feet_Boots", "Ranger_Feet", BodyRegion.Feet),
-            (HarnessPart, HarnessPart, HarnessPart, BodyRegion.Torso | BodyRegion.UpperArms)
+            (HarnessPart, HarnessPart, HarnessPart, BodyRegion.Torso | BodyRegion.UpperArms),
+            // The collar is open and the knees are worn through: skin shows, so only the shoes hide what they cover.
+            (PauperOutfit, "PauperShirt", "PauperShirt", BodyRegion.None),
+            (PauperOutfit, "PauperBreeches", "PauperBreeches", BodyRegion.None),
+            (PauperOutfit, "RawhideBracers", "RawhideBracers", BodyRegion.None),
+            (PauperOutfit, "BastShoes", "BastShoes", BodyRegion.Feet)
         };
 
         /// Upper-body joints of the simulation body the weapon poses were authored on (meters, T-pose, sided bones given for
@@ -177,6 +182,13 @@ namespace Game.Scripts.Editor.Battle
                     {
                         Renderer[] harness = CreateHarness(outfitRoot, bones, maleBody);
                         (maleParts[i], femaleParts[i], covers[i]) = (harness[0], harness[1], region);
+                        continue;
+                    }
+
+                    if (outfit == PauperOutfit)
+                    {
+                        Renderer[] pauper = CreatePauper(outfitRoot, bones, male);
+                        (maleParts[i], femaleParts[i], covers[i]) = (pauper[0], pauper[1], region);
                         continue;
                     }
 

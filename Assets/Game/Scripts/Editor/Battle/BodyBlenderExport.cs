@@ -15,7 +15,7 @@ namespace Game.Scripts.Editor.Battle
     public static class BodyBlenderExport
     {
         private const string OutputPath = "ArtSource/Blender/body.json";
-        private static readonly string[] s_skipped = { "Peasant", "Ranger", "PlateHarness", "Chin_", "Mustache", "Short_", "Soul_", "Stubble" };
+        private static readonly string[] s_skipped = { "Peasant", "Ranger", "PlateHarness", "Pauper", "Rawhide", "Bast", "Chin_", "Mustache", "Short_", "Soul_", "Stubble" };
 
         [MenuItem("Tools/Game/Art/Export Body For Blender")]
         public static void Run()

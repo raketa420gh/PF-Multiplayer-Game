@@ -32,7 +32,11 @@ namespace Game.Scripts.Battle
         RangerHood,
         RangerLegs,
         RangerBoots,
-        PlateHarness
+        PlateHarness,
+        PauperShirt,
+        PauperBreeches,
+        RawhideBracers,
+        BastShoes
     }
 
     /// Modular character: base body regions and skinned outfit parts on one skeleton.

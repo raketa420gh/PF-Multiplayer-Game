@@ -357,6 +357,17 @@ namespace Game.Scripts.Editor.Dungeon
                 Name = Map, Kind = ItemKind.Map, Width = 1, Height = 2, Value = 0, Glyph = "Mp", Color = new Color(0.86f, 0.78f, 0.6f), Sounds = "fabric",
                 Description = "Charts the dungeon as its bearer walks it and never leaves its slot. The map of a fallen adventurer can be taken from the body: the paths it showed are added to your own."
             });
+            // The pauper set: the clothes of those who came to the Mouth without a coin, the weakest in the game; no hood and no cloak.
+            // Four Tripo garments fitted and skinned in Blender, each one part of the character model with a material of its own.
+            items.Add(Pauper("Pauper's Shirt", OutfitPart.PauperShirt, EquipSlot.Chest, ArmorVisual.PauperChest, 5f, 3f, 3, "Ch", "fabric",
+                "It was last washed, most likely, when Mornheim still stood."));
+            items.Add(Pauper("Pauper's Breeches", OutfitPart.PauperBreeches, EquipSlot.Legs, ArmorVisual.PauperLegs, 4f, 3f, 3, "Lg", "fabric",
+                "The knees wore through before he reached the Mouth."));
+            items.Add(Pauper("Rawhide Bracers", OutfitPart.RawhideBracers, EquipSlot.Hands, ArmorVisual.PauperHands, 3f, 2f, 2, "Gl", "leather",
+                "The palm must feel the hilt, not the hide."));
+            // Shoes count as boots: instead of a penalty they add speed.
+            items.Add(Pauper("Bast Shoes", OutfitPart.BastShoes, EquipSlot.Feet, ArmorVisual.PauperFeet, 2f, -5f, 2, "Bt", "fabric",
+                "They tread quietly. Not for long."));
 
             return items;
         }
@@ -369,6 +380,24 @@ namespace Game.Scripts.Editor.Dungeon
                 Name = name, Kind = ItemKind.Armor, Parts = parts, Armor = armor, MovePenalty = movePenalty, Value = value, MagicResist = magicResist,
                 Width = 2, RollsRarity = true, Modifiers = new List<StatModifier>(modifiers)
             };
+        }
+
+        private static ItemDef Pauper(string name, OutfitPart part, EquipSlot slot, ArmorVisual visual, float armor, float movePenalty, int value, string glyph,
+            string sounds, string description)
+        {
+            ItemDef piece = Piece(name, new[] { part }, armor, movePenalty, value);
+            piece.Set = BattleCharacterBuilder.PauperOutfit;
+            piece.ArmorType = ArmorType.Cloth;
+            piece.Slot = slot;
+            piece.Visual = visual;
+            piece.Material = BattleCharacterBuilder.PauperMaterial(part);
+            piece.Height = slot == EquipSlot.Chest ? 3 : 2;
+            piece.Glyph = glyph;
+            piece.Color = s_linen;
+            piece.Sounds = sounds;
+            piece.Description = description;
+
+            return piece;
         }
 
         private static ItemDef Helmet(string name, ArmorVisual visual, float armor, float movePenalty, int value, float headshotReduction, string description,

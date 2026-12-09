@@ -219,7 +219,11 @@ namespace Game.Scripts.Dungeon
         PeasantHands,
         PeasantLegs,
         PeasantFeet,
-        PlateHarness
+        PlateHarness,
+        PauperChest,
+        PauperHands,
+        PauperLegs,
+        PauperFeet
     }
 
     public enum ConsumableEffect : byte

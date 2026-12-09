@@ -1,4 +1,4 @@
-"""Rough fit of the Pauper set (Tripo models in Assets/TripoModels) on the game body, saved as a .blend for the hand pass.
+"""Rough fit of the Pauper set (Tripo models in Assets/Game/Models/Armor/Pauper/Source) on the game body, saved as a .blend for the hand pass.
 
   blender --background --factory-startup --python Tools/ClothesFit/fit_pauper.py -- <out.blend> [<folder for check renders>]
 
@@ -14,6 +14,7 @@ from mathutils.kdtree import KDTree
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT = ARGS[0]
 SHOTS = ARGS[1] if len(ARGS) > 1 else None
+SOURCES = PROJECT + "/Assets/Game/Models/Armor/Pauper"
 if os.path.exists(OUT):
     sys.exit("Refusing to overwrite %s: it may hold hand edits. Give another name." % OUT)
 if SHOTS:
@@ -222,15 +223,14 @@ def tree(obj):
 
 
 def garment(name, col):
-    obj = next(o for o in import_fbx(PROJECT + "/Assets/TripoModels/%s/%s.fbx" % (name, name)) if o.type == "MESH")
+    obj = next(o for o in import_fbx(SOURCES + "/Source/%s.fbx" % name) if o.type == "MESH")
     for o in bpy.data.objects:
         o.select_set(o is obj)
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    fbm = PROJECT + "/Assets/TripoModels/%s/%s.fbm/%s_" % (name, name, name)
     old = list(obj.data.materials)
     obj.data.materials.clear()
-    obj.data.materials.append(material(name, fbm + "basecolor.jpg", normal=fbm + "normal.jpg", rough=0.85))
+    obj.data.materials.append(material(name, SOURCES + "/Textures/%s_Color.jpg" % name, normal=SOURCES + "/Textures/%s_Normal.jpg" % name, rough=0.85))
     for m in old:
         if m and m.users == 0:
             bpy.data.materials.remove(m)

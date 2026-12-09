@@ -125,7 +125,7 @@ c : Render: SaveLocal → кит в PlayerPrefs
 ## Точки расширения
 
 - **Оружие-предмет:** `Weapon(...)` в конец `DungeonItemLibrary.CreateItems`, лут — по отображаемому имени в таблицах `BuildLootTables`. Само оружие — [Бой → точки расширения](#/code/combat#точки-расширения).
-- **Броня:** значение в `ArmorVisual` (жёсткие — до наборов одежды); жёсткая деталь — `Helmet(...)` + привязка в `ArmorMapping` и `BuildArmorPieces`; набор одежды — `Piece(...)` с `Parts`, `Material`, `Set`, `Slot`, `Visual`.
+- **Броня:** значение в `ArmorVisual` (жёсткие — до наборов одежды); жёсткая деталь — `Helmet(...)` + привязка в `ArmorMapping` и `BuildArmorPieces`; набор одежды — `Piece(...)` с `Parts`, `Material`, `Set`, `Slot`, `Visual`. Одежда, посаженная в Blender (комплект Pauper): часть в конец `OutfitPart` и `BattleCharacterBuilder.s_parts`, сборка без полного ребилда — `DungeonContentBuilder.BuildPauper`, см. [Подгонка одежды в Blender](#/pipelines/clothes-fit#из-blender-в-игру).
 - **Расходник или утилита с поведением:** значение в перечислении эффекта или `UtilityKind`, `ItemDef` в библиотеке, поведение в `AdventurerComponent.OnUseItem` / `ApplyConsumable` / `ApplyUtility`, строка в `ItemTooltip`.
 - **Таблица лута или новый контейнер:** массив записей + `BuildLootTable(...)` в `DungeonContentBuilder.BuildLootTables`; префаб — `SetupContainer`; чтобы его наполняли, он должен стоять на маркере комнаты или в списке контейнеров этажа.
 - **Слот экипировки:** в `EquipSlot` — в конец, перед `Count` (индексы слотов лежат в сохранениях); `CanEquip` нужных конфигов, `AdventurerStats.IsInUse`, список слотов в `DungeonUiBuilder.BuildInventory`; пересборка префабов и сцен.

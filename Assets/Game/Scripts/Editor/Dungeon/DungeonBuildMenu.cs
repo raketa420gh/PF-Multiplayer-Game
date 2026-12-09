@@ -70,6 +70,13 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonContentBuilder.BuildMap();
         }
 
+        /// The pauper set (model parts, items, looks, wares, loot), without the full content build.
+        [MenuItem("Tools/Game/Dungeon/Build Pauper Set")]
+        public static void BuildPauper()
+        {
+            DungeonContentBuilder.BuildPauper();
+        }
+
         [MenuItem("Tools/Game/Dungeon/Build Scene")]
         public static void BuildScene()
         {

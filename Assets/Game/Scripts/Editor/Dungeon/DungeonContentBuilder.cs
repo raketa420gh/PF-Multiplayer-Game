@@ -254,9 +254,64 @@ namespace Game.Scripts.Editor.Dungeon
             AssetDatabase.SaveAssets();
         }
 
+        /// The pauper set alone, without the full build: its parts of the character model, the items with their icons, the looks of
+        /// the armor piece set, the armourer's wares, the loot tables and the layers of the new parts in the prefabs that nest the character.
+        public static void BuildPauper()
+        {
+            BattleCharacterBuilder.BuildPauper();
+            Dictionary<ArmorVisual, GameObject> models = new();
+            ItemDatabase database = null;
+
+            foreach (ItemDef def in DungeonItemLibrary.CreateItems().Where(def => def.Set == BattleCharacterBuilder.PauperOutfit))
+            {
+                models[def.Visual] = BuildOutfitModel(def);
+                database = BuildLateItem(def.Name, out ItemConfig _, models);
+            }
+
+            SerializedObject so = new SerializedObject(AssetDatabase.LoadAssetAtPath<ArmorPieceSetConfig>($"{ConfigsFolder}/ArmorPieces.asset"));
+            SetOutfits(so);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            BuildMerchants(database);
+            BuildLootTables(database);
+            LayerOutfitParts();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// Parts added to the character prefab later come into the prefabs that nest it on the default layer: they take the layer of
+        /// the parts beside them.
+        private static void LayerOutfitParts()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Game/Prefabs" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+
+                if (path == BattleEditorUtility.ModelPath || System.Array.IndexOf(AssetDatabase.GetDependencies(path, false), BattleEditorUtility.ModelPath) < 0)
+                    continue;
+
+                GameObject root = PrefabUtility.LoadPrefabContents(path);
+                bool isChanged = false;
+
+                foreach (CharacterModelComponent model in root.GetComponentsInChildren<CharacterModelComponent>(true))
+                {
+                    Transform outfit = model.transform.Find("Outfit");
+
+                    foreach (Transform part in outfit)
+                    {
+                        isChanged |= part.gameObject.layer != outfit.GetChild(0).gameObject.layer;
+                        part.gameObject.layer = outfit.GetChild(0).gameObject.layer;
+                    }
+                }
+
+                if (isChanged)
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
         /// One item of the tail of the list built into the database, which gets it appended when it is new; the items before
         /// it must be there already.
-        private static ItemDatabase BuildLateItem(string name, out ItemConfig config)
+        private static ItemDatabase BuildLateItem(string name, out ItemConfig config, Dictionary<ArmorVisual, GameObject> outfitModels = null)
         {
             List<ItemDef> defs = DungeonItemLibrary.CreateItems();
             int index = defs.FindIndex(def => def.Name == name);
@@ -269,7 +324,7 @@ namespace Game.Scripts.Editor.Dungeon
             if (configs.Length == index)
                 System.Array.Resize(ref configs, index + 1);
 
-            config = configs[index] = BuildItem(defs, index, configs, null, null);
+            config = configs[index] = BuildItem(defs, index, configs, null, outfitModels);
             BattleEditorUtility.Set(database, "_items", configs);
 
             return database;
@@ -409,7 +464,8 @@ namespace Game.Scripts.Editor.Dungeon
                     return null;
                 case ItemKind.Armor:
                     // The figure stands with its arms spread: sleeves are cropped to the body, of a pair of bracers one is shown.
-                    bool hasSleeves = def.Parts != null && System.Array.Exists(def.Parts, part => part is OutfitPart.PeasantArms or OutfitPart.RangerArms or OutfitPart.PlateHarness);
+                    bool hasSleeves = def.Parts != null && System.Array.Exists(def.Parts,
+                        part => part is OutfitPart.PeasantArms or OutfitPart.RangerArms or OutfitPart.PlateHarness or OutfitPart.PauperShirt);
                     zoom = def.Slot == EquipSlot.Hands ? 7f : hasSleeves ? 2.4f : 1.1f;
                     shift = def.Slot == EquipSlot.Hands ? Vector3.left * 0.8f : Vector3.zero;
                     // Helmets are seen three-quarters from the front.
@@ -685,7 +741,7 @@ namespace Game.Scripts.Editor.Dungeon
                 ("Gold Bracelet", 0.2f, 1, 1), ("Silver Bracelet", 0.4f, 1, 1), ("Leather Scraps", 1.2f, 1, 3), ("Simple Leather", 0.6f, 1, 2),
                 ("Thick Leather", 0.3f, 1, 1), ("Cloth Scraps", 1.2f, 1, 3), ("Simple Cloth", 0.6f, 1, 2), ("Sturdy Cloth", 0.3f, 1, 1),
                 ("Metal Scraps", 1.2f, 1, 3), ("Metal Ingot", 0.3f, 1, 1), ("Empty Bottle", 0.8f, 1, 1), ("Cervelliere", 0.6f, 1, 1), ("Great Bascinet", 0.3f, 1, 1), ("Small Coin Pouch", 0.4f, 1, 1)
-            }.Concat(Pieces(0.9f, "Veinworker")).ToArray();
+            }.Concat(Pieces(0.9f, "Veinworker", BattleCharacterBuilder.PauperOutfit)).ToArray();
             (string name, float weight, int min, int max)[] ornate = new (string, float, int, int)[]
             {
                 ("Gold Coin Purse", 4f, 1, 2), ("Gold Coin Bag", 1f, 1, 1), ("Gold Coins", 3f, 10, 25), ("Diamond", 1.5f, 1, 2), ("Ruby", 2f, 1, 3), ("Emerald", 2f, 1, 3), ("Sapphire", 2f, 1, 3),
@@ -698,20 +754,20 @@ namespace Game.Scripts.Editor.Dungeon
                 ("Tiger's Eye", 1.5f, 1, 3), ("Agate", 1.5f, 1, 3), ("Gold Chain", 1f, 1, 1), ("Silver Chain", 1f, 1, 1), ("Gold Bracelet", 1f, 1, 1), ("Silver Bracelet", 1f, 1, 1),
                 ("Cervelliere", 0.6f, 1, 1), ("Great Bascinet", 0.5f, 1, 1), ("Small Coin Pouch", 0.8f, 1, 1)
             }.Concat(Pieces(0.6f, "Veinworker")).ToArray();
-            (string name, float weight, int min, int max)[] coffin =
+            (string name, float weight, int min, int max)[] coffin = new (string, float, int, int)[]
             {
                 ("Gold Coins", 5f, 2, 10), ("Ruby", 1f, 1, 1), ("Sapphire", 1f, 1, 1), ("Ancient Scroll", 1f, 1, 1),
                 ("Arming Sword", 0.8f, 1, 1), ("Veinworker Hood", 0.8f, 1, 1), ("Bandage", 2f, 1, 2), ("Gold Goblet", 1f, 1, 1),
                 ("Silver Chalice", 1f, 1, 1), ("Pearl Necklace", 0.5f, 1, 1), ("Troll's Blood", 0.4f, 1, 1),
                 ("Gold Chain", 0.5f, 1, 1), ("Silver Chain", 0.5f, 1, 1), ("Gold Bracelet", 0.5f, 1, 1), ("Silver Bracelet", 0.5f, 1, 1), ("Gold Chalice", 0.4f, 1, 1),
                 ("Agate", 0.5f, 1, 1), ("Cloth Scraps", 1f, 1, 3), ("Sturdy Cloth", 0.4f, 1, 1), ("Leather Scraps", 0.6f, 1, 2)
-            };
-            (string name, float weight, int min, int max)[] barrel =
+            }.Concat(Pieces(0.8f, BattleCharacterBuilder.PauperOutfit)).ToArray();
+            (string name, float weight, int min, int max)[] barrel = new (string, float, int, int)[]
             {
                 ("Gold Coins", 4f, 1, 6), ("Bandage", 3f, 1, 2), ("Torch", 2f, 1, 1), ("Potion of Healing", 2f, 1, 1), ("Ale", 2f, 1, 2), ("Throwing Knife", 1f, 1, 2), ("Lockpick", 1f, 1, 1),
                 ("Crossbow Bolts", 1.5f, 4, 10), ("Arrows", 1.5f, 5, 15),("Empty Bottle", 2f, 1, 1), ("Cloth Scraps", 1.5f, 1, 3), ("Leather Scraps", 1f, 1, 3), ("Metal Scraps", 1.5f, 1, 3),
                 ("Simple Cloth", 0.6f, 1, 2), ("Simple Leather", 0.6f, 1, 2), ("Metal Ingot", 0.2f, 1, 1), ("Silver Fork", 0.4f, 1, 1), ("Silver Spoon", 0.4f, 1, 1)
-            };
+            }.Concat(Pieces(0.6f, BattleCharacterBuilder.PauperOutfit)).ToArray();
             (string name, float weight, int min, int max)[] bookshelf = new (string, float, int, int)[]
             {
                 ("Ancient Scroll", 4f, 1, 2), ("Potion of Protection", 2f, 1, 1), ("Potion of Healing", 2f, 1, 1), ("Gold Coins", 2f, 2, 8), ("Magic Staff", 0.5f, 1, 1), ("Sapphire", 1f, 1, 1),
@@ -989,7 +1045,16 @@ namespace Game.Scripts.Editor.Dungeon
                 element.FindPropertyRelative("IsMirrored").boolValue = mapping[i].mirrored;
             }
 
-            SerializedProperty outfits = so.FindProperty("_outfits");
+            SetOutfits(so);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            return config;
+        }
+
+        /// The looks of the outfit pieces: which parts of the character model each shows, in which material.
+        private static void SetOutfits(SerializedObject pieceSet)
+        {
+            SerializedProperty outfits = pieceSet.FindProperty("_outfits");
             outfits.arraySize = 0;
 
             foreach (ItemDef def in Outfits(DungeonItemLibrary.CreateItems()))
@@ -1002,10 +1067,6 @@ namespace Game.Scripts.Editor.Dungeon
                     element.FindPropertyRelative("Material").objectReferenceValue = BattleCharacterBuilder.LoadMaterial(def.Material);
                 }
             }
-
-            so.ApplyModifiedPropertiesWithoutUndo();
-
-            return config;
         }
 
         /// Clothes are skinned parts of the character model.
@@ -1020,11 +1081,7 @@ namespace Game.Scripts.Editor.Dungeon
             Dictionary<ArmorVisual, GameObject> models = new();
 
             foreach (ItemDef def in Outfits(defs))
-            {
-                GameObject root = BattleCharacterBuilder.CreateOutfitModel("Armor_" + def.Visual, BattleCharacterBuilder.LoadMaterial(def.Material), def.Parts);
-                models[def.Visual] = PrefabUtility.SaveAsPrefabAsset(root, $"{ArmorFolder}/{root.name}.prefab");
-                Object.DestroyImmediate(root);
-            }
+                models[def.Visual] = BuildOutfitModel(def);
 
             foreach ((ArmorVisual visual, Vector3 _, Vector3 _) in s_helmets)
                 models[visual] = BuildHelmet(visual);
@@ -1032,6 +1089,15 @@ namespace Game.Scripts.Editor.Dungeon
             models[ArmorVisual.PeasantHead] = BuildHood();
 
             return models;
+        }
+
+        private static GameObject BuildOutfitModel(ItemDef def)
+        {
+            GameObject root = BattleCharacterBuilder.CreateOutfitModel("Armor_" + def.Visual, BattleCharacterBuilder.LoadMaterial(def.Material), def.Parts);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{ArmorFolder}/{root.name}.prefab");
+            Object.DestroyImmediate(root);
+
+            return prefab;
         }
 
         /// The outfit of the guardian statues of the decor, which the living statue wears too.

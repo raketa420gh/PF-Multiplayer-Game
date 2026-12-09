@@ -47,7 +47,7 @@
 | Путь | Что |
 |---|---|
 | `tools/video_to_animation/` | Скрипты чтения футажа (`sheet.py`, `sheet2.py`, `frames.py`, `cuts.py`, `slow.py`, `refseq.py`, `fpseq.py`, `oursheet.py`), `BRIEF.md` для читателей, `compare.html` |
-| `Tools/ClothesFit/` | Грубая посадка одежды Tripo на тело игрока в headless Blender (`lib.py`, `fit_pauper.py`), см. [Подгонка одежды в Blender](#/pipelines/clothes-fit) |
+| `Tools/ClothesFit/` | Грубая посадка одежды Tripo на тело игрока в headless Blender (`lib.py`, `fit_pauper.py`) и экспорт готового комплекта в FBX для Unity (`export_fbx.py`), см. [Подгонка одежды в Blender](#/pipelines/clothes-fit) |
 | `tools/RoomLayouts/index.html` | Страница «Катакомбы — макеты комнат» |
 | `Builds/DedicatedServer/` | `DungeonServer.exe` (устаревание определять по `DungeonServer_Data/Managed/Assembly-CSharp.dll`) |
 | `Builds/Playtest/`, `Builds/Playtest.zip` | Сборка для тестеров |
