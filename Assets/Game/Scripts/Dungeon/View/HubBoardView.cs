@@ -129,9 +129,6 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private Button _wipeButton;
 
-        [SerializeField, Tooltip("Dev: lifts the character to the level cap")]
-        private Button _maxLevelButton;
-
         private static QueueMode s_queue = QueueMode.Solo;
         private readonly PlayerSessionComponent[] _members = new PlayerSessionComponent[3];
         private readonly PlayerSessionComponent[] _shownMembers = new PlayerSessionComponent[3];
@@ -152,7 +149,6 @@ namespace Game.Scripts.Dungeon
             _startButton.onClick.AddListener(StartRun);
             _resetKitButton.onClick.AddListener(() => { Click(); _session?.RpcResetKit(); });
             _wipeButton.onClick.AddListener(Wipe);
-            _maxLevelButton.onClick.AddListener(() => { Click(); _session?.RpcMaxLevel(); });
             _queueButtons[0].Button.onClick.AddListener(() => { Click(); s_queue = QueueMode.Solo; });
             _queueButtons[1].Button.onClick.AddListener(() => { Click(); s_queue = QueueMode.Trio; });
             _joinPartyButton.onClick.AddListener(JoinParty);

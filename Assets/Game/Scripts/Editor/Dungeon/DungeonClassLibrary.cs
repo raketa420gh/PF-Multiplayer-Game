@@ -304,7 +304,7 @@ namespace Game.Scripts.Editor.Dungeon
 
             return new ClassDef
             {
-                Id = 2, Name = "Alchemist", Description = "A guild alchemist's apprentice thrown out on the street. No money for dear reagents, so he went into the vein for ossarite: above, it buys everything else.",
+                Id = 2, Name = "Alchemist", IsPlayable = true,Description = "A guild alchemist's apprentice thrown out on the street. No money for dear reagents, so he went into the vein for ossarite: above, it buys everything else.",
                 Stats = new ClassStats(8, 9, 7, 10, 8, 8), Color = amber, Body = Color.white,
                 Subclasses = new[]
                 {
@@ -575,7 +575,7 @@ namespace Game.Scripts.Editor.Dungeon
 
             return new ClassDef
             {
-                Id = 4, Name = "Huntsman", Description = "A hunter from the dead forests: dust from the spoil heaps poisoned the woods above and the game left. Now his game is the creatures of the vein, and the House of Scales buys the trophies.",
+                Id = 4, Name = "Huntsman", IsPlayable = true,Description = "A hunter from the dead forests: dust from the spoil heaps poisoned the woods above and the game left. Now his game is the creatures of the vein, and the House of Scales buys the trophies.",
                 Stats = new ClassStats(7, 7, 4, 8, 12, 12), Color = hunt, Body = Color.white,
                 Subclasses = new[]
                 {

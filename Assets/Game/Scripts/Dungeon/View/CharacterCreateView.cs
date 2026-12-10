@@ -36,6 +36,8 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private Button _backButton;
 
+        private const string InDevelopment = "  <size=60%><color=#e0a040>in development</color></size>";
+
         private static readonly Color s_idleClass = new(0.05f, 0.04f, 0.035f, 0.96f);
         private static readonly Color s_pickedClass = new(0.22f, 0.17f, 0.1f, 0.98f);
         private readonly AdventurerStats _classStats = new();
@@ -50,6 +52,7 @@ namespace Game.Scripts.Dungeon
                 int index = i;
                 _classButtons[i].onClick.AddListener(() => { Click(); Select(index); });
                 _classButtons[i].interactable = _classes[i].IsPlayable;
+                _classButtons[i].GetComponentInChildren<TMP_Text>().text = _classes[i].DisplayName + InDevelopment;
             }
 
             _nicknameInput.characterLimit = StashService.MaxNameLength;
@@ -75,7 +78,7 @@ namespace Game.Scripts.Dungeon
                 _classButtons[i].image.color = i == index ? s_pickedClass : s_idleClass;
 
             _classStats.Recalculate(config, null, null, -1, 0);
-            _nameText.text = config.DisplayName;
+            _nameText.text = config.DisplayName + InDevelopment;
             _descriptionText.text = config.Description;
         }
 

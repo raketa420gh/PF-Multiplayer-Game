@@ -124,6 +124,9 @@ namespace Game.Scripts.Editor.Dungeon
             SpellWheelView wheel = BuildWheel(root);
             PauseMenuView pause = BuildPause(root);
             LoadingView loading = BuildLoading(root, inputs.Title);
+            DungeonTestView test = BattleEditorUtility.CreateChild("Dev", root).AddComponent<DungeonTestView>();
+            BattleEditorUtility.Set(test, "_context", inputs.Context);
+            BattleEditorUtility.Set(test, "_isHub", true);
 
             SerializedObject so = new SerializedObject(canvasObject.AddComponent<HubUiRoot>());
             BattleEditorUtility.Set(so, "_context", inputs.Context);
@@ -135,6 +138,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_pause", pause);
             BattleEditorUtility.Set(so, "_promptText", prompt);
             BattleEditorUtility.Set(so, "_noticeText", notice);
+            BattleEditorUtility.Set(so, "_test", test);
             so.FindProperty("_stationMask").intValue = 1 | (1 << LayerMask.NameToLayer(HubBlockoutBuilder.StationLayer));
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -1454,8 +1458,7 @@ namespace Game.Scripts.Editor.Dungeon
             Color devText = new Color(0.9f, 0.75f, 0.65f);
             Button wipe = Styled("WipeSave", descent, bottomRight, new Vector2(-20f, 12f), new Vector2(120f, 34f), "Wipe Save", 14f, devBack, devText);
             Button reset = Styled("SquireKit", descent, bottomRight, new Vector2(-148f, 12f), new Vector2(120f, 34f), "Squire Kit", 14f, devBack, devText);
-            Button maxLevel = Styled("MaxLevel", descent, bottomRight, new Vector2(-276f, 12f), new Vector2(120f, 34f), "Max Level", 14f, devBack, devText);
-            TMP_Text dev = CreateText("Dev", descent, bottomRight, new Vector2(-404f, 12f), new Vector2(60f, 34f), 13f, TextAlignmentOptions.MidlineRight);
+            TMP_Text dev = CreateText("Dev", descent, bottomRight, new Vector2(-276f, 12f), new Vector2(60f, 34f), 13f, TextAlignmentOptions.MidlineRight);
             dev.text = "DEV";
             dev.color = s_textDim;
             dev.fontStyle = FontStyles.Bold;
@@ -1491,7 +1494,6 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_noticeTexts", new[] { partyNotice, descentNotice });
             BattleEditorUtility.Set(so, "_resetKitButton", reset);
             BattleEditorUtility.Set(so, "_wipeButton", wipe);
-            BattleEditorUtility.Set(so, "_maxLevelButton", maxLevel);
             so.FindProperty("_slots").arraySize = slots.Count;
 
             for (int i = 0; i < slots.Count; i++)

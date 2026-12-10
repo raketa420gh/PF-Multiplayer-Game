@@ -30,6 +30,9 @@ namespace Game.Scripts.Dungeon
         private PauseMenuView _pause;
 
         [SerializeField]
+        private DungeonTestView _test;
+
+        [SerializeField]
         private TMP_Text _promptText;
 
         [SerializeField]
@@ -73,6 +76,7 @@ namespace Game.Scripts.Dungeon
             _hud.Hide();
             _pages.Hide();
             _pause.Hide();
+            _test.Hide();
             _loading.Show();
             _loading.SetStatus("Entering the hub...", 1f);
             _context.Battle.Input.SetUiOpen(true);
@@ -103,9 +107,14 @@ namespace Game.Scripts.Dungeon
             if (!_isReady)
                 return;
 
+            if (Input.GetKeyDown(KeyCode.F2) && !_pages.IsShown && !_pause.IsShown)
+                SetTestOpen(!_test.IsShown);
+
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (_pages.IsShown)
+                if (_test.IsShown)
+                    SetTestOpen(false);
+                else if (_pages.IsShown)
                     SetPageOpen(false);
                 else
                     SetPauseOpen(!_pause.IsShown);
@@ -117,7 +126,7 @@ namespace Game.Scripts.Dungeon
                 return;
             }
 
-            if (_pause.IsShown || _pages.IsShown || !hasBody)
+            if (_pause.IsShown || _pages.IsShown || _test.IsShown || !hasBody)
             {
                 if (hasBody)
                     _wheels.Close(_adventurer, false);
@@ -203,6 +212,12 @@ namespace Game.Scripts.Dungeon
             _pages.SetShown(isOpen);
             _hud.SetShown(!isOpen);
             _promptText.text = string.Empty;
+            _context.Battle.Input.SetUiOpen(isOpen);
+        }
+
+        private void SetTestOpen(bool isOpen)
+        {
+            _test.SetShown(isOpen);
             _context.Battle.Input.SetUiOpen(isOpen);
         }
 
