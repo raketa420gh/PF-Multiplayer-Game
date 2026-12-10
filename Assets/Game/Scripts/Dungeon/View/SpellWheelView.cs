@@ -11,6 +11,7 @@ namespace Game.Scripts.Dungeon
     public sealed class SpellWheelView : DisplayableView
     {
         public const int Center = -2;
+        public const int MinSectors = 3;
 
         public int Selected => _selected;
 
@@ -64,7 +65,12 @@ namespace Game.Scripts.Dungeon
             _centerName = centerName;
             _selected = centerName != null ? Center : -1;
             _names.Clear();
-            _wheel.SetCount(entries.Count);
+
+            // The polygon needs three sectors at least; the ones past the entries and the entries with no name stay empty.
+            for (int i = 0; i < Mathf.Max(MinSectors, entries.Count); i++)
+                _names.Add(i < entries.Count ? entries[i].name : null);
+
+            _wheel.SetCount(_names.Count);
 
             while (_slots.Count < entries.Count)
             {
@@ -76,7 +82,7 @@ namespace Game.Scripts.Dungeon
 
             for (int i = 0; i < _slots.Count; i++)
             {
-                bool isUsed = i < entries.Count;
+                bool isUsed = i < entries.Count && entries[i].name != null;
                 _slots[i].gameObject.SetActive(isUsed);
 
                 if (!isUsed)
@@ -91,7 +97,6 @@ namespace Game.Scripts.Dungeon
                 glyph.color = entries[i].color;
                 _slots[i].Find("Name").GetComponent<TMP_Text>().text = entries[i].name;
                 _slots[i].Find("Info").GetComponent<TMP_Text>().text = entries[i].detail ?? string.Empty;
-                _names.Add(entries[i].name);
                 SetFill(i, -1f);
             }
 
@@ -135,7 +140,13 @@ namespace Game.Scripts.Dungeon
                 angle += Mathf.PI * 2f;
 
             float sector = Mathf.PI * 2f / _names.Count;
-            _selected = Mathf.RoundToInt(angle / sector) % _names.Count;
+            int hovered = Mathf.RoundToInt(angle / sector) % _names.Count;
+
+            // An empty sector selects nothing: what was chosen stays.
+            if (_names[hovered] == null)
+                return;
+
+            _selected = hovered;
             Highlight();
         }
 

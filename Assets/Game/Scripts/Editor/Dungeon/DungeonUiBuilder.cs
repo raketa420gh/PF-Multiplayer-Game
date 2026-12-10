@@ -1808,7 +1808,7 @@ namespace Game.Scripts.Editor.Dungeon
             Stretch(group, 0f);
 
             TMP_Text info = CreateText("Info", group, top, new Vector2(0f, -232f), new Vector2(820f, 24f), 13f, TextAlignmentOptions.Center);
-            info.text = $"Each wheel holds {ClassConfig.SpellWheelSize} spells  ·  wheel I opens with the memory skill put on Q, wheel II with the one on E";
+            info.text = $"Each wheel holds {ClassConfig.SpellWheelSize} spells  ·  a wheel is opened by the memory skill named above it";
             info.color = s_textDim;
 
             GameObject[] wheels = new GameObject[ClassConfig.WheelCount];

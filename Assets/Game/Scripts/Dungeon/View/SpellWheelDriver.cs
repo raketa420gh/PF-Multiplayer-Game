@@ -51,6 +51,9 @@ namespace Game.Scripts.Dungeon
 
             for (int i = 0; adventurer.GetSkill(_skill).Kind == AbilityKind.SpellMemory && i < _spells.Count; i++)
             {
+                if (_spells[i] < 0)
+                    continue;
+
                 int index = adventurer.SkillCount + _spells[i];
                 _wheel.SetFill(i, adventurer.Abilities[index].IsCooldownBased ? -1f : adventurer.GetChargeFill(index));
             }
@@ -91,17 +94,15 @@ namespace Game.Scripts.Dungeon
 
                 int first = skill.MemoryWheel(skillIndex) * ClassConfig.SpellWheelSize;
 
+                // Every slot keeps its sector, as on the hub page: a free one is an empty sector (spell -1, an entry with no name).
                 for (int slot = first; slot < first + ClassConfig.SpellWheelSize; slot++)
                 {
                     int i = adventurer.GetSlotSpell(slot);
-
-                    if (i < 0 || i >= spells.Length)
-                        continue;
-
+                    bool isUsed = i >= 0 && i < spells.Length;
                     int index = adventurer.SkillCount + i;
-                    string detail = spells[i].IsCooldownBased ? $"{spells[i].Cooldown:0}s cd" : $"{adventurer.GetCharges(index)}/{adventurer.GetMaxCharges(index)}";
-                    _spells.Add(i);
-                    _entries.Add((spells[i].DisplayName, spells[i].Icon, spells[i].Glyph, spells[i].Color, detail));
+                    _spells.Add(isUsed ? i : -1);
+                    _entries.Add(!isUsed ? default : (spells[i].DisplayName, spells[i].Icon, spells[i].Glyph, spells[i].Color,
+                        spells[i].IsCooldownBased ? $"{spells[i].Cooldown:0}s cd" : $"{adventurer.GetCharges(index)}/{adventurer.GetMaxCharges(index)}"));
                 }
 
                 _wheel.Open(skill.DisplayName, _entries, "Weapon");
