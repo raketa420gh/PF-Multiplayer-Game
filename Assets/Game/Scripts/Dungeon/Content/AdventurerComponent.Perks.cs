@@ -479,7 +479,7 @@ namespace Game.Scripts.Dungeon
             _sideEffect = StatusEffectKind.None;
         }
 
-        /// Banner, example, battle order, a healthy spirit and calm hands reach every ally around, the adventurer himself not included.
+        /// Banner, example, battle order, a healthy spirit and calm hands reach every ally around; of them only the example speeds up the adventurer himself.
         private void SimulatePerkAuras()
         {
             if (Runner.Tick < _perkAuraTick)
@@ -495,6 +495,8 @@ namespace Game.Scripts.Dungeon
             if (armor + example + order + vitality + calm <= 0f)
                 return;
 
+            AddAura(_effects, StatusEffectKind.Haste, example);
+
             foreach (FighterComponent fighter in FighterComponent.All)
             {
                 if ((fighter.transform.position - transform.position).sqrMagnitude > PerkAuraRadius * PerkAuraRadius || !fighter.TryGetComponent(out AdventurerComponent ally)
@@ -503,7 +505,7 @@ namespace Game.Scripts.Dungeon
 
                 AddAura(ally._effects, StatusEffectKind.Armor, armor);
                 AddAura(ally._effects, StatusEffectKind.Haste, example);
-                AddAura(ally._effects, StatusEffectKind.DamageBonus, order);
+                AddAura(ally._effects, StatusEffectKind.BattleOrder, order);
                 AddAura(ally._effects, StatusEffectKind.Vitality, vitality);
                 AddAura(ally._effects, StatusEffectKind.UseSpeed, calm);
             }

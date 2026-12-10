@@ -4,11 +4,11 @@
 
 ```hex
 Сила 12
-Живучесть 15
-Дух 10
-Знание 5
+Живучесть 12
+Дух 5
+Знание 3
 Ловкость 10
-Проворство 12
+Проворство 8
 ```
 
 Вольный клинок: солдат распущенной армии, спустившийся вниз за монетой. Никому не верен и оссариту не доверяет — простая сталь, а оссарит годится только как плата.
@@ -20,15 +20,14 @@
 | Роль | Weapon generalist / Tank / Support |
 | Играбелен | да (`IsPlayable = true`) |
 | Подклассы | Shieldbearer (Щитоносец), Hewer (Рубака), Captain (Командир) |
-| Разрешённое оружие (`WeaponClass`) | Sword, Axe, Mace, Spear, Dagger, Shield, Torch — мечи, топоры, булавы, копья, кинжалы, щиты, факел |
-| Стартовый набор | Arming Sword, Round Shield, Battle Axe, Bandage ×3, Torch; одежда всех классов: Pauper's Shirt, Pauper's Breeches, Bast Shoes |
-| Любимое оружие | Arming Sword + Écu |
+| Разрешённое оружие (`WeaponClass`) | Sword, Axe, Mace, Shield, Torch, Crossbow — мечи, топоры, булавы, щиты, факел, арбалет |
+| Стартовый набор | Arming Sword, Écu, Torch; одежда всех классов: Pauper's Shirt, Pauper's Breeches, Bast Shoes |
 | Фокус каста | `CastFocus.Magic` по умолчанию; заклинаний у класса нет |
-| Навыков / заклинаний / перков | 10 / 0 / 17 |
+| Навыков / заклинаний / перков | 10 / 0 / 16 |
 
 Солдат распущенной армии, пошёл в жилу за деньги; простая сталь, без магии.
 
-Атрибуты 12/15/10/5/10/12 задал пользователь 2026-11-14. Расхождение: по дизайну стартовый щит — Écu (как в любимом оружии), в коде набора — Round Shield; задача — в [roadmap](#/plan/roadmap), этап 0.1.
+Атрибуты 12/12/5/3/10/8 (сумма 50) задал пользователь 2026-12-10; до этого — 12/15/10/5/10/12 (2026-11-14). Стартовый набор с 2026-12-10: Écu вместо Round Shield, без Battle Axe и бинтов; из разрешённого оружия убраны копья и кинжалы, добавлен арбалет.
 
 **Источник:** `DungeonClassLibrary.cs` CreateMercenary(), [Лор](#/world/lore) «Наёмник». Блоки ниже — из списков `CreateMercenary()`: `Subclasses`, `Skills`, `Perks`; описания подклассов — ещё и из лора. Иконки — те же, что в игре: `Assets/Game/Textures/Icons/Abilities` (рисованные исходники — `Icons/Painted`), копии для сайта лежат в `Docs/Site/assets/classes`.
 
@@ -73,7 +72,7 @@
 > Restore 40% of your health over 12s. One use: rest by a campfire for 15s to get it back.
 > *«Breathe. Again.»*
 
-Long Breath это лечение не продлевает.
+Long Breath растягивает это лечение: те же 40% здоровья за 15 с вместо 12 (2026-12-10; раньше не продлевал).
 
 Общий навык утверждён пользователем 2026-11-13: как в DaD — один заряд, возвращается только отдыхом у костра 15 с (флаг `AbilityFlags.Campfire`, `Cooldown` = время у костра). Серый костёр горит 18 с, как junk Campfire Kit в DaD; 2 с уходит на то, чтобы сесть.
 
@@ -125,7 +124,9 @@ Long Breath это лечение не продлевает.
 
 Решение пользователя 2026-11-16: вместо замедления 20% — враги в 8 м наносят на 10% меньше физ. урона (`StatusEffectKind.PhysicalWeakness`, −10 п. п. бонуса физ. урона; аддитивное чтение — выбор агента). Стоит последним в списке: билды хранят навыки по индексу.
 
-#### Перки · 5
+#### Перки · 4
+
+Used to Wounds убран из игры 2026-12-10 (запись в коде сохранена ради индексов сохранённых билдов).
 
 ### Hardened
 
@@ -151,18 +152,6 @@ Long Breath это лечение не продлевает.
 
 **Механика:** `PerkEffect.HeavyArmorTraining` 0.5
 
-### Used to Wounds
-
-![icon](assets/classes/UsedtoWounds.webp)
-**Привычка к ранам** · перк, общий
-
-Бинты лечат на 30% больше.
-
-> Bandages heal 30% more.
-> *«Bind it tight. Walk on.»*
-
-**Механика:** `PerkEffect.BandageHealing` 0.3
-
 ### Head Down
 
 ![icon](assets/classes/HeadDown.webp)
@@ -182,16 +171,16 @@ Long Breath это лечение не продлевает.
 ![icon](assets/classes/LongBreath.webp)
 **Русское имя: не задано** · перк, общий
 
-+25% к длительности усилений: баффы и боевые кличи твоих навыков действуют дольше.
++25% к длительности усилений: баффы и боевые кличи твоих навыков действуют дольше; Second Wind лечит столько же, но за большее время.
 
-> +25% buff duration: the buffs and war cries of your skills last longer.
+> +25% buff duration: the buffs and war cries of your skills last longer; Second Wind heals the same over a longer time.
 > *«Shout once. Make it last.»*
 
 **Механика:** `StatType.BuffDuration` 0.25
 
-Grit Your Teeth 7,5 с, Fury 10 с, Hold the Line! 10 с на всех союзниках, провокация Over Here! 5 с. Не продлевает Second Wind, зоны (Banner) и эффекты на врагах.
+Grit Your Teeth 7,5 с, Fury 10 с, Hold the Line! 10 с на всех союзниках, провокация Over Here! 5 с; Second Wind — те же 40% здоровья за 15 с вместо 12. Не продлевает зоны (Banner) и эффекты на врагах.
 
-2026-11-16, вместо Field Rations: не удлиняет Second Wind, зоны и эффекты на врагах. Чтение «от кастера» и число — выбор агента.
+2026-11-16, вместо Field Rations: не удлиняет Second Wind, зоны и эффекты на врагах. Чтение «от кастера» и число — выбор агента. 2026-12-10: растягивает и Second Wind — то же лечение за большее время (решение пользователя).
 
 ## Shieldbearer
 
@@ -360,19 +349,19 @@ Shield Bash 16 → 13,9 с, Brace 30 → 26,1 с.
 | Вид | `AbilityKind.Buff` |
 | Величина | 20 |
 | Длительность | 8 с |
-| Эффект на себя/союзника | `StatusEffectKind.ActionSpeed` |
+| Эффект на себя/союзника | `StatusEffectKind.Fury` |
 | Второй эффект | `StatusEffectKind.Haste` 5 на 8 с |
 | Перезарядка | 45 с |
 | Каст | 0.2 с |
 
-8 с атакуешь на 20% быстрее и двигаешься на 5% быстрее.
+8 с атакуешь на 20% быстрее и двигаешься на 5% быстрее, но теряешь 10 п. снижения физического урона.
 
-> For 8s attack 20% faster and move 5% faster.
+> For 8s attack 20% faster and move 5% faster, but lose 10 physical damage reduction.
 > *«Red. Everything red.»*
 
-С Long Breath длится 10 с.
+Штраф — 0,5 п. PDR за каждый % скорости действий (`AdventurerStats.FuryExposure`), вычитается после кривой брони и держится, пока действует эффект. С Long Breath длится 10 с, штраф — тоже.
 
-Изменён 2026-11-14: скорость передвижения +5% (было +15%).
+Изменён 2026-11-14: скорость передвижения +5% (было +15%). 2026-12-10: −10 п. PDR на время действия (решение пользователя).
 
 #### Перки · 4
 
@@ -471,7 +460,7 @@ Shield Bash 16 → 13,9 с, Brace 30 → 26,1 с.
 | Параметр | Значение |
 |---|---|
 | Вид | `AbilityKind.AreaBuff` |
-| Величина | 15 |
+| Величина | 10 |
 | Длительность | 8 с |
 | Радиус | 8 м |
 | Эффект на себя/союзника | `StatusEffectKind.ActionSpeed` |
@@ -479,10 +468,12 @@ Shield Bash 16 → 13,9 с, Brace 30 → 26,1 с.
 | Перезарядка | 40 с |
 | Каст | 0.3 с |
 
-Ты и союзники в 8 м 8 с атакуете на 15% быстрее.
+Ты и союзники в 8 м 8 с атакуете на 10% быстрее.
 
-> You and your allies within 8m attack 15% faster for 8s.
+> You and your allies within 8m attack 10% faster for 8s.
 > *«At them!»*
+
+Изменён 2026-12-10: +10% к скорости действий (было +15%).
 
 ### Banner
 
@@ -526,24 +517,28 @@ Long Breath зоны не продлевает.
 ![icon](assets/classes/SettheExample.webp)
 **Пример для отряда** · перк, подкласс Captain
 
-Союзники в 6 м двигаются на 5% быстрее.
+Ты и союзники в 6 м двигаетесь на 2,5% быстрее.
 
-> Allies within 6m move 5% faster.
+> You and allies within 6m move 2.5% faster.
 > *«Follow me.»*
 
-**Механика:** `PerkEffect.ExampleAura` 5
+**Механика:** `PerkEffect.ExampleAura` 2.5
+
+Изменён 2026-12-10: 2,5% и самому командиру тоже (было 5%, только союзникам).
 
 ### Battle Order
 
 ![icon](assets/classes/BattleOrder.webp)
 **Боевой порядок** · перк, подкласс Captain
 
-Союзники в 6 м наносят на 5% больше урона.
+Союзники в 6 м получают +5 физической силы и +5 магической силы (Physical Power, Magical Power).
 
-> Allies within 6m deal 5% more damage.
+> Allies within 6m get +5 physical power and +5 magical power.
 > *«Each one to his place.»*
 
-**Механика:** `PerkEffect.FormationAura` 5
+**Механика:** `PerkEffect.FormationAura` 5 → `StatusEffectKind.BattleOrder`
+
+На самого командира не действует. Изменён 2026-12-10: плоская сила вместо +5% урона.
 
 ### Voice
 

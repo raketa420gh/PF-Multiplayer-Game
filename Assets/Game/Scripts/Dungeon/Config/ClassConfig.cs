@@ -347,6 +347,7 @@ namespace Game.Scripts.Dungeon
         public ClassStats BaseStats => _baseStats;
         public Color Color => _color;
         public Color BodyColor => _bodyColor;
+        public Sprite Icon => _icon;
         public AbilityConfig[] Skills => _skills;
         public AbilityConfig[] Spells => _spells;
         public PerkDefinition[] Perks => _perks;
@@ -366,6 +367,8 @@ namespace Game.Scripts.Dungeon
         public static readonly bool AreSubclassesEnabled = true;
         /// No subclass chosen yet: only the shared perks, skills and spells.
         public const byte NoSubclass = byte.MaxValue;
+        /// Owner of an entry taken out of the game: no subclass has it, yet it keeps its index for the saved builds.
+        public const int Retired = 100;
 
         private static readonly int[] s_perkSlotLevels = { 1, 5, 15, 20 };
         private static readonly int[] s_skillSlotLevels = { 1, 10 };
@@ -396,6 +399,9 @@ namespace Game.Scripts.Dungeon
 
         [SerializeField]
         private Color _bodyColor = new(0.62f, 0.66f, 0.72f);
+
+        [SerializeField]
+        private Sprite _icon;
 
         [SerializeField]
         private AbilityConfig[] _skills = Array.Empty<AbilityConfig>();

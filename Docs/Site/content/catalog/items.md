@@ -25,7 +25,7 @@
 | Классы | все |
 | Вид | `ArmorVisual.PeasantHead`: скиннинговый мужской капюшон, запечённый в позе покоя в меш в пространстве кости головы |
 
-Дом Весов выдаёт его каждому новому жильщику, любого класса. В стартовом наборе Librarian, Huntsman, Knave. Подгоняется в Equipment Fit как шлем. Последний предмет сета Veinworker: рубаха, обмотки, штаны и сапоги удалены 2026-12-06. Без игрового теста.
+Дом Весов выдаёт его каждому новому жильщику, любого класса. В стартовом наборе Archivist, Huntsman, Knave. Подгоняется в Equipment Fit как шлем. Последний предмет сета Veinworker: рубаха, обмотки, штаны и сапоги удалены 2026-12-06. Без игрового теста.
 
 **Источник:** `DungeonItemLibrary.cs` Piece("Veinworker Hood"); коммит d0d89928; memory equipment-rework-task.md
 
@@ -181,7 +181,7 @@ No weapons, no armour plates, no jewellery, no helmet, no cloak, no text other t
 | Torch | `Light` | 5 м | 60 с | 0 | 1 | 1×2 | 3 | `torch` |
 
 ### Bandage
-**Русское имя: не задано** · расходник, лечение. Перевязать рану: лечит через несколько секунд. Есть в стартовом наборе всех классов (Mercenary ×3, остальные ×2). Mercenary с перком Used to Wounds лечится бинтами на 30% больше.
+**Русское имя: не задано** · расходник, лечение. Перевязать рану: лечит через несколько секунд. В стартовом наборе Alchemist, Confessor, Huntsman и Knave (×2); Mercenary и Archivist начинают без бинтов (с 2026-12-10).
 
 ### Potion of Healing
 **Русское имя: не задано** · расходник, зелье. Стартовый набор Alchemist (×2). Перки Alchemist Potion Lore, Provident, Generous Flask усиливают зелья.
@@ -216,7 +216,7 @@ No weapons, no armour plates, no jewellery, no helmet, no cloak, no text other t
 | Стак / размер / цена | 1 / 2×2 / 20 |
 | Звуки | `campfire` |
 
-В стартовом наборе Librarian и Confessor. По [Классам (дизайн)](#/gameplay/classes): серый костёр горит 18 с, как junk Campfire Kit в DaD.
+В стартовом наборе Archivist и Confessor. По [Классам (дизайн)](#/gameplay/classes): серый костёр горит 18 с, как junk Campfire Kit в DaD.
 
 **Источник:** `DungeonItemLibrary.cs` Utility("Campfire Kit")
 

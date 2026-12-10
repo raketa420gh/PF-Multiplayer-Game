@@ -89,7 +89,9 @@ namespace Game.Scripts.Dungeon
                 AbilityConfig[] spells = adventurer.Class.Spells;
                 _spells.Clear();
 
-                for (int slot = skillIndex * ClassConfig.SpellWheelSize; slot < (skillIndex + 1) * ClassConfig.SpellWheelSize; slot++)
+                int first = skill.MemoryWheel(skillIndex) * ClassConfig.SpellWheelSize;
+
+                for (int slot = first; slot < first + ClassConfig.SpellWheelSize; slot++)
                 {
                     int i = adventurer.GetSlotSpell(slot);
 

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="62%">
+      <stop offset="0" stop-color="#3a4658"/>
+      <stop offset="0.6" stop-color="#1b1f27"/>
+      <stop offset="1" stop-color="#0d0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="109" fill="none" stroke="#c9ced6" stroke-opacity="0.4" stroke-width="3"/>
+  <!-- ground -->
+  <rect x="62" y="180" width="132" height="12" rx="6" fill="#7d8594"/>
+  <!-- tower shield -->
+  <path d="M82 56 Q128 38 174 56 V182 H82 Z" fill="#7d8594"/>
+  <path d="M93 65 Q128 51 163 65 V171 H93 Z" fill="#c9ced6"/>
+  <rect x="121" y="60" width="14" height="112" fill="#eef1f5"/>
+  <circle cx="128" cy="112" r="17" fill="#7d8594"/>
+  <circle cx="128" cy="112" r="9" fill="#eef1f5"/>
+  <!-- thrown back -->
+  <path d="M66 86 L46 112 L66 138 M190 86 L210 112 L190 138" stroke="#f0bf55" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="62%">
+      <stop offset="0" stop-color="#5c4414"/>
+      <stop offset="0.6" stop-color="#2b200a"/>
+      <stop offset="1" stop-color="#0d0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="109" fill="none" stroke="#f0bf55" stroke-opacity="0.4" stroke-width="3"/>
+  <!-- speed lines -->
+  <path d="M71 142 L50 163 M114 185 L93 206 M77 105 L56 126 M151 179 L130 200" stroke="#fff0c0" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <!-- sword -->
+  <g transform="rotate(45 128 128)">
+  <path d="M128 40 L141 62 V160 H115 V62 Z" fill="#f0bf55"/>
+  <path d="M128 40 L141 62 V160 H128 Z" fill="#9a6a1c"/>
+  <rect x="92" y="160" width="72" height="13" rx="5" fill="#fff0c0"/>
+  <rect x="121" y="173" width="14" height="24" fill="#9a6a1c"/>
+  <circle cx="128" cy="205" r="10" fill="#f0bf55"/>
+  </g>
+</svg>

@@ -1,0 +1,338 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d988ee4bac2acf74b80699d6e83c0b70, type: 3}
+  m_Name: Archivist
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.ClassConfig
+  _id: 1
+  _isPlayable: 1
+  _displayName: Archivist
+  _description: 'An outcast archivist: he kept the College archive above, read the
+    forbidden books of Mornheim from its own vault and was thrown out. Wheels of
+    spells that come back only by a campfire. Fragile in melee.'
+  _baseStats:
+    Strength: 5
+    Vitality: 5
+    Spirit: 10
+    Knowledge: 12
+    Agility: 10
+    Dexterity: 8
+  _color: {r: 0.62, g: 0.5, b: 0.95, a: 1}
+  _bodyColor: {r: 1, g: 1, b: 1, a: 1}
+  _icon: {fileID: 21300000, guid: 5725b00c8ca644f40892373c716595f6, type: 3}
+  _skills:
+  - {fileID: 11400000, guid: d303210ef3c48a14e8e9f5dbef4c85e7, type: 2}
+  - {fileID: 11400000, guid: 3f6a84922c5eadb4b947db11dc861dd0, type: 2}
+  - {fileID: 11400000, guid: 25ae09b748754924db798bb98d29ceba, type: 2}
+  - {fileID: 11400000, guid: be58156c84422e248af9f279c12fca93, type: 2}
+  _spells:
+  - {fileID: 11400000, guid: 0d6f1fe119951a444932d546867af9c6, type: 2}
+  - {fileID: 11400000, guid: d8abb64f6c699b7479f44c3c51998e2a, type: 2}
+  - {fileID: 11400000, guid: eb98f996a3a65fa42923f55944a2cce3, type: 2}
+  - {fileID: 11400000, guid: 8e1c5d291b9643149b7f13692bd04645, type: 2}
+  - {fileID: 11400000, guid: 68ca86b9a7c00de45bb54b1f7529cf95, type: 2}
+  - {fileID: 11400000, guid: f3b2341d60e564649b2d6a41f7c519a5, type: 2}
+  - {fileID: 11400000, guid: 739d176e754584845987ac66bc258eb7, type: 2}
+  - {fileID: 11400000, guid: 34fcfc0a7d50f6c4f928ee09fa618f60, type: 2}
+  - {fileID: 11400000, guid: 5ba0da4d9732d324084270919ec83f49, type: 2}
+  - {fileID: 11400000, guid: 8ca36ccb603995842b7a607a016c6b72, type: 2}
+  - {fileID: 11400000, guid: e24c8df6c8ad8be49a7bffba46c27540, type: 2}
+  _perks:
+  - _name: Well-Read
+    _description: '+3 Knowledge.
+
+      <i><color=#a89f8a>"Copied it by hand, so
+      I remember it."</color></i>'
+    _modifiers:
+    - Stat: 3
+      Value: 3
+    _icon: {fileID: 21300000, guid: 28132ab888831364da0f3cb0c53b2b45, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 0
+    _value: 0
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Firm Word
+    _description: '+3 Spirit.
+
+      <i><color=#a89f8a>"A word weighs what you put
+      in it."</color></i>'
+    _modifiers:
+    - Stat: 2
+      Value: 3
+    _icon: {fileID: 21300000, guid: a76aebabd5063674aa5bdb71553365bd, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 0
+    _value: 0
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Frugal Word
+    _description: '10% chance a spell does not spend its charge.
+
+      <i><color=#a89f8a>"Ink
+      is dear. So is strength."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 7a1284e4b55d3044b947fb3d4dcca6f4, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 39
+    _value: 0.1
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Night Copyist
+    _description: 'Your torch lights 30% farther.
+
+      <i><color=#a89f8a>"Copied
+      by one candle. Saw by less."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 7ac5f61150f708f49a620125bf5363a0, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 31
+    _value: 0.3
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Long Hours
+    _description: '+3 Vitality.
+
+      <i><color=#a89f8a>"The stool was harder than
+      any dungeon."</color></i>'
+    _modifiers:
+    - Stat: 1
+      Value: 3
+    _icon: {fileID: 21300000, guid: b809b94496d0a204d8f9642954db1503, type: 3}
+    _subclass: 100
+    _isPerStack: 0
+    _effect: 0
+    _value: 0
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Hot Flame
+    _description: '+15% fire damage.
+
+      <i><color=#a89f8a>"Mornheim burned its
+      dead to ash. I learned from the best."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 940c417d4cde1364e98a8014455a9e17, type: 3}
+    _subclass: 0
+    _isPerStack: 0
+    _effect: 40
+    _value: 0.15
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Long Smoulder
+    _description: 'Your burning lasts 2s longer.
+
+      <i><color=#a89f8a>"Embers
+      remember longer than people."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 0e3558553f5f7f24abda5a800b71a6f1, type: 3}
+    _subclass: 0
+    _isPerStack: 0
+    _effect: 41
+    _value: 2
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Burnt Hands
+    _description: 'Your own fire hurts you 50% less.
+
+      <i><color=#a89f8a>"I
+      burned the first hundred pages with my fingers."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 545d9fea4f4f6a948b5a8d4713c9f975, type: 3}
+    _subclass: 0
+    _isPerStack: 0
+    _effect: 24
+    _value: 0.5
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Funeral Heat
+    _description: 'A foe killed by your fire bursts into flame: 8 magical damage
+      to everyone within 2m.
+
+      <i><color=#a89f8a>"One pyre lights another."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 52775701a8256754eb1984cff6d1df44, type: 3}
+    _subclass: 0
+    _isPerStack: 0
+    _effect: 42
+    _value: 8
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Piercing Cold
+    _description: 'Your slows are 15% stronger.
+
+      <i><color=#a89f8a>"Cold does
+      not strike. Cold waits."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 774bb96a4b7b10b4299da676ce0553b6, type: 3}
+    _subclass: 1
+    _isPerStack: 0
+    _effect: 43
+    _value: 0.15
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Brittleness
+    _description: 'Foes you slow take 10% more damage from everyone.
+
+      <i><color=#a89f8a>"Frozen
+      bone breaks like glass."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: a059b2fb3f780c541b353d9c83e1a643, type: 3}
+    _subclass: 1
+    _isPerStack: 0
+    _effect: 44
+    _value: 10
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Rime on the Skin
+    _description: '+10% armor rating.
+
+      <i><color=#a89f8a>"I am not cold. I
+      have not been cold for a long time."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: cbca6c56465bfc3448deb04b8aad8080, type: 3}
+    _subclass: 1
+    _isPerStack: 0
+    _effect: 75
+    _value: 0.1
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Winter Memory
+    _description: '+1 charge to every frost spell.
+
+      <i><color=#a89f8a>"The
+      bone-scholars wrote small. There was room in the margins."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: b4967e79b9f4d9b40b9b57e20f6f5c31, type: 3}
+    _subclass: 1
+    _isPerStack: 0
+    _effect: 45
+    _value: 1
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Dry Air
+    _description: '+15% lightning damage.
+
+      <i><color=#a89f8a>"No storms underground.
+      So all of it is mine."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: c4d473bb8db87e84694c721954fdf090, type: 3}
+    _subclass: 2
+    _isPerStack: 0
+    _effect: 46
+    _value: 0.15
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Iron Calls
+    _description: '+20% lightning damage to foes in plate.
+
+      <i><color=#a89f8a>"Plate
+      is the best lightning rod."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: d1abedb9a184100438b83dac3380ab05, type: 3}
+    _subclass: 2
+    _isPerStack: 0
+    _effect: 47
+    _value: 0.2
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Long Chain
+    _description: 'Chain lightning leaps to one more body.
+
+      <i><color=#a89f8a>"Let
+      it find them itself."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 6f76313de50444440a9eb388e610b591, type: 3}
+    _subclass: 2
+    _isPerStack: 0
+    _effect: 48
+    _value: 1
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Quick Word
+    _description: 'Lightning spells are cast 15% faster.
+
+      <i><color=#a89f8a>"Thunder
+      does not wait. Nor do I."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: e37c1a3f9e5fe1441aa5d94996c15921, type: 3}
+    _subclass: 2
+    _isPerStack: 0
+    _effect: 49
+    _value: 0.15
+    _secondEffect: 0
+    _secondValue: 0
+  _subclasses:
+  - _name: Flamer
+    _description: 'Area damage and burning. Copied the funeral books of Mornheim:
+      whom the vein would not take, the empire burned.'
+    _color: {r: 1, g: 0.45, b: 0.12, a: 1}
+    _resourceName: 
+    _resourceMax: 0
+    _resourceSources: 0
+    _resourceDecay: 8
+    _icon: {fileID: 21300000, guid: 732c3c3116ace5f4390353131faaf6e7, type: 3}
+  - _name: Frostbinder
+    _description: 'Control: slows and binds. Found the ice formulas the bone-scholars
+      froze the dead with.'
+    _color: {r: 0.55, g: 0.85, b: 1, a: 1}
+    _resourceName: 
+    _resourceMax: 0
+    _resourceSources: 0
+    _resourceDecay: 8
+    _icon: {fileID: 21300000, guid: 4cb9b7bb125829d408262178b058df67, type: 3}
+  - _name: Stormcaller
+    _description: Single targets and armor. Learned to call the sparks that crackle
+      in the deep shafts before a Crumble.
+    _color: {r: 0.72, g: 0.78, b: 1, a: 1}
+    _resourceName: 
+    _resourceMax: 0
+    _resourceSources: 0
+    _resourceDecay: 8
+    _icon: {fileID: 21300000, guid: 693a548741a6da24391ae864a6e93c3b, type: 3}
+  _startingKit:
+  - _item: {fileID: 11400000, guid: 03db1738938f1ee419d7c1f8073365ba, type: 2}
+    _slot: 9
+    _count: 1
+    _isEquipped: 1
+  - _item: {fileID: 11400000, guid: 14c9a613182090f48b798823d6e15972, type: 2}
+    _slot: 11
+    _count: 1
+    _isEquipped: 1
+  - _item: {fileID: 11400000, guid: b4289704bee3a1d4e912a4d7e08840ca, type: 2}
+    _slot: 0
+    _count: 1
+    _isEquipped: 1
+  - _item: {fileID: 11400000, guid: 2cf24320bc8a42e4a86968714252f9f1, type: 2}
+    _slot: 13
+    _count: 1
+    _isEquipped: 1
+  - _item: {fileID: 11400000, guid: bdca8856464b5274b9d57abb31b1d8ea, type: 2}
+    _slot: 14
+    _count: 1
+    _isEquipped: 1
+  - _item: {fileID: 11400000, guid: e3cdfb3575de35b4a8cbf3b4e56a478c, type: 2}
+    _slot: 1
+    _count: 1
+    _isEquipped: 1
+  - _item: {fileID: 11400000, guid: 4fd8130f96d8a1846bea3e9e749acdcd, type: 2}
+    _slot: 3
+    _count: 1
+    _isEquipped: 1
+  - _item: {fileID: 11400000, guid: 0a7548ec6fec98a4b9069c021d8b8014, type: 2}
+    _slot: 4
+    _count: 1
+    _isEquipped: 1
+  _allowedWeapons: 070a09
+  _castFocus: 0

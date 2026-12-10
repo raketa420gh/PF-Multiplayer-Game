@@ -41,11 +41,11 @@ const D = {
 
   classes: [
     { name: 'Mercenary', desc: 'A free blade: a soldier of a disbanded army gone below for the coin. Loyal to no one, trusts no ossarite: plain steel, and ossarite is only pay.' },
-    { name: 'Confessor' }, { name: 'Librarian' }, { name: 'Huntsman' }, { name: 'Knave' }, { name: 'Alchemist' },
+    { name: 'Confessor' }, { name: 'Archivist' }, { name: 'Huntsman' }, { name: 'Knave' }, { name: 'Alchemist' },
   ],
   select: {
     name: 'Grimwald  <color=#c8e632>Lv. 7</color> Mercenary', selected: 0,
-    slots: ['Grimwald\n<size=80%><color=#c8e632>Lv. 7</color>  Mercenary</size>', 'Ysolde\n<size=80%><color=#c8e632>Lv. 3</color>  Librarian</size>',
+    slots: ['Grimwald\n<size=80%><color=#c8e632>Lv. 7</color>  Mercenary</size>', 'Ysolde\n<size=80%><color=#c8e632>Lv. 3</color>  Archivist</size>',
       '<color=#6f6a5f>+  Create Character</color>', '<color=#6f6a5f>+  Create Character</color>', '<color=#6f6a5f>+  Create Character</color>', '<color=#6f6a5f>+  Create Character</color>'],
   },
   create: { name: 'Mercenary', selected: 0, nickname: 'Grimwald',
@@ -81,7 +81,7 @@ const D = {
   board: {
     partyCode: '#4172',
     // Slot order on the board: left, you (centre), right; null = open slot.
-    members: [{ name: 'Ysolde', lv: 3, cls: 'Librarian', leader: true }, { name: 'Grimwald', lv: 7, cls: 'Mercenary', me: true, xp: 'XP 340/600', gear: '412 Gear Value' }, null],
+    members: [{ name: 'Ysolde', lv: 3, cls: 'Archivist', leader: true }, { name: 'Grimwald', lv: 7, cls: 'Mercenary', me: true, xp: 'XP 340/600', gear: '412 Gear Value' }, null],
     queue: 1, queueNote: 'Party of up to 3 · open slots stay empty',
     mapTitle: 'The Tangled Catacombs', mapInfo: '7x7 rooms laid out anew every run around the Great Hall · dark crypts, skeletons, trapped corridors · 15 min',
     notice: 'The party leader starts the run',

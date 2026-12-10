@@ -719,10 +719,10 @@ namespace Game.Scripts.Dungeon
             return page >= 0 && page < OpenStashPages;
         }
 
-        /// The spell memory may sit in both skill slots: each opens its own wheel.
+        /// A spell memory with no wheel of its own may sit in both skill slots: each opens its wheel.
         private static bool IsSharedSkill(ClassConfig config, int skill)
         {
-            return skill < config.Skills.Length && config.Skills[skill].Kind == AbilityKind.SpellMemory;
+            return skill < config.Skills.Length && config.Skills[skill].IsSlotMemory;
         }
 
         private byte FreeSkill(ClassConfig config, int taken)

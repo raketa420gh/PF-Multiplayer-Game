@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="62%">
+      <stop offset="0" stop-color="#3b332b"/>
+      <stop offset="0.6" stop-color="#1d1915"/>
+      <stop offset="1" stop-color="#0d0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="109" fill="none" stroke="#e6dcc6" stroke-opacity="0.3" stroke-width="3"/>
+  <!-- frozen bone snapping -->
+  <g transform="rotate(-30 128 128)">
+    <circle cx="58" cy="112" r="16" fill="#e6dcc6"/>
+    <circle cx="58" cy="144" r="16" fill="#e6dcc6"/>
+    <path d="M58 112 L112 112 L122 122 L110 130 L122 144 L58 144 Z" fill="#e6dcc6"/>
+    <path d="M58 134 L113 134 L122 144 L58 144 Z" fill="#a89c84"/>
+    <g transform="rotate(-16 128 128)">
+      <circle cx="198" cy="112" r="16" fill="#e6dcc6"/>
+      <circle cx="198" cy="144" r="16" fill="#e6dcc6"/>
+      <path d="M198 112 L140 112 L150 124 L136 130 L146 144 L198 144 Z" fill="#e6dcc6"/>
+      <path d="M198 134 L139 134 L146 144 L198 144 Z" fill="#a89c84"/>
+    </g>
+    <path d="M120 104 L108 62 L132 96 Z M134 92 L150 54 L146 98 Z M122 156 L114 194 L136 160 Z M142 156 L162 186 L152 150 Z" fill="#8fd6ff"/>
+  </g>
+</svg>

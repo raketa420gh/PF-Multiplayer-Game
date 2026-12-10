@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="62%">
+      <stop offset="0" stop-color="#4e3622"/>
+      <stop offset="0.6" stop-color="#271b11"/>
+      <stop offset="1" stop-color="#0d0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="109" fill="none" stroke="#b07a48" stroke-opacity="0.4" stroke-width="3"/>
+  <!-- running boot with speed lines -->
+  <g transform="translate(146 128) rotate(-12) scale(0.84) translate(-152 -124)">
+    <path d="M98 50 H148 L150 118 C178 124 206 138 208 164 V180 H96 Z" fill="#b07a48"/>
+    <rect x="92" y="46" width="62" height="22" rx="5" fill="#dcb088"/>
+    <path d="M92 178 H206 Q212 178 212 184 V190 H132 V202 H92 Z" fill="#6b4526"/>
+  </g>
+  <path d="M42 100 H74 M38 128 H80 M46 156 H86" stroke="#dcb088" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

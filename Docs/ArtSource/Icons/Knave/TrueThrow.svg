@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="62%">
+      <stop offset="0" stop-color="#3b332b"/>
+      <stop offset="0.6" stop-color="#1d1915"/>
+      <stop offset="1" stop-color="#0d0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="109" fill="none" stroke="#e6dcc6" stroke-opacity="0.3" stroke-width="3"/>
+  <!-- spinning throwing axe, red edge -->
+  <path d="M50 146 A80 80 0 0 1 72 70" fill="none" stroke="#a89c84" stroke-width="6" stroke-linecap="round"/>
+  <path d="M72 150 A61 61 0 0 1 82 88" fill="none" stroke="#a89c84" stroke-width="6" stroke-linecap="round"/>
+  <g transform="translate(120 134) rotate(20)">
+    <path d="M-7 -70 H7 L9 78 H-9 Z" fill="#a89c84"/>
+    <path d="M-12 -64 L10 -62 C28 -64 44 -70 54 -80 C64 -58 64 -24 52 -2 C42 -14 28 -22 10 -24 L-12 -24 Z" fill="#e6dcc6"/>
+    <path d="M54 -80 C64 -58 64 -24 52 -2 C47 -12 43 -18 38 -22 C44 -36 44 -54 40 -66 C46 -70 50 -75 54 -80 Z" fill="#d9503c"/>
+  </g>
+</svg>

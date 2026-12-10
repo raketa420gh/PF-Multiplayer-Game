@@ -130,7 +130,11 @@ namespace Game.Scripts.Dungeon
         /// Righteous wrath cannot stir again while it lasts.
         WrathSpent,
         /// Percent points taken from both physical and magical damage reduction.
-        Rotting
+        Rotting,
+        /// Percent faster actions; half as many percent points are taken from the physical damage reduction.
+        Fury,
+        /// Physical and magical power raised by the magnitude.
+        BattleOrder
     }
 
     public struct StatusEffect : INetworkStruct

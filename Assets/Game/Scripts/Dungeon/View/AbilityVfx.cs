@@ -753,11 +753,13 @@ namespace Game.Scripts.Dungeon
                 case StatusEffectKind.ArmorPercent:
                 case StatusEffectKind.PhysicalReduction:
                 case StatusEffectKind.DamageBonus:
+                case StatusEffectKind.BattleOrder:
                     Spawn(root, Body(new Layer { Material = c.Glow, Rate = 6f, Velocity = new Vector3(0f, 0.4f, 0f), Life = new(1f, 1.6f), Size = new(0.025f, 0.05f), From = Alpha(aura, 0.9f), Local = true, Max = 12 }, chest, torso));
                     Hover(root, c.Ring, new Vector3(0f, 0.03f, 0f), 1.1f, Alpha(aura, 0.2f), ParticleSystemRenderMode.HorizontalBillboard);
 
                     return true;
                 case StatusEffectKind.Rage:
+                case StatusEffectKind.Fury:
                 case StatusEffectKind.Mercury:
                 case StatusEffectKind.Onslaught:
                 case StatusEffectKind.Haste:
@@ -821,8 +823,8 @@ namespace Game.Scripts.Dungeon
         {
             return kind switch
             {
-                StatusEffectKind.Strength or StatusEffectKind.DamageBonus => new Color(1f, 0.35f, 0.15f),
-                StatusEffectKind.BullBlood or StatusEffectKind.Rage => new Color(0.85f, 0.12f, 0.08f),
+                StatusEffectKind.Strength or StatusEffectKind.DamageBonus or StatusEffectKind.BattleOrder => new Color(1f, 0.35f, 0.15f),
+                StatusEffectKind.BullBlood or StatusEffectKind.Rage or StatusEffectKind.Fury => new Color(0.85f, 0.12f, 0.08f),
                 StatusEffectKind.Vitality => new Color(0.95f, 0.45f, 0.35f),
                 StatusEffectKind.Agility => new Color(0.5f, 0.9f, 0.4f),
                 StatusEffectKind.Dexterity => new Color(0.4f, 0.85f, 0.75f),

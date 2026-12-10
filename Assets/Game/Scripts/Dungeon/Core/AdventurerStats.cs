@@ -7,6 +7,8 @@ namespace Game.Scripts.Dungeon
     public sealed class AdventurerStats : ICombatStats, StatusEffectComponent.IResistance
     {
         public const float MaxHeadshotReduction = 0.5f;
+        /// Points of physical damage reduction a fury takes per percent of action speed it gives.
+        private const float FuryExposure = 0.5f;
 
         public ClassStats Attributes => _attributes;
         public int MaxHealth => _maxHealth;
@@ -161,14 +163,15 @@ namespace Game.Scripts.Dungeon
                 Mathf.RoundToInt(knowledge), Mathf.RoundToInt(agility), Mathf.RoundToInt(dexterity));
 
             // Strength and Spirit only raise the powers; the damage bonus grows from the power alone.
-            _physicalPower = strength + _flat[(int)StatType.PhysicalPower] + Effect(effects, StatusEffectKind.Power) + ThresholdPower(StatType.Strength);
+            float order = Effect(effects, StatusEffectKind.BattleOrder);
+            _physicalPower = strength + _flat[(int)StatType.PhysicalPower] + Effect(effects, StatusEffectKind.Power) + order + ThresholdPower(StatType.Strength);
             _physicalWeakness = Effect(effects, StatusEffectKind.PhysicalWeakness) * 0.01f;
 
             // Vitality
             float healthBonus = _flat[(int)StatType.MaxHealth] + Effect(effects, StatusEffectKind.Fortify) + FormHealthBonus(form);
             _maxHealth = Mathf.CeilToInt(DungeonFormulas.BaseHealth * DungeonFormulas.Scale(vitality, 1f) * (1f + healthBonus / 100f));
 
-            _magicalPower = spirit + _flat[(int)StatType.MagicalPower] + ThresholdPower(StatType.Spirit);
+            _magicalPower = spirit + _flat[(int)StatType.MagicalPower] + order + ThresholdPower(StatType.Spirit);
 
             // Knowledge
             _castSpeed = Mathf.Max(0.4f, DungeonFormulas.Scale(knowledge, 0.8f)) * (1f + Effect(effects, StatusEffectKind.CastSpeed) / 100f);
@@ -182,8 +185,9 @@ namespace Game.Scripts.Dungeon
             _moveSpeedMultiplier = Effect(effects, StatusEffectKind.Root) > 0f ? 0f : Mathf.Max(0.3f, _moveSpeedRating / DungeonFormulas.BaseMoveSpeed);
 
             // Dexterity: the only attribute that speeds up the hands.
+            float fury = Effect(effects, StatusEffectKind.Fury);
             float quickness = Effect(effects, StatusEffectKind.ActionSpeed) + Effect(effects, StatusEffectKind.Mercury) + Effect(effects, StatusEffectKind.Onslaught)
-                + Effect(effects, StatusEffectKind.Retaliation);
+                + Effect(effects, StatusEffectKind.Retaliation) + fury;
             _actionSpeed = Mathf.Max(0.4f, DungeonFormulas.Scale(dexterity, 0.5f) + _flat[(int)StatType.ActionSpeed] / 100f + quickness / 100f);
 
             // Edges: geometric mean of two neighbours on the ring.
@@ -200,7 +204,7 @@ namespace Game.Scripts.Dungeon
                 * (1f + Perk(perks, PerkEffect.FrostSkin) + Effect(effects, StatusEffectKind.ArmorPercent) / 100f);
             _magicResistance = DungeonFormulas.BaseMagicResistance + magicResistance + _flat[(int)StatType.MagicResistance];
             float rot = Effect(effects, StatusEffectKind.Rotting);
-            _physicalReduction = DungeonFormulas.ArmorReduction(_armorRating) + (Effect(effects, StatusEffectKind.PhysicalReduction) - rage - rot) * 0.01f;
+            _physicalReduction = DungeonFormulas.ArmorReduction(_armorRating) + (Effect(effects, StatusEffectKind.PhysicalReduction) - rage - rot - fury * FuryExposure) * 0.01f;
             _magicalReduction = DungeonFormulas.MagicReduction(_magicResistance) + (Effect(effects, StatusEffectKind.MagicalReduction) - rot) * 0.01f;
 
             float Attribute(StatType stat) => config.BaseStats.Get(stat) + _flat[(int)stat];

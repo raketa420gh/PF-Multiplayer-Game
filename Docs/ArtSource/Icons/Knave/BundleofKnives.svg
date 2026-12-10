@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="62%">
+      <stop offset="0" stop-color="#3b332b"/>
+      <stop offset="0.6" stop-color="#1d1915"/>
+      <stop offset="1" stop-color="#0d0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="109" fill="none" stroke="#e6dcc6" stroke-opacity="0.3" stroke-width="3"/>
+  <!-- bandolier with three knives -->
+  <g transform="rotate(-24 128 128)">
+    <path d="M70 150 H98 L84 200 Z M114 150 H142 L128 200 Z M158 150 H186 L172 200 Z" fill="#e6dcc6"/>
+    <path d="M76 72 H92 V116 H76 Z M120 72 H136 V116 H120 Z M164 72 H180 V116 H164 Z" fill="#a89c84"/>
+    <circle cx="84" cy="62" r="9" fill="none" stroke="#e6dcc6" stroke-width="6"/>
+    <circle cx="128" cy="62" r="9" fill="none" stroke="#e6dcc6" stroke-width="6"/>
+    <circle cx="172" cy="62" r="9" fill="none" stroke="#e6dcc6" stroke-width="6"/>
+    <rect x="44" y="110" width="168" height="44" rx="4" fill="#b07a48"/>
+    <path d="M54 119 H204 M54 145 H204" stroke="#14110f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="8 10"/>
+  </g>
+</svg>

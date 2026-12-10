@@ -250,6 +250,13 @@ namespace Game.Scripts.Editor.Dungeon
             AssetDatabase.SaveAssets();
         }
 
+        /// The classes alone, without the full build: their skills, spells, perks, subclasses and starting kits with the icons.
+        public static void BuildClasses()
+        {
+            BuildClasses(AssetDatabase.LoadAssetAtPath<ItemDatabase>(DatabasePath));
+            AssetDatabase.SaveAssets();
+        }
+
         /// The map item alone (DD-038), without the full build.
         public static void BuildMap()
         {
@@ -654,6 +661,7 @@ namespace Game.Scripts.Editor.Dungeon
                 BattleEditorUtility.Set(so, "_description", def.Description);
                 BattleEditorUtility.Set(so, "_color", def.Color);
                 BattleEditorUtility.Set(so, "_bodyColor", def.Body);
+                BattleEditorUtility.Set(so, "_icon", DungeonAbilityIconBuilder.BuildOrPainted("Class_" + Sanitize(def.Name), "Chevrons", def.Color));
                 SerializedProperty stats = so.FindProperty("_baseStats");
                 stats.FindPropertyRelative("Strength").intValue = def.Stats.Strength;
                 stats.FindPropertyRelative("Vitality").intValue = def.Stats.Vitality;
@@ -689,7 +697,8 @@ namespace Game.Scripts.Editor.Dungeon
                     perk.FindPropertyRelative("_secondEffect").intValue = (int)def.Perks[p].SecondEffect;
                     perk.FindPropertyRelative("_secondValue").floatValue = def.Perks[p].SecondValue;
                     string symbol = def.Perks[p].Icon ?? (def.Perks[p].Modifiers.Length > 0 ? DungeonAbilityIconBuilder.SymbolFor(def.Perks[p].Modifiers[0].Stat) : "Chevrons");
-                    Color perkColor = def.Perks[p].Color ?? (def.Perks[p].Subclass >= 0 ? def.Subclasses[def.Perks[p].Subclass].Color : def.Color);
+                    int owner = def.Perks[p].Subclass;
+                    Color perkColor = def.Perks[p].Color ?? (owner >= 0 && owner < def.Subclasses.Length ? def.Subclasses[owner].Color : def.Color);
                     perk.FindPropertyRelative("_icon").objectReferenceValue = DungeonAbilityIconBuilder.BuildOrPainted(Sanitize(def.Perks[p].Name), symbol, perkColor);
                     SerializedProperty modifiers = perk.FindPropertyRelative("_modifiers");
                     modifiers.arraySize = def.Perks[p].Modifiers.Length;

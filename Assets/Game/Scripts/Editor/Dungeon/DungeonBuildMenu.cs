@@ -56,6 +56,13 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonContentBuilder.Build();
         }
 
+        /// The classes (skills, spells, perks, subclasses, starting kits, their icons), without the full content build.
+        [MenuItem("Tools/Game/Dungeon/Build Classes")]
+        public static void BuildClasses()
+        {
+            DungeonContentBuilder.BuildClasses();
+        }
+
         /// The soul heart item and the altar of resurrection, without the full content build.
         [MenuItem("Tools/Game/Dungeon/Build Resurrection")]
         public static void BuildResurrection()

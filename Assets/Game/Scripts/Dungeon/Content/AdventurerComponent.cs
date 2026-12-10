@@ -801,12 +801,12 @@ namespace Game.Scripts.Dungeon
             return ClassConfig.GetSlotSpell(SpellLayout, slot);
         }
 
-        /// A spell can be readied when it sits in the wheel of an equipped spell memory: the memory in skill slot i opens wheel i.
+        /// A spell can be readied when it sits in the wheel an equipped spell memory opens.
         public bool IsSpellMemorized(int spellIndex)
         {
-            for (int wheel = 0; wheel < _skills.Length; wheel++)
+            for (int slot = 0; slot < _skills.Length; slot++)
             {
-                if (_skills[wheel] != null && _skills[wheel].Kind == AbilityKind.SpellMemory && ClassConfig.IsInWheel(SpellLayout, wheel, spellIndex))
+                if (_skills[slot] != null && _skills[slot].Kind == AbilityKind.SpellMemory && ClassConfig.IsInWheel(SpellLayout, _skills[slot].MemoryWheel(slot), spellIndex))
                     return true;
             }
 
@@ -1757,7 +1757,8 @@ namespace Game.Scripts.Dungeon
 
         private void Heal(AdventurerComponent target, AbilityConfig ability)
         {
-            HealTarget(target, Power(ability), ability.IsPercentHealth, ability.Duration > 0f, ability.Duration, HealScale(ability), ability.DamageType == DamageType.Magical);
+            // A longer buff duration stretches a heal over time: the same health over more seconds.
+            HealTarget(target, Power(ability), ability.IsPercentHealth, ability.Duration > 0f, ability.Duration * _stats.BuffDuration, HealScale(ability), ability.DamageType == DamageType.Magical);
 
             if (ability.IsSpell)
                 RpcFlash(BodyPoint(target._fighter.Receiver), ability.Color, 5f);

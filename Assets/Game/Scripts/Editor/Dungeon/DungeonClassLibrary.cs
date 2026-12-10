@@ -23,7 +23,7 @@ namespace Game.Scripts.Editor.Dungeon
             return new[]
             {
                 CreateMercenary(),
-                CreateLibrarian(),
+                CreateArchivist(),
                 CreateAlchemist(),
                 CreateConfessor(),
                 CreateHuntsman(),
@@ -42,7 +42,7 @@ namespace Game.Scripts.Editor.Dungeon
             return new ClassDef
             {
                 Id = 0, Name = "Mercenary", IsPlayable = true,Description = "A free blade: a soldier of a disbanded army gone below for the coin. Loyal to no one, trusts no ossarite: plain steel, and ossarite is only pay.",
-                Stats = new ClassStats(12, 15, 10, 5, 10, 12), Color = steel, Body = Color.white,
+                Stats = new ClassStats(12, 12, 5, 3, 10, 8), Color = steel, Body = Color.white,
                 Subclasses = new[]
                 {
                     Subclass("Shieldbearer", "Hardest to kill, deals less. Shield only. Held the passes for the guild convoys.", shield, "a battered round shield with a steel boss braced against a storm of arrows"),
@@ -84,7 +84,7 @@ namespace Game.Scripts.Editor.Dungeon
                     },
                     new AbilityDef
                     {
-                        Name = "Fury", Description = Text("For 8s attack 20% faster and move 5% faster.", "Red. Everything red."), Kind = AbilityKind.Buff, Effect = StatusEffectKind.ActionSpeed,
+                        Name = "Fury", Description = Text("For 8s attack 20% faster and move 5% faster, but lose 10 physical damage reduction.", "Red. Everything red."), Kind = AbilityKind.Buff, Effect = StatusEffectKind.Fury,
                         Magnitude = 20f, Duration = 8f, SecondEffect = StatusEffectKind.Haste, SecondMagnitude = 5f, SecondDuration = 8f, Cooldown = 45f, CastTime = 0.2f,
                         Glyph = "Fu", Color = hewer, Subclass = 1, Vfx = VfxStyle.Blood, Art = "a roaring blood-spattered warrior with wild eyes, red haze around him"
                     },
@@ -96,8 +96,8 @@ namespace Game.Scripts.Editor.Dungeon
                     },
                     new AbilityDef
                     {
-                        Name = "Charge!", Description = Text("You and your allies within 8m attack 15% faster for 8s.", "At them!"), Kind = AbilityKind.AreaBuff,
-                        Effect = StatusEffectKind.ActionSpeed, Magnitude = 15f, Duration = 8f, Radius = 8f, Flags = AbilityFlags.Shout, Cooldown = 40f, CastTime = 0.3f,
+                        Name = "Charge!", Description = Text("You and your allies within 8m attack 10% faster for 8s.", "At them!"), Kind = AbilityKind.AreaBuff,
+                        Effect = StatusEffectKind.ActionSpeed, Magnitude = 10f, Duration = 8f, Radius = 8f, Flags = AbilityFlags.Shout, Cooldown = 40f, CastTime = 0.3f,
                         Glyph = "Ch", Color = captain, Subclass = 2, Vfx = VfxStyle.Shout, Art = "a captain pointing his sword forward, mouth open in a battle cry, soldiers surging past"
                     },
                     new AbilityDef
@@ -117,9 +117,10 @@ namespace Game.Scripts.Editor.Dungeon
                 {
                     Stats("Hardened", "+10% max health.", "So many scars there is no room for new ones.", "a scarred forearm wrapped in old leather straps", -1, new StatModifier(StatType.MaxHealth, 10f)),
                     Perk("Plate Habit", "Heavy armor slows you half as much.", "Twenty years in iron.", PerkEffect.HeavyArmorTraining, 0.5f, "a dented steel breastplate with straps, worn smooth"),
-                    Perk("Used to Wounds", "Bandages heal 30% more.", "Bind it tight. Walk on.", PerkEffect.BandageHealing, 0.3f, "bloody linen bandage tied around a sword arm"),
+                    // Out of the game for now (2026-12-10); the entry keeps its place, since saved builds keep perks by bit index.
+                    Perk("Used to Wounds", "Bandages heal 30% more.", "Bind it tight. Walk on.", PerkEffect.BandageHealing, 0.3f, "bloody linen bandage tied around a sword arm", ClassConfig.Retired),
                     Stats("Head Down", "+20% projectile damage reduction: arrows, bolts and thrown weapons.", "The ones who looked up stayed in the field.", "a soldier hunched behind a raised pauldron, arrows glancing off the steel", -1, new StatModifier(StatType.ProjectileReduction, 0.2f)),
-                    Stats("Long Breath", "+25% buff duration: the buffs and war cries of your skills last longer.", "Shout once. Make it last.", "a veteran with a deep chest drawing a long breath before a shout, veins on his neck", -1, new StatModifier(StatType.BuffDuration, 0.25f)),
+                    Stats("Long Breath", "+25% buff duration: the buffs and war cries of your skills last longer; Second Wind heals the same over a longer time.", "Shout once. Make it last.", "a veteran with a deep chest drawing a long breath before a shout, veins on his neck", -1, new StatModifier(StatType.BuffDuration, 0.25f)),
                     Perk("Steady Stance", "Your block slows you half as much and goes up 20% faster.", "Feet first, then the shield.", PerkEffect.SteadyBlock, 0.5f, "armored boots planted firmly in mud behind a shield", 0, PerkEffect.ShieldTraining, 0.2f),
                     Stats("Ready Again", "+15% cooldown recovery: your skills come back sooner.", "Breathe out. Shield up.", "a mercenary shaking out his shield arm, shield already rising again", 0, new StatModifier(StatType.CooldownRecovery, 15f)),
                     Perk("Counterblow", "After a blocked hit your attacks are 25% faster for 2s.", "Your turn is over.", PerkEffect.Retaliation, 25f, "a sword thrusting out from behind a raised shield", 0),
@@ -129,18 +130,17 @@ namespace Game.Scripts.Editor.Dungeon
                     Perk("Onslaught", "Each hit in a row on the same foe makes your attacks 5% faster, up to 25%.", "Don't let him breathe.", PerkEffect.Onslaught, 5f, "a flurry of blade arcs striking one shield again and again", 1),
                     Stats("Quick Hands", "+5% action speed.", "Faster than the other side.", "calloused hands spinning a short sword", 1, new StatModifier(StatType.ActionSpeed, 5f)),
                     Perk("Under the Banner", "Allies within 6m get +15 armor.", "Stay in sight of the colours.", PerkEffect.BannerAura, 15f, "soldiers huddled under a tattered banner, shields up", 2),
-                    Perk("Set the Example", "Allies within 6m move 5% faster.", "Follow me.", PerkEffect.ExampleAura, 5f, "a captain striding ahead of his men through a dark tunnel", 2),
-                    Perk("Battle Order", "Allies within 6m deal 5% more damage.", "Each one to his place.", PerkEffect.FormationAura, 5f, "a hand drawing battle lines on a map with a dagger", 2),
+                    Perk("Set the Example", "You and allies within 6m move 2.5% faster.", "Follow me.", PerkEffect.ExampleAura, 2.5f, "a captain striding ahead of his men through a dark tunnel", 2),
+                    Perk("Battle Order", "Allies within 6m get +5 physical power and +5 magical power.", "Each one to his place.", PerkEffect.FormationAura, 5f, "a hand drawing battle lines on a map with a dagger", 2),
                     Perk("Voice", "Your war cries reach 50% farther.", "Heard over any steel.", PerkEffect.Voice, 0.5f, "a war horn of black horn with silver bands", 2)
                 },
-                Kit = new[] { ("Arming Sword", EquipSlot.Weapon1Main, 1, true), ("Round Shield", EquipSlot.Weapon1Off, 1, true), ("Battle Axe", EquipSlot.Weapon2Main, 1, true),
-                    ("Bandage", EquipSlot.Utility1, 3, true), ("Torch", EquipSlot.Utility2, 1, true) },
-                Weapons = new[] { WeaponClass.Sword, WeaponClass.Axe, WeaponClass.Mace, WeaponClass.Spear, WeaponClass.Dagger, WeaponClass.Shield, WeaponClass.Torch }
+                Kit = new[] { ("Arming Sword", EquipSlot.Weapon1Main, 1, true), ("Écu", EquipSlot.Weapon1Off, 1, true), ("Torch", EquipSlot.Utility1, 1, true) },
+                Weapons = new[] { WeaponClass.Sword, WeaponClass.Axe, WeaponClass.Mace, WeaponClass.Shield, WeaponClass.Torch, WeaponClass.Crossbow }
             };
         }
 
-        /// An outcast librarian: one spell wheel of five, charges back only by a campfire. Spirit is damage, Knowledge is casting pace and charges.
-        private static ClassDef CreateLibrarian()
+        /// An outcast archivist: spell wheels of five, charges back only by a campfire. Spirit is damage, Knowledge is casting pace and charges.
+        private static ClassDef CreateArchivist()
         {
             Color arcane = new Color(0.62f, 0.5f, 0.95f);
             Color fire = new Color(1f, 0.45f, 0.12f);
@@ -149,8 +149,8 @@ namespace Game.Scripts.Editor.Dungeon
 
             return new ClassDef
             {
-                Id = 1, Name = "Librarian", IsPlayable = true,Description = "An outcast librarian: he kept the College library above, read the forbidden books of Mornheim from its own vault and was thrown out. One wheel of spells that come back only by a campfire. Fragile in melee.",
-                Stats = new ClassStats(6, 7, 16, 15, 11, 9), Color = arcane, Body = Color.white,
+                Id = 1, Name = "Archivist", IsPlayable = true,Description = "An outcast archivist: he kept the College archive above, read the forbidden books of Mornheim from its own vault and was thrown out. Wheels of spells that come back only by a campfire. Fragile in melee.",
+                Stats = new ClassStats(5, 5, 10, 12, 10, 8), Color = arcane, Body = Color.white,
                 Subclasses = new[]
                 {
                     Subclass("Flamer", "Area damage and burning. Copied the funeral books of Mornheim: whom the vein would not take, the empire burned.", fire, "an open burning funeral book, flames rising from its pages"),
@@ -159,8 +159,8 @@ namespace Game.Scripts.Editor.Dungeon
                 },
                 Skills = new[]
                 {
-                    Memory("Spell Memory", "Hold to open the spell wheel and ready a spell; hold RMB with a staff or a spellbook in hand and release to cast. The centre of the wheel returns RMB to the weapon.",
-                        "SM", arcane, "an old grimoire with a glowing wheel of five sigils over its pages"),
+                    Memory("Spell Memory I", "Hold to open the first spell wheel and ready a spell; hold RMB with a staff or a spellbook in hand and release to cast. The centre of the wheel returns RMB to the weapon.",
+                        "S1", arcane, "an old grimoire with a glowing wheel of five sigils over its pages", 1),
                     new AbilityDef
                     {
                         Name = "Reread", Description = Text("Stand still leafing through the book for 5s, then every spell gets one charge back.", "Where was it... ah, here."), Kind = AbilityKind.RestoreCharges,
@@ -170,7 +170,10 @@ namespace Game.Scripts.Editor.Dungeon
                     {
                         Name = "Concentration", Description = Text("Cast spells 20% faster for 10s.", "Quiet. I am counting syllables."), Kind = AbilityKind.Buff, Effect = StatusEffectKind.CastSpeed,
                         Magnitude = 20f, Duration = 10f, Cooldown = 60f, CastTime = 0.2f, Glyph = "Co", Color = arcane, Vfx = VfxStyle.Arcane, Art = "a wizard's eye wide open with arcane runes reflected in it"
-                    }
+                    },
+                    // Appended 2026-12-10: saved builds keep skills by index.
+                    Memory("Spell Memory II", "Hold to open the second spell wheel and ready a spell; hold RMB with a staff or a spellbook in hand and release to cast. The centre of the wheel returns RMB to the weapon.",
+                        "S2", arcane, "a second old grimoire with a glowing wheel of five sigils over its pages, two ribbon bookmarks", 2)
                 },
                 Spells = new[]
                 {
@@ -248,9 +251,10 @@ namespace Game.Scripts.Editor.Dungeon
                 {
                     Stats("Well-Read", "+3 Knowledge.", "Copied it by hand, so I remember it.", "a stack of worn leather tomes with a quill", -1, new StatModifier(StatType.Knowledge, 3f)),
                     Stats("Firm Word", "+3 Spirit.", "A word weighs what you put in it.", "glowing letters burned into a stone tablet", -1, new StatModifier(StatType.Spirit, 3f)),
-                    Perk("Frugal Word", "15% chance a spell does not spend its charge.", "Ink is dear. So is strength.", PerkEffect.FrugalWord, 0.15f, "a nearly empty inkwell with a single drop of glowing ink"),
+                    Perk("Frugal Word", "10% chance a spell does not spend its charge.", "Ink is dear. So is strength.", PerkEffect.FrugalWord, 0.1f, "a nearly empty inkwell with a single drop of glowing ink"),
                     Perk("Night Copyist", "Your torch lights 30% farther.", "Copied by one candle. Saw by less.", PerkEffect.CatEye, 0.3f, "a candle stub guttering over an open manuscript at night"),
-                    Stats("Long Hours", "+3 Vitality.", "The stool was harder than any dungeon.", "a hunched scholar asleep over a desk of books at dawn", -1, new StatModifier(StatType.Vitality, 3f)),
+                    // Out of the game (2026-12-10), a replacement is not picked yet; the entry keeps its place, since saved builds keep perks by bit index.
+                    Stats("Long Hours", "+3 Vitality.", "The stool was harder than any dungeon.", "a hunched scholar asleep over a desk of books at dawn", ClassConfig.Retired, new StatModifier(StatType.Vitality, 3f)),
                     Perk("Hot Flame", "+15% fire damage.", "Mornheim burned its dead to ash. I learned from the best.", PerkEffect.FireMastery, 0.15f, "white-hot flames in a cupped hand", 0),
                     Perk("Long Smoulder", "Your burning lasts 2s longer.", "Embers remember longer than people.", PerkEffect.LongSmoulder, 2f, "glowing embers smouldering in charred bones", 0),
                     Perk("Burnt Hands", "Your own fire hurts you 50% less.", "I burned the first hundred pages with my fingers.", PerkEffect.BlastHabit, 0.5f, "scarred burnt hands holding a flame", 0),
@@ -265,8 +269,7 @@ namespace Game.Scripts.Editor.Dungeon
                     Perk("Quick Word", "Lightning spells are cast 15% faster.", "Thunder does not wait. Nor do I.", PerkEffect.QuickWord, 0.15f, "a mouth speaking a word that crackles with sparks", 2)
                 },
                 Kit = new[] { ("Spellbook", EquipSlot.Weapon1Main, 1, true), ("Magic Staff", EquipSlot.Weapon2Main, 1, true), ("Veinworker Hood", EquipSlot.Head, 1, true),
-                    ("Campfire Kit", EquipSlot.Utility1, 1, true),
-                    ("Bandage", EquipSlot.Utility2, 2, true), ("Torch", EquipSlot.Utility3, 1, true) },
+                    ("Campfire Kit", EquipSlot.Utility1, 1, true), ("Torch", EquipSlot.Utility2, 1, true) },
                 Weapons = new[] { WeaponClass.Staff, WeaponClass.Spellbook, WeaponClass.Torch },
                 Focus = CastFocus.Magic
             };
@@ -283,7 +286,7 @@ namespace Game.Scripts.Editor.Dungeon
             return new ClassDef
             {
                 Id = 2, Name = "Alchemist", Description = "A guild alchemist's apprentice thrown out on the street. No money for dear reagents, so he went into the vein for ossarite: above, it buys everything else.",
-                Stats = new ClassStats(10, 11, 9, 13, 10, 11), Color = amber, Body = Color.white,
+                Stats = new ClassStats(8, 9, 7, 10, 8, 8), Color = amber, Body = Color.white,
                 Subclasses = new[]
                 {
                     Subclass("Physician", "Support: heals the squad. Thrown out for treating convicts for free.", physician, "a physician's leather satchel with green glowing vials"),
@@ -382,7 +385,7 @@ namespace Game.Scripts.Editor.Dungeon
             return new ClassDef
             {
                 Id = 3, Name = "Confessor", IsPlayable = true,Description = "A burier of the Cathedral of Repose: sang the dead of the vein to rest so they would not rise, and gathered the tithe. Came down himself to atone for Mornheim's \"payment of the dead\". One wheel of prayers.",
-                Stats = new ClassStats(11, 10, 15, 11, 8, 9), Color = light, Body = Color.white,
+                Stats = new ClassStats(8, 10, 10, 7, 7, 8), Color = light, Body = Color.white,
                 Subclasses = new[]
                 {
                     Subclass("Infirmarian", "Heals and shelters the squad. Served the Cathedral's infirmary at the entrance; came down to bury fewer.", mending, "gentle hands glowing with warm light over a wounded chest"),
@@ -554,7 +557,7 @@ namespace Game.Scripts.Editor.Dungeon
             return new ClassDef
             {
                 Id = 4, Name = "Huntsman", Description = "A hunter from the dead forests: dust from the spoil heaps poisoned the woods above and the game left. Now his game is the creatures of the vein, and the House of Scales buys the trophies.",
-                Stats = new ClassStats(8, 9, 6, 11, 15, 15), Color = hunt, Body = Color.white,
+                Stats = new ClassStats(7, 7, 4, 8, 12, 12), Color = hunt, Body = Color.white,
                 Subclasses = new[]
                 {
                     Subclass("Marksman", "Damage from afar. The last hunter of his village.", marksman, "a longbow at full draw aimed into darkness"),
@@ -647,7 +650,7 @@ namespace Game.Scripts.Editor.Dungeon
             return new ClassDef
             {
                 Id = 5, Name = "Knave", IsPlayable = true,Description = "A grave robber: the Cathedral chased him off every churchyard and threatened the stake. The vein is the biggest graveyard in the world, and here the same work pays. Takes what the dead wear.",
-                Stats = new ClassStats(8, 8, 6, 10, 16, 16), Color = shade, Body = Color.white,
+                Stats = new ClassStats(6, 6, 4, 8, 13, 13), Color = shade, Body = Color.white,
                 Subclasses = new[]
                 {
                     Subclass("Assassin", "One target: open it fast, finish it fast. Cut churchyard watchmen at night.", assassin, "a thin stiletto dripping blood in moonlight"),
@@ -751,10 +754,10 @@ namespace Game.Scripts.Editor.Dungeon
             return new PerkDef(name, Text(effect, flavor), modifiers) { Art = art, Subclass = subclass };
         }
 
-        /// Spell memory skills store the wheel they open in the magnitude.
-        private static AbilityDef Memory(string name, string description, string glyph, Color color, string art)
+        /// A spell memory opens the wheel it names (1 or 2); with none named it opens the wheel of the skill slot it sits in and fits both slots.
+        private static AbilityDef Memory(string name, string description, string glyph, Color color, string art, int wheel = 0)
         {
-            return new AbilityDef { Name = name, Description = description, Kind = AbilityKind.SpellMemory, Cooldown = 0f, Glyph = glyph, Color = color, Art = art };
+            return new AbilityDef { Name = name, Description = description, Kind = AbilityKind.SpellMemory, Magnitude = wheel, Cooldown = 0f, Glyph = glyph, Color = color, Art = art };
         }
     }
 }

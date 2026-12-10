@@ -21,7 +21,7 @@
 | Ловкость | `Agility` | скорость бега — единственный источник |
 | Проворство | `Dexterity` | скорость действий — единственный источник |
 
-Сумма атрибутов класса — **64**, нейтральное значение — **10** (шкала с 2026-11-14; раньше 90 и 15). Атрибуты прибавляются от класса, экипировки (`StatModifier`), перков и баффов (`StatusEffectKind.Strength`, ярость).
+Сумма атрибутов класса — **50** (с 2026-12-10; до этого 64), нейтральное значение — **10** (шкала с 2026-11-14; раньше 90 и 15). Атрибуты прибавляются от класса, экипировки (`StatModifier`), перков и баффов (`StatusEffectKind.Strength`, ярость).
 
 ## Принципы раскладки
 
@@ -81,11 +81,11 @@
 
 ## Не зависит от атрибутов
 
-- Armor Rating → PDR и Magic Resistance (база 30 + экипировка) → MDR: кривые `DungeonFormulas.ArmorReduction / MagicReduction`, потолок 65%. К PDR после кривой прибавляются эффекты `StatusEffectKind.PhysicalReduction` в процентных пунктах (Grit Your Teeth +15) и вычитаются Rage и Rot (`StatusEffectKind.Rotting`, режет и MDR) — они могут вывести PDR за потолок.
+- Armor Rating → PDR и Magic Resistance (база 30 + экипировка) → MDR: кривые `DungeonFormulas.ArmorReduction / MagicReduction`, потолок 65%. К PDR после кривой прибавляются эффекты `StatusEffectKind.PhysicalReduction` в процентных пунктах (Grit Your Teeth +15) и вычитаются Rage, Rot (`StatusEffectKind.Rotting`, режет и MDR) и Fury (`StatusEffectKind.Fury`: 0,5 п. за каждый % её скорости действий, −10 у навыка Fury) — они могут вывести PDR за потолок.
 - Урон по голове: только множитель зоны и экипировка.
 - Projectile Reduction (`StatType.ProjectileReduction`, доля, только экипировка и перки): урон от стрел, болтов и метательного оружия (`DamageTag.Ranged | Thrown`) умножается на `1 − значение` поверх PDR; на снаряды заклинаний не действует.
 - Flat Reduction (`StatType.FlatReduction`, очки, только экипировка и перки): вычитается из каждого удара после PDR / MDR и остальных процентных снижений, перед поглощающим щитом; удар всегда наносит минимум 1 (`AdventurerComponent.ModifyIncomingDamage`). Действует на всё, что идёт через `ApplyHit` — оружие, заклинания, тики зон, ловушки; тики Burn / Poison / Drain и плата здоровьем за навыки ударами не считаются.
-- Длительность дебаффов на цели умножается на `1 − Debuff Reduction` цели (`StatType.DebuffReduction`, доля, только экипировка и перки; `AdventurerStats.GetDurationScale`). Вредными считаются Slow, Burn, Poison, Silence, Root, Vulnerable, Weakened, Cursed, Marked, Festering, PhysicalWeakness (`StatusEffectComponent.IsHarmful`); побочки микстур (Sluggish, Drain) и стаггер — нет. У Burn и Poison вместе с длительностью на ту же долю падает суммарный урон. Порог Ловкости по-прежнему делает замедления недействующими. Длительность баффов умножается на Buff Duration кастующего: `1 + бонусы` (`StatType.BuffDuration`, только экипировка и перки) — баффы на себя и союзников, крики, щиты, невидимость, зачарование оружия (`ApplyAbility`, `ApplySecond`, `StartAura`); лечение во времени, зоны, побочные эффекты микстур и эффекты на врагах не меняются.
+- Длительность дебаффов на цели умножается на `1 − Debuff Reduction` цели (`StatType.DebuffReduction`, доля, только экипировка и перки; `AdventurerStats.GetDurationScale`). Вредными считаются Slow, Burn, Poison, Silence, Root, Vulnerable, Weakened, Cursed, Marked, Festering, PhysicalWeakness (`StatusEffectComponent.IsHarmful`); побочки микстур (Sluggish, Drain) и стаггер — нет. У Burn и Poison вместе с длительностью на ту же долю падает суммарный урон. Порог Ловкости по-прежнему делает замедления недействующими. Длительность баффов умножается на Buff Duration кастующего: `1 + бонусы` (`StatType.BuffDuration`, только экипировка и перки) — баффы на себя и союзников, крики, щиты, невидимость, зачарование оружия (`ApplyAbility`, `ApplySecond`, `StartAura`); лечение во времени от своих навыков растягивается — то же здоровье за большее время (`AdventurerComponent.Heal`; Second Wind с Long Breath: 12 → 15 с; с 2026-12-10); зоны, побочные эффекты микстур и эффекты на врагах не меняются.
 - Bonus Healing (`StatType.BonusHealing`, очки, только экипировка и перки; строка в листе персонажа): плоское здоровье к каждой магической лечащей молитве до множителя Magical Healing; лечение во времени получает его раз в 5 с покрытого времени, зелья и физическое лечение — нет (`AdventurerComponent.HealTarget`).
 - Cooldown Recovery: `1 + бонусы% / 100` (`StatType.CooldownRecovery`, только экипировка и перки); откат навыков и восстановление зарядов у костра делятся на это значение (`GetCooldownDuration`, `SimulateSpellRecovery`).
 - Стаггер: длительность задаёт только атака (`MeleeAttackConfig.StaggerDuration`), статы на неё не влияют.
@@ -96,25 +96,25 @@
 
 | Класс | Сила | Живуч. | Дух | Знание | Ловк. | Провор. |
 |---|---|---|---|---|---|---|
-| Mercenary | 12 | 15 | 10 | 5 | 10 | 12 |
-| Librarian | 6 | 7 | 16 | 15 | 11 | 9 |
-| Alchemist | 10 | 11 | 9 | 13 | 10 | 11 |
-| Confessor | 11 | 10 | 15 | 11 | 8 | 9 |
-| Huntsman | 8 | 9 | 6 | 11 | 15 | 15 |
-| Knave | 8 | 8 | 6 | 10 | 16 | 16 |
+| Mercenary | 12 | 12 | 5 | 3 | 10 | 8 |
+| Archivist | 5 | 5 | 10 | 12 | 10 | 8 |
+| Alchemist | 8 | 9 | 7 | 10 | 8 | 8 |
+| Confessor | 8 | 10 | 10 | 7 | 7 | 8 |
+| Huntsman | 7 | 7 | 4 | 8 | 12 | 12 |
+| Knave | 6 | 6 | 4 | 8 | 13 | 13 |
 
-Раскладку Mercenary задал пользователь (2026-11-14); остальные пять классов пересчитаны со старой шкалы пропорционально (×64/90) с округлением до суммы 64.
+С 2026-12-10 сумма каждого класса — 50 (было 64). Раскладки Mercenary и Archivist задал пользователь; остальные четыре класса подобраны под сумму 50.
 
 | Класс | HP | Физ. урон | Маг. урон | Бег | Action Speed |
 |---|---|---|---|---|---|
-| Mercenary | 144 | +6% | 0 | 300 | +3% |
-| Librarian | 114 | −12% | +18% | 301,8 | −1,5% |
-| Alchemist | 129 | 0 | −3% | 300 | +1,5% |
-| Confessor | 125 | +3% | +15% | 296,4 | −1,5% |
-| Huntsman | 122 | −6% | −12% | 309 | +7,5% |
-| Knave | 118 | −6% | −12% | 310,8 | +9% |
+| Mercenary | 133 | +6% | −15% | 300 | −3% |
+| Archivist | 107 | −15% | 0 | 300 | −3% |
+| Alchemist | 122 | −6% | −9% | 296,4 | −3% |
+| Confessor | 125 | −6% | 0 | 294,6 | −3% |
+| Huntsman | 114 | −9% | −18% | 303,6 | +3% |
+| Knave | 110 | −12% | −18% | 305,4 | +4,5% |
 
-Librarian: Cast Speed +12%, +1 заряд (Знание 15).
+Archivist: Cast Speed +4,8%, бонусного заряда нет (Знание 12, первый порог — 15).
 
 ## Код
 

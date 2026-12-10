@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="62%">
+      <stop offset="0" stop-color="#3b332b"/>
+      <stop offset="0.6" stop-color="#1d1915"/>
+      <stop offset="1" stop-color="#0d0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="109" fill="none" stroke="#e6dcc6" stroke-opacity="0.3" stroke-width="3"/>
+  <!-- banner -->
+  <path d="M106 40 H150 V96 L128 80 L106 96 Z" fill="#f0bf55"/>
+  <!-- staff -->
+  <g transform="rotate(30 128 134)">
+  <rect x="122" y="60" width="12" height="150" rx="4" fill="#a89c84"/>
+  <circle cx="128" cy="55" r="15" fill="#fffaf0"/>
+  </g>
+  <!-- sword -->
+  <g transform="rotate(-30 128 134)">
+  <path d="M128 44 L139 62 V160 H117 V62 Z" fill="#e6dcc6"/>
+  <path d="M128 44 L139 62 V160 H128 Z" fill="#a89c84"/>
+  <rect x="103" y="160" width="50" height="10" rx="4" fill="#fffaf0"/>
+  <rect x="123" y="170" width="10" height="24" fill="#a89c84"/>
+  <circle cx="128" cy="200" r="8" fill="#e6dcc6"/>
+  </g>
+</svg>

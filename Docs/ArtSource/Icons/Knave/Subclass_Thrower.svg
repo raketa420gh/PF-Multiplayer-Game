@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="62%">
+      <stop offset="0" stop-color="#3d3d4a"/>
+      <stop offset="0.6" stop-color="#1e1e25"/>
+      <stop offset="1" stop-color="#0d0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="107" fill="none" stroke="#ccccd9" stroke-opacity="0.75" stroke-width="6"/>
+  <!-- throwing knife in flight -->
+  <g transform="translate(128 128) rotate(45) scale(1.05)">
+    <path d="M-36 22 V76 M36 30 V70" stroke="#c9ced6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M-60 -4 V38 M60 4 V30" stroke="#7d8594" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M0 -80 C19.2 -50 24 -20 14.4 10 L-14.4 10 C-24 -20 -19.2 -50 0 -80 Z" fill="#eef1f5"/>
+    <path d="M0 -80 C19.2 -50 24 -20 14.4 10 L0 10 Z" fill="#c9ced6"/>
+    <rect x="-7" y="8" width="14" height="48" fill="#7d8594"/>
+    <circle cx="0" cy="64" r="10" fill="none" stroke="#c9ced6" stroke-width="7"/>
+  </g>
+</svg>

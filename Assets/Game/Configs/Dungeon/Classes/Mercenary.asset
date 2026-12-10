@@ -19,13 +19,14 @@ MonoBehaviour:
     Loyal to no one, trusts no ossarite: plain steel, and ossarite is only pay.'
   _baseStats:
     Strength: 12
-    Vitality: 15
-    Spirit: 10
-    Knowledge: 5
+    Vitality: 12
+    Spirit: 5
+    Knowledge: 3
     Agility: 10
-    Dexterity: 12
+    Dexterity: 8
   _color: {r: 0.72, g: 0.74, b: 0.78, a: 1}
   _bodyColor: {r: 1, g: 1, b: 1, a: 1}
+  _icon: {fileID: 21300000, guid: 7bb83b2a0a1bbd140a524157ac102b90, type: 3}
   _skills:
   - {fileID: 11400000, guid: 06ab41a003485ca47b2a61fae64a4ea8, type: 2}
   - {fileID: 11400000, guid: ac3f421e8eb26454cbb1b54e10c40f41, type: 2}
@@ -74,7 +75,7 @@ MonoBehaviour:
       Walk on."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: 410ab3a6bccfc294fbb3fd443ae40168, type: 3}
-    _subclass: -1
+    _subclass: 100
     _isPerStack: 0
     _effect: 2
     _value: 0.3
@@ -97,9 +98,10 @@ MonoBehaviour:
     _secondValue: 0
   - _name: Long Breath
     _description: '+25% buff duration: the buffs and war cries of your skills last
-      longer.
+      longer; Second Wind heals the same over a longer time.
 
-      <i><color=#a89f8a>"Shout once. Make it last."</color></i>'
+      <i><color=#a89f8a>"Shout
+      once. Make it last."</color></i>'
     _modifiers:
     - Stat: 21
       Value: 0.25
@@ -232,7 +234,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Set the Example
-    _description: 'Allies within 6m move 5% faster.
+    _description: 'You and allies within 6m move 2.5% faster.
 
       <i><color=#a89f8a>"Follow
       me."</color></i>'
@@ -241,11 +243,11 @@ MonoBehaviour:
     _subclass: 2
     _isPerStack: 0
     _effect: 11
-    _value: 5
+    _value: 2.5
     _secondEffect: 0
     _secondValue: 0
   - _name: Battle Order
-    _description: 'Allies within 6m deal 5% more damage.
+    _description: 'Allies within 6m get +5 physical power and +5 magical power.
 
       <i><color=#a89f8a>"Each
       one to his place."</color></i>'
@@ -303,20 +305,12 @@ MonoBehaviour:
     _slot: 9
     _count: 1
     _isEquipped: 1
-  - _item: {fileID: 11400000, guid: c52b74ed91a0f4844a83fc48c5717b79, type: 2}
+  - _item: {fileID: 11400000, guid: 86ad802e65791354b9e68bc861568e3f, type: 2}
     _slot: 10
     _count: 1
     _isEquipped: 1
-  - _item: {fileID: 11400000, guid: c396e03d12b5a744c991cc25c0434fe8, type: 2}
-    _slot: 11
-    _count: 1
-    _isEquipped: 1
-  - _item: {fileID: 11400000, guid: 1cf148bc8a302b84d87d1896014a5456, type: 2}
-    _slot: 13
-    _count: 3
-    _isEquipped: 1
   - _item: {fileID: 11400000, guid: bdca8856464b5274b9d57abb31b1d8ea, type: 2}
-    _slot: 14
+    _slot: 13
     _count: 1
     _isEquipped: 1
   - _item: {fileID: 11400000, guid: e3cdfb3575de35b4a8cbf3b4e56a478c, type: 2}
@@ -331,5 +325,5 @@ MonoBehaviour:
     _slot: 4
     _count: 1
     _isEquipped: 1
-  _allowedWeapons: 00010204030809
+  _allowedWeapons: 000102080906
   _castFocus: 0

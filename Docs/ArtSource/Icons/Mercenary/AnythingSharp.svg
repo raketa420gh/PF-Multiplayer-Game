@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="62%">
+      <stop offset="0" stop-color="#3b332b"/>
+      <stop offset="0.6" stop-color="#1d1915"/>
+      <stop offset="1" stop-color="#0d0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="109" fill="none" stroke="#e6dcc6" stroke-opacity="0.3" stroke-width="3"/>
+  <!-- axe -->
+  <g transform="rotate(-28 128 204)">
+  <rect x="122" y="70" width="12" height="130" fill="#b07a48"/>
+  <path d="M122 82 L112 80 Q100 78 92 70 Q80 98 92 126 Q100 116 112 114 L122 112 Z" fill="#e6dcc6"/>
+  </g>
+  <!-- mace -->
+  <g transform="rotate(28 128 204)">
+  <rect x="122" y="84" width="12" height="116" fill="#b07a48"/>
+  <path d="M120 68 L128 52 L136 68 Z M112 76 L96 84 L112 92 Z M144 76 L160 84 L144 92 Z" fill="#a89c84"/>
+  <circle cx="128" cy="84" r="19" fill="#e6dcc6"/>
+  </g>
+  <!-- sword -->
+  <path d="M128 40 L140 58 V150 H116 V58 Z" fill="#fffaf0"/>
+  <path d="M128 40 L140 58 V150 H128 Z" fill="#e6dcc6"/>
+  <rect x="98" y="150" width="60" height="11" rx="4" fill="#a89c84"/>
+  <rect x="122" y="161" width="12" height="32" fill="#b07a48"/>
+  <circle cx="128" cy="200" r="10" fill="#e6dcc6"/>
+</svg>

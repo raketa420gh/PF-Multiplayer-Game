@@ -90,7 +90,7 @@
 | Звуковой набор | `axe` |
 | Модель | процедурная (`DungeonWeaponPrefabBuilder.BuildAxe`) |
 
-Двойной топор: рез, обратный мах и рубящий сверху; рипост — рубящий через голову прямо из блока. Стартовое оружие Mercenary (второй слот). Статус анимаций в памяти не описан.
+Двойной топор: рез, обратный мах и рубящий сверху; рипост — рубящий через голову прямо из блока. Из стартового набора Mercenary убран 2026-12-10. Статус анимаций в памяти не описан.
 
 **Источник:** `DungeonWeaponLibrary.cs` CreateBattleAxe(); `DungeonItemLibrary.cs`
 
@@ -111,7 +111,7 @@
 | Звуковой набор | `morning` (родитель для `flanged` и `warmaul`) |
 | Модель | Tripo `Models/Weapons/MorningStar` (72 см, центр шара на 55 см, шар Ø10 см с шипами, кулак на нижней половине обмотки); модель заменена 2026-12-09 на новую от пользователя |
 
-Стартовое и любимое оружие Confessor. Атаки и рипост переделаны 2026-11-17 по футажу DaD (рука прямее референса, шар проходит прицел в пике); ручные правки пользователя для Attack0-2 сброшены. Не проверено в игре; рипосты связок со щитом — старые библиотечные клипы.
+Стартовое оружие Confessor. Атаки и рипост переделаны 2026-11-17 по футажу DaD (рука прямее референса, шар проходит прицел в пике); ручные правки пользователя для Attack0-2 сброшены. Не проверено в игре; рипосты связок со щитом — старые библиотечные клипы.
 
 **Источник:** `DungeonWeaponLibrary.cs` CreateMorningStar(); `MorningStarAttacks.cs`; memory morningstar-staff-rework-task.md
 
@@ -193,7 +193,7 @@
 | Досягаемость | 1.0 м |
 | Impact / Stability / Prop Power | 2 / 2 / 2 |
 | Предмет | 1×2, штраф скорости 8, цена 25 |
-| Классы | Mercenary, Alchemist, Knave |
+| Классы | Alchemist, Knave |
 | Звуковой набор | `dagger` |
 | Модель | процедурная, `BuildSword(..., SwordStyle.Rondel)` |
 
@@ -214,7 +214,7 @@
 | Досягаемость | 1.0 м |
 | Impact / Stability / Prop Power | 2 / 2 / 2 |
 | Предмет | 1×2, штраф скорости 6, цена 30 |
-| Классы | Mercenary, Alchemist, Knave |
+| Классы | Alchemist, Knave |
 | Звуковой набор | `poniard` (родитель `dagger`) |
 | Модель | процедурная, `BuildSword(..., SwordStyle.Stiletto)` |
 
@@ -236,11 +236,11 @@
 | Impact / Stability / Prop Power | 4 / 4 / 4 |
 | Бонус | Magical Power +4 |
 | Предмет | 1×4, штраф скорости 20, цена 50 |
-| Классы | Librarian, Confessor (ограничение предмета; Alchemist по `WeaponClass` допущен, предмет — нет) |
+| Классы | Archivist, Confessor (ограничение предмета; Alchemist по `WeaponClass` допущен, предмет — нет) |
 | Звуковой набор | `staff` |
 | Модель | Tripo с 2026-12-09, собрана из двух моделей `Models/Weapons/Staff` (`StaffMeshBuilder` → `Meshes/Battle/Weapons/Staff.asset`): навершие с кристаллом (масштаб 0.45) + ручка-обмотка, обрезанная по железным кольцам (её голое дерево — другая генерация) и приведённая к толщине древка навершия; нижней части у моделей нет — ниже обмотки до торца повторён отрезок древка самого навершия зеркальными парами разной длины (без шва, дерево и нормали навершия). 1.61 м, кристалл на 0.33 м от кулака, кулак на обмотке. Кристалл светится (`StaffHead_Emission`), точечный свет `Glow` висит над остриём |
 
-Фокус кастера и «приличная дубина». Стартовое и любимое оружие Librarian. Атаки и рипост переделаны 2026-11-17 по футажу DaD (`StaffAttacks.cs`); не проверено в игре.
+Фокус кастера и «приличная дубина». Стартовое оружие Archivist. Атаки и рипост переделаны 2026-11-17 по футажу DaD (`StaffAttacks.cs`); не проверено в игре.
 
 **Источник:** `DungeonWeaponLibrary.cs` CreateStaff(); `DungeonItemLibrary.cs`; memory morningstar-staff-rework-task.md
 
@@ -256,11 +256,11 @@
 | Impact / Stability / Prop Power | 1 / 4 / 1 |
 | Бонус | Magical Power +2 |
 | Предмет | 2×2, штраф скорости 10, цена 40 |
-| Классы | Librarian, Confessor |
+| Классы | Archivist, Confessor |
 | Звуковой набор | не задан в `s_weapons` |
 | Модель | процедурная (`BuildBook`), открытая и закрытая |
 
-Держа книгу, читают подготовленные заклинания или блокируют. Анимации сделаны по FP-футажу DaD (раскрывается на ладони, для блока захлопывается). Стартовое оружие Librarian и Confessor.
+Держа книгу, читают подготовленные заклинания или блокируют. Анимации сделаны по FP-футажу DaD (раскрывается на ладони, для блока захлопывается). Стартовое оружие Archivist и Confessor.
 
 **Источник:** `DungeonWeaponLibrary.cs` CreateSpellbook(); `DungeonItemLibrary.cs`; [Оружие (арт)](#/art/weapons)
 
@@ -276,7 +276,7 @@
 | Боеприпасы | Crossbow Bolts из сумки, один на перезарядку |
 | Impact / Stability / Prop Power | 5 / 1 / 4 |
 | Предмет | 2×3, штраф скорости 50, цена 55 |
-| Классы | Huntsman, Knave |
+| Классы | Mercenary, Huntsman, Knave |
 | Звуковой набор | `crossbow` (родитель `bow`, без натяжения/рестока лука) |
 | Модель | процедурная (`BuildCrossbow`) |
 
@@ -318,7 +318,7 @@
 | Классы | Mercenary, Confessor |
 | Модель | Tripo `Models/Weapons/RoundShield` (Ø68 см) |
 
-Стартовый щит Mercenary и Confessor в коде наборов.
+Стартовый щит Confessor; у Mercenary с 2026-12-10 — Écu.
 
 **Источник:** `DungeonItemLibrary.cs`; `DungeonWeaponLibrary.cs` `s_force`, `s_shields`
 
@@ -336,7 +336,7 @@
 | Классы | Mercenary, Confessor |
 | Модель | Tripo `Models/Weapons/Ecu`, 48×65 см |
 
-Шире прикрывает сверху, острый низ, блок крепче круглого. Анимации сделаны по FP-футажу DaD. В [Классах (дизайн)](#/gameplay/classes) — часть любимого оружия Mercenary (Arming Sword + Écu).
+Шире прикрывает сверху, острый низ, блок крепче круглого. Анимации сделаны по FP-футажу DaD. Стартовый щит Mercenary (Arming Sword + Écu) с 2026-12-10.
 
 **Источник:** `DungeonItemLibrary.cs` Écu; `DungeonWeaponLibrary.cs` CreateEcu(); [Оружие (арт)](#/art/weapons)
 

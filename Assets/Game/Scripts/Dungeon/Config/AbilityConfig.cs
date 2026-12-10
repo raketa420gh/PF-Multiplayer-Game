@@ -222,14 +222,19 @@ namespace Game.Scripts.Dungeon
         public AudioClip CastSound => _castSound;
         public AudioClip ImpactSound => _impactSound;
         public VfxStyle Vfx => _vfx;
+        /// A spell memory with no wheel of its own: it opens the wheel of the skill slot it sits in and may sit in both slots.
+        public bool IsSlotMemory => _kind == AbilityKind.SpellMemory && _magnitude <= 0f;
 
         public bool Has(AbilityFlags flag)
         {
             return (_flags & flag) != 0;
         }
 
-        /// Spell memory: the spell wheel (0 or 1) this skill opens.
-        public int Wheel => Mathf.RoundToInt(_magnitude);
+        /// Spell memory: the wheel it opens from the skill slot, its own one (magnitude 1 or 2) when it has it.
+        public int MemoryWheel(int slot)
+        {
+            return IsSlotMemory ? slot : Mathf.RoundToInt(_magnitude) - 1;
+        }
 
         [SerializeField]
         private string _displayName;

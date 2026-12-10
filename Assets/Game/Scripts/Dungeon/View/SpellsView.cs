@@ -145,20 +145,34 @@ namespace Game.Scripts.Dungeon
             }
         }
 
-        /// Both wheels of a spell class are shown; one whose skill slot (Q / E) holds no spell memory is greyed out as inactive.
+        /// Both wheels of a spell class are shown; one that no spell memory in the skill slots (Q / E) opens is greyed out as inactive.
         private void ShowWheels(ClassConfig config)
         {
             for (int wheel = 0; wheel < _wheels.Length; wheel++)
             {
-                int skill = wheel == 0 ? _session.SkillA : _session.SkillB;
-                bool isActive = skill < config.Skills.Length && config.Skills[skill].Kind == AbilityKind.SpellMemory;
+                int slot = FindMemorySlot(config, wheel);
+                bool isActive = slot >= 0;
                 _wheels[wheel].SetActive(config.HasSpellWheels);
                 _wheels[wheel].GetComponent<CanvasGroup>().alpha = isActive ? 1f : 0.35f;
                 _inactiveLabels[wheel].SetActive(config.HasSpellWheels && !isActive);
-                _wheelTitles[wheel].text = isActive ? $"{config.Skills[skill].DisplayName} ({s_wheelKeys[wheel]})" : string.Empty;
+                _wheelTitles[wheel].text = isActive ? $"{config.Skills[slot == 0 ? _session.SkillA : _session.SkillB].DisplayName} ({s_wheelKeys[slot]})" : string.Empty;
             }
 
             _sectionRoot.SetActive(config.HasSpellWheels);
+        }
+
+        /// Skill slot whose spell memory opens the wheel, -1 when none does.
+        private int FindMemorySlot(ClassConfig config, int wheel)
+        {
+            for (int slot = 0; slot < ClassConfig.WheelCount; slot++)
+            {
+                int skill = slot == 0 ? _session.SkillA : _session.SkillB;
+
+                if (skill < config.Skills.Length && config.Skills[skill].Kind == AbilityKind.SpellMemory && config.Skills[skill].MemoryWheel(slot) == wheel)
+                    return slot;
+            }
+
+            return -1;
         }
 
         /// Every slot shows the spell put into it: the wheel opens in the dungeon in the same order.

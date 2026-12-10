@@ -198,7 +198,11 @@ namespace Game.Scripts.Editor.Dungeon
             Button[] classButtons = new Button[classes.Length];
 
             for (int i = 0; i < classes.Length; i++)
+            {
                 classButtons[i] = CharacterCard(createPage, "Class" + classes[i].DisplayName, i, classes[i].DisplayName);
+                CreateImage("Icon", (RectTransform)classButtons[i].transform, new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(72f, 72f), Color.white).sprite = classes[i].Icon;
+                classButtons[i].GetComponentInChildren<TMP_Text>().margin = new Vector4(104f, 0f, 12f, 0f);
+            }
 
             Vector2 top = new Vector2(0.5f, 1f);
             Image sheet = CreateImage("Class", createPage, top, new Vector2(0f, -236f), new Vector2(560f, 560f), Color.white);
@@ -811,7 +815,7 @@ namespace Game.Scripts.Editor.Dungeon
                 (StatusEffectKind.Spirit, "HealthySpirit"), (StatusEffectKind.Knowledge, "Well-Read"), (StatusEffectKind.Armor, "IronSkin"),
                 (StatusEffectKind.DamageBonus, "Fury"), (StatusEffectKind.UseSpeed, "QuickHands"), (StatusEffectKind.Retaliation, "Counterblow"),
                 (StatusEffectKind.Onslaught, "Onslaught"), (StatusEffectKind.Wrath, "RighteousWrath"), (StatusEffectKind.Festering, "Contagion"),
-                (StatusEffectKind.WrathSpent, "RageWithin"), (StatusEffectKind.Rotting, "Rot")
+                (StatusEffectKind.WrathSpent, "RageWithin"), (StatusEffectKind.Rotting, "Rot"), (StatusEffectKind.BattleOrder, "BattleOrder")
             };
 
             foreach ((StatusEffectKind kind, string icon) in fallbacks)

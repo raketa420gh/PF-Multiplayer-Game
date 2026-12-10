@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="62%">
+      <stop offset="0" stop-color="#5c4718"/>
+      <stop offset="0.6" stop-color="#2c220c"/>
+      <stop offset="1" stop-color="#0d0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="109" fill="none" stroke="#ffd97a" stroke-opacity="0.4" stroke-width="3"/>
+  <!-- closed book with a heart, speed lines -->
+  <g transform="rotate(-10 140 128)">
+    <rect x="98" y="70" width="92" height="120" rx="8" fill="#fff4dc"/>
+    <rect x="96" y="68" width="86" height="114" rx="6" fill="#ffd97a"/>
+    <rect x="96" y="68" width="17" height="114" rx="6" fill="#b8862a"/>
+    <path transform="translate(148 124) scale(0.4)" d="M0 70 C-72 16 -84 -28 -58 -54 C-34 -76 -6 -62 0 -38 C6 -62 34 -76 58 -54 C84 -28 72 16 0 70 Z" fill="#d9503c"/>
+  </g>
+  <path d="M50 100 H76 M42 128 H72 M52 156 H80" stroke="#fff4dc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
