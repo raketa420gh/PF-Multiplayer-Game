@@ -23,7 +23,7 @@
 | Разрешённое оружие (`WeaponClass`) | Staff, Spellbook, Torch — посохи, книга заклинаний, факел |
 | Стартовый набор | Spellbook, Magic Staff, Veinworker Hood, Campfire Kit, Torch; одежда всех классов: Pauper's Shirt, Pauper's Breeches, Bast Shoes |
 | Фокус каста | `CastFocus.Magic` |
-| Навыков / заклинаний / перков | 4 / 11 / 16 |
+| Навыков / заклинаний / перков | 4 / 14 / 16 |
 
 Изгнанный архивариус Коллегии, хранил её архив: колёса по пять заклинаний, заряды возвращает отдых. Хрупок в ближнем бою.
 
@@ -113,7 +113,7 @@
 
 Открывает второе колесо в любом слоте навыка. Добавлен 2026-12-10 и стоит последним в списке навыков класса: билды хранят навыки по индексу.
 
-#### Заклинания · 2
+#### Заклинания · 5
 
 ### Lantern
 
@@ -149,6 +149,67 @@
 
 > A bolt of raw force: 18 magical damage.
 > *«The first line every outcast learns.»*
+
+### Warding Word
+
+![icon](assets/classes/WardingWord.webp)
+**Ограждающее слово** · заклинание, общее
+
+| Параметр | Значение |
+|---|---|
+| Вид | `AbilityKind.Shield` |
+| Величина | 25 (поглощаемый урон) |
+| Длительность | 12 с |
+| Эффект на себя/союзника | `StatusEffectKind.Protection` |
+| Дальность | 20 м |
+| Заряды | 3 |
+| Перезарядка | нет (на зарядах) |
+| Каст | 0.6 с |
+
+> A ward on the ally under the crosshair, or on you when the aim misses: it absorbs 25 damage for 12s.
+> *«Written in the margin: do not touch.»*
+
+Добавлено 2026-12-10. Числа не утверждены.
+
+### Short Step
+
+![icon](assets/classes/ShortStep.webp)
+**Короткий шаг** · заклинание, общее
+
+| Параметр | Значение |
+|---|---|
+| Вид | `AbilityKind.Blink` |
+| Величина | 6 м |
+| Длительность | 0.15 с (время рывка) |
+| Заряды | 2 |
+| Перезарядка | нет (на зарядах) |
+| Каст | 0.4 с |
+
+> An instant step of 6m along your view; it stops at the first obstacle.
+> *«A page skipped. Nobody noticed.»*
+
+Добавлено 2026-12-10. Числа не утверждены.
+
+### Shoving Word
+
+![icon](assets/classes/ShovingWord.webp)
+**Толкающее слово** · заклинание, общее
+
+| Параметр | Значение |
+|---|---|
+| Вид | `AbilityKind.AreaDamage` |
+| Величина | 8 |
+| Радиус | 3 м (вокруг себя) |
+| Отбрасывание | 4 |
+| Стаггер | 0.3 с |
+| Заряды | 3 |
+| Перезарядка | нет (на зарядах) |
+| Каст | 0.5 с |
+
+> A burst of force around you: 8 magical damage to everyone within 3m, and it throws them back.
+> *«Silence in the reading room.»*
+
+Добавлено 2026-12-10. Числа не утверждены.
 
 #### Перки · 4
 

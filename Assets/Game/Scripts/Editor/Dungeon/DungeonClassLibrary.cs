@@ -245,6 +245,25 @@ namespace Game.Scripts.Editor.Dungeon
                         Kind = AbilityKind.Zone, IsSpell = true, Ground = true, Charges = 1, Cooldown = 1f, CastTime = 1.5f, Zone = ZoneKind.Storm, ZoneRadius = 4f, ZoneDuration = 4.2f, Magnitude = 22f,
                         Count = 4, Stagger = 0.4f, Flags = AbilityFlags.Lightning, Glyph = "TS", Color = storm, Subclass = 2, Vfx = VfxStyle.Lightning,
                         Art = "a storm of lightning bolts striking down inside an underground cavern"
+                    },
+                    // Shared, appended 2026-12-10: the wheel layout keeps spells by index.
+                    new AbilityDef
+                    {
+                        Name = "Warding Word", Description = Text("A ward on the ally under the crosshair, or on you when the aim misses: it absorbs 25 damage for 12s.", "Written in the margin: do not touch."),
+                        Kind = AbilityKind.Shield, IsSpell = true, Charges = 3, Cooldown = 1f, CastTime = 0.6f, Magnitude = 25f, Duration = 12f, Glyph = "WW", Color = arcane, Vfx = VfxStyle.Arcane,
+                        Art = "a translucent violet ward of written lines curved around a robed figure"
+                    },
+                    new AbilityDef
+                    {
+                        Name = "Short Step", Description = Text("An instant step of 6m along your view; it stops at the first obstacle.", "A page skipped. Nobody noticed."), Kind = AbilityKind.Blink, IsSpell = true,
+                        Charges = 2, Cooldown = 1f, CastTime = 0.4f, Magnitude = 6f, Duration = 0.15f, Glyph = "SS", Color = arcane, Vfx = VfxStyle.Arcane,
+                        Art = "a robed figure dissolving into violet streaks and reappearing a few steps ahead"
+                    },
+                    new AbilityDef
+                    {
+                        Name = "Shoving Word", Description = Text("A burst of force around you: 8 magical damage to everyone within 3m, and it throws them back.", "Silence in the reading room."),
+                        Kind = AbilityKind.AreaDamage, IsSpell = true, Charges = 3, Cooldown = 1f, CastTime = 0.5f, Magnitude = 8f, Radius = 3f, Push = 4f, Stagger = 0.3f, Glyph = "SW", Color = arcane,
+                        Vfx = VfxStyle.Arcane, Art = "a violet shockwave ring bursting outward from an open book, figures thrown back"
                     }
                 },
                 Perks = new[]

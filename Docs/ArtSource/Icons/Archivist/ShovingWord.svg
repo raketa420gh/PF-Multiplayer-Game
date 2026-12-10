@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="62%">
+      <stop offset="0" stop-color="#3d2a70"/>
+      <stop offset="0.6" stop-color="#1f1538"/>
+      <stop offset="1" stop-color="#0d0b0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="109" fill="none" stroke="#a78bfa" stroke-opacity="0.4" stroke-width="3"/>
+  <circle cx="128" cy="128" r="101" fill="none" stroke="#a78bfa" stroke-opacity="0.4" stroke-width="1.5"/>
+  <!-- burst of force: a core, a shock ring and wedges thrown outward -->
+  <circle cx="128" cy="128" r="48" fill="none" stroke="#5b3fb8" stroke-width="9"/>
+  <g fill="#a78bfa">
+    <path d="M128 38 L150 74 L128 64 L106 74 Z"/>
+    <path d="M128 38 L150 74 L128 64 L106 74 Z" transform="rotate(90 128 128)"/>
+    <path d="M128 38 L150 74 L128 64 L106 74 Z" transform="rotate(180 128 128)"/>
+    <path d="M128 38 L150 74 L128 64 L106 74 Z" transform="rotate(270 128 128)"/>
+  </g>
+  <g fill="#5b3fb8">
+    <path d="M128 52 L142 78 L128 71 L114 78 Z" transform="rotate(45 128 128)"/>
+    <path d="M128 52 L142 78 L128 71 L114 78 Z" transform="rotate(135 128 128)"/>
+    <path d="M128 52 L142 78 L128 71 L114 78 Z" transform="rotate(225 128 128)"/>
+    <path d="M128 52 L142 78 L128 71 L114 78 Z" transform="rotate(315 128 128)"/>
+  </g>
+  <circle cx="128" cy="128" r="26" fill="#a78bfa"/>
+  <circle cx="128" cy="128" r="14" fill="#e0d4ff"/>
+</svg>
