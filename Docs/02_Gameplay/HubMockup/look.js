@@ -431,15 +431,24 @@ window.HubLook = (() => {
       if (inPoly(px, pz, PT) || px > 30 && px < 51 && pz < 15) continue;
       const d = dPoly(px, pz, PT), g = ground(px, pz); if (d < 1 || d > 34 || g < .4 || !chance(.32)) continue;
       if (d < 6) lump(px, pz, R(.6, 1.2)); }
-    // I9: по кромке борозды булыжник вывернут на ребро, по дну щебень и камни, в воронке у горы глыбы
+    // I9: по краю вала булыжник вывернут на ребро, на валу и по дну кратера щебень и камни; вокруг кратера выброс (больше вперёд по ходу), у подошвы валуна отколотое
     FURO.forEach((a, i) => { const b = FURO[(i + 1) % FURO.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ry = Math.atan2(b[0] - a[0], -(b[1] - a[1])) / DEG;
       for (let s = R(0, .3); s < L; s += R(.25, .5)) { const x = a[0] + (b[0] - a[0]) * s / L + J(.15), z = a[1] + (b[1] - a[1]) * s / L + J(.15); if (inPoly(x, z, ROCK) || chance(.25)) continue;
         TONE = R(.8, 1.15); put('stone', x, -.12, z, R(.18, .3), R(.06, .09), R(.16, .26), { ry: ry + J(30), pitch: J(55), roll: J(55) }); TONE = 1; } });
-    for (let x = 46; x < 61; x += .5) for (let z = 10; z < 42; z += .5) { const px = x + J(.25), pz = z + J(.25); if (!inPoly(px, pz, FURO) || inPoly(px, pz, ROCK)) continue;
-      const [r, w, d] = furAt(px, pz), y = furY(px, pz), k = d > 1 ? 1.6 : 1;
+    const fx = FURO.map(p => p[0]), fz = FURO.map(p => p[1]), onTrack = (x, z) => [TRACK, SIDING].some(s => dLine(x, z, s.split(' ').map(q => q.split(',').map(Number))) < 1.2);
+    for (let x = Math.min(...fx); x < Math.max(...fx); x += .5) for (let z = Math.min(...fz); z < Math.max(...fz); z += .5) { const px = x + J(.25), pz = z + J(.25); if (!inPoly(px, pz, FURO) || inPoly(px, pz, ROCK)) continue;
+      const [r, w, d] = furAt(px, pz), y = furY(px, pz), k = d > .5 ? 1.4 : 1;
       if (chance(.22)) { TONE = R(.75, 1.1); put(chance(.5) ? 'crag' : 'stone', px, y - .06, pz, R(.12, .4) * k, R(.08, .25) * k, R(.12, .35) * k, { ry: R(0, 360), pitch: J(30), roll: J(30) }); TONE = 1; }
       else if (chance(.25)) put('pebble', px, y - .01, pz, R(.05, .12), R(.03, .05), R(.05, .1), { ry: R(0, 180), pitch: J(20), roll: J(20) });
-      if (r < w * .6 && d > 1 && chance(.05)) { const s = R(.5, 1.1); put('crag', px, y - s * .35, pz, s * R(1, 1.5), s, s * R(.8, 1.3), { ry: R(0, 360), pitch: J(15), roll: J(15) }); } }
+      if (r < w * .6 && d > .5 && chance(.06)) { const s = R(.35, .7); put('crag', px, y - s * .35, pz, s * R(1, 1.5), s, s * R(.8, 1.3), { ry: R(0, 360), pitch: J(15), roll: J(15) }); } }
+    /// камень на мощении у I9: не в доме, не на колее, не в постаменте и не в самом валуне
+    const debris = (x, z, s, tone) => { if (inHouse(x, z) || onTrack(x, z) || inBox([x, .05, z]) || inPoly(x, z, ROCK) || inPoly(x, z, FURO)) return;
+      TONE = tone; put(chance(.85) ? 'crag' : 'stone', x, -s * .3, z, s * R(.9, 1.5), s * R(.5, .9), s * R(.7, 1.2), { ry: R(0, 360), pitch: J(25), roll: J(25) }); TONE = 1; };
+    { const [cx, cz, w] = FUR[0], fw = [-.36, .93];
+      for (let i = 0; i < 90; i++) { const a = R(0, 6.283), dir = [Math.cos(a), Math.sin(a)], f = 1 + Math.max(0, dir[0] * fw[0] + dir[1] * fw[1]) * 1.4, rr = w * (1 + FRIM) + R(0, 1) ** 1.6 * 4.5 * f;
+        debris(cx + dir[0] * rr, cz + dir[1] * rr, R(.08, .32) * (rr < w * 2.2 ? 1.3 : 1), R(.8, 1.2)); }
+      ROCK.forEach((p, i) => { const n = [p[0] - MB[0], p[1] - MB[2]], l = Math.hypot(...n);
+        for (let k = 0, c = Math.round(R(1, 3)); k < c; k++) { const o = R(.15, 1.6) ** 1.3; debris(p[0] + n[0] / l * o + J(.3), p[1] + n[1] / l * o + J(.3), R(.12, .5), R(.85, 1.25)); } }); }
 
     // ---------- окрестности: голые деревья за южной стеной (кроны над стеной видно со двора), снег на вершинах, туман у вершин, вороны ----------
     const perch = [], twig = (a, b, r) => { const Y = norm(add(b, mul(a, -1))), X = Math.abs(Y[1]) > .98 ? [1, 0, 0] : norm(cross(Y, [0, 1, 0])), Zv = cross(X, Y), L = len(add(b, mul(a, -1)));

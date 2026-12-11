@@ -333,38 +333,56 @@ const crag = (x, y, z) => {
 const brow = y => { const o = []; for (let x = 33.9; x < 47.7; x += .3) { let z = 14.5; while (z > -2 && crag(x, y, z) <= 0) z -= .1; o.push([+x.toFixed(1), +z.toFixed(1)]); }
 
   return o; };
-// I9 — останец сорвался с горы: жёлоб CH по склону, воронка у подножия, борозда FUR через двор (колею потом проложили поверх, на клетях), мимо статуи B7 — снёс ей голову —
-// и воткнулся посреди двора клыком 16 м, завалившись назад, к горе. FUR — ось [x, z, полуширина, глубина]; furAt — [расстояние до оси, полуширина, глубина] в ближайшей точке
-const FUR = [[58, 11.1, .6, .3], [57.5, 13.4, 2.6, 1.2], [56.8, 17.2, 1.3, .3], [56.2, 22.4, 1.5, .45], [55.6, 27.2, 1.9, .75], [53.3, 32.4, 2.1, .9], [50.8, 37.2, 2.4, 1.1], [49, 40.6, 2.4, 1.2]], CH = [62.8, -9, 58.2, 10.2];
+// I9 — валун сорвался со скалы над рудным карманом (на склоне свежий скол CH), перелетел двор, у статуи B7 снёс ей голову, ударился оземь — кратер —
+// и, прокатившись несколько метров, лёг. FUR — ось [x, z, полуширина, глубина]: первая точка — кратер, дальше след качения под валун; furAt — [расстояние до оси, полуширина, глубина] в ближайшей точке
+const FUR = [[49, 33.7, 2.2, .65], [48.5, 36, 1.4, .3], [47.9, 38.4, 1.6, .4], [47.4, 40.4, 1.8, .45]], FRIM = .4, CH = [63.4, -12, 61.4, -3];
 const furAt = (x, z) => FUR.slice(1).reduce((m, [c, d, wb, db], i) => { const [a, b, wa, da] = FUR[i], dx = c - a, dz = d - b, t = c01(((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)), r = Math.hypot(x - a - t * dx, z - b - t * dz);
 
   return r < m[0] ? [r, wa + (wb - wa) * t, da + (db - da) * t] : m; }, [1e9, 0, 0]);
-// высота дна: на кромке −3 см (под булыжником), к оси вглубь; FURO — контур дыры в мощении по кромке
-const furY = (x, z) => { const [r, w, d] = furAt(x, z), k = Math.max(0, 1 - (r / w) ** 2);
+// высота: внутри полуширины чаша до −глубины, за ней вал выброса (0.3 глубины) сходит на нет к (1 + FRIM)·полуширины, где край на −3 см (под булыжником)
+const furY = (x, z) => { const [r, w, d] = furAt(x, z), u = r / w, rh = .3 * d, k = Math.max(0, 1 - u * u), c = c01(1 - (u - 1) / FRIM);
 
-  return -(.03 + (d - .03) * k ** 1.4 + .08 * k * vn(x * 1.3, 0, z * 1.3)); };
+  return u < 1 ? rh - (d + rh) * k ** 1.4 + .08 * k * vn(x * 1.3, 0, z * 1.3) : (rh + .03) * c * c * (3 - 2 * c) - .03; };
 const furN = i => { const a = FUR[Math.max(0, i - 1)], b = FUR[Math.min(FUR.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
 
   return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; };
-const FURO = [...FUR.map((p, i) => [p[0] + furN(i)[0] * p[2], p[1] + furN(i)[1] * p[2]]), ...FUR.map((p, i) => [p[0] - furN(i)[0] * p[2], p[1] - furN(i)[1] * p[2]]).reverse()];
-// тело останца: призма из восьми сколов, сужается кверху и чуть закручена; макушка расколота надвое; у бока — отколотый пласт; по высоте пласты породы.
-// Оси: U — ось клыка (завалена на MLEAN назад, против хода MT), A — назад-вниз поперёк оси, LV — вбок
-const MB = [48.4, -2.2, 41.6], MT = [-.464, .886], MLEAN = .34, MU = [-MT[0] * Math.sin(MLEAN), Math.cos(MLEAN), -MT[1] * Math.sin(MLEAN)], MA = [-MT[0] * Math.cos(MLEAN), -Math.sin(MLEAN), -MT[1] * Math.cos(MLEAN)], MLV = [MT[1], 0, -MT[0]];
-const MFACE = [0, .8, 1.5, 2.3, 3.1, 3.9, 4.6, 5.5].map((t, i) => [t, .85 + .4 * hsh(i, 1, 7)]), MCUT = [[.8, .2, .57, 12.5], [-.6, .6, .53, 12], [.2, -.85, .48, 12.8], [-.75, -.4, .52, 13.6], [.5, .7, -.5, 1.3], [.9, -.3, .3, 6.2]].map(([a, b, h, o]) => { const l = Math.hypot(a, b, h); return [a / l, b / l, h / l, o]; });
-const mono = (x, y, z) => { const q = [x - MB[0], y - MB[1], z - MB[2]], dt = v => q[0] * v[0] + q[1] * v[1] + q[2] * v[2], h = dt(MU), a = dt(MA), b = dt(MLV), tp = c01(1 - h / 25);
-  const ra = 1.1 + 2.7 * tp ** 1.1, rb = 1 + 1.85 * tp ** .9, tw = h * .035;
-  let d = MFACE.reduce((m, [t, k]) => { const c = Math.cos(t + tw), s = Math.sin(t + tw); return Math.min(m, k * Math.hypot(ra * c, rb * s) - a * c - b * s); }, 1e9);
-  for (const [na, nb, nh, o] of MCUT) d = Math.min(d, o - (na * a + nb * b + nh * h));
-  d = Math.min(d, 25 + .5 * a - 1.1 * Math.abs(b - .2) - 2.2 * Math.exp(-((b - .35) ** 2) / .6) - h);
-  const s2 = [x - 51.3, y - .2, z - 43.1], u2 = s2[0] * .886 + s2[2] * .464, v2 = s2[1] * .55 + (s2[2] * .886 - s2[0] * .464) * .83, w2 = s2[1] * .83 - (s2[2] * .886 - s2[0] * .464) * .55;
-  d = Math.max(d, Math.min(1.9 - Math.abs(u2), 2.3 - Math.abs(v2), .55 - Math.abs(w2)));
-  if (Math.abs(d) < 1.5) d += .5 * vn(x / 2.6, y / 2.6, z / 2.6) + .2 * vn(x / 1.1 + 5, y / 1.1, z / 1.1) - .16 * Math.abs(Math.sin(h * 1.6 + vn(x / 5, 2, z / 5)));
+// FURO — контур дыры в мощении по внешнему краю вала: бока по нормалям, концы — полукругами
+const FURO = (() => { const R = p => p[2] * (1 + FRIM), side = s => FUR.map((p, i) => [p[0] + s * furN(i)[0] * R(p), p[1] + s * furN(i)[1] * R(p)]);
+  const arc = (i, a0) => Array.from({ length: 9 }, (_, j) => { const p = FUR[i], a = Math.atan2(furN(i)[1], furN(i)[0]) - a0 - Math.PI * (j + 1) / 10; return [p[0] + Math.cos(a) * R(p), p[1] + Math.sin(a) * R(p)]; });
+
+  return [...side(1), ...arc(FUR.length - 1, 0), ...side(-1).reverse(), ...arc(0, Math.PI)]; })();
+// валун: глыба BA — суперэллипсоид (почти брусок со скруглёнными рёбрами), длинной осью поперёк хода, повёрнута на MYAW и завалена на MTILT;
+// углы срезаны 11 сколами (грани плоские), сверху скошенная площадка, в боку выемка MNOT (силуэт не выпуклый); к одному концу глыба толще (tp); бок к кратеру сколот при ударе двумя гранями (MCH, свежий камень светлее);
+// по высоте — пласты. FRAG — обломки [x, z, размер]: у кратера выброс, у валуна отколотое
+const MB = [47.2, 1.3, 41.2], BA = [3.4, 2.6, 2.9], MYAW = .3, MTILT = [.16, -.1], MCH = [[.25, .3, -.92, .8], [-.5, .1, -.85, .84]], FRAG = [[46.4, 35.4, .9], [45.3, 34.5, .55], [52.2, 33.4, .7], [50.9, 31.3, .45], [51.4, 37.4, .5], [42.6, 40, .8], [51.4, 43.4, 1.05], [44.8, 44.6, .6], [49.5, 44.6, .7], [50.9, 39.2, .45]];
+const unit = v => { const l = Math.hypot(...v); return v.map(c => c / l); }, sup = (A, m) => Math.hypot(A[0] * m[0], A[1] * m[1], A[2] * m[2]);
+const MCUT = [...Array.from({ length: 11 }, (_, i) => { const m = unit([hsh(i, 1, 3) * 2 - 1, (hsh(i, 2, 5) * 2 - 1) * .8 + .2, hsh(i, 3, 7) * 2 - 1]); return [...m, sup(BA, m) * (.8 + .13 * hsh(i, 4, 9))]; }),
+  [...unit([.18, 1, -.12]), BA[1] * .8]], MNOT = [[...unit([.7, .5, .5]), 1.6], [...unit([.2, -.3, .93]), 1.5]];
+// камень: суперэллипсоид степени p с полуосями A, срезанный плоскостями cuts [нормаль, отступ]; > 0 — внутри
+const shard = (q, A, cuts, k = 1, p = 2) => cuts.reduce((d, [a, b, c, o]) => Math.min(d, o - a * q[0] - b * q[1] - c * q[2]), (1.04 - (Math.abs(q[0] / A[0]) ** p + Math.abs(q[1] / A[1]) ** p + Math.abs(q[2] / A[2]) ** p) ** (1 / p)) * Math.min(...A) * k);
+// местные оси: поворот на t вокруг вертикали, затем завал на tl = [вокруг длинной оси, вокруг короткой]
+const local = (x, y, z, c, t, tl = [0, 0]) => { const dx = x - c[0], dz = z - c[2], a = dx * Math.cos(t) + dz * Math.sin(t), b = dz * Math.cos(t) - dx * Math.sin(t), v = y - c[1];
+  const y1 = v * Math.cos(tl[0]) - b * Math.sin(tl[0]), b1 = v * Math.sin(tl[0]) + b * Math.cos(tl[0]);
+
+  return [a * Math.cos(tl[1]) - y1 * Math.sin(tl[1]), a * Math.sin(tl[1]) + y1 * Math.cos(tl[1]), b1]; };
+const chipD = (x, y, z) => { const q = [x - MB[0], y - MB[1], z - MB[2]]; return Math.min(...MCH.map(c => { const m = unit(c.slice(0, 3)); return sup(BA, m) * c[3] - (m[0] * q[0] + m[1] * q[1] + m[2] * q[2]); })); };
+const bould = (x, y, z) => { const p = local(x, y, z, MB, MYAW, MTILT), tp = 1 - .14 * p[0] / BA[0], q = [p[0], p[1] / tp, p[2] / tp], pd = n => n[3] - n[0] * q[0] - n[1] * q[1] - n[2] * q[2];
+  let d = Math.min(shard(q, BA, MCUT, 1, 3), chipD(x, y, z), Math.max(pd(MNOT[0]), pd(MNOT[1])));
+  if (Math.abs(d) < .8) d += .16 * vn(x / 2.3, y / 2.3, z / 2.3) + .07 * vn(x / .8 + 5, y / .8, z / .8) - .06 * Math.abs(Math.sin(y * 1.7 + vn(x / 4, 2, z / 4)));
 
   return d; };
-// след на плане: срез останца на высоте 0.5 м, лучами из оси
-const ROCK = Array.from({ length: 24 }, (_, i) => { const t = i * Math.PI / 12, c = [MB[0] + MU[0] * 2.4, MB[2] + MU[2] * 2.4]; let r = 0; while (r < 8 && mono(c[0] + Math.cos(t) * r, .5, c[1] + Math.sin(t) * r) > 0) r += .1;
+const FCUT = FRAG.map((f, i) => { const s = f[2], A = [s, s * .55, s * .8]; return [A, Array.from({ length: 7 }, (_, j) => { const m = unit([hsh(i, j, 11) * 2 - 1, hsh(i, j, 13) + .1, hsh(i, j, 17) * 2 - 1]);
 
-  return [+(c[0] + Math.cos(t) * r).toFixed(1), +(c[1] + Math.sin(t) * r).toFixed(1)]; });
+  return [...m, sup(A, m) * (.7 + .25 * hsh(i, j, 19))]; })]; });
+// тело I9 целиком: валун и обломки; обломок сидит на земле (в кратере — на его склоне), утоплен на треть высоты
+const mono = (x, y, z) => FRAG.reduce((d, [fx, fz, s], i) => { if (Math.abs(x - fx) > s * 1.2 || Math.abs(z - fz) > s * 1.2) return d;
+
+  const fy = inPoly(fx, fz, FURO) ? furY(fx, fz) : 0, q = local(x, y, z, [fx, fy + s * .2, fz], i * 2.1);
+  return Math.max(d, shard(q, FCUT[i][0], FCUT[i][1], .8) + .05 * vn(x / .5, y / .5, z / .5)); }, bould(x, y, z));
+// след на плане: срез валуна на высоте 0.5 м, лучами из середины
+const ROCK = Array.from({ length: 24 }, (_, i) => { const t = i * Math.PI / 12; let r = 0; while (r < 8 && bould(MB[0] + Math.cos(t) * r, .5, MB[2] + Math.sin(t) * r) > 0) r += .1;
+
+  return [+(MB[0] + Math.cos(t) * r).toFixed(1), +(MB[2] + Math.sin(t) * r).toFixed(1)]; });
 const T0 = rail(42.9, 2.6 - DEEP, 90, ['L', 11.4 + DEEP], ['A', 7, 80]), T1 = rail(T0.x, T0.z, T0.h, ['L', 2], ['A', 14, 35]), FT = fr(T1.x, T1.z, T1.h), TS = rail(T0.x, T0.z, T0.h, ['A', 9, 45], ['L', 7]), FB = fr(TS.x, TS.z, TS.h);
 const FS = fr(6.5, 43.6, 22, 16.9, 6.5), FC = fr(31, 34.5, 60, 8, 6.5), FQ = fr(33.5, 49.5, 78, 7.5, 6), FG = fr(38.6, 60.5, -2.6, 8.8, 7.4), FF = fr(51, 52, -12, 7.2, 5.7),
   FK = fr(...FT.p(2, 2.6), T1.h, 6.7, 7.4), FH = fr(24.1, 12.6, 0, 9.8, 4.2), FI = fr(50.47, 63.17, -8.28), FD = fr(61.47, 43.7, -67.5), FV = fr(49.4, 27.7, 76.4), DQ = a => a.map(q => FD.p(...q));
@@ -406,7 +424,7 @@ const Z = [
         ] },
       { id: 'B5', n: 'Фонари ×6', p: [45.4, 23.2], f: LAMPS.map(l => [...l, .3]), t: 'Кованые фонари на столбах на развилках троп. Тёплый свет там, где нужно выбрать дорогу.' },
       { id: 'B6', n: 'Колодец', p: [28, 28], f: [[28, 28, 1.1]], t: 'Имперский колодец в сколах, ворот с ведром под дощатым козырьком. Ориентир западной половины двора.' },
-      { id: 'B7', n: 'Сбитая статуя', p: FV.p(0, 0), f: [FV.r(-2.3, -2.3, 4.6, 4.6)], t: 'Имперский воин втрое выше человека на постаменте в рост: руки на навершии меча, остриём в землю, плащ до пят, лицом к Большим весам. Останец I9 прошёл у него за спиной — снёс голову и угол карниза. Голова в шлеме откатилась к тропе на часовню и лежит на щеке. Дом Весов не стал ничего убирать.' },
+      { id: 'B7', n: 'Сбитая статуя', p: FV.p(0, 0), f: [FV.r(-2.3, -2.3, 4.6, 4.6)], t: 'Имперский воин втрое выше человека на постаменте в рост: руки на навершии меча, остриём в землю, плащ до пят, лицом к Большим весам. Валун I9, падая с горы, пролетел над ним — снёс голову и угол карниза — и ударился оземь в нескольких шагах, оставив кратер. Голова в шлеме откатилась к тропе на часовню и лежит на щеке. Дом Весов не стал ничего убирать.' },
       { id: 'B8', n: 'Сток', p: [29.2, 23.6], f: [GUTTER], t: 'Каменный жёлоб от скального зуба через двор к решётке у ворот: по нему сходят пыль и талая вода с горы. Ведёт с севера на юг вдоль всей улицы.' },
       { id: 'B9', n: 'Тачка с мешками', p: FQ.p(7.9, -3.2), f: [FQ.r(7, -2, 1.8, 1.1), ...[-1.9, -1.1].map(v => pts([FQ.p(8.8, v), FQ.p(10.3, v)]))], t: 'Двухколёсная тачка у двери каптёрки: кузов вдоль фасада, оглобли к воротам. Мешки грузят с порога, Дом развозит выдачу. Дверь и окно выдачи свободны, до стены полтора шага.' },
       { id: 'B10', n: 'Мощение и тропы', p: [41.6, 36.2], f: PATHS, t: 'Булыжник; между дверями протоптаны земляные тропы — подсказка, куда ходят. В залах плиты, в кузне земля, в конюшне солома, в кельях доски.' },
@@ -524,7 +542,7 @@ const Z = [
       { id: 'I6', n: 'Тракт', p: [48.6, 69.4], t: 'За решёткой ворот дорога вниз по склону, в туман.' },
       { id: 'I7', n: 'Обрыв', p: [82.4, 39.2], t: 'Восточный край террасы обрывается в долину. По самой кромке стоит крепостная стена 6.5 м с зубцами, без контрфорсов: от рудного кармана до часовни идёт одним прямым пряслом, вокруг мыса часовни повторяет кромку, на севере уходит в гору. Со двора за ней не видно ни долины, ни тумана — только небо над зубцами. Перелезть или перепрыгнуть её нельзя.' },
       { id: 'I8', n: 'Скальные зубья', p: [19.6, 15.2], t: 'Скала входит во двор двумя зубьями: между западным карманом и складами и за весовой конторой. Они делят двор на части и закрывают прямой вид из кармана в карман.' },
-      { id: 'I9', n: 'Останец', p: [48.4, 41.6], f: [{ g: pts(ROCK) }, { g: pts(FURO) }], t: 'Клык материнской скалы 18 м, выше всего во дворе, кроме звонницы. Сорвался с горы: на склоне над рудным карманом свежий светлый жёлоб, у подножия воронка с глыбами. Дальше пропахал двор бороздой до метра глубиной — булыжник по краям вывернут, на дне щебень; колею и тупик Дом потом провёл через борозду на клетях из шпал. У статуи B7 снёс голову и воткнулся посреди двора, завалившись назад, к горе. У бока — отколотый пласт. Закрывает келью и костёр от ветра с обрыва и делит площадь надвое.' },
+      { id: 'I9', n: 'Валун', p: [47.2, 41.2], f: [{ g: pts(ROCK) }, { g: pts(FURO) }], t: 'Глыба материнской скалы 6.5 × 5.5 м и в два роста высотой, неправильная, в плоских сколах. Сорвалась со скалы над рудным карманом — на склоне свежий светлый скол. Перелетела двор, у статуи B7 снесла голову, ударилась оземь возле постамента — кратер до 0.65 м с валом выброса — и, прокатившись несколько метров, легла. Бок к кратеру расколот при ударе; вокруг кратера и валуна обломки. Тропа на часовню идёт прямо через кратер. Закрывает келью и костёр от ветра с обрыва.' },
     ] },
 ];
 
@@ -736,7 +754,7 @@ else (() => {
       h = n * (Math.min(c, 4) * 3 + c * .7 + q * 2.5 * Math.min(1, c / 3) + k * (60 * gs(x, z, 42, -48, 30) + 40 * gs(x, z, -6, -20, 20) + 46 * gs(x, z, 92, -18, 22)))
         + (o && (1 - n) * ((1 - m) * (q * .3 - Math.min(5, o * .12)) + m * (q * 1.2 * Math.min(1, o / 3) - Math.min(45, o * 3.2))));
       l = .13 + .025 * Math.sin(h * .8) + q * .02 + Math.min(.22, Math.max(0, h - 50) / 260); }
-    { const f = furAt(x, z), ch = inPoly(x, z, PT) ? 0 : c01(1 - (dSeg(x, z, ...CH) / 4.6) ** 2) * cl(dR - .4); if (inPoly(x, z, PT) && f[0] < f[1] + 1.5) h = -2; h -= 5 * ch; l += .18 * ch; }   // I9: под бороздой поле опущено, по склону — свежий жёлоб
+    { const f = furAt(x, z), ch = inPoly(x, z, PT) ? 0 : c01(1 - (dSeg(x, z, ...CH) / 4) ** 2) * cl(dR - .4); if (inPoly(x, z, PT) && f[0] < f[1] + 1.5) h = -2; h -= 3.5 * ch; l += .18 * ch; }   // I9: под кратером поле опущено, высоко на склоне — свежий скол, откуда сорвался валун
     const road = z > 67 && Math.abs(x - 43.3 - (z - 67) * .08) < 2.2; tp.setY(i, h); cut[i] = (inPoly(x, z, AH) || dPoly(x, z, AH) < 1) && (z > NOOK[2] - .6 || h < ROOF + .5); tc.push(...(road ? [.2, .15, .1] : [l, l * .98, l * 1.06])); }
   const mount = new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 });
   { const ix = tg.index.array, keep = []; for (let i = 0; i < ix.length; i += 3) if (!cut[ix[i]] && !cut[ix[i + 1]] && !cut[ix[i + 2]]) keep.push(ix[i], ix[i + 1], ix[i + 2]); tg.setIndex(keep); }
@@ -800,19 +818,15 @@ else (() => {
       for (let i = 0; i < pos.length; i += 3) uv.push((pos[i] + pos[i + 2]) / 2, pos[i + 1] / 1.5);
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); add(g, shingle, 0, 0, 0); }
   }
-  // I9 — останец: клык из nets (сетка 0.2 м, одно сглаживание — сколы остаются гранями), по контуру среза ROCK — преграда.
-  // Борозда — лента вдоль FUR с дном furY; края на 0.5 м уходят под булыжник. Колею и тупик Дом провёл через борозду на клетях из шпал
-  TAG = 'I9'; add(nets(mono, { o: [43.4, -2.4, 33.4], n: [60, 114, 71], s: .2 }, 1, (x, y, z) => .19 + .05 * Math.sin(y * 1.5 + x * .4) + .04 * vn(x / 2, y / 2, z / 2) - .05 * c01(1 - y)), mount, 0, 0, 0); ROCK.forEach((p, i) => solid(...p, ...ROCK[(i + 1) % ROCK.length], .15));
-  { const st = []; FUR.slice(1).forEach(([c, d, w1], i) => { const [a, b, w0] = FUR[i], L = Math.hypot(c - a, d - b); for (let s = 0; s < L; s += .35) st.push([...lerp([a, b], [c, d], s / L), ...lerp(furN(i), furN(i + 1), s / L), w0 + (w1 - w0) * s / L]); });
-    st.push([...FUR.at(-1).slice(0, 2), ...furN(FUR.length - 1), FUR.at(-1)[2]]);
-    const N = 20, pos = [], uv = [], idx = [];
-    st.forEach(([x, z, nx, nz, w], i) => { for (let j = 0; j <= N; j++) { const k = (j / N * 2 - 1) * (w + .5), px = x + nx * k, pz = z + nz * k; pos.push(px, Math.min(-.03, furY(px, pz)), pz); uv.push(px / 3, pz / 3);
-      if (i && j) { const a = (i - 1) * (N + 1) + j - 1, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } } });
+  // I9 — валун с обломками: nets (сетка 0.2 м, одно сглаживание — сколы остаются гранями), свежий скол светлее; по контуру среза ROCK и у крупных обломков — преграды.
+  // Кратер и след качения — сетка 0.25 м над контуром FURO с высотой furY; за контуром на 0.5 м уходит под булыжник
+  TAG = 'I9'; add(nets(mono, { o: [41.6, -1.2, 28.8], n: [67, 29, 88], s: .2 }, 1, (x, y, z) => .19 + .05 * Math.sin(y * 1.5 + x * .4) + .04 * vn(x / 2, y / 2, z / 2) - .05 * c01(1 - y) + .07 * c01(1 - Math.abs(chipD(x, y, z)) / .35)), mount, 0, 0, 0);
+  ROCK.forEach((p, i) => solid(...p, ...ROCK[(i + 1) % ROCK.length], .15)); FRAG.forEach(([x, z, s]) => s >= .6 && solid(x, z, x, z, s * .5));
+  { const xs = FURO.map(p => p[0]), zs = FURO.map(p => p[1]), x0 = Math.min(...xs) - .5, z0 = Math.min(...zs) - .5, s = .25, nx = Math.ceil((Math.max(...xs) + .5 - x0) / s), nq = Math.ceil((Math.max(...zs) + .5 - z0) / s), pos = [], uv = [], idx = [];
+    for (let j = 0; j <= nq; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * s, z = z0 + j * s; pos.push(x, furY(x, z), z); uv.push(x / 3, z / 3); }
+    for (let j = 0; j < nq; j++) for (let i = 0; i < nx; i++) { const x = x0 + (i + .5) * s, z = z0 + (j + .5) * s, a = j * (nx + 1) + i, c = a + nx + 1;
+      if (inPoly(x, z, FURO) || dPoly(x, z, FURO) < .5) idx.push(a, c, a + 1, a + 1, c, c + 1); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); add(g, earth, 0, 0, 0); }
-  [TRACK, SIDING].forEach(s => pl(s).reduce((a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L * .8, (b[0] - a[0]) / L * .8];
-    for (let t = .3; t < L; t += .6) { const p = lerp(a, b, t / L), y = furY(...p); if (inPoly(...p, FURO) && y < -.12) for (let yy = y; yy < -.1; yy += .17) seg([p[0] - n[0], p[1] - n[1]], [p[0] + n[0], p[1] + n[1]], yy, yy + .16, .2, timber); }
-
-    return b; }));
   TAG = 'I3'; TOWERS.forEach(([x, z]) => { cyl(x, z, 2.4, 9.5, stone, 0, 1); for (let i = 0; i < 8; i++) box(x + Math.cos(i * PI / 4) * 2 - .4, z + Math.sin(i * PI / 4) * 2 - .4, .8, .8, .9, stone, 9.5); });
 
   // A — привратный зал: реквизит задан от старой линии фасада и стоит в группе, сдвинутой на DEEP; преграды сдвигаются следом
@@ -858,8 +872,8 @@ else (() => {
   LAMPS.forEach(([x, z]) => { cyl(x, z, .06, 3.2, iron, 0, 1); box(x - .15, z - .15, .3, .3, .4, fireM, 2.9); box(x - .2, z - .2, .4, .4, .06, iron, 3.3); lamp(x, 3, z, FIRE, 30, 14); });
   add(new T.CylinderGeometry(1, 1, .9, 20, 1, true), stone, wx, .45, wz); add(new T.CircleGeometry(.95, 20), water, wx, .25, wz).rotation.x = -PI / 2; add(new T.TorusGeometry(1, .12, 6, 20), stone, wx, .9, wz).rotation.x = PI / 2; solid(wx, wz, wx, wz, 1.05);
   [wx - 1.12, wx + .96].forEach(x => box(x, wz - .08, .16, .16, 2.4, timber)); lie(wx, 1.9, wz, .1, 2.2, wood, 0); cyl(wx, wz, .015, .8, straw, 1.05); cyl(wx, wz, .15, .26, wood, .8); box(wx - 1.3, wz - .7, 2.6, 1.4, .06, planks, 2.4);
-  // B7 — имперский воин 4.3 м на постаменте 2.9 м: руки на навершии меча, остриём вниз, плащ за спиной; лицом к весам. Останец прошёл у него за спиной:
-  // снёс голову и угол карниза (обломок лежит в борозде). Фигура — группа в масштабе 2.6 от человека, на ней свежие сколы светлее
+  // B7 — имперский воин 4.3 м на постаменте 2.9 м: руки на навершии меча, остриём вниз, плащ за спиной; лицом к весам. Валун I9 пролетел над ним:
+  // снёс голову и угол карниза (сколы лежат у постамента). Фигура — группа в масштабе 2.6 от человека, на ней свежие сколы светлее
   TAG = 'B7'; { const marble = mat(0x8f8a80), cape = mat(0x8f8a80, DS), fresh = mat(0xbcb5a6), V3 = (a, b, c) => new T.Vector3(a, b, c);
     rb(FV, -2.3, -2.3, 4.6, 4.6, .45, stone, 0, 1); rb(FV, -1.8, -1.8, 3.6, 3.6, 2.1, stone, .45); rb(FV, -2, -1.2, 4, 3.2, .35, stone, 2.55); rb(FV, -2, -2, 3.1, .8, .35, stone, 2.55); rb(FV, 1.1, -1.8, .7, .6, .3, fresh, 2.3);
     rb(FV, -1.1, 1.8, 2.2, .06, .7, brass, 1.1);
@@ -1028,7 +1042,7 @@ else (() => {
       g.fillStyle = '#0e0d11d9'; g.fillRect(l, 6, w, 60); g.strokeStyle = tone; g.lineWidth = 3; g.strokeRect(l, 6, w, 60); g.textBaseline = 'middle';
       g.fillStyle = '#e4e0d6'; g.fillText(n, l + 100, 38); g.fillStyle = tone; g.font = '700 32px Consolas, monospace'; g.fillText(id, l + 14, 38); }, 512, 72);
     const s = new T.Sprite(new T.SpriteMaterial({ map: t, fog: false })); s.scale.set(3.2, .45, 1); s.position.set(x, y, z); labels.add(s); };
-  const LY = { A1: 7.6, A7: 9.9, B1: 6.9, B4: 1.2, B5: 3.8, B8: .6, B10: .5, D5: 14, D6: 1.4, D7: 5.4, D9: 2.1, E1: 1.4, E4: 1.2, E5: 1.2, G2: 1.2, I1: 32, I3: 7.6, I4: 6.4, I5: 15, I6: 2, I7: 1.8, I8: 6, I9: 19, B7: 7.8 };
+  const LY = { A1: 7.6, A7: 9.9, B1: 6.9, B4: 1.2, B5: 3.8, B8: .6, B10: .5, D5: 14, D6: 1.4, D7: 5.4, D9: 2.1, E1: 1.4, E4: 1.2, E5: 1.2, G2: 1.2, I1: 32, I3: 7.6, I4: 6.4, I5: 15, I6: 2, I7: 1.8, I8: 6, I9: 5.2, B7: 7.8 };
   for (const z of Z) for (const i of z.items) { const y = (LY[i.id] || 2.3) + (z.y || 0); label(i.id, i.n, i.p[0], y, i.p[1], z.tone); targets.push({ id: i.id, n: i.n, x: i.p[0], y: y - 1, z: i.p[1], zone: z.id });
     for (const s of i.sub || []) targets.push({ id: s.id, n: s.n, x: s.p[0], y: 1, z: s.p[1], zone: z.id }); }
   for (const m of M) { const y = m.y || 0; TAG = m.id; par = y ? lift : scene; fig(m.p[0], m.p[1], mat(m.tone)); par = scene; label(m.id, m.name, m.p[0], 2.15 + y, m.p[1], m.tone); targets.push({ id: m.id, n: m.name, x: m.p[0], y: 1.15 + y, z: m.p[1], zone: m.at[0] }); }
@@ -1051,7 +1065,7 @@ else (() => {
   // высота пола: в часовне и на паперти LIFT, по ступеням паперти PV и бокового крыльца PS — плавно
   const stair = (u, v, [a, b, c, d]) => cl(1 - Math.max(a - u, u - c, b - v, v - d, 0) / .7), gy = (x, z) => { const [u, v] = FD.q(x, z);
 
-    return Math.min(0, furY(x, z)) * inPoly(x, z, FURO) + (inPoly(x, z, DP) || inPoly(x, z, DT) ? LIFT : LIFT * Math.max(v > 0 ? 0 : stair(u, v, PV), u > PS[2] ? 0 : stair(u, v, PS))); };
+    return furY(x, z) * inPoly(x, z, FURO) + (inPoly(x, z, DP) || inPoly(x, z, DT) ? LIFT : LIFT * Math.max(v > 0 ? 0 : stair(u, v, PV), u > PS[2] ? 0 : stair(u, v, PS))); };
   floor = gy(x, z);
   const free = (x, z) => solids.every(s => dSeg(x, z, s[0], s[1], s[2], s[3]) > s[4] + RAD);
   const draw = () => {
