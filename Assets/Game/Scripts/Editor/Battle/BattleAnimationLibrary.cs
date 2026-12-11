@@ -144,6 +144,12 @@ namespace Game.Scripts.Editor.Battle
         public List<PoseKey> CastVia = new();
         /// The charged spell thrown and the hands back at the idle, in seconds from the release.
         public List<PoseKey> CastReleaseVia = new();
+        /// Seconds into CastReleaseVia at which the spell leaves the weapon; 0 = at once, from the casting hand.
+        public float CastEmit;
+        /// Where it leaves the weapon then: metres along the haft from the grip (the head of a staff).
+        public float CastTip;
+        /// Degrees the weapon arm rocks in step with a run while the weapon is at rest.
+        public float IdleSway;
 
         /// Taking the weapon out, in seconds from the start, ending on the idle pose; none = the idle plays for half the
         /// plain equip time. The weapon appears in the hand at EquipShown.

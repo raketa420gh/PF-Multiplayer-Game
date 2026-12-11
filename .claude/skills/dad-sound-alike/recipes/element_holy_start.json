@@ -1,0 +1,184 @@
+{
+ "name": "element_holy_start",
+ "about": "holy spell start; reference (bands, envelope): Magic_Spirit_Cast_Start[2, 3]",
+ "length_ms": 1000,
+ "variants": 3,
+ "seed": 91400,
+ "target": [
+  -0.6,
+  -4.5,
+  -2.6,
+  -0.0,
+  -2.5,
+  -5.3
+ ],
+ "layers": [
+  {
+   "src": "element_slices/chime/*",
+   "at_ms": [
+    0,
+    100
+   ],
+   "gain_db": [
+    -6,
+    0
+   ],
+   "pitch": [
+    -2,
+    3
+   ],
+   "count": [
+    2,
+    3
+   ],
+   "gap_ms": [
+    200,
+    400
+   ],
+   "fade_in_ms": 120
+  },
+  {
+   "src": "portal_slices/shimmer/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -4,
+    -4
+   ],
+   "pitch": [
+    2,
+    6
+   ],
+   "fade_in_ms": 300
+  },
+  {
+   "src": "element_slices/heal/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -6,
+    -6
+   ],
+   "pitch": [
+    0,
+    4
+   ],
+   "fade_in_ms": 200
+  },
+  {
+   "src": "portal_slices/swell_short/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -2,
+    -2
+   ],
+   "pitch": [
+    3,
+    6
+   ],
+   "lp": 400,
+   "fade_in_ms": 300
+  },
+  {
+   "src": "element_slices/elec_crackle/death_1*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -2,
+    -2
+   ],
+   "pitch": [
+    2,
+    6
+   ],
+   "hp": 8000,
+   "fade_in_ms": 400
+  },
+  {
+   "src": "glass_slices/tink/*",
+   "at_ms": [
+    200,
+    400
+   ],
+   "gain_db": [
+    -16,
+    -10
+   ],
+   "pitch": [
+    8,
+    12
+   ],
+   "count": [
+    4,
+    7
+   ],
+   "gap_ms": [
+    90,
+    220
+   ]
+  }
+ ],
+ "match": 0.9,
+ "dc_hz": 25,
+ "fade_ms": 120,
+ "peak_db": -1.5,
+ "envelope": [
+  [
+   0,
+   -3.0
+  ],
+  [
+   50.0,
+   0.0
+  ],
+  [
+   150.0,
+   -7.4
+  ],
+  [
+   250.0,
+   -10.0
+  ],
+  [
+   350.0,
+   -13.1
+  ],
+  [
+   450.0,
+   -13.4
+  ],
+  [
+   550.0,
+   -14.5
+  ],
+  [
+   650.0,
+   -14.4
+  ],
+  [
+   750.0,
+   -19.6
+  ],
+  [
+   850.0,
+   -26.6
+  ],
+  [
+   950.0,
+   -23.0
+  ],
+  [
+   1000,
+   -53.0
+  ]
+ ]
+}

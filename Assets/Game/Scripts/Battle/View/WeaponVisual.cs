@@ -46,6 +46,23 @@ namespace Game.Scripts.Battle
         [SerializeField]
         private float _unequipShut = float.MaxValue;
 
+        [Header("Caster's focus")]
+        [SerializeField, Tooltip("Where a spell gathers and leaves the weapon: the head of a staff")]
+        private Transform _castTip;
+
+        [SerializeField, Tooltip("The part that lights up in the spell's colour while it is cast (a crystal); dark otherwise")]
+        private Renderer _glow;
+
+        [SerializeField]
+        private int _glowSlot;
+
+        private static readonly int s_emission = Shader.PropertyToID("_EmissionColor");
+
+        private MaterialPropertyBlock _glowBlock;
+        private Color _glowColor = Color.black;
+
+        public Transform CastTip => _castTip;
+
         public bool IsShutInAttack(float time) => time >= _attackShut.x && time < _attackShut.y;
         public bool IsShutInEquip(bool isUnequipping, float time) => isUnequipping ? time >= _unequipShut : time < _equipOpen;
 
@@ -53,6 +70,18 @@ namespace Game.Scripts.Battle
         {
             if (_trail != null && _trail.emitting != isActive)
                 _trail.emitting = isActive;
+        }
+
+        /// The crystal's own light: black = dark, as the weapon is carried.
+        public void SetGlow(Color color)
+        {
+            if (_glow == null || color == _glowColor)
+                return;
+
+            _glowColor = color;
+            _glowBlock ??= new MaterialPropertyBlock();
+            _glowBlock.SetColor(s_emission, color);
+            _glow.SetPropertyBlock(_glowBlock, _glowSlot);
         }
 
         /// A book is shut to block and to strike with, open in the palm otherwise.

@@ -142,6 +142,8 @@ namespace Game.Scripts.Battle
         /// The pick-up layer fades in and out this fast; its clip starts and ends with the hand below the view.
         private const float PickUpFade = 0.06f;
         private const float RestSpeed = 0.3f;
+        /// The rocking of a carried weapon comes in and goes out with the run this fast, per second.
+        private const float SwayRise = 4f;
         /// The busy kind whose clip is the follow-through of a thrown spell.
         private const int ReleaseBusy = 7;
 
@@ -240,6 +242,8 @@ namespace Game.Scripts.Battle
         private int _offArmToken;
         private float _offArmWeight;
         private float _mainArmLeft;
+        private Transform[] _upperArms;
+        private float _sway;
 
         private void Awake()
         {
@@ -247,6 +251,7 @@ namespace Game.Scripts.Battle
                 _spineHeight = transform.InverseTransformPoint(_spineBones[0].position).y;
 
             _hips = _animator.GetBoneTransform(HumanBodyBones.Hips);
+            _upperArms = new[] { _animator.GetBoneTransform(HumanBodyBones.RightUpperArm), _animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) };
             _pickUpLayer = _animator.GetLayerIndex(PickUpLayerName);
             _offArmLayer = _animator.GetLayerIndex(OffArmLayerName);
             _mainArmLayer = _animator.GetLayerIndex(MainArmLayerName);
@@ -357,6 +362,7 @@ namespace Game.Scripts.Battle
             if (_isFirstPerson)
                 _headBone.localScale = MirrorComponent.IsLocalReflected ? Vector3.one : Vector3.zero;
 
+            SwayWeaponArm();
             HoldUpperBody();
         }
 
@@ -642,6 +648,30 @@ namespace Game.Scripts.Battle
         /// The legs clips bob the hips (breath, crouch, push-off, landing), the eye follows the body model and does not:
         /// the upper body is held at the model's height, so the arms stay put on the screen and others see the same motion.
         /// The whole pelvis is moved (moving the spine alone stretches the skin between them), the feet stay planted by leg IK.
+        /// A weapon carried at rest (a staff held upright) rocks with the run: its arm swings from the shoulder, side to side once a
+        /// stride and a little up and down with each step, by the weapon's own angle.
+        private void SwayWeaponArm()
+        {
+            if (Object == null || !Object.IsValid || _weaponStates == null)
+                return;
+
+            CombatComponent combat = _fighter.Combat;
+            WeaponConfig weapon = combat.Weapon;
+            FighterMoveComponent move = _fighter.Move;
+            bool isAtRest = weapon.IdleSway > 0f && combat.State == CombatState.Idle && _upperState == _weaponStates[combat.WeaponIndex].Idle && move.IsGrounded;
+            float pace = isAtRest ? Mathf.Clamp01(Vector3.ProjectOnPlane(move.Velocity, Vector3.up).magnitude / move.Config.RunSpeed) : 0f;
+            _sway = Mathf.MoveTowards(_sway, pace, Time.deltaTime * SwayRise);
+            Transform arm = _upperArms[weapon.IsMirrored ? 1 : 0];
+
+            if (_sway <= 0f || arm == null)
+                return;
+
+            float stride = _animator.GetCurrentAnimatorStateInfo(BaseLayer).normalizedTime * Mathf.PI * 2f;
+            float angle = weapon.IdleSway * _sway;
+            arm.rotation = Quaternion.AngleAxis(Mathf.Sin(stride) * angle, transform.forward) *
+                           Quaternion.AngleAxis(Mathf.Sin(stride * 2f) * angle * 0.5f, transform.right) * arm.rotation;
+        }
+
         private void HoldUpperBody()
         {
             Transform spine = _spineBones[0];

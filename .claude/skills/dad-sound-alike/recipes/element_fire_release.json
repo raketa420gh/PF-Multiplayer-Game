@@ -1,0 +1,194 @@
+{
+ "name": "element_fire_release",
+ "about": "fire spell release; reference (bands, envelope): Magic_Fireball_Shot, Magic_Ignite_Fire",
+ "length_ms": 1200,
+ "variants": 4,
+ "seed": 91020,
+ "target": [
+  0.0,
+  -4.7,
+  -10.1,
+  -11.5,
+  -11.2,
+  -13.2
+ ],
+ "layers": [
+  {
+   "src": "swishes/swishes/*.wav",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -6,
+    -6
+   ],
+   "pitch": [
+    -7,
+    -3
+   ]
+  },
+  {
+   "src": "element_slices/fire_whoosh/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    0,
+    3
+   ]
+  },
+  {
+   "src": "consum_slices/fire_whoosh/*",
+   "at_ms": [
+    0,
+    60
+   ],
+   "gain_db": [
+    -4,
+    -4
+   ],
+   "pitch": [
+    -2,
+    2
+   ]
+  },
+  {
+   "src": "element_slices/fire_small/*",
+   "at_ms": [
+    40,
+    140
+   ],
+   "gain_db": [
+    -12,
+    -12
+   ],
+   "pitch": [
+    -2,
+    2
+   ]
+  },
+  {
+   "src": "portal_slices/boom/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -4,
+    -4
+   ],
+   "pitch": [
+    0,
+    3
+   ],
+   "lp": 300
+  },
+  {
+   "src": "element_slices/fire_hiss/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -6,
+    -6
+   ],
+   "pitch": [
+    0,
+    4
+   ],
+   "hp": 6000
+  },
+  {
+   "src": "consum_slices/crackle/*",
+   "at_ms": [
+    100,
+    250
+   ],
+   "gain_db": [
+    -26,
+    -18
+   ],
+   "pitch": [
+    0,
+    4
+   ],
+   "count": [
+    3,
+    6
+   ],
+   "gap_ms": [
+    80,
+    200
+   ]
+  }
+ ],
+ "match": 0.9,
+ "dc_hz": 25,
+ "fade_ms": 120,
+ "peak_db": -1.5,
+ "envelope": [
+  [
+   0,
+   -9.9
+  ],
+  [
+   50.0,
+   -6.9
+  ],
+  [
+   150.0,
+   -2.6
+  ],
+  [
+   250.0,
+   -0.0
+  ],
+  [
+   350.0,
+   0.0
+  ],
+  [
+   450.0,
+   -2.1
+  ],
+  [
+   550.0,
+   -6.2
+  ],
+  [
+   650.0,
+   -8.1
+  ],
+  [
+   750.0,
+   -10.6
+  ],
+  [
+   850.0,
+   -13.2
+  ],
+  [
+   950.0,
+   -16.1
+  ],
+  [
+   1050.0,
+   -20.5
+  ],
+  [
+   1150.0,
+   -15.6
+  ],
+  [
+   1200,
+   -45.6
+  ]
+ ]
+}

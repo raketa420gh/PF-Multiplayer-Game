@@ -416,6 +416,12 @@ namespace Game.Scripts.Dungeon
                 _castBar.fillAmount = charge;
                 _castText.text = spell == null ? string.Empty : charge < 1f ? spell.DisplayName : $"{spell.DisplayName}  <size=70%>release to cast</size>";
             }
+            // The bar stays full until the spell has left the staff.
+            else if (adventurer.IsReleasingCast)
+            {
+                _castBar.fillAmount = 1f;
+                _castText.text = adventurer.CastSpell != null ? adventurer.CastSpell.DisplayName : string.Empty;
+            }
             else
             {
                 _castBar.fillAmount = combat.State == CombatState.Draw ? combat.DrawPower : combat.BusyProgress;

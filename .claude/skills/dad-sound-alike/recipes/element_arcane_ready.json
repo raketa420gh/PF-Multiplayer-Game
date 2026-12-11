@@ -1,0 +1,143 @@
+{
+ "name": "element_arcane_ready",
+ "about": "arcane spell ready; reference (bands, envelope): Magic_Missile_Ready",
+ "length_ms": 1000,
+ "variants": 2,
+ "seed": 91310,
+ "target": [
+  -0.3,
+  -3.5,
+  -12.4,
+  -18.9,
+  -28.1,
+  -41.6
+ ],
+ "layers": [
+  {
+   "src": "portal_slices/boom/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    2,
+    6
+   ],
+   "lp": 600
+  },
+  {
+   "src": "element_slices/magic/teleport*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -4,
+    -4
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "lp": 4000
+  },
+  {
+   "src": "mage_slices/rumble/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -8,
+    -8
+   ],
+   "pitch": [
+    2,
+    5
+   ],
+   "snap": {
+    "hold": [
+     300,
+     300
+    ],
+    "tau": [
+     300,
+     300
+    ]
+   }
+  },
+  {
+   "src": "element_slices/air/sfx*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -24,
+    -24
+   ],
+   "pitch": [
+    -4,
+    0
+   ]
+  }
+ ],
+ "match": 0.9,
+ "dc_hz": 25,
+ "fade_ms": 120,
+ "peak_db": -1.5,
+ "envelope": [
+  [
+   0,
+   -6.4
+  ],
+  [
+   50.0,
+   -3.4
+  ],
+  [
+   150.0,
+   0.0
+  ],
+  [
+   250.0,
+   -5.3
+  ],
+  [
+   350.0,
+   -12.8
+  ],
+  [
+   450.0,
+   -17.3
+  ],
+  [
+   550.0,
+   -18.3
+  ],
+  [
+   650.0,
+   -21.8
+  ],
+  [
+   750.0,
+   -25.3
+  ],
+  [
+   850.0,
+   -25.2
+  ],
+  [
+   950.0,
+   -16.8
+  ],
+  [
+   1000,
+   -46.8
+  ]
+ ]
+}

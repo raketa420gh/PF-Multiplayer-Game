@@ -63,6 +63,10 @@ Copy `recipes/skeleton_step.json` (the worked example: stone heel + bone click +
 | `chance` | probability the layer appears in a take |
 | `shelf` {hz, db}, `room` {db, decay_ms, len_ms, band} | high shelf; noise-convolution room tail |
 | `match` | 0..1 strength of the FFT EQ toward `target` (0.6 keeps takes distinct) |
+| `fade_in_ms` (layer) | squared fade-in of the layer: swells |
+| `envelope` | `[[ms, dB], ...]` gain curve over the whole mix, before the EQ |
+| `dc_hz` | high-pass of the finished mix at that frequency (25 removes DC and sub-bass drift left by pitched-down layers) |
+| `loop_xfade_ms` | seamless loop: that much extra is built and its tail is crossfaded (equal power) into the head; use `fade_ms` 0 |
 | `fade_ms`, `peak_db` | tail fade, final peak |
 
 ```bash

@@ -1,0 +1,144 @@
+{
+ "name": "element_frost_start",
+ "about": "frost spell start; reference (bands, envelope): Magic_Casting_Ice_Start[1, 2, 4]",
+ "length_ms": 1000,
+ "variants": 3,
+ "seed": 91200,
+ "target": [
+  -1.2,
+  -1.2,
+  -4.6,
+  -6.5,
+  -1.2,
+  -5.5
+ ],
+ "layers": [
+  {
+   "src": "element_slices/ice_swell/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -2,
+    1
+   ],
+   "fade_in_ms": 400
+  },
+  {
+   "src": "element_slices/air/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -8,
+    -8
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "hp": 2000,
+   "fade_in_ms": 400
+  },
+  {
+   "src": "glass_slices/tink/*",
+   "at_ms": [
+    300,
+    450
+   ],
+   "gain_db": [
+    -16,
+    -8
+   ],
+   "pitch": [
+    2,
+    8
+   ],
+   "count": [
+    4,
+    7
+   ],
+   "gap_ms": [
+    80,
+    200
+   ]
+  },
+  {
+   "src": "portal_slices/swell_short/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -5,
+    -5
+   ],
+   "pitch": [
+    0,
+    4
+   ],
+   "lp": 400,
+   "fade_in_ms": 300
+  }
+ ],
+ "match": 0.9,
+ "dc_hz": 25,
+ "fade_ms": 120,
+ "peak_db": -1.5,
+ "envelope": [
+  [
+   0,
+   -6.0
+  ],
+  [
+   50.0,
+   -3.0
+  ],
+  [
+   150.0,
+   -1.2
+  ],
+  [
+   250.0,
+   -2.0
+  ],
+  [
+   350.0,
+   0.0
+  ],
+  [
+   450.0,
+   -4.2
+  ],
+  [
+   550.0,
+   -8.0
+  ],
+  [
+   650.0,
+   -20.6
+  ],
+  [
+   750.0,
+   -31.6
+  ],
+  [
+   850.0,
+   -41.1
+  ],
+  [
+   950.0,
+   -37.4
+  ],
+  [
+   1000,
+   -67.4
+  ]
+ ]
+}

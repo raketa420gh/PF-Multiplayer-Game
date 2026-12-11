@@ -219,9 +219,11 @@ namespace Game.Scripts.Dungeon
         /// Share of the user's maximum health in percent it costs.
         public float HealthCostPercent => _healthCostPercent;
         public ItemConfig Item => _item;
-        public AudioClip CastSound => _castSound;
-        public AudioClip ImpactSound => _impactSound;
+        /// A spell of an element sounds as its element does; anything else has sounds of its own.
+        public AudioClip CastSound => _element != null && _element.Release.Length > 0 ? SpellElementConfig.Pick(_element.Release) : _castSound;
+        public AudioClip ImpactSound => _element != null && _element.Impact.Length > 0 ? SpellElementConfig.Pick(_element.Impact) : _impactSound;
         public VfxStyle Vfx => _vfx;
+        public SpellElementConfig Element => _element;
         /// A spell memory with no wheel of its own: it opens the wheel of the skill slot it sits in and may sit in both slots.
         public bool IsSlotMemory => _kind == AbilityKind.SpellMemory && _magnitude <= 0f;
 
@@ -388,5 +390,8 @@ namespace Game.Scripts.Dungeon
 
         [SerializeField]
         private VfxStyle _vfx;
+
+        [SerializeField]
+        private SpellElementConfig _element;
     }
 }

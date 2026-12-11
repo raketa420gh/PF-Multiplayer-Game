@@ -1,0 +1,154 @@
+{
+ "name": "element_dark_start",
+ "about": "dark spell start; reference (bands, envelope): Magic_Dark_Cast_Start[1, 3, 4]",
+ "length_ms": 1000,
+ "variants": 3,
+ "seed": 91500,
+ "target": [
+  -0.4,
+  -0.5,
+  -12.1,
+  -23.1,
+  -28.5,
+  -37.9
+ ],
+ "layers": [
+  {
+   "src": "mage_slices/rumble/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "fade_in_ms": 200
+  },
+  {
+   "src": "element_slices/dark/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -4,
+    -4
+   ],
+   "pitch": [
+    -12,
+    -8
+   ],
+   "lp": 800,
+   "fade_in_ms": 200
+  },
+  {
+   "src": "mage_slices/moan/*",
+   "at_ms": [
+    0,
+    150
+   ],
+   "gain_db": [
+    -10,
+    -10
+   ],
+   "pitch": [
+    -6,
+    -3
+   ],
+   "lp": 1000,
+   "fade_in_ms": 200
+  },
+  {
+   "src": "element_slices/breath/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -8,
+    -8
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "fade_in_ms": 300
+  },
+  {
+   "src": "element_slices/fire_hiss/*Staff_21*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -22,
+    -22
+   ],
+   "pitch": [
+    -6,
+    -3
+   ],
+   "hp": 3000,
+   "fade_in_ms": 300
+  }
+ ],
+ "match": 0.9,
+ "dc_hz": 25,
+ "fade_ms": 120,
+ "peak_db": -1.5,
+ "envelope": [
+  [
+   0,
+   -3.0
+  ],
+  [
+   50.0,
+   0.0
+  ],
+  [
+   150.0,
+   -4.7
+  ],
+  [
+   250.0,
+   -11.2
+  ],
+  [
+   350.0,
+   -12.7
+  ],
+  [
+   450.0,
+   -15.9
+  ],
+  [
+   550.0,
+   -16.5
+  ],
+  [
+   650.0,
+   -19.3
+  ],
+  [
+   750.0,
+   -24.6
+  ],
+  [
+   850.0,
+   -24.2
+  ],
+  [
+   950.0,
+   -12.8
+  ],
+  [
+   1000,
+   -42.8
+  ]
+ ]
+}

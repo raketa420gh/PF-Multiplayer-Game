@@ -1,0 +1,173 @@
+{
+ "name": "element_frost_release",
+ "about": "frost spell release; reference (bands, envelope): Magic_IceBolt_Fire",
+ "length_ms": 1200,
+ "variants": 4,
+ "seed": 91220,
+ "target": [
+  0.0,
+  -2.6,
+  -2.3,
+  -4.3,
+  -2.4,
+  -3.3
+ ],
+ "layers": [
+  {
+   "src": "swishes/swishes/*.wav",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -3,
+    -3
+   ],
+   "pitch": [
+    -3,
+    1
+   ]
+  },
+  {
+   "src": "element_slices/ice_shatter/*",
+   "at_ms": [
+    40,
+    100
+   ],
+   "gain_db": [
+    -2,
+    -2
+   ],
+   "pitch": [
+    -3,
+    2
+   ]
+  },
+  {
+   "src": "element_slices/air/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -4,
+    -4
+   ],
+   "pitch": [
+    -2,
+    2
+   ]
+  },
+  {
+   "src": "portal_slices/boom/*",
+   "at_ms": [
+    20,
+    60
+   ],
+   "gain_db": [
+    -3,
+    -3
+   ],
+   "pitch": [
+    2,
+    5
+   ],
+   "lp": 300,
+   "snap": {
+    "hold": [
+     100,
+     100
+    ],
+    "tau": [
+     200,
+     200
+    ]
+   }
+  },
+  {
+   "src": "glass_slices/tink/*",
+   "at_ms": [
+    150,
+    250
+   ],
+   "gain_db": [
+    -14,
+    -8
+   ],
+   "pitch": [
+    2,
+    8
+   ],
+   "count": [
+    2,
+    4
+   ],
+   "gap_ms": [
+    80,
+    200
+   ]
+  }
+ ],
+ "match": 0.9,
+ "dc_hz": 25,
+ "fade_ms": 120,
+ "peak_db": -1.5,
+ "envelope": [
+  [
+   0,
+   -28.1
+  ],
+  [
+   50.0,
+   -25.1
+  ],
+  [
+   150.0,
+   -5.8
+  ],
+  [
+   250.0,
+   -3.6
+  ],
+  [
+   350.0,
+   -6.0
+  ],
+  [
+   450.0,
+   -6.6
+  ],
+  [
+   550.0,
+   -11.8
+  ],
+  [
+   650.0,
+   -13.6
+  ],
+  [
+   750.0,
+   -9.6
+  ],
+  [
+   850.0,
+   -11.8
+  ],
+  [
+   950.0,
+   -9.3
+  ],
+  [
+   1050.0,
+   -9.8
+  ],
+  [
+   1150.0,
+   0.0
+  ],
+  [
+   1200,
+   -30.0
+  ]
+ ]
+}

@@ -23,6 +23,22 @@ namespace Game.Scripts.Battle
         private CombatState _shownState;
         private bool _wasFullDraw;
 
+        /// The focus of the weapon in the hands (the head of a staff), null for a weapon without one or one put away.
+        public WeaponVisual Focus
+        {
+            get
+            {
+                if (_visuals == null || _shownSlot < 0 || !_isShownOut)
+                    return null;
+
+                foreach (WeaponVisual visual in _visuals[_shownSlot])
+                    if (visual != null && visual.CastTip != null)
+                        return visual;
+
+                return null;
+            }
+        }
+
         public override void Spawned()
         {
             WeaponConfig[] loadout = _combat.Catalog;

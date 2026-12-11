@@ -1,0 +1,150 @@
+{
+ "name": "element_arcane_release",
+ "about": "arcane spell release; reference (bands, envelope): Magic_Missile_Fire",
+ "length_ms": 1200,
+ "variants": 4,
+ "seed": 91320,
+ "target": [
+  0.0,
+  -5.1,
+  -10.6,
+  -13.1,
+  -16.0,
+  -13.3
+ ],
+ "layers": [
+  {
+   "src": "swishes/swishes/*.wav",
+   "at_ms": [
+    60,
+    120
+   ],
+   "gain_db": [
+    -4,
+    -4
+   ],
+   "pitch": [
+    -5,
+    -1
+   ]
+  },
+  {
+   "src": "element_slices/magic/spell_0*",
+   "at_ms": [
+    80,
+    140
+   ],
+   "gain_db": [
+    -2,
+    -2
+   ],
+   "pitch": [
+    -3,
+    1
+   ]
+  },
+  {
+   "src": "portal_slices/boom/*",
+   "at_ms": [
+    80,
+    140
+   ],
+   "gain_db": [
+    -2,
+    -2
+   ],
+   "pitch": [
+    3,
+    7
+   ],
+   "lp": 500,
+   "snap": {
+    "hold": [
+     100,
+     100
+    ],
+    "tau": [
+     120,
+     120
+    ]
+   }
+  },
+  {
+   "src": "element_slices/elec_charge/teleport*",
+   "at_ms": [
+    60,
+    120
+   ],
+   "gain_db": [
+    -8,
+    -8
+   ],
+   "pitch": [
+    -4,
+    0
+   ]
+  }
+ ],
+ "match": 0.9,
+ "dc_hz": 25,
+ "fade_ms": 120,
+ "peak_db": -1.5,
+ "envelope": [
+  [
+   0,
+   -13.9
+  ],
+  [
+   50.0,
+   -10.9
+  ],
+  [
+   150.0,
+   -15.4
+  ],
+  [
+   250.0,
+   -11.4
+  ],
+  [
+   350.0,
+   -9.1
+  ],
+  [
+   450.0,
+   -11.7
+  ],
+  [
+   550.0,
+   -13.5
+  ],
+  [
+   650.0,
+   -11.6
+  ],
+  [
+   750.0,
+   -10.5
+  ],
+  [
+   850.0,
+   -9.0
+  ],
+  [
+   950.0,
+   -2.0
+  ],
+  [
+   1050.0,
+   0.0
+  ],
+  [
+   1150.0,
+   0.0
+  ],
+  [
+   1200,
+   -30.0
+  ]
+ ]
+}

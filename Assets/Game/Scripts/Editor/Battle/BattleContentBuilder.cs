@@ -234,6 +234,10 @@ namespace Game.Scripts.Editor.Battle
             BattleEditorUtility.Set(so, "_ranged._reloadTime", definition.ReloadTime > 0f ? definition.ReloadTime : BattleAnimationLibrary.ReloadTime);
             BattleEditorUtility.Set(so, "_ranged._isManualReload", definition.IsManualReload);
             BattleEditorUtility.Set(so, "_ranged._muzzle", sampler.SampleMuzzle(definition));
+            BattleEditorUtility.Set(so, "_castEmit", definition.CastEmit);
+            BattleEditorUtility.Set(so, "_castReleaseTime", definition.CastEmit > 0f ? definition.CastReleaseVia[^1].Time : 0f);
+            BattleEditorUtility.Set(so, "_castMuzzle", sampler.SampleCastMuzzle(definition));
+            BattleEditorUtility.Set(so, "_idleSway", definition.IdleSway);
             BattleEditorUtility.Set(so, "_ranged._quiverSize", definition.QuiverSize);
 
             if (definition.QuiverSize > 0)
@@ -636,6 +640,17 @@ namespace Game.Scripts.Editor.Battle
                 Play(weapon.Prefix + FighterAnimComponent.IdleSuffix, 0f);
 
                 return _sockets[(int)WeaponSocket.RightHand].TransformPoint(weapon.Muzzle);
+            }
+
+            /// The head of a caster's weapon where its cast release clip has it as the spell leaves, in the body's bind space; zero = no such clip.
+            public Vector3 SampleCastMuzzle(WeaponDefinition weapon)
+            {
+                if (weapon.CastEmit <= 0f)
+                    return Vector3.zero;
+
+                Play(weapon.Prefix + FighterAnimComponent.CastReleaseFirstPersonState, weapon.CastEmit / weapon.CastReleaseVia[^1].Time);
+
+                return _sockets[(int)(weapon.IsLeftHanded ? WeaponSocket.LeftHand : WeaponSocket.RightHand)].TransformPoint(0f, 0f, weapon.CastTip);
             }
 
             /// The box wraps the mesh of the attachment held in the block socket, so it matches the visible weapon exactly.

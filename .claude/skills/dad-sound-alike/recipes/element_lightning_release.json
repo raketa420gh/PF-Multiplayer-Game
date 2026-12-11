@@ -1,0 +1,173 @@
+{
+ "name": "element_lightning_release",
+ "about": "lightning spell release; reference (bands, envelope): Magic_Zap_Fire",
+ "length_ms": 1200,
+ "variants": 4,
+ "seed": 91120,
+ "target": [
+  0.0,
+  -4.9,
+  -6.3,
+  -5.4,
+  -3.7,
+  -4.0
+ ],
+ "layers": [
+  {
+   "src": "element_slices/elec_spark/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -3,
+    1
+   ]
+  },
+  {
+   "src": "element_slices/elec_crackle/*",
+   "at_ms": [
+    0,
+    30
+   ],
+   "gain_db": [
+    -4,
+    -1
+   ],
+   "pitch": [
+    -2,
+    3
+   ],
+   "count": [
+    2,
+    3
+   ],
+   "gap_ms": [
+    60,
+    150
+   ]
+  },
+  {
+   "src": "element_slices/elec_boom/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -3,
+    -3
+   ],
+   "pitch": [
+    0,
+    4
+   ],
+   "lp": 500,
+   "snap": {
+    "hold": [
+     80,
+     80
+    ],
+    "tau": [
+     150,
+     150
+    ]
+   }
+  },
+  {
+   "src": "swishes/swishes/*.wav",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -10,
+    -10
+   ],
+   "pitch": [
+    -2,
+    3
+   ]
+  },
+  {
+   "src": "element_slices/elec_charge/chargestart*",
+   "at_ms": [
+    0,
+    20
+   ],
+   "gain_db": [
+    -8,
+    -8
+   ],
+   "pitch": [
+    3,
+    6
+   ]
+  }
+ ],
+ "match": 0.9,
+ "dc_hz": 25,
+ "fade_ms": 120,
+ "peak_db": -1.5,
+ "envelope": [
+  [
+   0,
+   -12.0
+  ],
+  [
+   50.0,
+   -9.0
+  ],
+  [
+   150.0,
+   0.0
+  ],
+  [
+   250.0,
+   -2.5
+  ],
+  [
+   350.0,
+   -4.5
+  ],
+  [
+   450.0,
+   -8.6
+  ],
+  [
+   550.0,
+   -12.4
+  ],
+  [
+   650.0,
+   -19.3
+  ],
+  [
+   750.0,
+   -26.1
+  ],
+  [
+   850.0,
+   -32.8
+  ],
+  [
+   950.0,
+   -39.0
+  ],
+  [
+   1050.0,
+   -42.9
+  ],
+  [
+   1150.0,
+   -42.9
+  ],
+  [
+   1200,
+   -72.9
+  ]
+ ]
+}

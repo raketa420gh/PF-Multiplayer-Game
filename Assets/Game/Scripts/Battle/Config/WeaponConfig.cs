@@ -261,6 +261,13 @@ namespace Game.Scripts.Battle
         public float EquipShown => _equipShown;
         public float UnequipTime => _unequipTime;
         public float UnequipHidden => _unequipHidden;
+        /// A spell cast with this weapon leaves it this far into its release clip, which the hands are busy for; 0 = at once.
+        public float CastEmit => _castEmit;
+        public float CastReleaseTime => _castReleaseTime;
+        /// Where the spell leaves the weapon then, in the body's bind space (as BodyConfig points); zero = the casting hand.
+        public Vector3 CastMuzzle => _castMuzzle;
+        /// How far (degrees) the weapon arm rocks in step with a run while the weapon is at rest.
+        public float IdleSway => _idleSway;
         public float Reach => _reach;
         public MeleeAttackConfig[] Attacks => _attacks;
         public float ComboCooldown => _comboCooldown;
@@ -317,6 +324,19 @@ namespace Game.Scripts.Battle
 
         [SerializeField, Tooltip("The weapon leaves the hand this far into the unequip clip")]
         private float _unequipHidden;
+
+        [Header("Casting with it (clip seconds; 0 = the shared cast, the spell leaves the hand at once)")]
+        [SerializeField, Tooltip("The spell leaves the weapon this far into the cast release clip")]
+        private float _castEmit;
+
+        [SerializeField]
+        private float _castReleaseTime;
+
+        [SerializeField, Tooltip("Where the spell leaves the weapon, in the body's bind space")]
+        private Vector3 _castMuzzle;
+
+        [SerializeField, Tooltip("Degrees the weapon arm rocks in step with a run at rest")]
+        private float _idleSway;
 
         [SerializeField]
         private float _reach = 1.6f;

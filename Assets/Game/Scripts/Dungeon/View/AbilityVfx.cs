@@ -470,6 +470,53 @@ namespace Game.Scripts.Dungeon
             return root.gameObject;
         }
 
+        /// A spell held at the head of a caster's staff (the result, parented to the tip), each element in its own way: fire licks up
+        /// off it, lightning crackles round it, frost smokes down from it, the rest glow and draw motes in. Loops until Fade().
+        public static GameObject FocusCharge(VfxStyle style, Transform tip, Color color)
+        {
+            AbilityVfxConfig c = AbilityVfxConfig.Instance;
+            Transform root = new GameObject($"Focus{style}").transform;
+            root.SetParent(tip, false);
+
+            if (c == null)
+                return root.gameObject;
+
+            Color tint = Tint(Palette(style), color);
+            Color hot = Color.Lerp(tint, Color.white, 0.45f);
+            bool isDark = style is VfxStyle.Dark or VfxStyle.Blood or VfxStyle.Smoke or VfxStyle.Poison;
+            Spawn(root, new Layer { Material = c.Glow, Rate = 12f, Life = new(0.12f, 0.2f), Size = new(0.14f, 0.2f), From = Alpha(isDark ? tint : hot, isDark ? 0.45f : 0.7f), FadeIn = 0f, Local = true, Max = 6 });
+            Lamp(root, c, tint, 3.5f, isDark ? 1f : 1.8f, Vector3.zero, true);
+
+            switch (style)
+            {
+                case VfxStyle.Fire:
+                    Spawn(root, new Layer { Material = c.Flame, Rate = 26f, Life = new(0.25f, 0.45f), Radius = 0.04f, Size = new(0.1f, 0.2f), Velocity = new Vector3(0f, 0.7f, 0f), Colors = FireRamp(), Grow = Curve(1f, 0.3f), Noise = 0.3f, Max = 20 });
+                    Spawn(root, new Layer { Material = c.Ember, Rate = 10f, Life = new(0.5f, 0.9f), Speed = new(0.1f, 0.4f), Radius = 0.05f, Size = new(0.012f, 0.025f), From = new Color(1f, 0.6f, 0.2f, 1f), Velocity = new Vector3(0f, 0.6f, 0f), Noise = 0.8f, Max = 14 });
+                    Spawn(root, new Layer { Material = c.Smoke, Rate = 5f, Life = new(0.6f, 0.9f), Radius = 0.04f, Size = new(0.1f, 0.2f), From = new Color(0.1f, 0.08f, 0.07f, 0.25f), Velocity = new Vector3(0f, 0.8f, 0f), Grow = Curve(0.5f, 1.6f), Max = 8 });
+                    break;
+                case VfxStyle.Lightning:
+                    Spawn(root, new Layer { Material = c.Spark, Rate = 40f, Life = new(0.05f, 0.12f), Speed = new(1.2f, 3.2f), Radius = 0.05f, Size = new(0.012f, 0.024f), From = new Color(0.85f, 0.92f, 1f, 1f), FadeIn = 0f, Render = ParticleSystemRenderMode.Stretch, Streak = 0.05f, Spin = false, Max = 16 });
+                    Spawn(root, new Layer { Material = c.Glow, Rate = 9f, Life = new(0.05f, 0.1f), Size = new(0.22f, 0.4f), From = new Color(0.9f, 0.95f, 1f, 0.8f), FadeIn = 0f, Local = true, Max = 3 });
+                    break;
+                case VfxStyle.Frost:
+                    Spawn(root, new Layer { Material = c.Smoke, Rate = 12f, Life = new(0.7f, 1.1f), Radius = 0.05f, Size = new(0.12f, 0.24f), From = new Color(0.8f, 0.92f, 1f, 0.3f), Velocity = new Vector3(0f, -0.3f, 0f), Grow = Curve(0.5f, 1.5f), Noise = 0.15f, Max = 16 });
+                    Spawn(root, new Layer { Material = c.Crystal, Rate = 8f, Life = new(0.5f, 0.9f), Speed = new(0.05f, 0.2f), Radius = 0.08f, Size = new(0.02f, 0.045f), From = new Color(0.88f, 0.96f, 1f, 0.95f), FadeIn = 0.2f, Gravity = 0.15f, Max = 10 });
+                    break;
+                case VfxStyle.Dark:
+                case VfxStyle.Blood:
+                case VfxStyle.Smoke:
+                case VfxStyle.Poison:
+                    Spawn(root, new Layer { Material = c.Smoke, Rate = 12f, Life = new(0.6f, 0.9f), Shape = ParticleSystemShapeType.Sphere, Radius = 0.22f, Thickness = 0f, Radial = -0.3f, Orbit = 1.5f, Size = new(0.1f, 0.2f), From = Alpha(Color.Lerp(tint, Color.black, 0.7f), 0.55f), Grow = Curve(1.2f, 0.3f), Local = true, Max = 14 });
+                    Spawn(root, new Layer { Material = c.Spark, Rate = 10f, Life = new(0.3f, 0.5f), Radius = 0.1f, Size = new(0.012f, 0.025f), From = Alpha(hot, 0.9f), Noise = 0.6f, Max = 8 });
+                    break;
+                default:
+                    Spawn(root, new Layer { Material = c.Glow, Rate = 28f, Life = new(0.4f, 0.55f), Shape = ParticleSystemShapeType.Sphere, Radius = 0.3f, Thickness = 0f, Radial = -0.6f, Orbit = 2.5f, Size = new(0.014f, 0.03f), From = Alpha(hot, 1f), To = Alpha(tint, 0f), FadeIn = 0.3f, Local = true, Max = 20 });
+                    break;
+            }
+
+            return root.gameObject;
+        }
+
         /// A beam held from a staff's tip to a fighter's chest: a writhing core in a wide haze, a flare at the tip and a splash of dark
         /// fire with smoke and sparks where it bites. Loops until Fade().
         public static GameObject SpellRay(VfxStyle style, Transform from, FighterBodyComponent to, Color color)

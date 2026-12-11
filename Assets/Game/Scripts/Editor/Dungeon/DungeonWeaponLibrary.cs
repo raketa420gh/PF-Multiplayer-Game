@@ -558,6 +558,13 @@ namespace Game.Scripts.Editor.Dungeon
 
             staff.Prefix = SkeletonStaff;
             staff.DisplayName = "Skeleton Staff";
+            // The mage carries it as a walking stick, low at its side, and casts by its own clock (MonsterSpellComponent).
+            staff.Idle = PoseAt(new(0.25f, 1.18f, 0.38f), 0f, 80f, elbow: new(0.2f, 1f, 0.05f));
+            staff.IdleSway = 0f;
+            staff.CastEmit = 0f;
+            staff.BlockVia = new();
+            staff.BlockLower = 0f;
+            staff.BlockLowerVia = new();
             staff.CastVia = new()
             {
                 new(0f, staff.Idle),
@@ -2050,9 +2057,10 @@ namespace Game.Scripts.Editor.Dungeon
 
         private static WeaponDefinition CreateStaff()
         {
-            // Carried like a walking stick in the right hand, a third of the way down from the head; only the riposte
-            // takes it in both hands and strikes with the butt.
-            BodyPose idle = PoseAt(new(0.25f, 1.18f, 0.38f), 0f, 80f, elbow: new(0.2f, 1f, 0.05f));
+            // Held upright before the right shoulder, a third of the way down from the head, as the footage has it
+            // (magic_stuff_*.mp4): the fist at the bottom edge of the view, the head above the crosshair's height right of it.
+            // Only the block and the riposte take it in both hands.
+            BodyPose idle = PoseAt(new(0.16f, 1.43f, 0.475f), 0f, 85f, elbow: new(0.28f, 1.2f, 0.25f));
             // The round haft slides obliquely in the fist where it points along the forearm.
             BodyPose Leaned(BodyPose pose, float lean)
             {
@@ -2061,7 +2069,16 @@ namespace Game.Scripts.Editor.Dungeon
                 return pose;
             }
 
-            BodyPose parry = PoseAt(new(0.17f, 1.72f, 0.4f), 96f, 15f, offHand: StaffBlockHands, elbow: new(0.2f, 1.4f, 0.22f), offElbow: new(-0.3f, 1.3f, 0.15f));
+            // Across the view just under the crosshair, the head out past its right edge and a little up, the right forearm
+            // upright under its fist.
+            BodyPose parry = PoseAt(new(0.245f, 1.715f, 0.415f), 90f, 11.5f, offHand: StaffBlockHands, elbow: new(0.23f, 1.34f, 0.25f), offElbow: new(-0.34f, 1.34f, 0.19f));
+            // A spell gathers with the staff tipped forward and to the left, its head low before the chest, the left hand
+            // clawed beside the head with the palm to it.
+            Vector3 clawThumb = new(0.1f, 0.7f, -0.6f);
+            Vector3 clawFingers = new(0.3f, 0.6f, 0.7f);
+            BodyPose charged = Casting(Leaned(PoseAt(new(0.22f, 1.3f, 0.42f), -22f, 32f, elbow: new(0.3f, 1.14f, 0.12f)), StaffLean), new(-0.1f, 1.52f, 0.6f), clawThumb, clawFingers, 0.6f);
+            // The cast: the head still on the target as the spell leaves it.
+            BodyPose thrown = Leaned(PoseAt(new(0.24f, 1.36f, 0.56f), -17f, 22f, 6f, elbow: new(0.3f, 1.2f, 0.3f)), StaffLean);
 
             AttackDefinition backhand = new AttackDefinition
             {
@@ -2147,18 +2164,57 @@ namespace Game.Scripts.Editor.Dungeon
                 BladeTip = 0.4f,
                 Strike = 0.3f,
                 Idle = idle,
+                IdleSway = 2.5f,
                 Attacks = new[] { backhand, chop },
                 Riposte = riposte,
+                // The staff tips forward as the right hand sinks, then the left hand comes up beside its head.
+                CastVia = new()
+                {
+                    new(0f, idle),
+                    new(7 * Frame, PoseAt(new(0.19f, 1.4f, 0.45f), -18f, 62f, elbow: new(0.28f, 1.18f, 0.22f))),
+                    new(15 * Frame, Casting(Leaned(PoseAt(new(0.21f, 1.34f, 0.43f), -22f, 47f, elbow: new(0.29f, 1.14f, 0.16f)), StaffLean * 0.6f), new(-0.2f, 1.25f, 0.4f), clawThumb, clawFingers, 0.3f)),
+                    new(32 * Frame, charged, Ease.Out)
+                },
+                // The staff is raised, laid back over the right shoulder, the butt forward, and whipped down onto the target;
+                // the spell leaves its head as the head comes to rest there (CastEmit), then the staff goes back upright.
+                CastReleaseVia = new()
+                {
+                    new(0f, charged),
+                    new(5 * Frame, Casting(PoseAt(new(0.26f, 1.45f, 0.47f), -60f, 72f, elbow: new(0.32f, 1.22f, 0.22f)), new(-0.15f, 1.3f, 0.45f), clawThumb, clawFingers, 0.4f), Ease.Out),
+                    PoseKey.Flow(9 * Frame, PoseAt(new(0.23f, 1.64f, 0.315f), 0f, 100f, 8f, elbow: new(0.4f, 1.4f, 0.2f)), 1f),
+                    new(17 * Frame, PoseAt(new(0.3f, 1.68f, 0.04f), -167f, 23f, 18f, elbow: new(0.34f, 1.28f, 0.02f)), Ease.Out),
+                    PoseKey.Flow(23 * Frame, PoseAt(new(0.17f, 1.67f, 0.365f), 0f, 88f, 8f, elbow: new(0.38f, 1.42f, 0.2f)), 1.3f),
+                    PoseKey.Flow(27 * Frame, Leaned(PoseAt(new(0.24f, 1.5f, 0.55f), -20f, 40f, 6f, elbow: new(0.32f, 1.3f, 0.3f)), StaffLean * 0.6f), 1f),
+                    new(33 * Frame, thrown, Ease.Out),
+                    new(40 * Frame, thrown),
+                    new(60 * Frame, PoseAt(new(0.18f, 1.4f, 0.5f), -8f, 70f, elbow: new(0.28f, 1.18f, 0.25f))),
+                    new(72 * Frame, idle, Ease.Out)
+                },
+                CastEmit = 35 * Frame,
+                CastTip = DungeonWeaponPrefabBuilder.StaffCrystal,
                 CanBlock = true,
                 BlockRaise = 0.25f,
+                // The head swings off to the right as the fist rises, the left hand coming up under the haft from the left;
+                // let go, the left hand drops off and the head swings back up.
+                BlockVia = new()
+                {
+                    PoseKey.Flow(0.1f, PoseAt(new(0.155f, 1.59f, 0.445f), 90f, 59f, elbow: new(0.3f, 1.32f, 0.25f)), 1f),
+                    PoseKey.Flow(0.2f, PoseAt(new(0.24f, 1.71f, 0.415f), 90f, 25f, offHand: StaffBlockHands, elbow: new(0.3f, 1.44f, 0.27f), offElbow: new(-0.33f, 1.25f, 0.2f)), 0.7f)
+                },
+                BlockLower = 20 * Footage,
+                BlockLowerVia = new()
+                {
+                    PoseKey.Flow(6 * Footage, PoseAt(new(0.23f, 1.7f, 0.42f), 90f, 26f, offHand: StaffBlockHands, elbow: new(0.3f, 1.44f, 0.27f), offElbow: new(-0.33f, 1.25f, 0.2f)), 1f),
+                    PoseKey.Flow(14 * Footage, PoseAt(new(0.2f, 1.57f, 0.455f), 90f, 55f, elbow: new(0.3f, 1.32f, 0.25f)), 1f)
+                },
                 BlockImpact = 0.3f,
                 BlockRecovery = 0.45f,
                 BlockAngle = 80f,
                 BlockMove = 0.5f,
                 // The parry hold the riposte sets off from: across the chest, head up to the right.
                 Block = parry,
-                BlockHit = PoseAt(new(0.16f, 1.69f, 0.35f), 96f, 17f, pitch: -5f, offHand: StaffBlockHands, elbow: new(0.2f, 1.38f, 0.17f), offElbow: new(-0.3f, 1.27f, 0.1f)),
-                BlockLowered = PoseAt(new(0.17f, 1.65f, 0.4f), 96f, 10f, offHand: StaffBlockHands, elbow: new(0.2f, 1.35f, 0.22f), offElbow: new(-0.3f, 1.22f, 0.15f)),
+                BlockHit = PoseAt(new(0.235f, 1.685f, 0.365f), 90f, 13.5f, pitch: -5f, offHand: StaffBlockHands, elbow: new(0.22f, 1.31f, 0.2f), offElbow: new(-0.34f, 1.31f, 0.14f)),
+                BlockLowered = PoseAt(new(0.245f, 1.645f, 0.415f), 90f, 6.5f, offHand: StaffBlockHands, elbow: new(0.23f, 1.27f, 0.25f), offElbow: new(-0.34f, 1.27f, 0.19f)),
                 DeflectPose = PoseAt(new(0.3f, 1.55f, 0.15f), 20f, 75f, 15f, -8f),
                 BlockSocket = WeaponSocket.RightHand,
                 BlockBoxCenter = new Vector3(0f, 0f, (StaffButtEnd + 0.4f) * 0.5f),

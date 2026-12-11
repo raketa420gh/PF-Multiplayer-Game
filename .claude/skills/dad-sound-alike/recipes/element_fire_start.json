@@ -1,0 +1,127 @@
+{
+ "name": "element_fire_start",
+ "about": "fire spell start; reference (bands, envelope): Magic_Casting_Fire_Start[1, 2, 7]",
+ "length_ms": 1000,
+ "variants": 3,
+ "seed": 91000,
+ "target": [
+  0.0,
+  -3.6,
+  -10.1,
+  -15.6,
+  -20.8,
+  -25.8
+ ],
+ "layers": [
+  {
+   "src": "element_slices/fire_whoosh/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -4,
+    -1
+   ],
+   "fade_in_ms": 300
+  },
+  {
+   "src": "element_slices/fire_bed/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -6,
+    -6
+   ],
+   "pitch": [
+    -2,
+    0
+   ],
+   "lp": 1200,
+   "fade_in_ms": 500
+  },
+  {
+   "src": "consum_slices/crackle/*",
+   "at_ms": [
+    150,
+    300
+   ],
+   "gain_db": [
+    -20,
+    -12
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "count": [
+    3,
+    6
+   ],
+   "gap_ms": [
+    100,
+    250
+   ]
+  }
+ ],
+ "match": 0.9,
+ "dc_hz": 25,
+ "fade_ms": 120,
+ "peak_db": -1.5,
+ "envelope": [
+  [
+   0,
+   -3.0
+  ],
+  [
+   50.0,
+   0.0
+  ],
+  [
+   150.0,
+   -6.2
+  ],
+  [
+   250.0,
+   -9.3
+  ],
+  [
+   350.0,
+   -10.6
+  ],
+  [
+   450.0,
+   -8.8
+  ],
+  [
+   550.0,
+   -16.7
+  ],
+  [
+   650.0,
+   -27.7
+  ],
+  [
+   750.0,
+   -47.7
+  ],
+  [
+   850.0,
+   -47.7
+  ],
+  [
+   950.0,
+   -47.7
+  ],
+  [
+   1000,
+   -77.7
+  ]
+ ]
+}

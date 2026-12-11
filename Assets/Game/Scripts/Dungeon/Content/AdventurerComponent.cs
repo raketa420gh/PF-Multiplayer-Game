@@ -57,6 +57,9 @@ namespace Game.Scripts.Dungeon
         private const float CastReleaseTime = 0.35f;
         private const float RootTurnLimit = 90f;
         private const float QuickCastTime = 0.05f;
+        /// A spell from a staff's head is aimed at what the crosshair sees within this range at least, and needs this much room ahead of the head.
+        private const float MuzzleAimRange = 30f;
+        private const float MuzzleClearance = 0.3f;
         /// Where the ground marker may stand above or below the aimed point, and how far a ray looks for the floor.
         private const float GroundProbe = 3f;
         private const int WorldMask = 1;
@@ -240,9 +243,13 @@ namespace Game.Scripts.Dungeon
 
         public float CastCharge => IsHoldingCast ? Mathf.InverseLerp(_fighter.Combat.StateTick, _pendingCompleteTick, Runner.Tick) : 0f;
         public bool IsHoldingCast => Pending == PendingAction.Ability && _isHoldingCast;
+        /// The read spell is on its way out of the weapon (a staff's swing): it has not left it yet.
+        public bool IsReleasingCast => Pending == PendingAction.Ability && _fighter.Combat.State == CombatState.Busy && _fighter.Combat.BusyKind == BusyRelease;
+        /// The spell held or on its way out, null otherwise.
+        public AbilityConfig CastSpell => (IsHoldingCast || IsReleasingCast) && _pendingIndex < _abilities.Count ? _abilities[_pendingIndex] : null;
         public bool IsAimingThrow => Pending == PendingAction.Throw && _fighter.Combat.BusyKind is BusyTorchAim or BusyThrowAim;
-        /// F drops any pending action except the quick skill strike and a throw already leaving the hand.
-        public bool IsCancelable => Pending != PendingAction.None && _fighter.Combat.BusyKind is not (BusyAbility or BusyTorchThrow or BusyThrowRelease);
+        /// F drops any pending action except the quick skill strike, a spell and a throw already leaving the hand.
+        public bool IsCancelable => Pending != PendingAction.None && _fighter.Combat.BusyKind is not (BusyAbility or BusyRelease or BusyTorchThrow or BusyThrowRelease);
         /// How far the throw being held is drawn, 0..1.
         public float ThrowDraw => IsAimingThrow ? Mathf.Clamp01((Runner.Tick - _fighter.Combat.StateTick) * Runner.DeltaTime * (1f + Perk(PerkEffect.QuickThrow)) / FullDrawTime) : 0f;
         public float ReloadSpeed => _stats.ReloadSpeed * (1f + _effects.GetMagnitude(StatusEffectKind.QuickReload) / 100f);
@@ -1276,15 +1283,27 @@ namespace Game.Scripts.Dungeon
             _touchTarget = default;
         }
 
-        /// The charged spell takes effect when the button is let go; letting go before the cast completes cancels it for free.
+        /// The charged spell is let go when the button is; letting go before the cast completes cancels it for free. A weapon with
+        /// a release of its own (the staff's swing) sends it off part-way through that clip, which runs at the action speed; a
+        /// blow that breaks the swing before then keeps the charge.
         private void FinishCast()
         {
-            int index = _pendingIndex;
-            Pending = PendingAction.None;
+            WeaponConfig weapon = _fighter.Combat.Weapon;
             _isHoldingCast = false;
             _fighter.Combat.CancelBusy();
+
+            if (weapon.CastEmit > 0f)
+            {
+                float speed = Mathf.Max(0.3f, _stats.ActionSpeed);
+                _fighter.Combat.StartBusy(weapon.CastReleaseTime / speed, BusyRelease, speed);
+                _pendingCompleteTick = Runner.Tick + Mathf.CeilToInt(weapon.CastEmit / speed / Runner.DeltaTime);
+
+                return;
+            }
+
+            Pending = PendingAction.None;
             _fighter.Combat.StartBusy(CastReleaseTime, BusyRelease);
-            ApplySpell(index);
+            ApplySpell(_pendingIndex);
         }
 
         /// A read spell takes its health cost, then a charge; false when no charge is left.
@@ -1405,6 +1424,10 @@ namespace Game.Scripts.Dungeon
                 case PendingAction.Interact:
                     if (Runner.TryFindBehaviour(_pendingTarget, out NetworkBehaviour behaviour) && behaviour is InteractableComponent target && target.CanUse(this))
                         target.Complete(this);
+                    break;
+                // A spell on its way out of the weapon pays as a read spell does; a skill has paid at its start.
+                case PendingAction.Ability when _fighter.Combat.BusyKind == BusyRelease:
+                    ApplySpell(_pendingIndex);
                     break;
                 case PendingAction.Ability:
                     _isChanneling = false;
@@ -1856,6 +1879,19 @@ namespace Game.Scripts.Dungeon
             Vector3 origin = combat.Body.EyePosition + combat.Body.AimDirection * 0.4f;
             Quaternion aim = combat.Body.AimRotation;
 
+            // A spell leaves the head of the staff and flies to where the crosshair looks; with the head against a wall it leaves the eye.
+            if (ability.Kind != AbilityKind.Throw && combat.Weapon.CastMuzzle != Vector3.zero)
+            {
+                Vector3 muzzle = HandPoint;
+                AimReceiver(Mathf.Max(ability.Range, MuzzleAimRange), out Vector3 target);
+
+                if (Vector3.Dot(target - muzzle, combat.Body.AimDirection) > MuzzleClearance)
+                {
+                    origin = muzzle;
+                    aim = Quaternion.LookRotation(target - muzzle);
+                }
+            }
+
             for (int i = 0; i < ability.ProjectileCount; i++)
             {
                 float spread = ability.ProjectileCount > 1 ? Mathf.Lerp(-ability.ProjectileSpread, ability.ProjectileSpread, i / (ability.ProjectileCount - 1f)) : 0f;
@@ -1895,8 +1931,10 @@ namespace Game.Scripts.Dungeon
             return null;
         }
 
-        /// The bolt leaves the casting hand, a little below and in front of the eyes.
-        private Vector3 HandPoint => _fighter.Body.EyePosition + _fighter.Body.AimDirection * 0.5f - Vector3.up * 0.25f;
+        /// The bolt leaves the head of the staff, or the casting hand a little below and in front of the eyes.
+        private Vector3 HandPoint => _fighter.Combat.Weapon.CastMuzzle != Vector3.zero
+            ? _fighter.Body.UpperToWorld(_fighter.Combat.Weapon.CastMuzzle)
+            : _fighter.Body.EyePosition + _fighter.Body.AimDirection * 0.5f - Vector3.up * 0.25f;
 
         private static Vector3 BodyPoint(DamageReceiverComponent receiver)
         {

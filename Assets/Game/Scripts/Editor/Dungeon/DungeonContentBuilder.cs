@@ -20,6 +20,7 @@ namespace Game.Scripts.Editor.Dungeon
         public const string AbilitiesFolder = ConfigsFolder + "/Abilities";
         public const string ClassesFolder = ConfigsFolder + "/Classes";
         public const string AbilitySoundsFolder = "Assets/Game/Audio/Dungeon/Abilities";
+        public const string ElementSoundsFolder = "Assets/Game/Audio/Dungeon/Elements";
         public const string PortalSoundsFolder = "Assets/Game/Audio/Dungeon/Portal";
         public const string AltarSoundsFolder = "Assets/Game/Audio/Dungeon/Altar";
         private const string SpiderPotModel = "Assets/Game/Models/Environment/TerracottaPot/TerracottaPot.fbx";
@@ -574,6 +575,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_castSound", AbilitySound(def.Name, "cast"));
             BattleEditorUtility.Set(so, "_impactSound", AbilitySound(def.Name, "impact"));
             BattleEditorUtility.Set(so, "_vfx", def.Vfx);
+            BattleEditorUtility.Set(so, "_element", def.IsSpell ? SpellElement(def.Vfx) : null);
 
             BattleEditorUtility.Set(so, "_subclass", def.Subclass);
             BattleEditorUtility.Set(so, "_resourceCost", def.ResourceCost);
@@ -617,6 +619,38 @@ namespace Game.Scripts.Editor.Dungeon
         private static AudioClip AbilitySound(string name, string kind)
         {
             return AssetDatabase.LoadAssetAtPath<AudioClip>($"{AbilitySoundsFolder}/{System.Text.RegularExpressions.Regex.Replace(name, "[^A-Za-z0-9]", string.Empty)}_{kind}.wav");
+        }
+
+        /// The sound set every spell of the element shares, from the takes in Audio/Dungeon/Elements/<Element>
+        /// (Start_NN, Loop_01, Release_NN, Impact_NN); an element with no takes of its own sounds as its kin, and one with no kin
+        /// leaves the spell its own sounds.
+        private static SpellElementConfig SpellElement(VfxStyle style)
+        {
+            VfxStyle kin = style switch
+            {
+                VfxStyle.Heal or VfxStyle.Light => VfxStyle.Holy,
+                VfxStyle.Blood or VfxStyle.Poison or VfxStyle.Smoke => VfxStyle.Dark,
+                _ => style
+            };
+            string folder = $"{ElementSoundsFolder}/{kin}";
+
+            if (!System.IO.Directory.Exists(folder))
+                return null;
+
+            AudioClip[] Takes(string category) => System.IO.Directory.GetFiles(folder, category + "_*.wav").OrderBy(file => file)
+                .Select(file => AssetDatabase.LoadAssetAtPath<AudioClip>(file.Replace('\\', '/'))).Where(clip => clip != null).ToArray();
+
+            BattleEditorUtility.EnsureFolder($"{ConfigsFolder}/Elements");
+            SpellElementConfig config = BattleEditorUtility.LoadOrCreate<SpellElementConfig>($"{ConfigsFolder}/Elements/{kin}.asset");
+            SerializedObject so = new SerializedObject(config);
+            BattleEditorUtility.Set(so, "_style", kin);
+            BattleEditorUtility.Set(so, "_start", Takes("Start"));
+            BattleEditorUtility.Set(so, "_loop", Takes("Loop").FirstOrDefault());
+            BattleEditorUtility.Set(so, "_release", Takes("Release"));
+            BattleEditorUtility.Set(so, "_impact", Takes("Impact"));
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            return config;
         }
 
         /// The networked zone every lasting ability leaves; its loops are picked per kind.
@@ -1014,6 +1048,7 @@ namespace Game.Scripts.Editor.Dungeon
             SerializedObject so = new SerializedObject(charge);
             BattleEditorUtility.Set(so, "_adventurer", adventurer);
             BattleEditorUtility.Set(so, "_animator", animator);
+            BattleEditorUtility.Set(so, "_weapons", root.GetComponentInChildren<WeaponViewComponent>());
             BattleEditorUtility.Set(so, "_ball", ball);
             BattleEditorUtility.Set(so, "_particles", new[] { core, sparks });
             BattleEditorUtility.Set(so, "_light", light);

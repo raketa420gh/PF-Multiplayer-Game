@@ -139,17 +139,16 @@ namespace Game.Scripts.Editor.Dungeon
             Transform parent = BattleEditorUtility.CreateChild("Grip", root.transform, Vector3.zero).transform;
             GameObject model = BattleEditorUtility.CreateChild("Model", parent);
             model.AddComponent<MeshFilter>().sharedMesh = StaffMeshBuilder.Build("Staff", out Material[] materials);
-            model.AddComponent<MeshRenderer>().sharedMaterials = materials;
+            MeshRenderer renderer = model.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = materials;
 
-            // The glow hangs over the crystal's point: inside the claws it burnt them white.
-            Light light = BattleEditorUtility.CreateChild("Glow", parent, new Vector3(0f, 0f, StaffCrystal + 0.14f)).AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = new Color(0.5f, 0.75f, 1f);
-            light.range = 3f;
-            light.intensity = 1.2f;
-            DungeonLightLayers.Set(light, DungeonLightLayers.Everything);
-            light.shadows = LightShadows.None;
-            root.AddComponent<WeaponVisual>();
+            // The staff is dark by itself: a spell cast through it burns at the crystal and lights it in its own colour
+            // (SpellChargeComponent), the crystal being the emissive part of the head's material.
+            SerializedObject visual = new SerializedObject(root.AddComponent<WeaponVisual>());
+            BattleEditorUtility.Set(visual, "_castTip", BattleEditorUtility.CreateChild("Tip", parent, new Vector3(0f, 0f, StaffCrystal)).transform);
+            BattleEditorUtility.Set(visual, "_glow", renderer);
+            BattleEditorUtility.Set(visual, "_glowSlot", 0);
+            visual.ApplyModifiedPropertiesWithoutUndo();
 
             return Save(root);
         }

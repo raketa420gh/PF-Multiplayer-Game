@@ -65,6 +65,8 @@ def match(x, tgt, k):
 
 def fade(x, ms):
     n = min(len(x), int(SR * ms / 1000))
+    if n <= 0:
+        return x
     x = x.copy()
     x[-n:] *= np.linspace(1, 0, n) ** 2
     return x
@@ -88,7 +90,7 @@ def build(recipe, out):
     for v in range(recipe.get('variants', 12)):
         rng = np.random.default_rng(recipe.get('seed', 1000) + v)
         draw = lambda r: r[0] if r[0] == r[1] else rng.uniform(*r)
-        mix = np.zeros(int(SR * recipe['length_ms'] / 1000))
+        mix = np.zeros(int(SR * (recipe['length_ms'] + recipe.get('loop_xfade_ms', 0)) / 1000))
 
         def put(sig, t_ms, g_db):
             i = int(SR * t_ms / 1000)
@@ -103,6 +105,10 @@ def build(recipe, out):
                 s = snap(s, draw(L['snap']['hold']), draw(L['snap']['tau']))
             if 'max_ms' in L:
                 s = fade(s[:int(SR * L['max_ms'] / 1000)], min(30, L['max_ms'] / 3))
+            if 'fade_in_ms' in L:
+                n = min(len(s), int(SR * L['fade_in_ms'] / 1000))
+                s = s.copy()
+                s[:n] *= np.linspace(0, 1, n) ** 2
             put(s, draw(L['at_ms']) if t is None else t, draw(L['gain_db']))
 
         for L, pool in layers:
@@ -121,8 +127,17 @@ def build(recipe, out):
             mix = shelf_hi(mix, recipe['shelf']['hz'], recipe['shelf']['db'])
         if 'room' in recipe:
             mix = room(mix, rng, **recipe['room'])
+        if 'envelope' in recipe:
+            pts = np.array(recipe['envelope'], float)
+            mix = mix * 10 ** (np.interp(np.arange(len(mix)) / SR * 1000, pts[:, 0], pts[:, 1]) / 20)
         if tgt:
             mix = match(mix, tgt, recipe.get('match', 0.6))
+        mix = hp(mix, recipe.get('dc_hz', 0))
+        if 'loop_xfade_ms' in recipe:
+            n = int(SR * recipe['loop_xfade_ms'] / 1000)
+            w = np.linspace(0, 1, n)
+            head = mix[:n] * np.sqrt(w) + mix[-n:] * np.sqrt(1 - w)
+            mix = np.concatenate([head, mix[n:-n]])
         mix = fade(mix, recipe.get('fade_ms', 60))
         mix = mix / np.abs(mix).max() * 10 ** (recipe.get('peak_db', -1) / 20)
         path = os.path.join(out, f"{recipe['name']}_{v + 1:02d}.wav")

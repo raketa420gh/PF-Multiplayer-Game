@@ -1,0 +1,150 @@
+{
+ "name": "element_frost_ready",
+ "about": "frost spell ready; reference (bands, envelope): Magic_IceBolt_Ready",
+ "length_ms": 1000,
+ "variants": 2,
+ "seed": 91210,
+ "target": [
+  0.0,
+  -5.9,
+  -8.9,
+  -8.3,
+  -9.4,
+  -10.8
+ ],
+ "layers": [
+  {
+   "src": "element_slices/ice_shatter/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -4,
+    0
+   ]
+  },
+  {
+   "src": "portal_slices/boom/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -3,
+    -3
+   ],
+   "pitch": [
+    2,
+    5
+   ],
+   "lp": 350,
+   "snap": {
+    "hold": [
+     100,
+     100
+    ],
+    "tau": [
+     180,
+     180
+    ]
+   }
+  },
+  {
+   "src": "glass_slices/tink/*",
+   "at_ms": [
+    60,
+    150
+   ],
+   "gain_db": [
+    -14,
+    -6
+   ],
+   "pitch": [
+    0,
+    8
+   ],
+   "count": [
+    3,
+    5
+   ],
+   "gap_ms": [
+    70,
+    180
+   ]
+  },
+  {
+   "src": "element_slices/ice_swell/*",
+   "at_ms": [
+    0,
+    0
+   ],
+   "gain_db": [
+    -10,
+    -10
+   ],
+   "pitch": [
+    0,
+    3
+   ]
+  }
+ ],
+ "match": 0.9,
+ "dc_hz": 25,
+ "fade_ms": 120,
+ "peak_db": -1.5,
+ "envelope": [
+  [
+   0,
+   -5.3
+  ],
+  [
+   50.0,
+   -2.3
+  ],
+  [
+   150.0,
+   -1.7
+  ],
+  [
+   250.0,
+   0.0
+  ],
+  [
+   350.0,
+   -2.7
+  ],
+  [
+   450.0,
+   -3.5
+  ],
+  [
+   550.0,
+   -6.3
+  ],
+  [
+   650.0,
+   -8.8
+  ],
+  [
+   750.0,
+   -21.0
+  ],
+  [
+   850.0,
+   -31.1
+  ],
+  [
+   950.0,
+   -31.8
+  ],
+  [
+   1000,
+   -61.8
+  ]
+ ]
+}
