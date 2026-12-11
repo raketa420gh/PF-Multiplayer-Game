@@ -117,7 +117,7 @@
 
 **Звуки / анимации / модель.** По коду собирается тем же `BuildMonster` (Stylized Skeleton). Раньше PvE описывал тело из пака Zombie Warrior (`Models/Monsters/ZombieWarrior`: статичные меши пака склеиваются и скинятся на гуманоидный скелет генератором `DungeonWarriorBuilder`), но такого билдера в коде сейчас нет — неизвестно, что актуально.
 
-**Статус.** Есть в игре; ожидает: пассивный блок щитом без стойки блока и свои атаки (memory: skeleton-mob-animations-task). В CBT не входит, судьба не решена (roadmap).
+**Статус.** Есть в игре; ожидает: пассивный блок щитом без стойки блока и свои атаки (memory: skeleton-mob-animations-task). Входит в пул CBT ([roadmap, этап 2](#/plan/roadmap#этап-2-мобы)).
 
 **Источник.** `DungeonContentBuilder.cs` BuildMonster("SkeletonWarrior"), DD-016, changelog.
 
@@ -366,7 +366,7 @@
 
 **Звуки / анимации / модель.** Пак Iron Juggernaut на своём аниматоре (`DungeonJuggernautBuilder`, `CreatureAnimComponent`): idle, walk, run, fall, punch, flinch, death из библиотеки анимаций. Голос `Growl`.
 
-**Статус.** Есть конфиг и префаб, в игре не размещён; дизайна в DD нет; судьба в CBT не решена ([roadmap, этап 3](#/plan/roadmap#этап-3-базовый-пул-монстров)). В макете UI-экранов значится боссом — неизвестно, решение ли это.
+**Статус.** Есть конфиг и префаб, в игре не размещён; дизайна в DD нет; кандидат в минибоссы CBT, не решено ([roadmap, этап 2](#/plan/roadmap#этап-2-мобы)). В макете UI-экранов значится боссом — неизвестно, решение ли это.
 
 **Источник.** `DungeonContentBuilder.cs` BuildJuggernaut, BuildFist.
 
@@ -403,7 +403,7 @@ PvE должен:
 Архетипы: Melee, Ranged, Tank, Assassin, Support, Elite, Mini-boss, Boss.
 
 ## Planned Roster
-Ростер — решение DD-016 (скелеты, оружие врага определяет его лут), DD-028 (Bone Spider), DD-032 (Living Statue), DD-034 (Skeleton Mage). Числа и состояние каждого моба — в карточках выше («Таблица» — сводка), лорный лут — [Лут → Enemy Loot](#/world/loot#enemy-loot). Чего ещё нет (моб-скример, 2 минибосса) и что решить — [roadmap, этап 3](#/plan/roadmap#этап-3-базовый-пул-монстров); скоуп CBT — [Closed Beta Test](#/plan/cbt#pve-враги); боссы — [Боссы](#/world/bosses).
+Ростер — решение DD-016 (скелеты, оружие врага определяет его лут), DD-028 (Bone Spider), DD-032 (Living Statue), DD-034 (Skeleton Mage). Числа и состояние каждого моба — в карточках выше («Таблица» — сводка), лорный лут — [Лут → Enemy Loot](#/world/loot#enemy-loot). Пул и порядок доводки — [roadmap, этап 2](#/plan/roadmap#этап-2-мобы) и [Closed Beta Test](#/plan/cbt#pve-враги); боссы — [Боссы](#/world/bosses).
 
 ## Шаблон карточки моба
 Карточка — блок от `##` до следующего `##`; всё выше линии `---` листается как карточки, ниже — обычный текст. Как добавить моба: вставь блок перед линией `---`.

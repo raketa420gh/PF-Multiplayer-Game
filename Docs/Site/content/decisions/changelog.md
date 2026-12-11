@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-11
+- **План CBT и roadmap написаны с нуля** (DD-039) по опросу пользователя; прежний скоуп и этапы 0–4 удалены. CBT — июнь 2027, сообщество 20–50 человек, билд архивом через Discord, арендованный выделенный сервер, аккаунты и серверные сохранения. Скоуп: соло и трио, до 15 игроков, этаж 5×5 в базовом арте, 4 класса с подклассами (Mercenary, Archivist, Confessor, Huntsman), всё имеющееся оружие плюс древковое, фальшион и боевой посох, комплект одежды на класс, редкость, стэш и торговцы, уровни, порталы и рой, обучающий уровень. Порядок — по системам: бой и классы → мобы → уровни и хаб → сервер и аккаунты → мета → обучение → предтест. См. [Closed Beta Test](#/plan/cbt), [Рабочий roadmap](#/plan/roadmap). Реестр комнат переехал в [Дизайн карты](#/world/map#реестр-комнат).
+
 ## 2026-12-10
 - **Атрибуты классов: сумма 50** вместо 64. Mercenary 12 / 12 / 5 / 3 / 10 / 8, Archivist 5 / 5 / 10 / 12 / 10 / 8, Alchemist 8 / 9 / 7 / 10 / 8 / 8, Confessor 8 / 10 / 10 / 7 / 7 / 8, Huntsman 7 / 7 / 4 / 8 / 12 / 12, Knave 6 / 6 / 4 / 8 / 13 / 13 (Сила / Живучесть / Дух / Знание / Ловкость / Проворство). См. [Атрибуты](#/gameplay/attributes#классы-голые).
 - **«Любимое оружие» убрано** как параметр класса: его больше нет ни в каталоге, ни в правилах, ни в roadmap.
@@ -110,7 +113,7 @@
 - DD-025: the dungeon stays 7×7, with no repeated rooms: 43 regular, 4 corner rooms and the 2-cell Mornheim Shaft. Replaces DD-024 (5×5) — decided, not implemented yet.
 
 ### Added
-- Working roadmap: [Рабочий roadmap](#/plan/roadmap) — blockouts of all rooms, then props and dummy mobs, then the base monster pool.
+- Working roadmap page added (rewritten from scratch 2026-12-11, DD-039).
 
 ## 2026-10-25
 
@@ -118,7 +121,7 @@
 - DD-024: the dungeon is a 5×5 grid of 25 unique rooms (was 7×7 with repeats) — decided, not implemented yet.
 
 ### Added
-- Closed beta test scope: [Closed Beta Test](#/plan/cbt) — dedicated server, 6×3 classes, 5×5 dungeon with 25 rooms, skeleton undead + 2 minibosses + screamer, 12 weapons, cloth/leather sets, consumables, location traps, menus, items, containers.
+- Closed beta test scope page added (rewritten from scratch 2026-12-11, DD-039).
 
 ## 2026-10-21
 
