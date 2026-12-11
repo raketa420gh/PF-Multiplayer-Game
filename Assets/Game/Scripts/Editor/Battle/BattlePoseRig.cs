@@ -143,6 +143,7 @@ namespace Game.Scripts.Editor.Battle
         private readonly Transform[] _sockets;
         private readonly Quaternion[] _socketRests;
         private readonly Vector3 _palmRest;
+        private readonly Vector3 _offPalmRest;
         private readonly Transform _hips;
         private readonly Transform[] _spine;
         private readonly Transform _neck;
@@ -161,6 +162,7 @@ namespace Game.Scripts.Editor.Battle
         private WeaponSocket _offSocket = WeaponSocket.LeftHand;
         private float _palmLean;
         private Vector3 _palm;
+        private Vector3 _offPalm;
 
         public BattlePoseRig()
         {
@@ -171,6 +173,7 @@ namespace Game.Scripts.Editor.Battle
             _sockets = CreateSockets(_animator);
             _socketRests = Array.ConvertAll(_sockets, socket => socket.localRotation);
             _palmRest = _palm = _sockets[(int)WeaponSocket.RightHand].localPosition;
+            _offPalmRest = _offPalm = _sockets[(int)WeaponSocket.LeftHand].localPosition;
             _handler = new HumanPoseHandler(_animator.avatar, _root.transform);
 
             _bones = _root.GetComponentsInChildren<Transform>();
@@ -220,8 +223,10 @@ namespace Game.Scripts.Editor.Battle
         public void SetPalm(float palmLean, float palmDepth)
         {
             _palmLean = palmLean;
-            // The socket's up runs along the forearm out of the wrist.
-            _palm = _palmRest +_socketRests[(int)WeaponSocket.RightHand] * Vector3.up * (palmDepth > 0f ? palmDepth - PalmOffset : 0f);
+            // The socket's up runs along the forearm out of the wrist. An off hand on the same haft closes as deep.
+            float depth = palmDepth > 0f ? palmDepth - PalmOffset : 0f;
+            _palm = _palmRest + _socketRests[(int)WeaponSocket.RightHand] * Vector3.up * depth;
+            _offPalm = _offPalmRest + _socketRests[(int)WeaponSocket.LeftHand] * Vector3.up * depth;
         }
 
         /// Where the main grip ends up once every muscle is inside the avatar's range: metres off the weapon and degrees the
@@ -280,6 +285,7 @@ namespace Game.Scripts.Editor.Battle
                 _sockets[(int)WeaponSocket.RightHand].SetLocalPositionAndRotation(_palm, GetSocketRotation(WeaponSocket.RightHand, lean));
                 SolveArm(_rightArm, _sockets[(int)WeaponSocket.RightHand], pose.Main, pose.Edge, false, lean * Mathf.Deg2Rad);
                 _offSocket = pose.OffSocket;
+                _sockets[(int)WeaponSocket.LeftHand].localPosition = IsShared(pose) ? _offPalm : _offPalmRest;
                 SolveArm(_leftArm, _sockets[(int)pose.OffSocket], pose.Off, Vector3.zero, IsShared(pose), 0f);
             }
             else

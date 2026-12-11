@@ -69,6 +69,8 @@ namespace Game.Scripts.Editor.Dungeon
         private const float StaffHands = -0.55f;
         private const float StaffReach = -0.62f;
         private const float StaffBlockHands = -0.5f;
+        /// The fingers' stretch muscles at their limit, -1, past the closed fist of every grip (BattleAnimationBuilder.FingerCurl).
+        private const float StaffClench = -1f / 6f;
         private const float StaffLean = 65f;
         private const float StaffButt = -0.9f;
         private const float StaffButtEnd = -1.2f;
@@ -561,6 +563,7 @@ namespace Game.Scripts.Editor.Dungeon
             // The mage carries it as a walking stick, low at its side, and casts by its own clock (MonsterSpellComponent).
             staff.Idle = PoseAt(new(0.25f, 1.18f, 0.38f), 0f, 80f, elbow: new(0.2f, 1f, 0.05f));
             staff.IdleSway = 0f;
+            staff.PalmDepth = 0f;
             staff.CastEmit = 0f;
             staff.BlockVia = new();
             staff.BlockLower = 0f;
@@ -2069,9 +2072,18 @@ namespace Game.Scripts.Editor.Dungeon
                 return pose;
             }
 
+            // Both fists shut on the haft in the block: the closed fist of every grip stays wider than the staff's.
+            BodyPose Clenched(BodyPose pose)
+            {
+                pose.MainOpen = StaffClench;
+                pose.OffOpen = StaffClench;
+
+                return pose;
+            }
+
             // Across the view just under the crosshair, the head out past its right edge and a little up, the right forearm
             // upright under its fist.
-            BodyPose parry = PoseAt(new(0.245f, 1.715f, 0.415f), 90f, 11.5f, offHand: StaffBlockHands, elbow: new(0.23f, 1.34f, 0.25f), offElbow: new(-0.34f, 1.34f, 0.19f));
+            BodyPose parry = Clenched(PoseAt(new(0.245f, 1.715f, 0.415f), 90f, 11.5f, offHand: StaffBlockHands, elbow: new(0.23f, 1.34f, 0.25f), offElbow: new(-0.34f, 1.34f, 0.19f)));
             // A spell gathers with the staff tipped forward and to the left, its head low before the chest, the left hand
             // clawed beside the head with the palm to it.
             Vector3 clawThumb = new(0.1f, 0.7f, -0.6f);
@@ -2158,6 +2170,9 @@ namespace Game.Scripts.Editor.Dungeon
                 DisplayName = "Magic Staff",
                 Kind = WeaponKind.TwoHanded,
                 IsRound = true,
+                // The haft in the middle of the fist, the fingers closed round it: at the fingertips they hung off it as hooks,
+                // at 0.08 the fist stood wider than the haft.
+                PalmDepth = 0.095f,
                 Reach = 1.3f,
                 DeflectDuration = 0.8f,
                 BladeBase = StaffButtEnd,
@@ -2199,12 +2214,12 @@ namespace Game.Scripts.Editor.Dungeon
                 BlockVia = new()
                 {
                     PoseKey.Flow(0.1f, PoseAt(new(0.155f, 1.59f, 0.445f), 90f, 59f, elbow: new(0.3f, 1.32f, 0.25f)), 1f),
-                    PoseKey.Flow(0.2f, PoseAt(new(0.24f, 1.71f, 0.415f), 90f, 25f, offHand: StaffBlockHands, elbow: new(0.3f, 1.44f, 0.27f), offElbow: new(-0.33f, 1.25f, 0.2f)), 0.7f)
+                    PoseKey.Flow(0.2f, Clenched(PoseAt(new(0.24f, 1.71f, 0.415f), 90f, 25f, offHand: StaffBlockHands, elbow: new(0.3f, 1.44f, 0.27f), offElbow: new(-0.33f, 1.25f, 0.2f))), 0.7f)
                 },
                 BlockLower = 20 * Footage,
                 BlockLowerVia = new()
                 {
-                    PoseKey.Flow(6 * Footage, PoseAt(new(0.23f, 1.7f, 0.42f), 90f, 26f, offHand: StaffBlockHands, elbow: new(0.3f, 1.44f, 0.27f), offElbow: new(-0.33f, 1.25f, 0.2f)), 1f),
+                    PoseKey.Flow(6 * Footage, Clenched(PoseAt(new(0.23f, 1.7f, 0.42f), 90f, 26f, offHand: StaffBlockHands, elbow: new(0.3f, 1.44f, 0.27f), offElbow: new(-0.33f, 1.25f, 0.2f))), 1f),
                     PoseKey.Flow(14 * Footage, PoseAt(new(0.2f, 1.57f, 0.455f), 90f, 55f, elbow: new(0.3f, 1.32f, 0.25f)), 1f)
                 },
                 BlockImpact = 0.3f,
@@ -2213,8 +2228,8 @@ namespace Game.Scripts.Editor.Dungeon
                 BlockMove = 0.5f,
                 // The parry hold the riposte sets off from: across the chest, head up to the right.
                 Block = parry,
-                BlockHit = PoseAt(new(0.235f, 1.685f, 0.365f), 90f, 13.5f, pitch: -5f, offHand: StaffBlockHands, elbow: new(0.22f, 1.31f, 0.2f), offElbow: new(-0.34f, 1.31f, 0.14f)),
-                BlockLowered = PoseAt(new(0.245f, 1.645f, 0.415f), 90f, 6.5f, offHand: StaffBlockHands, elbow: new(0.23f, 1.27f, 0.25f), offElbow: new(-0.34f, 1.27f, 0.19f)),
+                BlockHit = Clenched(PoseAt(new(0.235f, 1.685f, 0.365f), 90f, 13.5f, pitch: -5f, offHand: StaffBlockHands, elbow: new(0.22f, 1.31f, 0.2f), offElbow: new(-0.34f, 1.31f, 0.14f))),
+                BlockLowered = Clenched(PoseAt(new(0.245f, 1.645f, 0.415f), 90f, 6.5f, offHand: StaffBlockHands, elbow: new(0.23f, 1.27f, 0.25f), offElbow: new(-0.34f, 1.27f, 0.19f))),
                 DeflectPose = PoseAt(new(0.3f, 1.55f, 0.15f), 20f, 75f, 15f, -8f),
                 BlockSocket = WeaponSocket.RightHand,
                 BlockBoxCenter = new Vector3(0f, 0f, (StaffButtEnd + 0.4f) * 0.5f),

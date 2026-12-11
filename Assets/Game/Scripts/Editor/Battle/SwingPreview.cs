@@ -370,7 +370,7 @@ namespace Game.Scripts.Editor.Battle
             for (int i = BattleAnimationBuilder.BodyMuscleCount; i < HumanTrait.MuscleCount; i++)
             {
                 if (HumanTrait.MuscleName[i].EndsWith("Stretched"))
-                    human.muscles[i] = Mathf.Lerp(-0.8f, 0.4f, HumanTrait.MuscleName[i].StartsWith("Left") ? pose.OffOpen : pose.MainOpen);
+                    human.muscles[i] = Mathf.LerpUnclamped(-0.8f, 0.4f, HumanTrait.MuscleName[i].StartsWith("Left") ? pose.OffOpen : pose.MainOpen);
             }
 
             using HumanPoseHandler handler = new HumanPoseHandler(rig.Animator.avatar, rig.Animator.transform);

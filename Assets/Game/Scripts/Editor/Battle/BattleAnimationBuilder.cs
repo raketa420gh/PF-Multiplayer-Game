@@ -681,7 +681,7 @@ namespace Game.Scripts.Editor.Battle
             AnimationCurve curve = new AnimationCurve();
 
             for (int frame = 0; frame < poses.Length; frame++)
-                curve.AddKey(Mathf.Min(frame / FrameRate, duration), Mathf.Lerp(FingerCurl, FingerOpen, isOff ? poses[frame].OffOpen : poses[frame].MainOpen));
+                curve.AddKey(Mathf.Min(frame / FrameRate, duration), Mathf.LerpUnclamped(FingerCurl, FingerOpen, isOff ? poses[frame].OffOpen : poses[frame].MainOpen));
 
             return Array.TrueForAll(curve.keys, key => key.value == curve[0].value) ? AnimationCurve.Constant(0f, duration, curve[0].value) : curve;
         }
