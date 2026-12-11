@@ -8,7 +8,7 @@ HTML-инструменты и данные, которые лежат в `Docs/
 |---|---|---|
 | [Атлас макетов катакомб](../LevelMockups/Atlas/index.html) | Модули комнат 7×7, превью подземелья, look-слой, стадии draft/work/ready. Данные `data/`, код комнат `tools/rooms/`; `index.html#room/<Name>`, `node tools/build.js <Room>`, `node tools/shot.js …`. Сборка — [README атласа](#/pipelines/atlas-readme), цикл правки — [Макеты → комнаты](#/pipelines/mockups) | `CatacombRoomBuilder.Mockups` (`Docs/LevelMockups/Atlas/data`), `CatacombDetailBuilder` (`data/detail`) |
 | `tools/RoomLayouts/index.html` (корень репозитория, сайт её не отдаёт) | Страница «Катакомбы — макеты комнат», отдельно от атласа | — |
-| [Макет хаба «Устье»](../02_Gameplay/HubMockup/index.html) | Раскладка хаба, станции, look-слой (`look.js`, `scenes.js`); `index.html#at=x,z,yaw,pitch,full`, экспорт `node tools/export.js` → `export/hub.json`, снимки `node tools/shot.js` | `HubBlockoutBuilder` (`export/hub.json`), `CatacombDetailBuilder` (`look.js`) |
+| [Макет хаба «Устье»](../02_Gameplay/HubMockup/index.html) | Раскладка хаба (итерация 5, ждёт просмотра), станции, ступени дома (`#home=1…5`, клавиша H); `index.html#at=x,z,yaw,pitch,full`, экспорт `node tools/export.js` → `export/hub.json`, снимки `node tools/shot.js` | `HubBlockoutBuilder` (`export/hub.json`), `CatacombDetailBuilder` (`look.js`) |
 
 ## Интерфейс
 
