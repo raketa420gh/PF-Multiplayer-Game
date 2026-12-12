@@ -39,7 +39,7 @@
 | `Tools/Game/Dungeon/Hub/Rebuild Hub From Mockup` | Hub content → HubBlockout → Hub Scene → Character Select Scene | `Dungeon/DungeonBuildMenu.cs` |
 | `Tools/Game/Dungeon/Build Ability Vfx` | `AbilityVfxConfig` | `Dungeon/AbilityVfxBuilder.cs` |
 | `Tools/Game/Dungeon/Catacombs/Export Mockups` | Префабы комнат → `Docs/LevelMockups/Atlas/data/<Room>.js` (комнаты с `"edited":true` пропускает) | `Dungeon/CatacombRoomBuilder.Mockups.cs` |
-| `Tools/Game/Dungeon/Catacombs/Apply Mockups` | Данные атласа → префабы комнат + detail (~1.5 мин и дольше). Строит только комнаты, чей `data/<Room>.js` помечен `"edited":true`; остальные префабы не трогает | `Dungeon/CatacombRoomBuilder.Apply.cs` |
+| `Tools/Game/Dungeon/Catacombs/Apply Mockups` | Данные атласа → префабы комнат (~1.5 мин и дольше). Строит только комнаты, чей `data/<Room>.js` помечен `"edited":true`; остальные префабы не трогает | `Dungeon/CatacombRoomBuilder.Apply.cs` |
 | `Tools/Game/Dungeon/Catacombs/Apply Mockups Of Selected Rooms` | То же для префабов комнат, выделенных в Project (тоже только с `"edited":true`) | `Dungeon/CatacombRoomBuilder.Apply.cs` |
 | `Tools/Game/Dungeon/Catacombs/Build Missing Rooms` | Строит только отсутствующие префабы комнат | `Dungeon/CatacombRoomBuilder.Apply.cs` |
 | `Tools/Game/Dungeon/Catacombs/Balance Room Lighting` | Делит лампы на baked / switchable / убранные (DD-027) | `Dungeon/CatacombRoomBuilder.Apply.cs` |
@@ -132,7 +132,6 @@ return Game.Scripts.Editor.RebuildVerify.Run("Verify");
 - В конфигах накопился старый шум: стейджить только свои строки (`git show HEAD:p | sed … | git hash-object -w --stdin` + `git update-index --cacheinfo`).
 - Сохранение `DungeonScene` переписывает две строки `repeatInterval`, их вернуть.
 - Player/server-билд оставляет записи `preloadedAssets` в `ProjectSettings/ProjectSettings.asset`. Это шум, откатить.
-- Пересборка GuardRoom в атласе даёт diff на 494 строки в `data/detail/GuardRoom.js` на чистом дереве. Откатить.
 - Каталог оружия запечён в Fighter, Adventurer и четыре префаба `Skeleton*`: новое оружие коммитить вместе со всеми шестью.
 - `git checkout` открытой сцены или префаба вызывает модальное окно «reload?» в Unity, которое блокирует MCP. Откат шума автоматический классификатор тоже может запретить, тогда его делает пользователь.
 

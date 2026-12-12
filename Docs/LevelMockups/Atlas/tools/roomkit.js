@@ -222,7 +222,7 @@ class Room {
     }
   }
 
-  /// Блокаут без деталей: они пишутся отдельно, в data/detail (см. build.js), Unity их не читает.
+  /// Блокаут без деталей: категория decor в файл не пишется.
   toFile() { return `// "edited":true\nATLAS.room("${this.name}",[\n${this.items.filter(o => o.cat !== 'decor').map(o => JSON.stringify(o)).join(',\n')}\n]);\n`; }
 }
 

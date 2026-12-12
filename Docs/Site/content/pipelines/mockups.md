@@ -4,17 +4,15 @@
 
 ## Атлас модулей катакомб
 
-`Docs/LevelMockups/Atlas/index.html` — живой атлас всех модулей (комнат) и превью генератора подземелья. Хэши: `#room/<Name>`, `#dungeon/<seed>`, `#room/<Name>/shot/…` для headless-снимков. Правила кода комнат, roomkit, одевание, прыжки и высокие залы описаны в [Сборка макетов катакомб (README атласа)](#/pipelines/atlas-readme) (здесь не дублируются).
+`Docs/LevelMockups/Atlas/index.html` — живой атлас всех модулей (комнат) и превью генератора подземелья. Хэши: `#room/<Name>`, `#dungeon/<seed>`, `#room/<Name>/shot/…` для headless-снимков. Правила кода комнат, roomkit, прыжки и высокие залы описаны в [Сборка макетов катакомб (README атласа)](#/pipelines/atlas-readme) (здесь не дублируются).
 
 | Файл / папка | Что это |
 |---|---|
 | `data/<Room>.js`, `manifest.js` | Blockout комнаты (его читает Unity). `"edited":true` означает, что источник — макет: экспорт его пропускает, Apply Mockups строит из него префаб |
-| `data/detail/<Room>.js` | Упакованный декор (look-слой), грузится лениво при открытии модуля |
-| `data/detail/<Room>.look.json` → `data/looks.js` | Материалы базовых элементов, скрытые тела пропсов, материал сторон |
 | `data/stages.js` | Стадии модулей (ручные данные): `work` = комнаты в Dungeon Test (`_testRooms`), `ready` = одобренные пользователем, остальное `draft` |
 | `titles.js` | Ручные данные: русские названия и `story` всех модулей (не экспортируется) |
-| `tools/rooms/<Room>.js` | Код комнаты: `build` (геометрия) и `exports.dress = S => …` (одевание) |
-| `tools/build.js`, `dress.js`, `kits.js`, `detail.js`, `sets/` | Сборка комнаты, авто-проходы одевания, наборы пропсов, семейные хелперы |
+| `tools/rooms/<Room>.js` | Код комнаты: `build` (геометрия, пропсы, сундуки, свет). Комнаты без файла (Crypt, Ossuary, PillaredHall, BladeCorridors, Labyrinth, WellRest, Chasm, AlchemyLab) живут только данными |
+| `tools/build.js`, `roomkit.js` | Сборка комнаты и её API |
 | `tools/validate.js` | Валидатор (первый фильтр): «марш упирается», «проход загорожен», хопы для прыжков |
 | `tools/shot.js` | `node tools/shot.js <Room> out.png "cam=…;at=…"` — headless-снимок |
 | `generator.js` | Порт `CatacombGenerator.Lay` + `System.Random`, совпадает с Unity на тестовых сидах |
@@ -38,13 +36,9 @@ node Docs/LevelMockups/Atlas/tools/shot.js <Room> out.png "cam=…;at=…"
 
 Когда редактор закрыт, apply + bake + headless-прогон делаются тремя batch-mode вызовами `-executeMethod` чернового editor-класса (см. [Тестирование и запуск](#/pipelines/testing)).
 
-### Look-слой в игре (.catdetail)
+### Слой деталей снят (2026-12-12)
 
-- `CatacombDetailBuilder.Dress` работает внутри `ApplyMockup` после рендера миникарты: перекрашивает блоки кита по look-ключу, прячет тела пропсов, пишет `Assets/Game/Meshes/Dungeon/Detail/<Room>.catdetail`.
-- `CatacombDetailImporter` (ScriptedImporter) строит chunk-меши при импорте. При изменении мешинга поднимайте его версию. Хранить меши как `.asset` нельзя: это было 421 МБ YAML.
-- В игре пропускаются: имена створок дверей, куски `light` (кроме копоти), куски пропсов, у которых есть своя модель (`.fbx/.obj/.glb`).
-- Текстуры: Poly Haven CC0 в `Textures/PolyHaven`, подбирать по превью (имена врут: `rock_wall_08` — кирпич, `rusty_metal_02` — белая краска). `nor_gl` качать в jpg.
-- Edit-mode снимки не показывают игровой вид (baked-карты и real-time двойники ламп появляются только в play mode).
+Одевание модулей (декор атласа и `.catdetail` в игре) удалено целиком, мелкие пропсы блокаута тоже (кости, черепа, табуреты, брошенное оружие, знамёна). Модули — чистый блокаут с материалами блоков. Вид будет делаться заново по [Пайплайну уровня](#/pipelines/level-pipeline). `CatacombDetailBuilder` в Unity остался: без файлов деталей он только красит блоки по `m`; хаб пишет свой `Hub.catdetail` сам.
 
 ### Освещение (DD-027)
 
