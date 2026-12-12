@@ -4,7 +4,7 @@
 
 ## Атлас модулей катакомб
 
-`Docs/LevelMockups/Atlas/index.html` — живой атлас всех модулей (комнат) и превью генератора подземелья. Хэши: `#room/<Name>`, `#dungeon/<seed>`, `#room/<Name>/shot/…` для headless-снимков. Правила кода комнат, roomkit, прыжки и высокие залы описаны в [Сборка макетов катакомб (README атласа)](#/pipelines/atlas-readme) (здесь не дублируются).
+`Docs/LevelMockups/Atlas/index.html` (в вики — [Макеты → Модули катакомб](#/mockups/atlas)) — живой атлас всех модулей (комнат) и превью генератора подземелья. Хэши: `#room/<Name>`, `#dungeon/<seed>`, `#room/<Name>/shot/…` для headless-снимков. Правила кода комнат, roomkit, прыжки и высокие залы описаны в [Сборка макетов катакомб (README атласа)](#/pipelines/atlas-readme) (здесь не дублируются).
 
 | Файл / папка | Что это |
 |---|---|
@@ -16,7 +16,7 @@
 | `tools/validate.js` | Валидатор (первый фильтр): «марш упирается», «проход загорожен», хопы для прыжков |
 | `tools/shot.js` | `node tools/shot.js <Room> out.png "cam=…;at=…"` — headless-снимок |
 | `generator.js` | Порт `CatacombGenerator.Lay` + `System.Random`, совпадает с Unity на тестовых сидах |
-| `notes.json` | Выгрузка заметок пользователя из localStorage браузера (`atlas-notes`). Приложение её не читает |
+| `notes.json` | Оценки и заметки пользователя к модулям. При сервере вики атлас читает и пишет их сюда (`/api/save`), без сервера — localStorage `atlas-notes` |
 
 Правило по стадиям: `work` держать синхронно с `_testRooms`, переводить комнату в `ready` только после одобрения пользователя.
 

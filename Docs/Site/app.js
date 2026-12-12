@@ -97,13 +97,29 @@ function nav() {
 window.addEventListener('hashchange', () => { if (S.dirty && !confirm('Есть несохранённые правки. Уйти?')) return; S.dirty = false; S.edit = null; route(); nav(); });
 function route() {
   const [path, anchor] = decodeURIComponent(location.hash.slice(2)).split('#');
-  const main = $('#main'); main.replaceChildren(); window.scrollTo(0, 0);
+  const main = $('#main'); main.replaceChildren(); main.classList.remove('full'); window.scrollTo(0, 0);
   if (path.startsWith('tag/')) return tagView(path.slice(4));
   if (path.startsWith('search/')) return searchView(path.slice(7));
   if (path.startsWith('edit/') && pageById(path.slice(5))) { S.edit = path.slice(5); return pageView(pageById(S.edit)); }
   const p = pageById(path) || pageById('overview/home') || pages()[0];
+  if (p.frame) return frameView(p, anchor);
   pageView(p);
   if (anchor) { const t = document.getElementById(anchor); t && setTimeout(() => t.scrollIntoView(), 0); }
+}
+
+// ---------- embedded tool (manifest page with "frame"): its own hash rides after the page id, #/<id>#<tool hash> ----------
+function frameView(p, anchor) {
+  const main = $('#main'), f = h('iframe', { class: 'frame', src: p.frame + (anchor ? '#' + anchor : '') });
+  document.title = p.title + ' — Marrowdeep';
+  f.onload = () => {
+    try {
+      const w = f.contentWindow, sync = () => history.replaceState(null, '', '#/' + p.id + w.location.hash);
+      w.addEventListener('hashchange', sync); sync();
+    } catch (e) { /* file:// — адрес вики не следует за инструментом */ }
+  };
+  main.classList.add('full');
+  main.append(h('div', { class: 'crumbs' }, h('a', { href: '#/' }, 'Marrowdeep'), ' › ', p.section.title, ' › ', h('b', {}, p.title), ' · ',
+    h('a', { href: p.frame, target: '_blank' }, 'открыть отдельно'), ' · ', h('a', { href: '#/edit/' + p.id }, 'описание')), f);
 }
 
 // ---------- page ----------

@@ -25,9 +25,23 @@ const title = name => (ATLAS.titles[name] || {}).ru || name;
 const fmt = v => (+v).toFixed(2).replace(/\.?0+$/, '') || '0';
 const hidden = new Set(['ceiling', 'upper', 'door']);
 const state = { screen: 'rooms', room: null, view: 'plan', cut: DEFAULT_CUT, filter: 'all', find: '', selected: null, seed: 1, loops: 0.25, pool: new Set(GAME_POOL), plan: null, placed: null, items: [], cell: null, pan: null };
-let notes = {};
+// Заметки: при сервере вики (Docs/Site/server.py) источник — notes.json, без него — localStorage браузера.
+let notes = {}, notesOnDisk = false, notesTimer = 0;
 try { notes = JSON.parse(localStorage.getItem('atlas-notes') || '{}'); } catch (e) { notes = {}; }
-const saveNotes = () => { try { localStorage.setItem('atlas-notes', JSON.stringify(notes)); } catch (e) { /* без хранилища живём до перезагрузки */ } };
+const writeNotes = () => fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: 'LevelMockups/Atlas/notes.json', text: JSON.stringify(notes, null, 2) + '\n' }) })
+  .then(r => { if (!r.ok) throw new Error(r.status); }).catch(e => { $('crumb').textContent = `Заметки не записаны в notes.json: ${e.message}`; });
+const saveNotes = () => {
+  try { localStorage.setItem('atlas-notes', JSON.stringify(notes)); } catch (e) { /* без хранилища живём до перезагрузки */ }
+  if (notesOnDisk) { clearTimeout(notesTimer); notesTimer = setTimeout(writeNotes, 400); }
+};
+// Первый запуск с сервером переносит заметки браузера в файл (комната из браузера побеждает), дальше файл — правда.
+async function loadNotes() {
+  if (!location.protocol.startsWith('http') || !await fetch('/api/ping').then(r => r.ok, () => false)) return;
+  const file = await fetch('notes.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  notesOnDisk = true;
+  if (localStorage.getItem('atlas-notes-moved')) { notes = file; return; }
+  notes = { ...file, ...notes }; await writeNotes(); localStorage.setItem('atlas-notes-moved', '1');
+}
 const noteOf = name => notes[name] || (notes[name] = { status: '', note: '', objs: {} });
 let stage = null;
 
@@ -527,4 +541,4 @@ function bindUi() {
 }
 
 bindUi();
-loadRooms().then(route).catch(e => { document.body.textContent = `Не загрузился файл данных: ${e.message}`; });
+Promise.all([loadRooms(), loadNotes()]).then(route).catch(e => { document.body.textContent = `Не загрузился файл данных: ${e.message}`; });

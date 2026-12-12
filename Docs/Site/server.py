@@ -2,7 +2,7 @@
 
 Serves the whole Docs/ folder read-only at http://127.0.0.1:8765/ (the wiki is /Site/, tool pages keep their own paths)
 and saves wiki edits: POST /api/save {file, text}, POST /api/delete {file}. Paths are relative to Docs/; writes go only
-to Site/content/** or to the pipeline source files listed in manifest "kept". bundle.js (content snapshot for file://)
+to Site/content/**, to the pipeline source files listed in manifest "kept" or to TOOL_FILES (atlas notes). bundle.js (content snapshot for file://)
 is generated live when served and rewritten on disk at start and after every change.
     py server.py            serve and open nothing
     py server.py --bundle   only rewrite bundle.js
@@ -14,6 +14,7 @@ SITE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.dirname(SITE)
 CONTENT = os.path.join(SITE, 'content')
 MANIFEST = os.path.join(CONTENT, 'manifest.json')
+TOOL_FILES = ('LevelMockups/Atlas/notes.json',)  # files embedded tools save through /api/save
 
 
 def read(path):
@@ -43,7 +44,7 @@ def target(rel):
     path = os.path.realpath(os.path.join(DOCS, rel))
     if path.startswith(os.path.realpath(CONTENT) + os.sep):
         return path
-    kept = json.loads(read(MANIFEST)).get('kept', [])
+    kept = json.loads(read(MANIFEST)).get('kept', []) + list(TOOL_FILES)
     return path if rel in kept and path == os.path.realpath(os.path.join(DOCS, rel)) else None
 
 
