@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Хаб без неба — варианты</title>
+<style>
+  :root { --bg: #0e0f11; --pan: #17181b; --line: #2c2d31; --ink: #ddd6c6; --dim: #8d8a82; --acc: #d4b25e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header, main { max-width: 1680px; margin: 0 auto; padding: 0 24px; }
+  header { padding-top: 22px; }
+  h1 { font: 600 26px/1.2 Georgia, serif; margin: 0 0 6px; color: #f0e8d4; }
+  h2 { font: 600 21px/1.2 Georgia, serif; margin: 26px 0 10px; color: #f0e8d4; }
+  h2 span { color: var(--dim); font-weight: 400; font-size: 16px; }
+  h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); }
+  p { margin: 0 0 8px; } .dim { color: var(--dim); font-size: 13.5px; } .err { color: #ff7a66; font-weight: 600; }
+  .lead { max-width: 1100px; color: #c4bdae; }
+  #tabs { display: flex; gap: 8px; margin: 18px 0 0; flex-wrap: wrap; }
+  button { background: var(--pan); color: var(--ink); border: 1px solid var(--line); padding: 8px 14px; font: inherit; cursor: pointer; border-radius: 4px; }
+  button:hover { border-color: #55565c; } button.on { border-color: var(--acc); color: #fff4d6; background: #22201a; }
+  #tabs button b { color: var(--acc); margin-right: 4px; }
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pane { background: var(--pan); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; position: relative; height: 620px; }
+  #plan { width: 100%; height: 100%; display: block; background: #121315; }
+  #plan .rn { fill: #8d8a82; text-anchor: middle; font-family: "Segoe UI", sans-serif; letter-spacing: .04em; }
+  #plan .room { fill: #5d5b56; text-transform: uppercase; }
+  #plan .sid { font: 700 .95px Consolas, monospace; text-anchor: middle; paint-order: stroke; stroke: #121315; stroke-width: .28px; }
+  #gl { width: 100%; height: 100%; display: block; cursor: grab; }
+  #modes { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; }
+  #modes button { padding: 5px 10px; font-size: 13px; background: rgba(23, 24, 27, .85); }
+  #hint { position: absolute; left: 10px; bottom: 8px; font-size: 12.5px; color: #b9b3a5; background: rgba(10, 10, 12, .7); padding: 3px 8px; border-radius: 3px; }
+  #pos { position: absolute; right: 10px; bottom: 8px; font: 12px Consolas, monospace; color: #77746c; }
+  #cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+  .card { background: var(--pan); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+  .card.wide { grid-column: span 2; } .card.good, .card.bad { grid-column: span 2; }
+  .card.good h3 { color: #86c070; } .card.bad h3 { color: #e0604a; }
+  .card ul { margin: 0; padding-left: 18px; } .card li { margin-bottom: 3px; }
+  table { border-collapse: collapse; width: 100%; background: var(--pan); border: 1px solid var(--line); }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  #cmp th:first-child { color: var(--dim); font-weight: 400; width: 210px; } #cmp th span { color: var(--dim); font-weight: 400; font-size: 13px; }
+  #cmp tr:first-child th { background: #1d1e22; }
+  .pick { border-left: 3px solid var(--acc); background: #1a1914; padding: 12px 16px; margin: 14px 0; max-width: 1100px; }
+  .two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; }
+  #stations td:first-child { font-family: Consolas, monospace; width: 70px; }
+  footer { height: 60px; }
+  body.full header, body.full main > :not(.views), body.full #planpane, body.full #modes, body.full #hint, body.full #pos { display: none; }
+  body.full .views { display: block; } body.full #glpane { position: fixed; inset: 0; height: auto; border: 0; border-radius: 0; }
+  @media (max-width: 1100px) { .views, .two { grid-template-columns: 1fr; } #cards { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Хаб «Устье» без неба — четыре варианта</h1>
+  <p class="lead">Задача: убрать из хаба открытое небо и погоду, оставив все игровые точки и торговцев. Ниже четыре концепта закрытого хаба. В каждом — те же станции с теми же ID, что работают в игре сейчас; меняется только место и образ. Это блокаут для выбора концепта: размеры и связи комнат настоящие, обстановка условная.</p>
+  <p class="dim">Слева план (наведите на точку — подсказка), справа 3D: «Разрез» — вид сверху без потолков, «Прогулка» — от первого лица с потолками и светом, как это будет ощущаться.</p>
+  <div id="tabs"></div>
+</header>
+<main>
+  <h2 id="vname"></h2>
+  <div class="views">
+    <div class="pane" id="planpane"><svg id="plan" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="pane" id="glpane"><canvas id="gl"></canvas>
+      <div id="modes"><button data-m="cut">Разрез</button><button data-m="walk">Прогулка</button><button class="on">ID</button></div>
+      <div id="hint"></div><div id="pos"></div></div>
+  </div>
+  <div id="cards"></div>
+
+  <h2>Сравнение</h2>
+  <table id="cmp"></table>
+  <div class="pick">
+    <h3>Что бы выбрал я</h3>
+    <p><b>3 «Палаты замка»</b>, а из варианта 1 взять компактность: держать палаты тесно вокруг одной главной, без длинных коридоров. Причины: он сильнее всех отличается от подземелья (в хаб хочется возвращаться), каждая палата собирается и запекается отдельно тем же способом, что комнаты катакомб, а новые функции добавляются дверью, без перестройки. Окна можно убрать совсем — тогда внешнего мира в кадре не останется.</p>
+    <p class="dim">Если важнее всего цена — вариант 1: он собирается из уже готового кита. Вариант 2 сохраняет больше всего сделанного, но это самый дорогой путь и «открытая локация» в нём остаётся, только с каменным небом. Вариант 4 — самый яркий образ, но требует натяжки в лоре.</p>
+    <p class="dim">Варианты можно смешивать: например, палаты замка (3) с провалом Ствола вместо подклета (4).</p>
+  </div>
+
+  <div class="two">
+    <div>
+      <h2>Что остаётся в любом варианте</h2>
+      <table><tbody id="stations"></tbody></table>
+    </div>
+    <div>
+      <h2>Что общего у всех четырёх</h2>
+      <div class="card"><ul>
+        <li>Неба, погоды и смены дня нет. Свет — огонь, свечи и синий оссарит.</li>
+        <li>Посёлок Дома Весов не исчезает из лора: он снаружи, в долине, за воротами <b>G1</b>. Через них игрок уходит к выбору персонажа.</li>
+        <li>Якорь портала стоит под горой. Это даже точнее по лору, чем двор под небом: оссарит работает только под Хребтом.</li>
+        <li>Правила хаба те же: кто в хабе, отряд, friendly fire только в тренировочной зоне, точки появления (койка, прибытие, якорь, лазарет).</li>
+        <li>Пять торговцев те же, стоят не в ряд.</li>
+      </ul></div>
+      <h2>Что я додумал сам</h2>
+      <div class="card"><ul>
+        <li>Строки «дописать в лор» у каждого варианта — мои, в Lore.md их пока нет.</li>
+        <li>Размеры комнат и места станций — прикидка для сравнения, не раскладка.</li>
+        <li>Ступени дома в закрытом хабе (келья → покой → …) — перенос прежней идеи, не решение.</li>
+      </ul></div>
+      <h2>После выбора</h2>
+      <div class="card"><p>Выбранный концепт становится новой итерацией макета хаба (тот же путь: макет → <code>hub.json</code> → блокаут → сцена). Игра до этого остаётся на итерации 4.</p></div>
+    </div>
+  </div>
+  <footer></footer>
+</main>
+<script src="three.min.js"></script>
+<script src="variants.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>
