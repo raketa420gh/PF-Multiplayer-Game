@@ -11,8 +11,8 @@ using UnityEngine.SceneManagement;
 
 namespace Game.Scripts.Editor.Dungeon
 {
-    /// Assembles HubScene, the settlement the player walks between runs: the blockout prefab of the mockup under a grey sky,
-    /// the Fusion bootstrap of a single-player session (a party plan replaces it), the director that gives every player a
+    /// Assembles HubScene, the winding tower over the Shaft the player walks between runs: the blockout prefab of the mockup, a closed
+    /// hall lit by its fires, the Fusion bootstrap of a single-player session (a party plan replaces it), the director that gives every player a
     /// session and a body, and the UI whose pages open from the stations of the blockout.
     internal static class HubSceneBuilder
     {
@@ -59,7 +59,7 @@ namespace Game.Scripts.Editor.Dungeon
             Transform blockout = ((GameObject)PrefabUtility.InstantiatePrefab(HubBlockoutBuilder.Load())).transform;
             Transform spawns = Child(blockout, HubBlockoutBuilder.Spawns);
             Transform dummies = Child(blockout, HubBlockoutBuilder.Dummies);
-            BuildMirror();
+            BuildMirror(Child(blockout, HubBlockoutBuilder.Mirror));
 
             so = new SerializedObject(system.AddComponent<HubDirector>());
             BattleEditorUtility.Set(so, "_networkEvents", events);
@@ -99,40 +99,23 @@ namespace Game.Scripts.Editor.Dungeon
             Debug.Log($"[{nameof(HubSceneBuilder)}] Scene built: {ScenePath}");
         }
 
-        /// The mockup's day: an overcast sky that lights from above and casts soft shadows, grey haze that hides the far slopes,
-        /// fires for warmth. Far brighter than the dungeon, so the grade adds no exposure.
+        /// No window and no sky: the fill and the grade of the dungeon, a little brighter (nothing is baked here) and with a thinner
+        /// haze, so the far wall of the hall still reads. The fires and the glow of the Shaft come with the blockout.
         private static Camera BuildAtmosphere()
         {
-            Light sun = DungeonSceneBuilder.SetupLighting();
-            sun.name = "[Sun]";
-            sun.color = new Color(0.74f, 0.77f, 0.83f);
-            sun.intensity = 0.9f;
-            sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.75f;
-            sun.transform.rotation = Quaternion.LookRotation(new Vector3(-16f, -60f, 30f));
-            RenderSettings.ambientSkyColor = new Color(0.64f, 0.67f, 0.73f) * 0.5f;
-            RenderSettings.ambientEquatorColor = new Color(0.42f, 0.42f, 0.45f) * 0.5f;
-            RenderSettings.ambientGroundColor = new Color(0.16f, 0.15f, 0.13f) * 0.5f;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.275f, 0.278f, 0.31f);
-            RenderSettings.fogStartDistance = 30f;
-            RenderSettings.fogEndDistance = 170f;
-            DungeonSceneBuilder.BuildVolume($"{DungeonContentBuilder.ConfigsFolder}/HubVolume.asset", 0f);
+            DungeonSceneBuilder.SetupLighting(0.7f, 0.012f);
+            DungeonSceneBuilder.BuildVolume($"{DungeonContentBuilder.ConfigsFolder}/HubVolume.asset", 0.6f);
 
-            Camera camera = DungeonSceneBuilder.BuildCamera();
-            camera.backgroundColor = new Color(0.353f, 0.361f, 0.396f);
-            camera.farClipPlane = 260f;
-
-            return camera;
+            return DungeonSceneBuilder.BuildCamera();
         }
 
-        /// A full-length mirror in the Home (F) on the north wall between the door and the window, facing the bed, to look at
-        /// one's own kit. Glass = MirrorComponent's quad (visible side along the root's forward), wooden frame around it.
-        private static void BuildMirror()
+        /// A full-length mirror in the lodger's cell (F) where the mockup hangs it (F5), to look at one's own kit.
+        /// Glass = MirrorComponent's quad (visible side along the root's forward), wooden frame around it.
+        private static void BuildMirror(Transform spot)
         {
             const float width = 0.9f, height = 1.9f, bottom = 0.15f, bar = 0.08f, depth = 0.06f;
             Transform root = new GameObject("[Mirror]").transform;
-            root.SetPositionAndRotation(new Vector3(55.7f, 0f, -51.2f), Quaternion.LookRotation(new Vector3(0.21f, 0f, -0.98f)));
+            root.SetPositionAndRotation(spot.position, spot.rotation);
             Material wood = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Materials/Dungeon/Catacomb/CatacombWood.mat");
             float middle = bottom + height * 0.5f;
             Frame("Bottom", new Vector3(0f, bottom - bar * 0.5f, 0f), new Vector3(width + 2f * bar, bar, depth));

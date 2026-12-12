@@ -12,7 +12,8 @@ namespace Game.Scripts.Editor.Dungeon
 {
     /// Builds the hub blockout from the mockup export (Docs/02_Gameplay/HubMockup/export/hub.json, written by tools/export.js):
     /// one prefab with a group per element ID of the mockup, every piece a primitive (cube, cylinder, sphere) or a raw mesh in a
-    /// flat colour, fires as point lights, plus the stations of the UI with their models, the arrival points, the dummy spots and the fencing hall.
+    /// kit surface or a flat colour, fires as point lights, plus the stations of the UI with their models, the arrival points, the dummy
+    /// spots, the fencing hall and the spot of the mirror. The hub is the winding tower over the Shaft: a closed hall, no sky.
     /// The scene build takes the prefab as it is, so its pieces can be swapped for models by hand; only Apply Mockup rebuilds it.
     internal static class HubBlockoutBuilder
     {
@@ -26,6 +27,7 @@ namespace Game.Scripts.Editor.Dungeon
             public Marker[] markers;
             public Marker[] spawns;
             public Hall hall;
+            public Marker mirror;
         }
 
         [Serializable]
@@ -72,6 +74,8 @@ namespace Game.Scripts.Editor.Dungeon
             public float[] c;
             public float i;
             public float d;
+            /// A flame flickers, the glow of ossarite does not.
+            public int f;
         }
 
         [Serializable]
@@ -97,6 +101,7 @@ namespace Game.Scripts.Editor.Dungeon
         public const string Spawns = "Spawns";
         public const string Dummies = "Dummies";
         public const string FencingHall = "FencingHall";
+        public const string Mirror = "Mirror";
         private const string JsonPath = "Docs/02_Gameplay/HubMockup/export/hub.json";
         /// The mockup's look (look.js pieces), written by the same export.
         private const string LookName = "Hub";
@@ -104,14 +109,15 @@ namespace Game.Scripts.Editor.Dungeon
         private const string MaterialsFolder = "Assets/Game/Materials/Hub";
         /// Pieces smaller than this neither stop a body nor cast a shadow.
         private const float ClutterSize = 0.3f;
-        /// Blockout paints of the mockup that its look textures → surface of CatacombDetailBuilder (world-mapped, Poly Haven).
+        /// Structural paints of the mockup → surface of CatacombDetailBuilder (world-mapped, Poly Haven); the rest stays a flat colour.
         private static readonly Dictionary<string, string> s_surfaces = new()
         {
-            { "stone", "stone" }, { "flag", "stone" }, { "cobble", "cobble" }, { "earth", "earth" }, { "strawF", "straw" }, { "planks", "planks" },
-            { "wood", "wood" }, { "timber", "timber" }, { "lime", "lime" }, { "rock", "rock" }, { "rockF", "rock" }, { "mount", "rock" }
+            { "stone", "stone" }, { "ceil", "stone" }, { "flag", "slab" }, { "rock", "rock" }, { "wood", "wood" }, { "timber", "timber" }, { "planks", "planks" }
         };
-        /// three.js candela to a URP point light: the Lambert 1/π, a little under for the brighter grade of the game.
-        private const float LightScale = 0.6f / Mathf.PI;
+        /// A light of the mockup (1 = its wall torch, reach 13 m) to a URP point light: the wall torch of the dungeon. The mockup's
+        /// lights fade linearly and URP's by the square, so a light of a longer reach is brighter in step with the reach.
+        private const float TorchIntensity = 3.5f;
+        private const float TorchRange = 13f;
 
         /// Marker of the mockup → what pressing F there opens, and the elements of the mockup that are its model: the crosshair
         /// on any piece of them finds the station. A merchant behind a window or a counter is the figure and the counter.
@@ -203,7 +209,7 @@ namespace Game.Scripts.Editor.Dungeon
             }
 
             foreach (Fire fire in data.lights)
-                DungeonPropBuilder.PointLight(Group(fire.t), ToVector(fire.p), new Color(fire.c[0], fire.c[1], fire.c[2]), fire.d, fire.i * LightScale, true);
+                DungeonPropBuilder.PointLight(Group(fire.t), ToVector(fire.p), new Color(fire.c[0], fire.c[1], fire.c[2]), fire.d, fire.i * TorchIntensity * fire.d / TorchRange, fire.f != 0);
 
             Transform markerRoot = BattleEditorUtility.CreateChild("Markers", root.transform).transform;
 
@@ -235,6 +241,9 @@ namespace Game.Scripts.Editor.Dungeon
             area.enabled = false;
             area.size = ToVector(data.hall.s);
             area.center = Vector3.up * data.hall.s[1] * 0.5f;
+
+            // The mirror itself is a part of the scene (HubSceneBuilder): the blockout only keeps where it hangs, glass along the forward.
+            BattleEditorUtility.CreateChild(Mirror, root.transform, ToVector(data.mirror.p)).transform.localRotation = Quaternion.Euler(0f, data.mirror.yaw, 0f);
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             UnityEngine.Object.DestroyImmediate(root);

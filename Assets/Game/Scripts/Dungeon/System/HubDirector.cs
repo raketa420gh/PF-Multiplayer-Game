@@ -54,7 +54,7 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Tooltip("Fencing hall: party members hit each other only while both stand inside")]
         private BoxCollider _hall;
 
-        [SerializeField, Tooltip("Below this height a body fell off the terrace and is put back where it arrived")]
+        [SerializeField, Tooltip("Below this height a body fell into the Shaft and is put back where it arrived")]
         private float _rescueHeight = -6f;
 
         [SerializeField, Tooltip("Seconds a changed build has to stay as it is before the body is rebuilt with it")]

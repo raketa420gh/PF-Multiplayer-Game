@@ -87,10 +87,10 @@ node Docs/LevelMockups/Atlas/tools/shot.js <Room> out.png "cam=…;at=…"
 ## Хаб: макет → hub.json → HubScene
 
 ```
-Docs/02_Gameplay/HubMockup/index.html       (дизайн-страница, ID элементов A–H, I, M, R…)
-  └─ node Docs/02_Gameplay/HubMockup/tools/export.js     (headless Edge, хэш #export)
+Docs/02_Gameplay/HubMockup/index.html       (дизайн-страница «Копёр Ствола»: данные hub.js, движок engine.js)
+  └─ node Docs/02_Gameplay/HubMockup/tools/export.js     (headless Edge, хэш #export&check; падает, если проверка раскладки не прошла)
        → HubMockup/export/hub.json                       (координаты Unity, z = −plan z)
-       → Assets/Game/Meshes/Dungeon/Detail/Hub.catdetail (look-слой)
+       → Assets/Game/Meshes/Dungeon/Detail/Hub.catdetail (look-слой; сейчас пустой)
   └─ Tools/Game/Dungeon/Hub/Apply Mockup     (HubBlockoutBuilder → Prefabs/Dungeon/Hub/HubBlockout.prefab, ПЕРЕЗАПИСЬ)
   └─ Tools/Game/Dungeon/Build Hub Scene      (HubSceneBuilder, берёт префаб как есть)
 ```
@@ -98,9 +98,11 @@ Docs/02_Gameplay/HubMockup/index.html       (дизайн-страница, ID �
 - `Hub/Rebuild Hub From Mockup` делает всё сразу (контент + префаб + сцены). После него активна CharacterSelect.
 - Пользователь будет менять примитивы на модели прямо в префабе. Поэтому Apply Mockup поверх ручных правок без вопроса не запускать.
 - Каждый mesh и свет страницы помечен `TAG` = ID элемента. Станция — это её модель: пропсы станции тегаются её ID (`A3`, `B2`, `M1`…), `HubBlockoutBuilder.s_stations` перечисляет теги. Новый проп станции без своего `TAG` даёт ошибку билдера.
-- Структура префаба: `Geometry/<ID>`, `Markers/…`, `Stations/<ID>`, `Spawns/Home|Anchor|Infirmary|Gate`, `Dummies/E2|E3`, `FencingHall`, `Detail`.
+- Структура префаба: `Geometry/<ID>`, `Markers/…`, `Stations/<ID>`, `Spawns/Home|Anchor|Infirmary|Gate`, `Dummies/E2|E3`, `FencingHall`, `Mirror` (место зеркала `F5`), `Detail`.
+- Раскладка задаётся в `hub.js`: комнаты на гранях восьмигранника (`side(id, имя, угол, ширина, глубина, высота)`), проёмы `doors`, окна-прилавки `wins` (с ID станции), станции `st`, точки появления `spawns`, реквизит `props`. Флаги меша для выгрузки (`engine.js`): `nc` — без коллизии, `inv` — лицом внутрь (пол, свод, стенки провала), `skip` — только для страницы.
+- Материалы: имена `stone`, `ceil`, `flag`, `rock`, `wood` билдер заменяет поверхностями кита (`HubBlockoutBuilder.s_surfaces`), остальное красится ровным цветом. Огни: `i` в единицах макета (1 = настенный факел), `f` — мерцает.
 - Правка геометрии: export → Apply Mockup → Build Hub Scene. Правка UI/логики: только Build Hub Scene.
-- Проверки страницы: `node tools/shot.js out.png x,z,yaw,pitch` (yaw/pitch целые). Данные проверяются в Node (data-скрипт страницы со стабом `document`). Каждый снимок оставляет ~50 МБ профиля `%TEMP%\hub-shot-*`, в конце задачи их удалять.
+- Проверки страницы: `index.html#check` пишет в заголовок вкладки итог (станции достижимы от `G2`, точки появления свободны, выхода за контур нет, ID не повторяются, длины маршрутов). Снимки: `node tools/shot.js out.png x,z,yaw,pitch` — прогулка, `node tools/shot.js out.png cut` — разрез с метками; профиль Edge скрипты удаляют сами.
 - С закрытым редактором: два batch-прогона `-quit` (`…HubBlockoutBuilder.Build`, затем `…DungeonBuildMenu.BuildHubScene`). Коммитить только `HubBlockout.asset`, `HubBlockout.prefab`, `HubScene.unity`.
 
 ## Другие HTML-страницы
