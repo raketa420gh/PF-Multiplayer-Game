@@ -10,7 +10,7 @@ namespace Game.Scripts.Editor.Battle
         public static SwordSpec Spec => s_spec;
 
         public const float Back = -0.1f;
-        public const float Tip = 0.88f;
+        public const float Tip = 0.635f;
 
         /// Clip frames (60 Hz), model space metres: +Z ahead, +X right. See SwordFootage.Parse for the words.
         private const string Keys = @"# Club keys. Clip frames (60 Hz), model space metres: +Z ahead, +X right.
@@ -177,7 +177,7 @@ body 72 h 0 -0.03 0.04 -12 1 rf 0 0 0 10";
         private static readonly Color s_wood = new Color(0.3f, 0.2f, 0.14f);
         private static readonly Color s_leather = new Color(0.22f, 0.1f, 0.08f);
 
-        /// 0.98 m from the butt to the head's end, 88 cm of it ahead of the fist; the head is 10 cm thick. At full reach the haft lies over in the palm, in line with the forearm, and in a swing
+        /// 0.79 m from the butt to the head's end (DaD's mesh), 63.5 cm of it ahead of the fist; the head is 10.5 cm thick, the hitbox ends at the tip. At full reach the haft lies over in the palm, in line with the forearm, and in a swing
         /// the fist is free on the round haft: it lies over early, slides a little and rolls round it. The left hand is never on the grip: OffHand only lets the left arm be keyed.
         private static readonly SwordSpec s_spec = new SwordSpec
         {
