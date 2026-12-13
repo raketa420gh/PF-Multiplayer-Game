@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Game.Scripts.Battle;
 using UnityEditor;
 using UnityEngine;
@@ -190,6 +191,42 @@ namespace Game.Scripts.Editor.Battle
         /// frame, +Y the length) the cross-section is scaled, easing back to the model's own by `to`.
         public static Mesh SlimHaft(string model, float from, float to, float scale)
         {
+            return ScaleSections(model, y => Mathf.Lerp(scale, 1f, Mathf.InverseLerp(from, to, y)));
+        }
+
+        /// A Tripo rod's mesh reshaped to a smooth profile (imported frame, +Y the length): the cross-section is `gripRadius`
+        /// up to `grip`, swells smoothly to `headRadius` by `head`, and past it keeps the model's own shape at that scale.
+        public static Mesh ProfileHaft(string model, float grip, float head, float gripRadius, float headRadius)
+        {
+            const int Bands = 40;
+            Vector3[] points = TripoPoints(model);
+            float length = points.Max(point => point.y);
+            float[] radius = new float[Bands];
+
+            foreach (Vector3 point in points)
+            {
+                int band = Mathf.Min(Bands - 1, (int)(point.y / length * Bands));
+                radius[band] = Mathf.Max(radius[band], new Vector2(point.x, point.z).magnitude);
+            }
+
+            float[] smooth = Enumerable.Range(0, Bands).Select(i => Enumerable.Range(i - 2, 5).Where(j => j >= 0 && j < Bands).Average(j => radius[j])).ToArray();
+            System.Func<float, float> own = y => Mathf.Lerp(smooth[Mathf.Clamp(Mathf.FloorToInt(y / length * Bands - 0.5f), 0, Bands - 1)],
+                smooth[Mathf.Clamp(Mathf.FloorToInt(y / length * Bands + 0.5f), 0, Bands - 1)], Mathf.Repeat(y / length * Bands - 0.5f, 1f));
+            float headFactor = headRadius / own(head);
+
+            return ScaleSections(model, y => y >= head ? headFactor : Mathf.Lerp(gripRadius, headRadius, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(grip, head, y))) / own(y));
+        }
+
+        private static Vector3[] TripoPoints(string model)
+        {
+            MeshFilter filter = AssetDatabase.LoadAssetAtPath<GameObject>($"{TripoFolder}/{model}/{model}.fbx").GetComponentInChildren<MeshFilter>();
+
+            return filter.sharedMesh.vertices.Select(vertex => filter.transform.rotation * vertex).ToArray();
+        }
+
+        /// Scales each cross-section of a Tripo rod by factor(height in the imported frame), saved next to the generated weapon meshes.
+        private static Mesh ScaleSections(string model, System.Func<float, float> factorAt)
+        {
             MeshFilter filter = AssetDatabase.LoadAssetAtPath<GameObject>($"{TripoFolder}/{model}/{model}.fbx").GetComponentInChildren<MeshFilter>();
             Quaternion turn = filter.transform.rotation;
             Mesh source = filter.sharedMesh;
@@ -198,7 +235,7 @@ namespace Game.Scripts.Editor.Battle
             for (int i = 0; i < vertices.Length; i++)
             {
                 Vector3 point = turn * vertices[i];
-                float factor = Mathf.Lerp(scale, 1f, Mathf.InverseLerp(from, to, point.y));
+                float factor = factorAt(point.y);
                 vertices[i] = Quaternion.Inverse(turn) * new Vector3(point.x * factor, point.y, point.z * factor);
             }
 

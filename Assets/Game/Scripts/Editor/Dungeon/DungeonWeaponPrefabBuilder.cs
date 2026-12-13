@@ -153,13 +153,13 @@ namespace Game.Scripts.Editor.Dungeon
             return Save(root);
         }
 
-        /// The Tripo club at Dark and Darker's length (its hitbox triangulated from the footage at 0.90 m): 0.94 m from the butt
-        /// to the tip at the hitbox's end, the fist 6 cm over the butt. The model's haft is 7 cm thick: up to where it swells into
-        /// the head it is made about 4 cm (the old club's leather grip), as thick as the fingers close round.
+        /// The Tripo club at the size of Dark and Darker's mesh (SK_Club): 0.79 m long, the fist 16 cm over the butt, head ~10.5 cm.
+        /// The grip is ~4 cm (the fingers close round it) and swells smoothly into the head. The hitbox (0.88 m) stays as the
+        /// footage triangulated it, past the mesh's tip, as in DaD.
         public static GameObject BuildClub()
         {
-            return BattleWeaponPrefabBuilder.BuildTripo(DungeonWeaponLibrary.Club, "Club", BattleWeaponPrefabBuilder.TripoRod, Vector3.one * 0.958f, new Vector3(0f, 0.0624f, 0f),
-                Vector3.zero, BattleWeaponPrefabBuilder.SlimHaft("Club", 0.3f, 0.62f, 0.5f));
+            return BattleWeaponPrefabBuilder.BuildTripo(DungeonWeaponLibrary.Club, "Club", BattleWeaponPrefabBuilder.TripoRod, Vector3.one * 0.808f, new Vector3(0f, 0.1955f, 0f),
+                Vector3.zero, BattleWeaponPrefabBuilder.ProfileHaft("Club", 0.27f, 0.8f, 0.0235f, 0.065f));
         }
 
         /// Dark and Darker's flanged mace, 0.87 m long: a thick hewn wooden haft cut off square at the butt, rougher where the fist
