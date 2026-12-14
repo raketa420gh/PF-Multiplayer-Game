@@ -1,6 +1,7 @@
-import bpy, json, os, bmesh, math
+import bpy, json, os, bmesh, math, random
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace("\\", "/")
 BODY = PROJECT + "/Docs/ArtSource/Blender/body.json"
@@ -227,3 +228,246 @@ def shot(path, target, distance, direction, res=(900, 1100), ortho=None, hide=()
     bpy.ops.render.render(write_still=True)
     for o in hidden:
         o.hide_render = False
+
+
+def neighbours(me):
+    nb = [[] for _ in me.vertices]
+    for e in me.edges:
+        nb[e.vertices[0]].append(e.vertices[1])
+        nb[e.vertices[1]].append(e.vertices[0])
+
+    return nb
+
+
+def tree(obj):
+    me = obj.data
+
+    return BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+
+
+def skin(obj, body, rig, smooth=3):
+    bme = body.data
+    bvh = tree(body)
+    names = [g.name for g in body.vertex_groups]
+    bw = [{g.group: g.weight for g in v.groups} for v in bme.vertices]
+    weights = []
+    for v in obj.data.vertices:
+        p, n, fi, _ = bvh.find_nearest(v.co)
+        ids = bme.polygons[fi].vertices
+        a, b, c = (bme.vertices[i].co for i in ids)
+        v0, v1, v2 = b - a, c - a, p - a
+        d00, d01, d11, d20, d21 = v0.dot(v0), v0.dot(v1), v1.dot(v1), v2.dot(v0), v2.dot(v1)
+        den = d00 * d11 - d01 * d01 or 1e-12
+        bv = (d11 * d20 - d01 * d21) / den
+        bw_ = (d00 * d21 - d01 * d20) / den
+        acc = {}
+        for i, k in zip(ids, (1 - bv - bw_, bv, bw_)):
+            for g, w in bw[i].items():
+                acc[g] = acc.get(g, 0) + w * max(k, 0)
+        weights.append(acc)
+    nb = neighbours(obj.data)
+    for _ in range(smooth):
+        new = []
+        for i, acc in enumerate(weights):
+            out = dict(acc)
+            for j in nb[i]:
+                for g, w in weights[j].items():
+                    out[g] = out.get(g, 0) + w
+            k = 1 + len(nb[i])
+            new.append({g: w / k for g, w in out.items()})
+        weights = new
+    groups = {}
+    for i, acc in enumerate(weights):
+        top = sorted(acc.items(), key=lambda t: -t[1])[:4]
+        total = sum(w for _, w in top) or 1
+        for g, w in top:
+            if w / total > 0.005:
+                vg = groups.get(g) or groups.setdefault(g, obj.vertex_groups.new(name=names[g]))
+                vg.add([i], w / total, "REPLACE")
+    obj.modifiers.new("Armature", "ARMATURE").object = rig
+    obj.parent = rig
+
+
+def samples(obj, n=90000, flip=None):
+    me = obj.data
+    me.calc_loop_triangles()
+    vs = [v.co.copy() for v in me.vertices]
+    tris = [(vs[t.vertices[0]], vs[t.vertices[1]], vs[t.vertices[2]], t.area) for t in me.loop_triangles]
+    total = sum(t[3] for t in tris)
+    rnd = random.Random(1)
+    out = []
+    for a, b, c, area in tris:
+        k = area / total * n
+        for _ in range(int(k) + (1 if rnd.random() < k - int(k) else 0)):
+            u, v = rnd.random(), rnd.random()
+            if u + v > 1:
+                u, v = 1 - u, 1 - v
+            out.append(a + (b - a) * u + (c - a) * v)
+
+    return out
+
+
+def smoothstep(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+
+    return t * t * (3 - 2 * t)
+
+
+def clamp(x, a, b):
+    return min(b, max(a, x))
+
+
+def pmap(x, pairs):
+    i = 0
+    while i < len(pairs) - 2 and x > pairs[i + 1][0]:
+        i += 1
+    (a, b), (c, d) = pairs[i], pairs[i + 1]
+
+    return b + (x - a) * (d - b) / (c - a)
+
+
+class Profile:
+    """Cross-section extents of a point cloud along an axis: at(t) -> (lo_a, hi_a, lo_b, hi_b) for the two other axes."""
+
+    def __init__(self, pts, axis, lo, hi, n, mask=None, pct=0.0, smooth=1):
+        self.lo, self.hi, self.n = lo, hi, n
+        cross = [i for i in range(3) if i != axis]
+        bins = [[] for _ in range(n)]
+        for p in pts:
+            if lo <= p[axis] < hi and (mask is None or mask(p)):
+                bins[int((p[axis] - lo) / (hi - lo) * n)].append(p)
+        rows = []
+        for b in bins:
+            if len(b) < 12:
+                rows.append(None)
+                continue
+            row = []
+            for a in cross:
+                vals = sorted(p[a] for p in b)
+                row += [vals[int(pct * (len(vals) - 1))], vals[int((1 - pct) * (len(vals) - 1))]]
+            rows.append(row)
+        valid = [i for i, r in enumerate(rows) if r]
+        rows = [r or rows[min(valid, key=lambda j: abs(j - i))] for i, r in enumerate(rows)]
+        for _ in range(smooth):
+            rows = [[(rows[max(i - 1, 0)][k] + 2 * rows[i][k] + rows[min(i + 1, n - 1)][k]) / 4 for k in range(4)] for i in range(n)]
+        self.rows = rows
+
+    def at(self, t):
+        f = clamp((t - self.lo) / (self.hi - self.lo) * self.n - 0.5, 0, self.n - 1)
+        i = min(int(f), self.n - 2) if self.n > 1 else 0
+        a, b = self.rows[i], self.rows[min(i + 1, self.n - 1)]
+
+        return [a[k] + (b[k] - a[k]) * (f - i) for k in range(4)]
+
+
+def lerp(a, b, w):
+    return Vector(a) * (1 - w) + Vector(b) * w
+
+
+def tuck(obj, body_bvh, over, gap=0.004, skin=0.003):
+    """Presses a garment under the one worn over it: no vertex stays above the inner side of the upper garment."""
+    me = obj.data
+    nb = neighbours(me)
+    limit = {}
+    for v in me.vertices:
+        p, n, _, _ = body_bvh.find_nearest(v.co)
+        sd = (v.co - p).dot(n)
+        if ((v.co - p) - n * sd).length > 0.03:
+            continue
+        hit = over.ray_cast(p + n * 0.0005, n, 0.12)
+        if hit[0] is not None:
+            limit[v.index] = (p, n, sd, max(skin, hit[3] - gap))
+    disp = [Vector() for _ in me.vertices]
+    for i, (p, n, sd, top) in limit.items():
+        if sd > top:
+            disp[i] = n * (top - sd)
+    for _ in range(4):
+        disp = [(d + sum((disp[j] for j in nb[i]), Vector())) / (1 + len(nb[i])) for i, d in enumerate(disp)]
+    moved = 0
+    for v in me.vertices:
+        v.co += disp[v.index]
+        if v.index in limit:
+            p, n, _, top = limit[v.index]
+            sd = (v.co - p).dot(n)
+            if sd > top:
+                v.co += n * (top - sd)
+                moved += 1
+    print("tuck %s: %d of %d verts under the upper garment pressed in" % (obj.name, moved, len(limit)))
+    me.update()
+
+
+def push_out(obj, body_bvh, offset, layers=(), iters=4, spread=2, floor=None, radius=0.035, plateau=0.012, mask=None):
+    """Moves vertices out of the body (and above the garments underneath) and spreads the move over the neighbours."""
+    me = obj.data
+    nb = neighbours(me)
+    worst = 0.0
+    # A Tripo shell has an inner side (lining, sleeve cores). Pushed on its own it comes out through the outer side as a
+    # spike, so only vertices with nothing of the garment above them are tested; the inner ones follow their neighbours.
+    own = tree(obj)
+    outer = []
+    for v in me.vertices:
+        n = body_bvh.find_nearest(v.co)[1]
+        outer.append(own.ray_cast(v.co + n * 0.002, n, 0.2)[0] is None)
+    print("  %s: outer side %d of %d verts" % (obj.name, sum(outer), len(outer)))
+    for it in range(iters):
+        disp = [Vector() for _ in me.vertices]
+        def need(co):
+            # Height over the skin the point has to keep: the offset, or the top of every garment underneath on the same
+            # ray from the skin (a baggy lower garment is far from the skin, so "nearest point" tests miss it).
+            p, n, _, _ = body_bvh.find_nearest(co)
+            sd = (co - p).dot(n)
+            req = offset
+            # Only for a point that stands over its skin point: further along the surface the ray says nothing about it.
+            if ((co - p) - n * sd).length < 0.025:
+                for bvh, off in layers:
+                    origin, t = p + n * 0.0005, 0.0005
+                    for _ in range(8):
+                        hit = bvh.ray_cast(origin, n, 0.07 - t)
+                        if hit[0] is None:
+                            break
+                        t += hit[3] + 0.0005
+                        origin = hit[0] + n * 0.0005
+                        req = max(req, t + off)
+
+            return n * min(req - sd, 0.06) if sd < req else Vector()
+
+        for v in me.vertices:
+            if outer[v.index]:
+                disp[v.index] = need(v.co)
+        if it == 0:
+            worst = max(d.length for d in disp)
+        # Faces too: a toe or a fold can poke through a big triangle whose corners are all outside.
+        for poly in me.polygons:
+            if not all(outer[i] for i in poly.vertices):
+                continue
+            d = need(poly.center)
+            for i in poly.vertices:
+                if d.length > disp[i].length:
+                    disp[i] = d
+        # The inner and the outer side of the cloth are far apart in the mesh but close in space: they have to move together.
+        kd = KDTree(len(me.vertices))
+        for v in me.vertices:
+            kd.insert(v.co, v.index)
+        kd.balance()
+        near = []
+        for v in me.vertices:
+            best = disp[v.index]
+            for _, j, dist in kd.find_range(v.co, radius):
+                cand = disp[j] * (1 - smoothstep(plateau, radius, dist))
+                if cand.length > best.length:
+                    best = cand
+            near.append(best)
+        disp = near
+        for _ in range(spread):
+            new = []
+            for i, d in enumerate(disp):
+                avg = sum((disp[j] for j in nb[i]), Vector()) / max(1, len(nb[i]))
+                new.append(d if d.length >= avg.length else avg)
+            disp = new
+        for v in me.vertices:
+            v.co += disp[v.index] * (mask[v.index] if mask else 1)
+            if floor is not None and v.co.z < floor:
+                v.co.z = floor
+    left = sum(1 for v in me.vertices if outer[v.index] and (v.co - body_bvh.find_nearest(v.co)[0]).dot(body_bvh.find_nearest(v.co)[1]) < 0)
+    print("push_out %s: deepest %.1f mm, verts still inside %d" % (obj.name, worst * 1000, left))
+    me.update()
