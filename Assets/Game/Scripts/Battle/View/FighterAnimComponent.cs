@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Fusion;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -8,6 +9,8 @@ namespace Game.Scripts.Battle
     public sealed class FighterAnimComponent : NetworkBehaviour
     {
         public const string IdleSuffix = "_Idle";
+        /// The legs at rest with a weapon that has a stance of its own: its clip and the parameter that blends it in.
+        public const string StanceSuffix = "_Stance";
         public const string AttackSuffix = "_Attack";
         public const string AttackLegsSuffix = "_AttackLegs";
         public const string RiposteSuffix = AttackSuffix + "Riposte";
@@ -205,9 +208,12 @@ namespace Game.Scripts.Battle
             public int[] AttackLegs;
             public int Riposte;
             public int RiposteLegs;
+            /// The parameter that puts the legs into this weapon's own stance; 0 = it stands in the shared idle.
+            public int Stance;
         }
 
         private WeaponStates[] _weaponStates;
+        private int[] _stances;
         private Transform[] _sockets;
         private int _baseState;
         private int _baseToken;
@@ -278,6 +284,8 @@ namespace Game.Scripts.Battle
 
             for (int i = 0; i < loadout.Length; i++)
                 _weaponStates[i] = CreateStates(loadout[i], _animator);
+
+            _stances = _weaponStates.Select(states => states.Stance).Where(stance => stance != 0).Distinct().ToArray();
 
             _isFirstPerson = HasInputAuthority;
             _fighter.Receiver.OnHitEvent += OnHitEvent;
@@ -382,6 +390,7 @@ namespace Game.Scripts.Battle
             int equip = Animator.StringToHash(prefix + EquipSuffix);
             int unequip = Animator.StringToHash(prefix + UnequipSuffix);
             int reload = Animator.StringToHash(prefix + ReloadSuffix);
+            int stance = Animator.StringToHash(prefix + StanceSuffix);
             int[] attacks = new int[weapon.Attacks.Length];
             int[] attackLegs = new int[attacks.Length];
 
@@ -407,7 +416,8 @@ namespace Game.Scripts.Battle
                 Attacks = attacks,
                 AttackLegs = attackLegs,
                 Riposte = Animator.StringToHash(prefix + RiposteSuffix),
-                RiposteLegs = Animator.StringToHash(prefix + RiposteLegsSuffix)
+                RiposteLegs = Animator.StringToHash(prefix + RiposteLegsSuffix),
+                Stance = animator.parameters.Any(parameter => parameter.nameHash == stance) ? stance : 0
             };
         }
 
@@ -421,6 +431,9 @@ namespace Game.Scripts.Battle
             _animator.SetFloat(s_moveX, velocity.x / walkSpeed, _moveDamping, deltaTime);
             _animator.SetFloat(s_moveY, velocity.z / walkSpeed, _moveDamping, deltaTime);
             _animator.SetFloat(s_crouch, _crouch);
+
+            foreach (int stance in _stances)
+                _animator.SetFloat(stance, stance == _weaponStates[_fighter.Combat.WeaponIndex].Stance ? 1f : 0f, _moveDamping, deltaTime);
 
             _airTime = move.IsGrounded ? 0f : _airTime + deltaTime;
             _landLeft -= deltaTime;

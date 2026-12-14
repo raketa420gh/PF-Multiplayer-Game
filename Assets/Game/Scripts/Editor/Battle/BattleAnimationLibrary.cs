@@ -107,6 +107,9 @@ namespace Game.Scripts.Editor.Battle
         /// Breathing at rest: the idle sinks into this pose and back once per cycle (seconds of clip); no cycle = a still pose.
         public BodyPose IdleBreath;
         public float IdleCycle;
+        /// How the legs stand at rest with this weapon in hand: the feet off the bind stance, the hips where the combat model
+        /// has them. Null = the shared idle.
+        public BodyPose? Stance;
         public AttackDefinition[] Attacks = Array.Empty<AttackDefinition>();
         /// The answer to a blocked hit: not a part of the series, it sets off from the block pose.
         public AttackDefinition Riposte;

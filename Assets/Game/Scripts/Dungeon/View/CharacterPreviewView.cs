@@ -39,6 +39,7 @@ namespace Game.Scripts.Dungeon
         private const int UpperLayer = 1;
 
         private static readonly int s_guard = Animator.StringToHash("Fists" + FighterAnimComponent.IdleSuffix);
+        private static readonly int s_stance = Animator.StringToHash("Fists" + FighterAnimComponent.StanceSuffix);
 
         private GameObject _rig;
         private Animator _animator;
@@ -137,7 +138,10 @@ namespace Game.Scripts.Dungeon
             if (_poseController != null)
                 _animator.runtimeAnimatorController = _poseController;
             else
+            {
                 _animator.SetFloat("ActionSpeed", 1f);
+                _animator.SetFloat(s_stance, 1f);
+            }
         }
 
         private void DressSaved()

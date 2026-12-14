@@ -1258,20 +1258,27 @@ namespace Game.Scripts.Editor.Dungeon
         /// the face. A fist is a short blade that runs across it, from the palm to the thumb.
         private static WeaponDefinition CreateFists()
         {
-            // A loose brawler's guard: half fists below the chin, the left one leading, elbows flared, the back rounded.
-            // It breathes: the hands sink and draw back 2 cm with the chest once every 98 video frames.
+            // The guard of D:\GameDevelopment\idle_anim_ref.mp4 (the lobby: the character turns under a still camera, its joints
+            // are triangulated off the turn). He stands upright, the chest a little to the right and the head on the target;
+            // the right hand is a fist, the left one half open and a hand further out, both upright before the shoulders
+            // with the palms facing each other, the elbows low and wide. The hands are 8-10 cm above the footage: that is
+            // where the first-person view still shows them (the user's pick, 2026-12-14).
+            // It breathes: the hands sink and draw back 1.5 cm with the chest once every 94 video frames, at their own pace.
             BodyPose idle = BattleAnimationLibrary.Elbows(
-                BattleAnimationLibrary.Guard(new(0.22f, 1.49f, 0.4f), new(-0.7f, 0.7f, 0f), new(-0.25f, 0.35f, 0.9f), 0.1f, 12f),
-                new(0.33f, 1.17f, 0.28f), new(-0.33f, 1.17f, 0.28f));
-            idle.Off.Position = new Vector3(-0.2f, 1.48f, 0.44f);
+                BattleAnimationLibrary.Guard(new(0.204f, 1.531f, 0.372f), new(-0.12f, 0.64f, -0.76f), new(-0.37f, 0.68f, 0.63f), 0f, -2.5f),
+                new(0.318f, 1.191f, 0.114f), new(-0.331f, 1.165f, 0.108f));
+            idle.Off = new HandPose(new(-0.185f, 1.51f, 0.421f), new(0.17f, 0.76f, -0.63f), new(0.36f, 0.55f, 0.76f)) { Elbow = idle.Off.Elbow, ElbowWeight = 1f };
+            idle.OffOpen = 0.45f;
+            idle.Spine.y = 7.5f;
+            idle.Head = new Vector3(7.5f, -7.5f, 0f);
             // The block of D:are_hands_start_block_hold_end.mp4: fists shut low, swing up to vertical fists (thumbs up, knuckles at
             // the enemy) before the forehead, the forearms two columns from the bottom edge; let go, they drop and open on the way down.
             Vector3 upThumb = new Vector3(1f, 0.05f, -0.1f);
             Vector3 upFingers = new Vector3(0f, 1f, 0.1f);
             BodyPose hold = Fists2(0.535f, 0.05f, 0.455f, 0.09f, upThumb, upFingers, 0f, 0.23f);
             BodyPose breath = idle;
-            breath.Main.Position += new Vector3(0f, -0.018f, -0.018f);
-            breath.Off.Position += new Vector3(0f, -0.018f, -0.018f);
+            breath.Main.Position += new Vector3(0f, -0.014f, -0.015f);
+            breath.Off.Position += new Vector3(0f, -0.014f, -0.015f);
             breath.Spine.x -= 1f;
 
             return new WeaponDefinition
@@ -1286,7 +1293,15 @@ namespace Game.Scripts.Editor.Dungeon
                 IsUnarmed = true,
                 Idle = idle,
                 IdleBreath = breath,
-                IdleCycle = 98 * Footage,
+                IdleCycle = 94 * Frame,
+                // The feet of the same footage: the left one a foot ahead and turned in a little, the right one behind and turned
+                // out with its heel just off the floor, shoulder width and a half apart, the knees bent.
+                Stance = new BodyPose
+                {
+                    Hips = new Vector3(0f, -0.046f, 0f), ArmDrop = 70f,
+                    LeftFoot = new Vector3(-0.112f, 0f, 0.224f), LeftFootEuler = new Vector3(0f, -8f, 0f),
+                    RightFoot = new Vector3(0.107f, 0.012f, -0.092f), RightFootEuler = new Vector3(6f, 22f, 0f)
+                },
                 // The left hook is authored as a right one and played mirrored, so its screen positions are mirrored too.
                 Attacks = new[]
                 {
@@ -1746,6 +1761,9 @@ namespace Game.Scripts.Editor.Dungeon
             // Bare hands keep the right hook only: the left arm carries the shield.
             if (weapon.IsUnarmed)
                 weapon.Attacks = new[] { weapon.Attacks[0] };
+
+            // The legs under a shield wait for its own footage: the stance of the weapon alone is not taken over.
+            weapon.Stance = null;
 
             List<AttackDefinition> attacks = new(weapon.Attacks);
             // Both are taken out at once, the weapon over the right shoulder and the shield over the left.

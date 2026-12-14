@@ -99,7 +99,7 @@ namespace Game.Scripts.Editor.Battle
             using BattlePoseRig rig = new BattlePoseRig();
 
             AnimatorController controller = CreateController();
-            BuildLocomotion(rig, controller);
+            BuildLocomotion(rig, controller, weapons);
             AnimatorStateMachine upper = controller.layers[1].stateMachine;
 
             System.Collections.Generic.HashSet<string> built = new();
@@ -315,7 +315,7 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// Legs follow the animation library where it has a matching clip; strafes stay procedural, backpedal is the forward clip reversed.
-        private static void BuildLocomotion(BattlePoseRig rig, AnimatorController controller)
+        private static void BuildLocomotion(BattlePoseRig rig, AnimatorController controller, WeaponDefinition[] weapons)
         {
             const float crouch = BattleAnimationLibrary.CrouchDrop;
 
@@ -350,7 +350,7 @@ namespace Game.Scripts.Editor.Battle
             root.useAutomaticThresholds = false;
 
             BlendTree stand = CreateMoveTree(root, "Stand", 0f);
-            stand.AddChild(idle, Vector2.zero);
+            stand.AddChild(AddStances(rig, controller, idle, weapons), Vector2.zero);
             stand.AddChild(walkForward, new Vector2(0f, 1f));
             stand.AddChild(walkBack, new Vector2(0f, -0.7f));
             stand.AddChild(walkLeft, new Vector2(-0.85f, 0f));
@@ -372,6 +372,32 @@ namespace Game.Scripts.Editor.Battle
             AddTuckedState(controller, FighterAnimComponent.LandState, land, airTuck);
             stateMachine.AddState(FighterAnimComponent.RestState).motion = rest;
             stateMachine.AddState(FighterAnimComponent.DeathState).motion = BattleEditorUtility.LoadLibraryClip("Death01");
+        }
+
+        /// The standing idle under the stances of the weapons that have their own. Each stance is a blend over everything
+        /// before it, driven by a parameter of its own, so any two of them fade straight into each other.
+        private static Motion AddStances(BattlePoseRig rig, AnimatorController controller, AnimationClip idle, WeaponDefinition[] weapons)
+        {
+            Motion motion = idle;
+
+            foreach (WeaponDefinition weapon in weapons.Where(weapon => weapon.Stance.HasValue).GroupBy(weapon => weapon.Prefix).Select(group => group.First()))
+            {
+                string name = weapon.Prefix + FighterAnimComponent.StanceSuffix;
+                BodyPose stance = weapon.Stance.Value;
+                BlendTree tree = new BlendTree
+                {
+                    name = name, blendType = BlendTreeType.Simple1D, blendParameter = name, useAutomaticThresholds = false,
+                    hideFlags = HideFlags.HideInHierarchy
+                };
+
+                controller.AddParameter(name, AnimatorControllerParameterType.Float);
+                AssetDatabase.AddObjectToAsset(tree, controller);
+                tree.AddChild(motion, 0f);
+                tree.AddChild(Record(rig, name, idle.length, true, _ => stance), 1f);
+                motion = tree;
+            }
+
+            return motion;
         }
 
         /// A crouch in the air lifts the feet (FighterMoveComponent), not the held hips: the legs blend into the crouched pose.

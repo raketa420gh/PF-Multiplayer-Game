@@ -113,6 +113,7 @@ namespace Game.Scripts.Battle
         private Vector2 _weaponScroll;
         private Vector2 _stateScroll;
         private int _weaponIndex;
+        private AnimatorControllerParameter[] _stances;
         private int _itemIndex = -1;
         private int _layer = UpperLayer;
         private float _speed = 1f;
@@ -417,6 +418,11 @@ namespace Game.Scripts.Battle
             _animator.SetFloat(FighterAnimComponent.CrouchParam, _crouch);
             _animator.SetFloat(FighterAnimComponent.ActionSpeedParam, 1f);
             _animator.SetBool(FighterAnimComponent.MirrorParam, _weapons[_weaponIndex].IsMirrored && !HasItem);
+
+            _stances ??= System.Array.FindAll(_animator.parameters, parameter => parameter.name.EndsWith(FighterAnimComponent.StanceSuffix));
+
+            foreach (AnimatorControllerParameter stance in _stances)
+                _animator.SetFloat(stance.nameHash, stance.name == _weapons[_weaponIndex].AnimationPrefix + FighterAnimComponent.StanceSuffix ? 1f : 0f);
             _animator.SetLayerWeight(UpperLayer, _current[BaseLayer] == FighterAnimComponent.DeathState ? 0f : 1f);
             _animator.SetLayerWeight(HitLayer, IsPlaying(HitLayer, out AnimatorStateInfo hit) && hit.normalizedTime < 1f ? _hitWeight : 0f);
         }
