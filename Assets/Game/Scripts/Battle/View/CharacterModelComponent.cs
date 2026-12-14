@@ -41,6 +41,7 @@ namespace Game.Scripts.Battle
 
     /// Modular character: base body regions and skinned outfit parts on one skeleton.
     /// A shown part hides the body regions it covers. Material slot 0 is the tintable one, slot 1 is skin or joints.
+    /// The male body wears the braies while its thighs are bare and no breeches are on.
     public sealed class CharacterModelComponent : MonoBehaviour
     {
         public const int RegionCount = 8;
@@ -65,10 +66,14 @@ namespace Game.Scripts.Battle
         [SerializeField]
         private BodyRegion[] _covers;
 
+        [SerializeField]
+        private Renderer _underwear;
+
         private static readonly int s_baseColor = Shader.PropertyToID("_BaseColor");
 
         private MaterialPropertyBlock _block;
         private BodyRegion _hidden;
+        private bool _isBare;
 
         public void SetFemale(bool isFemale)
         {
@@ -122,6 +127,9 @@ namespace Game.Scripts.Battle
         /// Replaces the body surface (eyes and eyebrows included) and the bare skin of every part, e.g. bone or rotten flesh for monsters.
         public void SetBodyMaterial(Material material)
         {
+            _isBare = true;
+            ApplyBody();
+
             foreach (Renderer[] renderers in new[] { _maleBody, _femaleBody })
             {
                 foreach (Renderer region in renderers)
@@ -154,6 +162,9 @@ namespace Game.Scripts.Battle
                 _maleBody[i].gameObject.SetActive(isShown && !_isFemale);
                 _femaleBody[i].gameObject.SetActive(isShown && _isFemale);
             }
+
+            _underwear.gameObject.SetActive(!_isFemale && !_isBare && (_hidden & BodyRegion.Thighs) == 0
+                && !_maleParts[(int)OutfitPart.PauperBreeches].gameObject.activeSelf);
         }
 
         private void SetColor(Renderer renderer, Color color)

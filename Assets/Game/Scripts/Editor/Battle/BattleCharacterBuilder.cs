@@ -205,6 +205,7 @@ namespace Game.Scripts.Editor.Battle
                 BattleEditorUtility.Set(so, "_maleParts", maleParts);
                 BattleEditorUtility.Set(so, "_femaleParts", femaleParts);
                 BattleEditorUtility.Set(so, "_covers", covers);
+                so.FindProperty("_underwear").objectReferenceValue = CreateBraies(outfitRoot, bones);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 model.Clear();
 
@@ -595,7 +596,7 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// The Character Creator body: skin split into regions with its own materials, the eyes, teeth, hair and beard on the head,
-        /// the boxers on the thighs. Eyelashes, corneas, scalp and the eye occlusion cards are left out.
+        /// the braies on the outfit (CreateBraies). Eyelashes, corneas, scalp and the eye occlusion cards are left out.
         private static Renderer[] CreateManBody(GameObject man, Transform parent, Transform[] bones)
         {
             Transform[] skeleton = man.GetComponentsInChildren<Transform>();
@@ -629,8 +630,7 @@ namespace Game.Scripts.Editor.Battle
             (string part, int region, Material[] materials)[] features =
             {
                 (CcPrefix + "Eye", head, new[] { eye, null, eye, null }), (CcPrefix + "Teeth", head, new[] { teeth, teeth }),
-                (CcPrefix + "Tongue", head, new[] { ManSkinMaterial(BodySource(man, CcPrefix + "Tongue").sharedMaterial) }),
-                ("Boxers", RegionIndex("thigh"), new[] { BattleEditorUtility.GetMaterial("ManBoxers", new Color(0.12f, 0.12f, 0.13f), 0f, 0.15f) })
+                (CcPrefix + "Tongue", head, new[] { ManSkinMaterial(BodySource(man, CcPrefix + "Tongue").sharedMaterial) })
             };
 
             foreach ((string part, int region, Material[] materials) in features)

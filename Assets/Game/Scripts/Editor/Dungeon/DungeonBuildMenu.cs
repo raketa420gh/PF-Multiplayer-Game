@@ -77,6 +77,13 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonContentBuilder.BuildMap();
         }
 
+        /// The player's braies (the default underwear) on the character, without the full content build.
+        [MenuItem("Tools/Game/Dungeon/Build Player Braies")]
+        public static void BuildBraies()
+        {
+            DungeonContentBuilder.BuildBraies();
+        }
+
         /// The pauper set (model parts, items, looks, wares, loot), without the full content build.
         [MenuItem("Tools/Game/Dungeon/Build Pauper Set")]
         public static void BuildPauper()

@@ -2,7 +2,7 @@
 
 blender --background --factory-startup <set.blend> --python Tools/ClothesFit/export_fbx.py -- <out.fbx> [<shots folder>]
 
-Each item is exported as one mesh (left and right halves joined), decimated to its ratio, weights limited to 4 bones.
+Only the items whose objects are in the file are exported. Each item is exported as one mesh (left and right halves joined), decimated to its ratio, weights limited to 4 bones.
 Unity takes each mesh as it stands in the rest pose and binds it by bone names (BattleCharacterBuilder.Pauper.cs); the model
 comes into Unity facing -Z whatever the axes below, the builder turns it round and refuses the file when a bone is not where the
 character's is.
@@ -18,6 +18,7 @@ ITEMS = {
     "PauperBreeches": (("PauperBreeches",), 0.68),
     "RawhideBracers": (("RawhideBracer_L", "RawhideBracer_R"), 0.45),
     "BastShoes": (("BastShoe_L", "BastShoe_R"), 0.57),
+    "PlayerBraies": (("PlayerBraies",), 0.7),
 }
 
 args = sys.argv[sys.argv.index("--") + 1:]
@@ -47,7 +48,10 @@ def active(obj, others=()):
 
 
 made = []
-for name, (sources, ratio) in ITEMS.items():
+for name, (sources, ratio) in list(ITEMS.items()):
+    if sources[0] not in bpy.data.objects:
+        del ITEMS[name]
+        continue
     copies = []
     for source in sources:
         src = bpy.data.objects[source]

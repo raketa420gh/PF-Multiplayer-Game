@@ -265,6 +265,56 @@ namespace Game.Scripts.Editor.Dungeon
             AssetDatabase.SaveAssets();
         }
 
+        /// The player's braies on the character model, and their layer in the prefabs that nest the character.
+        public static void BuildBraies()
+        {
+            BattleCharacterBuilder.BuildBraies();
+            LayerOutfitParts();
+            MatchBraies();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// The braies in the prefabs that nest the character follow its thighs, as built: off on the skeletons (their rig is hidden) and under
+        /// the statue's legs. A full build sets them through CharacterModelComponent.
+        private static void MatchBraies()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Game/Prefabs" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+
+                if (path == BattleEditorUtility.ModelPath || System.Array.IndexOf(AssetDatabase.GetDependencies(path, true), BattleEditorUtility.ModelPath) < 0)
+                    continue;
+
+                GameObject root = PrefabUtility.LoadPrefabContents(path);
+                string before = Describe(root);
+
+                foreach (CharacterModelComponent model in root.GetComponentsInChildren<CharacterModelComponent>(true))
+                {
+                    Renderer thighs = model.transform.Find("Body/Male_Thighs").GetComponent<Renderer>();
+                    Renderer braies = model.transform.Find("Outfit/Male_PlayerBraies").GetComponent<Renderer>();
+                    braies.enabled = thighs.enabled;
+
+                    // A body painted over (the statue's stone) paints the braies too.
+                    if (!thighs.sharedMaterial.name.StartsWith("ManSkin"))
+                        braies.sharedMaterial = thighs.sharedMaterial;
+
+                    braies.gameObject.SetActive(thighs.gameObject.activeSelf && !model.transform.Find("Outfit/Male_PauperBreeches").gameObject.activeSelf);
+                }
+
+                if (Describe(root) != before)
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+
+            static string Describe(GameObject root) => string.Concat(root.GetComponentsInChildren<CharacterModelComponent>(true).Select(model =>
+            {
+                Renderer braies = model.transform.Find("Outfit/Male_PlayerBraies").GetComponent<Renderer>();
+
+                return $"{braies.enabled}{braies.gameObject.activeSelf}{braies.sharedMaterial.name};";
+            }));
+        }
+
         /// The pauper set alone, without the full build: its parts of the character model, the items with their icons, the looks of
         /// the armor piece set, the armourer's wares, the loot tables and the layers of the new parts in the prefabs that nest the character.
         public static void BuildPauper()

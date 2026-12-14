@@ -5,7 +5,7 @@ from mathutils.kdtree import KDTree
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace("\\", "/")
 BODY = PROJECT + "/Docs/ArtSource/Blender/body.json"
-BODY_PARTS = ("Male_Head", "Male_Torso", "Male_UpperArms", "Male_Forearms", "Male_Hands", "Male_Thighs", "Male_Calves", "Male_Feet", "Male_Boxers",
+BODY_PARTS = ("Male_Head", "Male_Torso", "Male_UpperArms", "Male_Forearms", "Male_Hands", "Male_Thighs", "Male_Calves", "Male_Feet",
               "Male_CC_Base_Eye", "Male_CC_Base_Teeth", "Male_CC_Base_Tongue")
 
 

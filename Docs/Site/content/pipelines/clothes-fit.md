@@ -126,6 +126,16 @@
 - **Исходники Tripo** лежат в `Assets/Game/Models/Armor/Pauper/Source/*.fbx`, текстуры — в `…/Pauper/Textures/<Имя>_Color.jpg`, `_Normal.jpg`. Ими пользуется `fit_pauper.py` и сам `.blend`.
 - Женское тело: мужская посадка надевается как есть, отдельной подгонки нет.
 
+### Брэ игрока (бельё по умолчанию)
+
+Чёрных трусов `Male_Boxers` больше нет. Голое мужское тело носит брэ `Outfit/Male_PlayerBraies`; `CharacterModelComponent` показывает их, пока бёдра не закрыты и не надеты портки Голытьбы (у женского тела и у тела, перекрашенного `SetBodyMaterial`, их нет).
+
+| Шаг | Чем |
+|---|---|
+| Посадка | `fit_braies.py` → `Docs/ArtSource/Blender/PlayerBraies.blend` (уже с ручной скульптурой: не пересоздавать) |
+| Экспорт | `export_fbx.py` над `PlayerBraies.blend` → `Assets/Game/Models/Armor/PlayerBraies/PlayerBraies.fbx` (экспортируются только предметы, которые есть в файле; брэ — доля 0,7, 7 тыс. треугольников) |
+| Сборка | Unity: `Tools/Game/Dungeon/Build Player Braies` (`DungeonContentBuilder.BuildBraies`): брэ на `Character.prefab`, слой и состояние во вложенных префабах (у скелетов выключены, у статуи каменные и скрыты) |
+
 ## Новый комплект
 
 Грубую посадку делает агент скриптом в headless Blender (MCP-аддон для этого не нужен), ручная доводка — по этой странице.

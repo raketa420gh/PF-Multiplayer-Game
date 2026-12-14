@@ -17,7 +17,7 @@ if os.path.exists(OUT):
     sys.exit("Refusing to overwrite %s: it may hold hand edits. Give another name." % OUT)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-rig, body, joints = load_body(BODY, parts=[p for p in BODY_PARTS if p != "Male_Boxers"], col=collection("Player"))
+rig, body, joints = load_body(BODY, col=collection("Player"))
 body_pts = samples(body, 200000)
 body_bvh = tree(body)
 

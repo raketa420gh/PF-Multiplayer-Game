@@ -8,20 +8,23 @@ namespace Game.Scripts.Editor.Battle
 {
     /// Pauper set: four Tripo garments fitted on the male body and skinned in Blender (Docs/ArtSource/Blender/PauperSet.blend, exported by
     /// Tools/ClothesFit/export_fbx.py). The file carries the game skeleton under the game's bone names in its rest pose; each mesh is
-    /// taken as it stands there and bound to the character's own bones.
+    /// taken as it stands there and bound to the character's own bones. The player's braies (Docs/ArtSource/Blender/PlayerBraies.blend) come
+    /// the same way: the male body's underwear, shown by CharacterModelComponent while the thighs are bare.
     internal static partial class BattleCharacterBuilder
     {
         public const string PauperOutfit = "Pauper";
 
         private const string PauperFolder = PacksFolder + "/Armor/" + PauperOutfit;
         private const string PauperModelPath = PauperFolder + "/PauperSet.fbx";
+        private const string BraiesName = "PlayerBraies";
+        private const string BraiesFolder = PacksFolder + "/Armor/" + BraiesName;
         // The rest pose of the file must be the character's: a bone further off than this means the body was rebuilt since the fit.
         private const float PauperBoneTolerance = 0.002f;
 
         // Mean smoothness of Tripo's masks, by part name. The masks themselves are left out: they call the shirt a quarter metal.
         private static readonly (string name, float smoothness)[] s_pauperSmoothness =
         {
-            ("PauperShirt", 0.12f), ("PauperBreeches", 0.08f), ("RawhideBracers", 0.3f), ("BastShoes", 0.05f)
+            ("PauperShirt", 0.12f), ("PauperBreeches", 0.08f), ("RawhideBracers", 0.3f), ("BastShoes", 0.05f), (BraiesName, 0.08f)
         };
 
         public static string PauperMaterial(OutfitPart part) => "Outfit" + s_parts[(int)part].male;
@@ -69,11 +72,44 @@ namespace Game.Scripts.Editor.Battle
             }
         }
 
+        /// Puts the braies on the built character prefab in place of the old ones (and of the black boxers of older builds).
+        public static void BuildBraies()
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(BattleEditorUtility.ModelPath);
+
+            try
+            {
+                SerializedObject so = new SerializedObject(root.GetComponent<CharacterModelComponent>());
+                Transform[] bones = ((SkinnedMeshRenderer)so.FindProperty("_maleBody").GetArrayElementAtIndex(0).objectReferenceValue).bones;
+
+                foreach (Transform old in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (old.name is "Male_Boxers" or "Male_" + BraiesName)
+                        Object.DestroyImmediate(old.gameObject);
+                }
+
+                so.FindProperty("_underwear").objectReferenceValue = CreateBraies(root.transform.Find("Outfit"), bones);
+                so.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssets();
+                PrefabUtility.SaveAsPrefabAsset(root, BattleEditorUtility.ModelPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static Renderer CreateBraies(Transform parent, Transform[] bones)
+        {
+            return CreateRenderer("Male_" + BraiesName, parent, CreatePauperMesh(BraiesFolder + "/" + BraiesName + ".fbx", BraiesName, bones), bones,
+                new[] { PauperCloth(BraiesFolder, BraiesName) });
+        }
+
         /// One mesh for both bodies (fitted on the male one): male first, female second.
         private static Renderer[] CreatePauper(Transform parent, Transform[] bones, string name)
         {
-            Mesh mesh = CreatePauperMesh(name, bones);
-            Material[] materials = { PauperCloth(name) };
+            Mesh mesh = CreatePauperMesh(PauperModelPath, name, bones);
+            Material[] materials = { PauperCloth(PauperFolder, name) };
 
             return Array.ConvertAll(new[] { "Male_", "Female_" }, prefix =>
             {
@@ -84,18 +120,18 @@ namespace Game.Scripts.Editor.Battle
             });
         }
 
-        private static Mesh CreatePauperMesh(string name, Transform[] bones)
+        private static Mesh CreatePauperMesh(string modelPath, string name, Transform[] bones)
         {
-            SetupModel(PauperModelPath, false);
+            SetupModel(modelPath, false);
             // A Blender body that faces the front view comes into Unity facing -Z.
-            GameObject model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PauperModelPath), Vector3.zero, Quaternion.Euler(0f, 180f, 0f));
+            GameObject model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(modelPath), Vector3.zero, Quaternion.Euler(0f, 180f, 0f));
 
             try
             {
                 SkinnedMeshRenderer source = Array.Find(model.GetComponentsInChildren<SkinnedMeshRenderer>(), renderer => renderer.name == name);
 
                 if (source == null)
-                    throw new InvalidOperationException($"{PauperModelPath} has no skinned mesh {name}");
+                    throw new InvalidOperationException($"{modelPath} has no skinned mesh {name}");
 
                 Mesh sourceMesh = source.sharedMesh;
                 Transform[] sourceBones = source.bones;
@@ -171,13 +207,16 @@ namespace Game.Scripts.Editor.Battle
             return result;
         }
 
-        private static Material PauperCloth(string name)
+        private static Material PauperCloth(string folder, string name)
         {
-            string textures = $"{PauperFolder}/Textures/{name}";
+            string textures = $"{folder}/Textures/{name}";
+            Texture2D normal = AssetDatabase.LoadAssetAtPath<Texture2D>(textures + "_Normal.jpg");
             Material material = BattleEditorUtility.GetMaterial("Outfit" + name, Color.white, 0f, Array.Find(s_pauperSmoothness, entry => entry.name == name).smoothness);
             material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(textures + "_Color.jpg"));
-            material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(textures + "_Normal.jpg"));
-            material.EnableKeyword("_NORMALMAP");
+            material.SetTexture("_BumpMap", normal);
+
+            if (normal != null)
+                material.EnableKeyword("_NORMALMAP");
             EditorUtility.SetDirty(material);
 
             return material;
