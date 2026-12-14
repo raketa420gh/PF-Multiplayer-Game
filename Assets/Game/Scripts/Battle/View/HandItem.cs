@@ -4,11 +4,13 @@ using UnityEngine;
 namespace Game.Scripts.Battle
 {
     /// A belt item as it is carried: the model sits in the weapon socket of the right hand, so a clip that moves the socket
-    /// (see AnimationEditConfig) carries the item along. A drink stands upright in the palm, mouth to the thumb; anything
-    /// else lies on the hand.
+    /// (see AnimationEditConfig) carries the item along. A model with a Grip child is held by it (the grip's z out of the
+    /// thumb side, y to the knuckles); otherwise a drink stands upright in the palm, mouth to the thumb, anything else lies on the hand.
     [Serializable]
     public sealed class HandItem
     {
+        public const string GripName = "Grip";
+
         public GameObject Prefab => _prefab;
 
         [SerializeField]
@@ -30,7 +32,9 @@ namespace Game.Scripts.Battle
         /// A torch is carried in the left hand: the left socket mirrors the right one across its local x, so the seat is mirrored the same way.
         public static GameObject Create(GameObject prefab, Animator animator, bool isDrink, bool isTorch = false)
         {
-            Pose seat = isTorch ? s_torchSeat : isDrink ? s_drinkSeat : s_flatSeat;
+            Transform grip = prefab.transform.Find(GripName);
+            Quaternion gripRotation = grip != null ? Quaternion.Inverse(grip.localRotation) : Quaternion.identity;
+            Pose seat = grip != null ? new Pose(-(gripRotation * grip.localPosition), gripRotation) : isTorch ? s_torchSeat : isDrink ? s_drinkSeat : s_flatSeat;
             bool isLeft = isTorch;
             Quaternion rotation = seat.rotation;
             GameObject item = UnityEngine.Object.Instantiate(prefab, HandGrip.GetSocket(animator, isLeft ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand), false);

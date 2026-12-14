@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Game.Scripts.Battle;
 using Game.Scripts.Dungeon;
 using Game.Scripts.Editor.Battle;
 using UnityEditor;
@@ -18,6 +19,14 @@ namespace Game.Scripts.Editor.Dungeon
         private const float HandTorchLength = 0.6f;
         private const float HandTorchSlim = 0.6f;
         private const float TorchLightLift = 0.25f;
+        private const string ModelsFolder = "Assets/Game/Models/Items";
+        /// Syringe length, and on its normalized model: barrel radius, height of its axis and where along it the fist closes.
+        private const float SerumLength = 0.24f;
+        private const float SerumBarrel = 0.07f;
+        private const float SerumAxis = 0.14f;
+        private const float SerumGrip = 0.05f;
+        private const float BandageLength = 0.1f;
+        private const float BandageRadius = 0.25f;
 
         public static GameObject Build(ItemDef def)
         {
@@ -65,13 +74,14 @@ namespace Game.Scripts.Editor.Dungeon
 
             switch (def.Effect)
             {
+                // A brass-bound syringe lying flat (Tripo model: needle to +Z, finger rings across X): the fist closes round the
+                // barrel, rings on top by the thumb, needle out of the little-finger side.
                 case ConsumableEffect.HealInstant when def.Magnitude >= 100f:
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Case", parent, new Vector3(0f, 0.05f, 0f), Vector3.zero, new Vector3(0.3f, 0.1f, 0.2f), BattleEditorUtility.GetMaterial("Leather", new Color(0.25f, 0.15f, 0.08f)));
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Clasp", parent, new Vector3(0f, 0.1f, 0.1f), Vector3.zero, new Vector3(0.06f, 0.03f, 0.02f), BattleEditorUtility.GetMaterial("Steel", new Color(0.75f, 0.77f, 0.8f), 0.9f, 0.7f));
+                    ModelOnFloor("MarrowSerum", parent, SerumLength, Vector3.zero, new Vector3(0f, SerumAxis - SerumBarrel, SerumGrip), Vector3.back, Vector3.right);
                     break;
+                // A linen roll lying on its side (Tripo model: roll axis along Y), held upright in the fist like a bottle.
                 case ConsumableEffect.HealInstant:
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Roll", parent, new Vector3(0f, 0.05f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.1f, 0.09f, 0.1f), cloth);
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Tail", parent, new Vector3(0.06f, 0.012f, 0.03f), new Vector3(0f, 20f, 0f), new Vector3(0.12f, 0.01f, 0.06f), cloth);
+                    ModelOnFloor("Bandage", parent, BandageLength, new Vector3(0f, 0f, 90f), new Vector3(BandageRadius, 0.5f, 0f), Vector3.up, Vector3.forward);
                     break;
                 case ConsumableEffect.Haste:
                     BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Mug", parent, new Vector3(0f, 0.08f, 0f), Vector3.zero, new Vector3(0.12f, 0.08f, 0.12f), BattleEditorUtility.GetMaterial("DarkWood", new Color(0.22f, 0.14f, 0.08f)));
@@ -134,6 +144,22 @@ namespace Game.Scripts.Editor.Dungeon
                     BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Hook", parent, new Vector3(0.03f, 0.02f, 0.11f), new Vector3(0f, 30f, 0f), new Vector3(0.04f, 0.006f, 0.006f), steel);
                     break;
             }
+        }
+
+        /// An item model from Models/Items/{name}: scaled to `length` on its longest side, turned by `euler` and set on the floor.
+        /// Its Grip child (see HandItem) is placed at `grip` on the model with its z and y along the model's `thumb` and `knuckles`.
+        private static void ModelOnFloor(string name, Transform parent, float length, Vector3 euler, Vector3 grip, Vector3 thumb, Vector3 knuckles)
+        {
+            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelsFolder}/{name}/{name}.fbx");
+            Transform model = ((GameObject)PrefabUtility.InstantiatePrefab(source, parent)).transform;
+            Vector3 size = source.GetComponentInChildren<MeshFilter>().sharedMesh.bounds.size;
+            model.localRotation = Quaternion.Euler(euler);
+            model.localScale = Vector3.one * length / Mathf.Max(size.x, size.y, size.z);
+            Bounds bounds = DungeonKitBuilder.Bounds(model.gameObject);
+            model.localPosition = new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
+
+            Transform seat = BattleEditorUtility.CreateChild(HandItem.GripName, parent, model.TransformPoint(grip)).transform;
+            seat.rotation = model.rotation * Quaternion.LookRotation(thumb, knuckles);
         }
 
         /// Worn leather belt pouch: a flat body, a flap over its top and a strap loop behind.

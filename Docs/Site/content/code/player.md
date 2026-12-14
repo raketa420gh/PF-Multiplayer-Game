@@ -101,7 +101,7 @@ all : Render: анимация, оружие в руках, | одежда, зв
 |---|---|---|
 | Оружие и щит в руках | `WeaponViewComponent`: при спавне создаёт вложения **всех** оружий каталога в сокетах и включает нужные | `CombatComponent.WeaponIndex`, `OffWeaponIndex`, `IsWeaponOut` |
 | След клинка, тетива, стрела, раскрытая книга | `WeaponVisual` на префабе оружия | фаза атаки, натяжение |
-| Предмет пояса в руке (зелье, факел, бинт) | `HandItem`, модель из `ItemConfig.WorldModel` | `AdventurerComponent.BeltSlot` |
+| Предмет пояса в руке (зелье, факел, бинт, шприц) | `HandItem`, модель из `ItemConfig.WorldModel`; дочерний `Grip` модели задаёт хват (z — к большому пальцу, y — к костяшкам), без него — посадка бутылки/плашмя | `AdventurerComponent.BeltSlot` |
 | Броня и одежда | `AdventurerVisualComponent.Render` → `ArmorDresser.Apply(inventory)` при смене `Version`; жёсткие детали на костях, скиннутые наборы — через `CharacterModelComponent.Show` | `InventoryComponent` |
 | Оружие за спиной, вещи на бёдрах | `CarriedGear.Apply(inventory, heldSet, heldBelt)` | `InventoryComponent`, `HeldWeaponSet` |
 | Заряд заклинания в руке | `SpellChargeComponent` | `IsHoldingCast`, `CastCharge`, `ReadiedSpellConfig` |

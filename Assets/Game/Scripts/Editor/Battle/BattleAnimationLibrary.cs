@@ -205,8 +205,16 @@ namespace Game.Scripts.Editor.Battle
         public const float HoldDrawTime = FighterAnimComponent.EquipDuration;
         public const float AbilityTime = FighterAnimComponent.AbilityTime;
         public const float AbilityPeak = FighterAnimComponent.AbilityPeak;
+        /// A marrow serum driven into the shoulder and pressed home; pulled out again.
+        public const float InjectTime = 2.5f;
+        public const float InjectReleaseTime = 0.4f;
         /// A belt item is no handle to close the fist on: the fingers lie around it.
         private const float HeldOpen = 0.55f;
+
+        /// The needle goes into the front of the left deltoid from the front right and outside; the fist sits on the syringe 9 cm back along
+        /// it from the needle 1.5 cm deep (the syringe of DungeonItemModelBuilder).
+        private static readonly Vector3 s_injectNeedle = new Vector3(-0.6f, -0.25f, -0.76f).normalized;
+        private static readonly Vector3 s_injectGrip = new Vector3(-0.225f, 1.41f, -0.005f) - s_injectNeedle * 0.09f;
 
         /// Eye of the simulation body. The crosshair is the ray from it along +Z: the upper body bends with the look
         /// pitch as one piece, so a swing keeps its place on the screen wherever the player looks. Its height is midway
@@ -1050,6 +1058,37 @@ namespace Game.Scripts.Editor.Battle
             pose.OffSocket = WeaponSocket.LeftHand;
 
             return pose;
+        }
+
+        /// A marrow serum: the right hand brings the syringe across the chest, needle first, drives it into the front of the left
+        /// shoulder and slowly presses it home; the clip ends on the press, which is kept until the injection ends.
+        public static List<PoseKey> InjectKeys()
+        {
+            return new List<PoseKey>
+            {
+                new(0f, Hold()),
+                new(0.22f, Injecting(-0.07f), Ease.Out),
+                new(0.34f, Injecting(0f), Ease.In),
+                new(0.45f, Injecting(0.004f), Ease.Out),
+                new(InjectTime, Injecting(0.01f), Ease.InOut)
+            };
+        }
+
+        /// The syringe let go of (the dose is in, or the injection was broken off): pulled out of the shoulder and back to the hold.
+        public static List<PoseKey> InjectReleaseKeys()
+        {
+            return new List<PoseKey>
+            {
+                new(0f, Injecting(0.01f)),
+                new(0.12f, Injecting(-0.08f), Ease.Out),
+                new(InjectReleaseTime, Hold(), Ease.InOut)
+            };
+        }
+
+        /// The fist on the syringe with its needle `depth` metres past the skin of the left shoulder (negative: still out of it).
+        private static BodyPose Injecting(float depth)
+        {
+            return Held(s_injectGrip + s_injectNeedle * depth, -s_injectNeedle, new(-0.45f, 0.8f, -0.4f));
         }
 
         /// Searching as in Dark and Darker: both hands low in the view with the fingers closed take turns, one reaching

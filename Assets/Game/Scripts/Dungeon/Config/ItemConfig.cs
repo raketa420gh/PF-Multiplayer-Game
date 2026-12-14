@@ -204,6 +204,9 @@ namespace Game.Scripts.Dungeon
         public virtual bool CanEquip(EquipSlot slot) => false;
 
         public AudioClip PickSound(ItemSound sound) => WeaponSoundConfig.Pick(Sounds, sound);
+
+        /// The kind of healing as tooltips name it: physical (bandages, serums, a caught breath) grows with Physical Healing, magical (potions, prayers) with Magical Healing.
+        public static string Healing(bool isPhysical) => isPhysical ? "Physical Healing" : "Magical Healing";
     }
 
     /// Rigid pieces on bones first; outfit looks go last, set by set in slot order (head, chest, hands, legs, feet): the item library counts on it.

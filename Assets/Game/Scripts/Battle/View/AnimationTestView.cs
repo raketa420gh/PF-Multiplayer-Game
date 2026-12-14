@@ -72,6 +72,7 @@ namespace Game.Scripts.Battle
             {
                 FighterAnimComponent.CastFirstPersonState, FighterAnimComponent.CastReleaseFirstPersonState, FighterAnimComponent.UseFirstPersonState,
                 FighterAnimComponent.HoldState, FighterAnimComponent.InteractFirstPersonState, FighterAnimComponent.BandageFirstPersonState,
+                FighterAnimComponent.InjectFirstPersonState, FighterAnimComponent.InjectReleaseState,
                 FighterAnimComponent.AbilityFirstPersonState, FighterAnimComponent.HoldTorchState, FighterAnimComponent.TorchAimState,
                 FighterAnimComponent.TorchThrowState
             },

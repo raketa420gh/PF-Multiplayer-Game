@@ -63,6 +63,7 @@ namespace Game.Scripts.Dungeon
         {
             string detail = ability.IsSpell && !ability.IsCooldownBased ? $"{ability.Charges} charges · cast {ability.CastTime:0.##}s"
                 : ability.UsesCharges ? $"{ability.Charges} use · back after {ability.Cooldown:0}s by a campfire" : ability.Cooldown > 0f ? $"Cooldown {ability.Cooldown:0}s" : string.Empty;
+            detail = ability.HealingLabel.Length == 0 ? detail : detail.Length == 0 ? ability.HealingLabel : $"{ability.HealingLabel} · {detail}";
             Set(index, ability.Icon, ability.Glyph, ability.Color, $"<b>{ability.DisplayName}</b>\n{ability.Description}\n<size=80%><color=#9a927f>{detail}</color></size>");
         }
 

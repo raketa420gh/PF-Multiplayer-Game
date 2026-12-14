@@ -16,6 +16,13 @@ namespace Game.Scripts.Dungeon
         public override bool IsAimed => IsLight;
         /// A marrow serum: heals to full instead of only the recoverable part a bandage brings back.
         public bool IsFullHeal => _effect == ConsumableEffect.HealInstant && _magnitude >= 100f;
+        /// Bandages and serums heal by hand (physical healing), potions by magic; empty for what heals nothing.
+        public string HealingLabel => _effect switch
+        {
+            ConsumableEffect.HealInstant => Healing(true),
+            ConsumableEffect.HealOverTime => Healing(false),
+            _ => string.Empty
+        };
         public float Magnitude => _magnitude;
         public float Duration => _duration;
         public float UseTime => _useTime;

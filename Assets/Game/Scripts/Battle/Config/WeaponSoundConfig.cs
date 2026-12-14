@@ -34,7 +34,9 @@ namespace Game.Scripts.Battle
         Throw,
         Impact,
         Ignite,
-        Burn
+        Burn,
+        /// A syringe pulled out when the injection ends or is broken off.
+        Release
     }
 
     /// Recorded takes of one weapon family: its swing and what it sounds like on every surface.
@@ -159,6 +161,9 @@ namespace Game.Scripts.Battle
         private AudioClip[] _burn = Array.Empty<AudioClip>();
 
         [SerializeField]
+        private AudioClip[] _release = Array.Empty<AudioClip>();
+
+        [SerializeField]
         private AudioClip[] _draw = Array.Empty<AudioClip>();
 
         [SerializeField]
@@ -207,6 +212,7 @@ namespace Game.Scripts.Battle
                 ItemSound.Impact => _impact,
                 ItemSound.Ignite => _ignite,
                 ItemSound.Burn => _burn,
+                ItemSound.Release => _release,
                 _ => Array.Empty<AudioClip>()
             };
         }

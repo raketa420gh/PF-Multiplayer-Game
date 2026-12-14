@@ -11,7 +11,7 @@
 1. Приём и сегментация: `tools/video_to_animation/` — `sheet.py` (обзорный лист), `cuts.py` (склейки), `slow.py` (участки 0.1x), `sheet2.py` / `frames.py` (листы и крупные кропы), `refseq.py`, `fpseq.py`, `oursheet.py`, `compare.html`. Python `py` + `opencv-python-headless`, без ffmpeg. Тёмный футаж поднимать гаммой, FP-листы делать 16:9.
 2. Чтение позы субагентами по брифу `tools/video_to_animation/BRIEF.md` (одна атака = один читатель). Тайминг в реальных кадрах, позы по фазам в root-space, траектория кончика. Читатели часто ошибаются насчёт локтей на мелких тайлах: доверять числам и проверять по крупным рендерам.
 3. Ключи в коде оружия, решатель `SwordFootage.cs` (ключевые слова `reach`, `tw`, `body`, спецификация `MaxLean`, `LeanEase`, `MaxSlide`).
-4. Рендер нашего персонажа: `SwingPreview.Run(...)` через reflection (камеры `c_x_y_z_tx_ty_tz_fov` подгоняются под ракурсы футажа), `ClipPreview` — только руки.
+4. Рендер нашего персонажа: `SwingPreview.Run(...)` через reflection (камеры `c_x_y_z_tx_ty_tz_fov` подгоняются под ракурсы футажа), `ClipPreview` — только руки; `ClipPreview.Sides(clip, phase, path, held)` — лист из 4 ракурсов кисти с предметом пояса (проверка хвата, `isWide` — весь торс).
 5. HTML-сравнение / ревью-страница: `Docs/Tasks/<Weapon>_Animations/mockup/index.html` (локально).
 6. Battle rebuild → плей-тест (скриншот на пике из `EditorApplication.update`).
 

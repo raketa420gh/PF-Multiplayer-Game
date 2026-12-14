@@ -115,6 +115,10 @@ namespace Game.Scripts.Dungeon
                     break;
                 case ConsumableItemConfig consumable:
                     Line($"<color=#{rarity}>{stack.RarityValue}</color>  {config.Kind}", Muted, 85);
+
+                    if (consumable.HealingLabel.Length > 0)
+                        Line(consumable.HealingLabel, Muted, 85);
+
                     effect = consumable.Effect switch
                     {
                         ConsumableEffect.HealInstant when consumable.IsFullHeal => $"Heals to full after {consumable.UseTime:0.#}s",

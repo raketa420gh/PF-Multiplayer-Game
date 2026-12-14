@@ -169,19 +169,21 @@ No weapons, no armour plates, no jewellery, no helmet, no cloak, no text other t
 
 Время питья (`DrinkTime`) = длина клипа питья, 129 кадров = 2.15 с при базовой скорости действий.
 
+Тип лечения пишется в подсказке строкой под видом предмета (`ConsumableItemConfig.HealingLabel`): **Physical Healing** — бинт и сыворотка (`HealInstant`, растёт от Physical Healing), **Magical Healing** — зелья (`HealOverTime`, от Magical Healing). У заклинаний и навыков лечения так же (`AbilityConfig.HealingLabel`, в строке деталей): Heal / Healing Touch — по `DamageType`, Area Heal — магическое.
+
 | Предмет | Эффект (`ConsumableEffect`) | Величина | Длительность | Время использования | Стак | Размер | Цена | Звуки |
 |---|---|---|---|---|---|---|---|---|
 | Bandage | `HealInstant` | 15 HP | — | 4 с | 3 | 1×1 | 5 | `bandage` |
 | Potion of Healing | `HealOverTime` | 20 HP | 20 с | 2.15 с | 3 | 1×1 | 12 | `potion` |
 | Potion of Protection | `Protection` | 10 | 24 с | 2.15 с | 3 | 1×1 | 14 | `potion` |
-| Marrow Serum | `HealInstant` | 100 HP | — | 12 с | 1 | 2×2 | 30 | `surgical` |
+| Marrow Serum | `HealInstant` | 100 HP | — | 12 с | 1 | 2×2 | 30 | `serum` (drop/pickup ← `potion`) |
 | Ale | `Haste` | 6 | 15 с | 2.15 с | 2 | 1×1 | 8 | `ale` |
 | Troll's Blood | `HealOverTime` | 45 HP | 30 с | 2.15 с | 1 | 1×1 | 40 | `potion` |
 | Potion of Invisibility | `Invisibility` | — | 8 с | 2.15 с | 2 | 1×1 | 30 | `potion` |
 | Torch | `Light` | 5 м | 60 с | 0 | 1 | 1×2 | 3 | `torch` |
 
 ### Bandage
-**Русское имя: не задано** · расходник, лечение. Перевязать рану: лечит через несколько секунд. В стартовом наборе Alchemist, Confessor, Huntsman и Knave (×2); Mercenary и Archivist начинают без бинтов (с 2026-12-10).
+**Русское имя: не задано** · расходник, физическое лечение. Перевязать рану: лечит через несколько секунд. Модель — Tripo `Models/Items/Bandage` (рулон 10 см, на полу лежит на боку), в руке стоит в кулаке как бутылка и видна всё время перевязки. В стартовом наборе Alchemist, Confessor, Huntsman и Knave (×2); Mercenary и Archivist начинают без бинтов (с 2026-12-10).
 
 ### Potion of Healing
 **Русское имя: не задано** · расходник, зелье. Стартовый набор Alchemist (×2). Перки Alchemist Potion Lore, Provident, Generous Flask усиливают зелья.
@@ -190,7 +192,7 @@ No weapons, no armour plates, no jewellery, no helmet, no cloak, no text other t
 **Русское имя: не задано** · расходник, зелье. Щит, поглощающий физический урон.
 
 ### Marrow Serum
-**Русское имя: Сыворотка мозга** · расходник, лечение. Шприц с настойкой ossarite: полное лечение после долгого укола; всё время использования уязвим.
+**Русское имя: Сыворотка мозга** · расходник, лечение. Шприц с настойкой ossarite: полное лечение после долгого укола; всё время использования уязвим. Модель — Tripo `Models/Items/MarrowSerum` (шприц 24 см с тремя кольцами), в кулаке иглой вниз. Использование (`BusyInject`, клипы `InjectFp` / `InjectRelease`): правая рука вгоняет иглу в левое плечо спереди и медленно давит поршень; при конце или отмене шприц выдёргивается (звук `release`). В FP рука уходит из кадра — выбор пользователя 2026-12-15 («честно в плечо»).
 
 ### Ale
 **Русское имя: не задано** · расходник, напиток. Ускоряет шаг. «Жидкая храбрость».

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using Fusion;
 using UnityEngine;
@@ -81,6 +81,9 @@ namespace Game.Scripts.Battle
         public const string MainArmLayerName = "MainArm";
         public const string BandageState = "Bandage";
         public const string BandageFirstPersonState = "BandageFp";
+        /// A marrow serum: the right hand drives the syringe into the left shoulder and holds it there; let go, it comes back out.
+        public const string InjectFirstPersonState = "InjectFp";
+        public const string InjectReleaseState = "InjectRelease";
         public const string CastReleaseState = "CastRelease";
         public const string CastReleaseFirstPersonState = "CastReleaseFp";
         public const string AbilityFirstPersonState = "AbilityFp";
@@ -167,6 +170,8 @@ namespace Game.Scripts.Battle
         private static readonly int s_holdDraw = Animator.StringToHash(HoldDrawState);
         private static readonly int s_holdTorchDraw = Animator.StringToHash(HoldTorchDrawState);
         private static readonly int s_pickUp = Animator.StringToHash(PickUpFirstPersonState);
+        private static readonly int s_inject = Animator.StringToHash(InjectFirstPersonState);
+        private static readonly int s_injectRelease = Animator.StringToHash(InjectReleaseState);
 
         /// Indexed by CombatComponent.BusyKind.
         private static readonly int[] s_busy =
@@ -175,7 +180,7 @@ namespace Game.Scripts.Battle
             Animator.StringToHash(ThrowState), Animator.StringToHash(OpenState), Animator.StringToHash(PickUpState),
             Animator.StringToHash(BandageState), Animator.StringToHash(CastReleaseState), Animator.StringToHash(AbilityFirstPersonState),
             Animator.StringToHash(TorchAimState), Animator.StringToHash(TorchThrowState), Animator.StringToHash(ThrowAimState),
-            Animator.StringToHash(ThrowReleaseState)
+            Animator.StringToHash(ThrowReleaseState), Animator.StringToHash(InjectFirstPersonState)
         };
 
         /// Own-eyes variants of the busy states whose library motion stays outside the first-person view; 0 = there is none.
@@ -185,7 +190,7 @@ namespace Game.Scripts.Battle
             Animator.StringToHash(CastFirstPersonState), Animator.StringToHash(UseFirstPersonState), Animator.StringToHash(InteractFirstPersonState), 0, 0, 0,
             Animator.StringToHash(BandageFirstPersonState), Animator.StringToHash(CastReleaseFirstPersonState), Animator.StringToHash(AbilityFirstPersonState),
             Animator.StringToHash(TorchAimState), Animator.StringToHash(TorchThrowState), Animator.StringToHash(ThrowAimState),
-            Animator.StringToHash(ThrowReleaseState)
+            Animator.StringToHash(ThrowReleaseState), Animator.StringToHash(InjectFirstPersonState)
         };
 
         private struct WeaponStates
@@ -565,8 +570,18 @@ namespace Game.Scripts.Battle
                     // So does the draw of a belt item, which outlasts the short equip of empty hands.
                     bool isDrawing = _isHolding && (_upperState == s_holdDraw || _upperState == s_holdTorchDraw);
 
-                    if ((_upperState == states.Busy[ReleaseBusy] || isDrawing) && _animator.GetCurrentAnimatorStateInfo(UpperLayer).normalizedTime < 1f)
+                    if ((_upperState == states.Busy[ReleaseBusy] || _upperState == s_injectRelease || isDrawing) && _animator.GetCurrentAnimatorStateInfo(UpperLayer).normalizedTime < 1f)
                         return;
+
+                    // A syringe let go of is pulled out of the shoulder along a clip of its own.
+                    if (_upperState == s_inject)
+                    {
+                        _upperState = s_injectRelease;
+                        _upperToken = combat.StateTick;
+                        _animator.CrossFadeInFixedTime(s_injectRelease, FadeTime, UpperLayer, 0f);
+
+                        return;
+                    }
 
                     // A let-go block brings the guard down along a clip of its own before the idle takes over.
                     _lowerLeft = combat.State == CombatState.Idle && !_isHolding ? _lowerLeft - deltaTime : 0f;

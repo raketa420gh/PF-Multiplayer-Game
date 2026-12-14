@@ -44,7 +44,7 @@ namespace Game.Scripts.Editor.Battle
         {
             FighterAnimComponent.CastFirstPersonState, FighterAnimComponent.CastReleaseFirstPersonState, FighterAnimComponent.UseFirstPersonState,
             FighterAnimComponent.HoldState, FighterAnimComponent.HoldTorchState, FighterAnimComponent.HoldDrawState, FighterAnimComponent.HoldTorchDrawState, FighterAnimComponent.BandageFirstPersonState, FighterAnimComponent.InteractFirstPersonState,
-            FighterAnimComponent.AbilityFirstPersonState, FighterAnimComponent.TorchAimState, FighterAnimComponent.TorchThrowState,
+            FighterAnimComponent.InjectFirstPersonState, FighterAnimComponent.InjectReleaseState, FighterAnimComponent.AbilityFirstPersonState, FighterAnimComponent.TorchAimState, FighterAnimComponent.TorchThrowState,
             FighterAnimComponent.ThrowAimState, FighterAnimComponent.ThrowReleaseState
         };
 
@@ -743,6 +743,8 @@ namespace Game.Scripts.Editor.Battle
             AddKeyed(rig, upper, FighterAnimComponent.ThrowReleaseState, FighterAnimComponent.ThrowReleaseTime, SettleRoll(rig, BattleAnimationLibrary.ThrowReleaseKeys()));
             AddState(upper, FighterAnimComponent.BandageFirstPersonState, Record(rig, FighterAnimComponent.BandageFirstPersonState, BandageCycle, true,
                 time => BattleAnimationLibrary.Bandage(time / BandageCycle)));
+            AddKeyed(rig, upper, FighterAnimComponent.InjectFirstPersonState, BattleAnimationLibrary.InjectTime, SettleRoll(rig, BattleAnimationLibrary.InjectKeys()));
+            AddKeyed(rig, upper, FighterAnimComponent.InjectReleaseState, BattleAnimationLibrary.InjectReleaseTime, SettleRoll(rig, BattleAnimationLibrary.InjectReleaseKeys()));
             AddState(upper, FighterAnimComponent.InteractFirstPersonState, Record(rig, FighterAnimComponent.InteractFirstPersonState,
                 BattleAnimationLibrary.InteractCycle, true, time => BattleAnimationLibrary.Interact(time / BattleAnimationLibrary.InteractCycle)));
         }

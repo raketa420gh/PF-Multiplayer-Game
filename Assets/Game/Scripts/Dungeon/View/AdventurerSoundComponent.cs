@@ -7,7 +7,7 @@ namespace Game.Scripts.Dungeon
     /// Item use, death, extraction, level-up and swarm damage sounds driven by networked state changes.
     public sealed class AdventurerSoundComponent : NetworkBehaviour
     {
-        /// A use sound shorter than this share of the use time is looped until the use ends (bandage wrapping, surgery).
+        /// A use sound shorter than this share of the use time is looped until the use ends (bandage wrapping).
         private const float LoopShare = 0.8f;
 
         [SerializeField]
@@ -15,6 +15,9 @@ namespace Game.Scripts.Dungeon
 
         private AudioSource _use;
         private PendingAction _pending;
+        /// Busy kind of the consumable in use, MaxValue for none; and the item, which the end of the use may have spent.
+        private byte _busy = byte.MaxValue;
+        private ItemConfig _useItem;
         private bool _isThrowing;
         private byte _belt = AdventurerComponent.NoBelt;
         private AdventurerState _state;
@@ -43,6 +46,10 @@ namespace Game.Scripts.Dungeon
 
             if (pending != _pending)
             {
+                // A syringe comes out of the shoulder however the injection ends.
+                if (!_isFirst && _busy == AdventurerComponent.BusyInject && _useItem != null)
+                    DungeonAudioComponent.Play(_useItem.PickSound(ItemSound.Release), position, 1f, Random.Range(0.96f, 1.04f), transform);
+
                 _pending = pending;
                 _use.Stop();
 
@@ -51,6 +58,7 @@ namespace Game.Scripts.Dungeon
             }
 
             byte busy = _adventurer.Fighter.Combat.BusyKind;
+            _busy = pending == PendingAction.Consumable ? busy : byte.MaxValue;
             bool isThrowing = pending == PendingAction.Throw && busy is AdventurerComponent.BusyThrowRelease or AdventurerComponent.BusyTorchThrow;
 
             if (isThrowing != _isThrowing)
@@ -108,6 +116,7 @@ namespace Game.Scripts.Dungeon
         private void PlayUse()
         {
             ItemConfig item = PendingItem();
+            _useItem = item;
             AudioClip clip = item != null ? item.PickSound(ItemSound.Use) : null;
             float useTime = item switch
             {
@@ -123,7 +132,8 @@ namespace Game.Scripts.Dungeon
                 return;
 
             _use.clip = clip;
-            _use.loop = clip.length < useTime * LoopShare;
+            // An injection is one push of the plunger, however long it takes.
+            _use.loop = clip.length < useTime * LoopShare && _adventurer.Fighter.Combat.BusyKind != AdventurerComponent.BusyInject;
             _use.pitch = Random.Range(0.97f, 1.03f);
             _use.Play();
         }

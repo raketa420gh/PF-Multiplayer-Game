@@ -45,6 +45,8 @@ namespace Game.Scripts.Dungeon
         /// A knife or a francisca drawn back while LMB is held, and its throw when LMB is let go.
         public const byte BusyThrowAim = 11;
         public const byte BusyThrowRelease = 12;
+        /// A marrow serum injected into the shoulder.
+        public const byte BusyInject = 13;
         public const int BeltGroupSize = 3;
         public const byte NoBelt = 255;
         public const byte NoSearch = 255;
@@ -205,13 +207,9 @@ namespace Game.Scripts.Dungeon
             }
         }
 
-        /// Doors, shrines and bandages take both hands: whatever was held is put away until the action ends.
-        public bool IsHandsOccupied => Pending switch
-        {
-            PendingAction.Interact => Runner.TryFindBehaviour(_pendingTarget, out NetworkBehaviour behaviour) && behaviour is InteractableComponent { IsHandsOccupied: true },
-            PendingAction.Consumable => _fighter.Combat.BusyKind == BusyBandage,
-            _ => false
-        };
+        /// Doors and shrines take both hands: whatever was held is put away until the action ends. A bandage or a syringe is used from the hand.
+        public bool IsHandsOccupied => Pending == PendingAction.Interact && Runner.TryFindBehaviour(_pendingTarget, out NetworkBehaviour behaviour) &&
+                                       behaviour is InteractableComponent { IsHandsOccupied: true };
 
         /// A potion is being drunk: the animation says it all, no progress bar; bandages and marrow serums fill one.
         public bool IsDrinking => Pending == PendingAction.Consumable && _fighter.Combat.BusyKind == BusyUse;
@@ -2818,7 +2816,7 @@ namespace Game.Scripts.Dungeon
                 case ConsumableItemConfig consumable when consumable.Effect == ConsumableEffect.HealInstant:
                     useTime = consumable.UseTime / _stats.HandlingSpeed / UseSpeed;
                     action = PendingAction.Consumable;
-                    kind = BusyBandage;
+                    kind = consumable.IsFullHeal ? BusyInject : BusyBandage;
                     break;
                 case ConsumableItemConfig consumable:
                     animSpeed = _stats.ActionSpeed * UseSpeed;

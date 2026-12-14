@@ -90,6 +90,77 @@ namespace Game.Scripts.Editor.Battle
             return written.ToString();
         }
 
+        /// A held item seen close from four sides (front, right, front-left, top) at one moment of a clip, or the whole upper body
+        /// with `isWide`: one sheet to check how a belt item sits in the fist.
+        public static string Sides(string clip, float phase, string path, GameObject held, bool isWide = false)
+        {
+            GameObject model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(BattleEditorUtility.ModelPath), Vector3.zero, Quaternion.identity);
+            List<GameObject> stage = new List<GameObject> { model, new GameObject("Camera"), SwingPreview.CreateLight(1.3f, 160f), SwingPreview.CreateLight(0.7f, -40f) };
+            Animator animator = model.GetComponentInChildren<Animator>();
+            BattlePoseRig.CreateSockets(animator);
+
+            foreach (Transform part in HandItem.Create(held, animator, false).GetComponentsInChildren<Transform>())
+                part.gameObject.layer = Layer;
+
+            foreach (GameObject item in stage)
+                item.hideFlags = HideFlags.HideAndDontSave;
+
+            Camera camera = stage[1].AddComponent<Camera>();
+            camera.fieldOfView = 30f;
+            camera.nearClipPlane = 0.02f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.32f, 0.36f, 0.42f);
+            camera.cullingMask = 1 << Layer;
+            stage[2].layer = Layer;
+            stage[3].layer = Layer;
+            AnimationMode.StartAnimationMode();
+            List<GameObject> baked = null;
+
+            try
+            {
+                AnimationClip source = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{BattleEditorUtility.AnimationsFolder}/{clip}.anim") ?? throw new ArgumentException($"No clip '{clip}'");
+                AnimationMode.BeginSampling();
+                AnimationMode.SampleAnimationClip(animator.gameObject, source, phase * source.length);
+                AnimationMode.EndSampling();
+                baked = Bake(model);
+                Vector3 focus = isWide ? animator.transform.TransformPoint(new Vector3(0f, 1.35f, 0.1f)) : animator.GetBoneTransform(HumanBodyBones.RightHand).position;
+                Vector3[] sides = { new(0.3f, 0.2f, 1f), new(1f, 0.3f, 0.1f), new(-0.6f, 0.5f, 0.8f), new(0.2f, 1f, 0.3f) };
+                Texture2D sheet = new Texture2D(Height * sides.Length / 2, Height / 2);
+                RenderTexture target = RenderTexture.GetTemporary(Height / 2, Height / 2, 24);
+
+                for (int i = 0; i < sides.Length; i++)
+                {
+                    camera.transform.position = focus + animator.transform.TransformDirection(sides[i].normalized) * (isWide ? 1.6f : 0.45f);
+                    camera.transform.LookAt(focus);
+                    camera.targetTexture = target;
+                    camera.Render();
+                    RenderTexture.active = target;
+                    sheet.ReadPixels(new Rect(0, 0, target.width, target.height), i * target.width, 0);
+                }
+
+                RenderTexture.active = null;
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(target);
+                File.WriteAllBytes(path, sheet.EncodeToPNG());
+                Object.DestroyImmediate(sheet);
+            }
+            finally
+            {
+                AnimationMode.StopAnimationMode();
+
+                foreach (GameObject item in stage)
+                    Object.DestroyImmediate(item);
+
+                foreach (GameObject item in baked ?? new List<GameObject>())
+                {
+                    Object.DestroyImmediate(item.GetComponent<MeshFilter>().sharedMesh);
+                    Object.DestroyImmediate(item);
+                }
+            }
+
+            return path;
+        }
+
         private static string[] Split(string list)
         {
             return list.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);

@@ -171,6 +171,13 @@ namespace Game.Scripts.Dungeon
         public Fusion.NetworkObject SpawnPrefab => _spawnPrefab;
         public float StaggerDuration => _staggerDuration;
         public bool IsCooldownBased => _charges >= 99;
+        /// What heals the ability does, as the healer's stats scale it (see AdventurerComponent.HealScale); empty for one that heals no one.
+        public string HealingLabel => _kind switch
+        {
+            AbilityKind.Heal or AbilityKind.HealingTouch => ItemConfig.Healing(_damageType == DamageType.Physical),
+            AbilityKind.AreaHeal => ItemConfig.Healing(false),
+            _ => string.Empty
+        };
         /// Spent charge by charge: a charge-based spell or a campfire skill.
         public bool UsesCharges => _isSpell ? !IsCooldownBased : Has(AbilityFlags.Campfire);
         /// Subclass the ability belongs to, -1 for the whole class.

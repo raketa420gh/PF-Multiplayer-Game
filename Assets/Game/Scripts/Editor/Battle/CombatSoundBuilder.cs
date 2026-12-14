@@ -52,10 +52,10 @@ namespace Game.Scripts.Editor.Battle
         /// Item sounds a consumable has no takes of its own for are borrowed from a related material or weapon.
         private static readonly Dictionary<string, string> s_itemParents = new()
         {
-            ["ale"] = ItemsFolder + "/potion", ["bandage"] = ItemsFolder + "/fabric", ["surgical"] = ItemsFolder + "/leather", ["throwknife"] = WeaponsFolder + "/dagger",
+            ["ale"] = ItemsFolder + "/potion", ["bandage"] = ItemsFolder + "/fabric", ["serum"] = ItemsFolder + "/potion", ["throwknife"] = WeaponsFolder + "/dagger",
             ["coinpurse"] = ItemsFolder + "/leather", ["coinchest"] = ItemsFolder + "/treasure_l"
         };
-        private static readonly string[] s_itemCategories = { "drop", "pickup", "drag", "place", "equip", "use", "throw", "impact", "ignite", "burn" };
+        private static readonly string[] s_itemCategories = { "drop", "pickup", "drag", "place", "equip", "use", "throw", "impact", "ignite", "burn", "release" };
 
         private static readonly (string Category, string Field)[] s_categories =
         {
