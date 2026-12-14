@@ -84,7 +84,7 @@ Mercenary, Archivist, Confessor, Huntsman — каждый с тремя под�
 | Potion of Protection | ☐ |
 | Potion of Invisibility | ☐ |
 | Bandage | ☐ |
-| Surgical Kit | ☐ |
+| Marrow Serum | ☐ |
 | Campfire Kit | ☐ |
 | Throwing Knife | ☐ |
 | Francisca Axe | ☐ |

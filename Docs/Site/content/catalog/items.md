@@ -174,7 +174,7 @@ No weapons, no armour plates, no jewellery, no helmet, no cloak, no text other t
 | Bandage | `HealInstant` | 15 HP | — | 4 с | 3 | 1×1 | 5 | `bandage` |
 | Potion of Healing | `HealOverTime` | 20 HP | 20 с | 2.15 с | 3 | 1×1 | 12 | `potion` |
 | Potion of Protection | `Protection` | 10 | 24 с | 2.15 с | 3 | 1×1 | 14 | `potion` |
-| Surgical Kit | `HealInstant` | 100 HP | — | 12 с | 1 | 2×2 | 30 | `surgical` |
+| Marrow Serum | `HealInstant` | 100 HP | — | 12 с | 1 | 2×2 | 30 | `surgical` |
 | Ale | `Haste` | 6 | 15 с | 2.15 с | 2 | 1×1 | 8 | `ale` |
 | Troll's Blood | `HealOverTime` | 45 HP | 30 с | 2.15 с | 1 | 1×1 | 40 | `potion` |
 | Potion of Invisibility | `Invisibility` | — | 8 с | 2.15 с | 2 | 1×1 | 30 | `potion` |
@@ -189,8 +189,8 @@ No weapons, no armour plates, no jewellery, no helmet, no cloak, no text other t
 ### Potion of Protection
 **Русское имя: не задано** · расходник, зелье. Щит, поглощающий физический урон.
 
-### Surgical Kit
-**Русское имя: не задано** · расходник, лечение. Полное лечение после долгой процедуры; всё время использования уязвим.
+### Marrow Serum
+**Русское имя: Сыворотка мозга** · расходник, лечение. Шприц с настойкой ossarite: полное лечение после долгого укола; всё время использования уязвим.
 
 ### Ale
 **Русское имя: не задано** · расходник, напиток. Ускоряет шаг. «Жидкая храбрость».

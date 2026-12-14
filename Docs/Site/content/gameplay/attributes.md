@@ -59,7 +59,7 @@
 
 | Ребро | Характеристика | Формула | Где работает |
 |---|---|---|---|
-| Сила × Живучесть | Physical Healing | `Scale(E, 0.6)` | бинты, хирургические наборы, костёр, регенерация во время отдыха |
+| Сила × Живучесть | Physical Healing | `Scale(E, 0.6)` | бинты, сыворотка мозга, костёр, регенерация во время отдыха |
 | Живучесть × Дух | Magical Healing | `Scale(E, 0.6)` | зелья лечения, лечащие заклинания (`AdventurerComponent.HealScale`) |
 | Дух × Знание | Magical Interaction | `Scale(E, 1.5)` | алтари (`InteractableComponent.IsMagical`) |
 | Знание × Ловкость | Perception | `Scale(E, 1.0)`: только скорость обнаружения предметов (`SearchTime(rarity) / Perception`); на громкость шагов не влияет | `AdventurerComponent.SimulateSearch` |

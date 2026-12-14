@@ -14,7 +14,7 @@ namespace Game.Scripts.Dungeon
         /// A torch: shines Magnitude metres around, burns Duration seconds in hand or thrown down.
         public bool IsLight => _effect == ConsumableEffect.Light;
         public override bool IsAimed => IsLight;
-        /// A surgical kit: heals to full instead of only the recoverable part a bandage brings back.
+        /// A marrow serum: heals to full instead of only the recoverable part a bandage brings back.
         public bool IsFullHeal => _effect == ConsumableEffect.HealInstant && _magnitude >= 100f;
         public float Magnitude => _magnitude;
         public float Duration => _duration;

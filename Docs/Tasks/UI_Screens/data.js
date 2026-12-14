@@ -128,7 +128,7 @@ const EQUIP = {
 };
 D.kit = {
   title: 'Mercenary · Kit', equip: EQUIP, value: 'Gear value 412g', pouch: 4,
-  bag: [it('Arrows', 0, 0, 1, 3, { count: 20 }), it('CampfireKit', 1, 0, 2, 2), it('PotionofProtection', 3, 0), it('Bandage', 3, 1, 1, 1, { count: 2 }), it('GoldCoins', 4, 0, 1, 1, { count: 37 }), it('SurgicalKit', 5, 0, 2, 1), it('ThrowingKnife', 0, 5, 1, 1, { count: 4 })],
+  bag: [it('Arrows', 0, 0, 1, 3, { count: 20 }), it('CampfireKit', 1, 0, 2, 2), it('PotionofProtection', 3, 0), it('Bandage', 3, 1, 1, 1, { count: 2 }), it('GoldCoins', 4, 0, 1, 1, { count: 37 }), it('MarrowSerum', 5, 0, 2, 1), it('ThrowingKnife', 0, 5, 1, 1, { count: 4 })],
   other: { title: 'Stash · page I', rows: 10, coins: '120 gold', pages: ['I', 'II', 'III'], page: 0, used: '38 / 100 cells used',
     hint: 'Purchases from merchants land on the first page with room.\nShift + L Click moves an item between the stash and the backpack.',
     items: [it('BattleAxe', 0, 0, 2, 4), it('Crossbow', 2, 0, 2, 3), it('CrossbowBolts', 4, 0, 1, 3, { count: 15 }), it('GreatBascinet', 5, 0, 2, 2, { rarity: 'Rare' }), it('PlateHarness', 7, 0, 2, 3, { rarity: 'Epic' }),

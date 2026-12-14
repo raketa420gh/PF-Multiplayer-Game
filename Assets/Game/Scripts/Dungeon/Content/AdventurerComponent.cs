@@ -213,7 +213,7 @@ namespace Game.Scripts.Dungeon
             _ => false
         };
 
-        /// A potion is being drunk: the animation says it all, no progress bar; bandages and surgical kits fill one.
+        /// A potion is being drunk: the animation says it all, no progress bar; bandages and marrow serums fill one.
         public bool IsDrinking => Pending == PendingAction.Consumable && _fighter.Combat.BusyKind == BusyUse;
         /// Equipment slot of the item the pending use or throw is about.
         public byte PendingSlot => _pendingIndex;

@@ -71,7 +71,7 @@ namespace Game.Scripts.Dungeon
             "Learning: how fast spells are cast and how many charges they hold.",
             "Speed of the legs. The only attribute that makes you run faster.",
             "Speed of the hands: attacks, blocks, bow draws, drinking. Does not make you run faster.",
-            "Multiplies healing from bandages, surgical kits, campfires and resting.",
+            "Multiplies healing from bandages, marrow serums, campfires and resting.",
             "Multiplies healing from potions and spells.",
             "Speed of praying at altars.",
             "How fast you discover items in containers and corpses.",
