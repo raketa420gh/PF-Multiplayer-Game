@@ -41,6 +41,9 @@ namespace Game.Scripts.Editor.Dungeon
         public const string InteractableLayer = "Interactable";
         private const string HelmetModelsFolder = "Assets/Game/Models/Armor";
 
+        /// Items kept in the library for stable ids but out of the game for now: no loot, no merchant.
+        private static readonly string[] s_shelved = { "Battle Axe" };
+
         /// Helmet offsets from the head bone and scales of the Tripo models; the cervelliere's dome is squashed so its rim sits on the brows.
         private static readonly (ArmorVisual Visual, Vector3 Position, Vector3 Scale)[] s_helmets =
         {
@@ -854,7 +857,7 @@ namespace Game.Scripts.Editor.Dungeon
                 ("Gold Coins", 8f, 3, 14), ("Bandage", 4f, 1, 3), ("Torch", 2f, 1, 1), ("Potion of Healing", 3f, 1, 2), ("Potion of Protection", 1.5f, 1, 1), ("Lockpick", 1.5f, 1, 2),
                 ("Ale", 1f, 1, 1), ("Throwing Knife", 1f, 1, 2), ("Francisca Axe", 0.8f, 1, 2), ("Campfire Kit", 0.6f, 1, 1),
                 ("Arming Sword", 1f, 1, 1), ("Viking Sword", 0.5f, 1, 1), ("Misericorde", 0.8f, 1, 1), ("Poniard", 0.6f, 1, 1), ("Morning Star", 0.8f, 1, 1), ("Round Shield", 0.8f, 1, 1), ("Écu", 0.4f, 1, 1),
-                ("Crossbow", 0.4f, 1, 1), ("Crossbow Bolts", 1.2f, 4, 12), ("Arrows", 1.2f, 5, 20),("Magic Staff", 0.5f, 1, 1), ("Battle Axe", 0.4f, 1, 1),
+                ("Crossbow", 0.4f, 1, 1), ("Crossbow Bolts", 1.2f, 4, 12), ("Arrows", 1.2f, 5, 20),("Magic Staff", 0.5f, 1, 1),
                 ("Ruby", 0.5f, 1, 1), ("Emerald", 0.5f, 1, 1), ("Sapphire", 0.5f, 1, 1), ("Gold Goblet", 0.5f, 1, 1),
                 ("Potion of Invisibility", 0.6f, 1, 1), ("Silver Chalice", 0.6f, 1, 1), ("Gold Ore", 0.8f, 1, 3), ("Silver Ingot", 0.3f, 1, 1),
                 ("Gold Chalice", 0.3f, 1, 1), ("Silver Candlestick", 0.4f, 1, 1), ("Gold Candelabrum", 0.15f, 1, 1), ("Silver Candelabrum", 0.15f, 1, 1),
@@ -869,7 +872,7 @@ namespace Game.Scripts.Editor.Dungeon
             {
                 ("Gold Coin Purse", 4f, 1, 2), ("Gold Coin Bag", 1f, 1, 1), ("Gold Coins", 3f, 10, 25), ("Diamond", 1.5f, 1, 2), ("Ruby", 2f, 1, 3), ("Emerald", 2f, 1, 3), ("Sapphire", 2f, 1, 3),
                 ("Gold Candlestick", 2f, 1, 1), ("Gold Goblet", 2f, 1, 1), ("Ancient Scroll", 1.5f, 1, 1),
-                ("Battle Axe", 0.8f, 1, 1), ("Crossbow", 0.8f, 1, 1), ("Magic Staff", 0.8f, 1, 1), ("Marrow Serum", 1.5f, 1, 1),
+                ("Crossbow", 0.8f, 1, 1), ("Magic Staff", 0.8f, 1, 1), ("Marrow Serum", 1.5f, 1, 1),
                 ("Morning Star", 0.8f, 1, 1), ("Arming Sword", 0.6f, 1, 1), ("Viking Sword", 0.6f, 1, 1), ("Misericorde", 0.5f, 1, 1), ("Poniard", 0.5f, 1, 1), ("Round Shield", 0.6f, 1, 1), ("Écu", 0.6f, 1, 1),
                 ("Troll's Blood", 1f, 1, 1), ("Potion of Invisibility", 1f, 1, 2), ("Gold Crown", 0.5f, 1, 1), ("Gold Ingot", 1f, 1, 2), ("Pearl Necklace", 1f, 1, 1),
                 ("Gold Chalice", 1.5f, 1, 1), ("Silver Candlestick", 1f, 1, 1), ("Gold Candelabrum", 1f, 1, 1), ("Silver Candelabrum", 1f, 1, 1), ("Gold Jug", 1f, 1, 1),
@@ -2046,7 +2049,7 @@ namespace Game.Scripts.Editor.Dungeon
                 Merchant("Quartermaster", "Halvard Rik · Quartermaster", "House of Scales issue: tools, pouches and whatever the other counters do not carry. A single coin apiece.", scales,
                     item => item is not (WeaponItemConfig or ArmorItemConfig or ConsumableItemConfig or MapItemConfig) && item != database.SoulHeart),
                 Merchant("Weaponsmith", "Jutta Kolb · Weaponsmith", "Blades, shields, arrows and bolts, quenched on ossarite. A single coin apiece.", new Color(0.88f, 0.54f, 0.24f),
-                    item => item is WeaponItemConfig),
+                    item => item is WeaponItemConfig && !s_shelved.Contains(item.DisplayName)),
                 Merchant("Armourer", "Oswin Tarn · Armourer", "Armour and clothes, fitted to the wearer. A single coin apiece.", new Color(0.68f, 0.71f, 0.74f),
                     item => item is ArmorItemConfig),
                 Merchant("Sister", "Sister Agneta · Cathedral of Repose", "Potions and bandages: the wound first, the price after. A single coin apiece.", new Color(0.85f, 0.82f, 0.74f),
