@@ -26,6 +26,9 @@ namespace Game.Scripts.Editor.Battle
         /// 'source' is a pose file, or "weapon:Prefix" (optionally "weapon:Prefix:breath").
         public static string Run(string source, string camsPath, string outFolder, int width, int height)
         {
+            string[] held = source.Split('|');
+            source = held[0];
+            _held = held.Length > 1 ? held[1] : "";
             BodyPose pose = source.StartsWith("weapon:") ? FromWeapon(source.Split(':')) : FromFile(source);
             StringBuilder report = new StringBuilder();
             bool asyncCompile = ShaderUtil.allowAsyncCompilation;
@@ -50,6 +53,10 @@ namespace Game.Scripts.Editor.Battle
                 }
 
                 rig.GetHands(human);
+
+                if (_held.Length > 0)
+                    Hold(rig, pose);
+
                 report.Append(Shoot(rig.Animator, human.muscles, camsPath, outFolder, width, height));
             }
             finally
@@ -58,6 +65,45 @@ namespace Game.Scripts.Editor.Battle
             }
 
             return report.ToString();
+        }
+
+        private static string _held = "";
+        public static GameObject _weapon;
+
+        /// Off hand sweep over a pose file: thumb and knuckle directions -> raw twist muscles and the wrist bend.
+        public static string Sweep(string path, string grid)
+        {
+            StringBuilder report = new StringBuilder();
+
+            using BattlePoseRig rig = new BattlePoseRig();
+
+            foreach (string row in grid.Split(';'))
+            {
+                float[] v = row.Split(',').Select(Parse).ToArray();
+                BodyPose pose = FromFile(path);
+                pose.Off = new HandPose(pose.Off.Position + new Vector3(v[6], v[7], v[8]), new Vector3(v[0], v[1], v[2]), new Vector3(v[3], v[4], v[5]))
+                    { Elbow = pose.Off.Elbow + new Vector3(v[9], v[10], v[11]), ElbowWeight = 1f };
+                rig.SetPalm(0f, 0f);
+                rig.SolveEdge(ref pose);
+                rig.Apply(pose);
+                HumanPose human = rig.Capture();
+                report.Append(row + " ->");
+
+                for (int i = 0; i < BattleAnimationBuilder.BodyMuscleCount; i++)
+                    if (Mathf.Abs(human.muscles[i]) > 0.9f)
+                        report.Append(" " + HumanTrait.MuscleName[i] + "=" + human.muscles[i].ToString("F2", CultureInfo.InvariantCulture));
+
+                report.AppendLine();
+            }
+
+            return report.ToString();
+        }
+
+        private static void Hold(BattlePoseRig rig, in BodyPose pose)
+        {
+            Transform socket = rig.Sockets[(int)WeaponSocket.RightHand];
+            GameObject item = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(_held), socket, false);
+            item.transform.SetPositionAndRotation(pose.Main.Position, Quaternion.LookRotation(pose.Main.Forward, pose.Edge));
         }
 
         private static string Shoot(Animator animator, float[] muscles, string camsPath, string outFolder, int width, int height)
@@ -207,7 +253,7 @@ namespace Game.Scripts.Editor.Battle
         /// The built clips as the animator plays them: the stance under the idle of the weapon, at a moment of the idle.
         public static string RunClips(string prefix, float normalizedTime, float stance, bool isHeld, string camsPath, string outFolder, int width, int height)
         {
-            GameObject model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(BattleEditorUtility.ModelPath), new Vector3(0f, 300f, 0f), Quaternion.identity);
+            GameObject model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Battle/Fighter.prefab").GetComponentInChildren<Animator>().gameObject, new Vector3(0f, 300f, 0f), Quaternion.identity);
             model.hideFlags = HideFlags.HideAndDontSave;
 
             try
@@ -215,11 +261,22 @@ namespace Game.Scripts.Editor.Battle
                 Animator animator = model.GetComponent<Animator>();
                 animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(BattleEditorUtility.ControllerPath);
                 animator.Rebind();
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                Quaternion rest = hips.rotation;
                 Transform spine = animator.GetBoneTransform(HumanBodyBones.Spine);
                 float held = spine.position.y - FighterAnimComponent.IdleDrop;
-                animator.SetFloat(prefix + FighterAnimComponent.StanceSuffix, stance);
-                animator.Play(prefix + FighterAnimComponent.IdleSuffix, 1, normalizedTime);
+                string[] state = prefix.Split('_');
+                animator.SetFloat(state[0] + FighterAnimComponent.StanceSuffix, stance);
+                animator.Play(state.Length > 1 ? prefix : prefix + FighterAnimComponent.IdleSuffix, 1, normalizedTime);
                 animator.Update(0f);
+
+                if (_weapon != null)
+                    Object.Instantiate(_weapon, animator.GetBoneTransform(HumanBodyBones.RightHand).Find("RightHandSocket"), false);
+
+                if (isHeld)
+                    FighterAnimComponent.HoldChest(model.transform, hips, rest, new[] { spine, animator.GetBoneTransform(HumanBodyBones.Chest),
+                        animator.GetBoneTransform(HumanBodyBones.UpperChest) }, 1f);
 
                 // As FighterAnimComponent.HoldUpperBody has it in the game (the feet are not planted back here).
                 if (isHeld)
@@ -267,9 +324,12 @@ namespace Game.Scripts.Editor.Battle
                 Hips = V("hips"), HipsEuler = V("hipsEuler"), Spine = V("spine"), Head = V("head"),
                 LeftFoot = V("leftFoot"), RightFoot = V("rightFoot"), LeftFootEuler = V("leftFootEuler"), RightFootEuler = V("rightFootEuler"),
                 LeftKnee = V("leftKnee"), RightKnee = V("rightKnee"),
-                HasHands = true, OffSocket = WeaponSocket.LeftHand, MainOpen = S("mainOpen"), OffOpen = S("offOpen"), Edge = V("edge")
+                HasHands = true, OffSocket = WeaponSocket.LeftHand, MainOpen = S("mainOpen"), OffOpen = S("offOpen"), Edge = V("edge"), Lean = S("lean")
             };
             pose.Main = new HandPose(V("main"), V("mainForward"), V("mainUp")) { Elbow = V("mainElbow"), ElbowWeight = values.ContainsKey("mainElbow") ? 1f : 0f };
+            if (values.ContainsKey("thumb"))
+                BattlePoseRig.TurnGrip(ref pose, V("thumb"), V("knuckles"));
+
             pose.Off = new HandPose(V("off"), V("offForward"), V("offUp")) { Elbow = V("offElbow"), ElbowWeight = values.ContainsKey("offElbow") ? 1f : 0f };
 
             return pose;

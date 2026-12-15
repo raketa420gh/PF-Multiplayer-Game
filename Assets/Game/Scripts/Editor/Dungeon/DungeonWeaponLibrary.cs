@@ -2402,7 +2402,8 @@ namespace Game.Scripts.Editor.Dungeon
         }
 
         /// The crossbow of D:\crossbow_*.mp4, first person. Carried level low in the right hand, the prod across the bottom of
-        /// the view and the left hand off it. Taken up from the lower right rolled over and levelled down into the idle;
+        /// the view and the left hand off it: that carry is the skeleton's now, the player's is shouldered (Shoulder).
+        /// Taken up from the lower right rolled over and levelled down into the idle;
         /// blocked with the prod stood on end at the left of the view, the left hand on the fore-stock. A shot kicks it back
         /// a little; the reload tips the muzzle down, the left hand draws the string from the prod back to the nut and lays
         /// a bolt in the groove. In the footage the right hand cocks it, here it keeps the grip the weapon hangs on.
@@ -2481,7 +2482,102 @@ namespace Game.Scripts.Editor.Dungeon
             definition.ArrowMinDamage = 30;
             definition.ArrowMaxDamage = 39;
 
+            if (drop == 0f)
+                Shoulder(definition);
+
             return definition;
+        }
+
+        /// The player's crossbow at rest, off D:\GameDevelopment\animations_refs\crossbow_idle_anim_ref.mp4 (the lobby: the
+        /// character turns under a still camera, its joints and the crossbow are triangulated off the turn). Shouldered and level
+        /// on the target, the body bladed 36-38 degrees to the right with the left foot ahead; the right hand wraps the wrist of
+        /// the stock from its side with the elbow out, the left one carries the fore-stock from below. It breathes once every 94
+        /// video frames: the muzzle sinks 14 mm, the butt 4 mm. The take-out, the kick and the reload come back to this pose.
+        private static void Shoulder(WeaponDefinition definition)
+        {
+            float reload = definition.ReloadTime / 139f;
+            BodyPose idle = Shouldered(Vector3.zero, 0f);
+
+            definition.Idle = idle;
+            definition.IdleBreath = Shouldered(new(0f, -0.007f, 0f), -0.8f);
+            definition.IdleCycle = 94 * Frame;
+            definition.DrawPose = idle;
+            definition.ReleasePose = idle;
+            definition.Stance = new BodyPose
+            {
+                Hips = new Vector3(0f, -0.03f, 0f), HipsEuler = new Vector3(0f, 36f, 0f), ArmDrop = 70f,
+                LeftFoot = new Vector3(-0.115f, 0f, 0.295f), LeftFootEuler = new Vector3(0f, 22f, 0f),
+                RightFoot = new Vector3(0.005f, 0f, -0.14f), RightFootEuler = new Vector3(0f, 70f, 0f)
+            };
+
+            // Let go, the left hand turns back under the fore-stock the way it came up.
+            definition.BlockLowerVia = new() { PoseKey.Flow(definition.BlockLower - definition.BlockVia[0].Time, definition.BlockVia[0].Pose, 1.2f) };
+
+            BodyPose Rising(Vector3 grip, float yaw, float elevation, float roll, float turn) => Turned(CrossbowPose(grip, yaw, elevation, roll), turn);
+
+            definition.EquipVia = new()
+            {
+                new(0f, Rising(new(0.25f, 1.05f, 0.2f), -10f, -25f, 40f, 10f)),
+                PoseKey.Flow(10 * Footage, Rising(new(0.28f, 1.18f, 0.22f), -10f, 15f, 65f, 15f), 1f),
+                PoseKey.Flow(22 * Footage, Rising(new(0.22f, 1.4f, 0.27f), -10f, 30f, 60f, 25f), 1f),
+                PoseKey.Flow(34 * Footage, Reaching(Rising(new(0.14f, 1.46f, 0.23f), -5f, 12f, 30f, 34f), new(-0.02f, 1.32f, 0.44f)), 1f),
+                PoseKey.Flow(46 * Footage, Shouldered(new(0.008f, 0.008f, 0.008f), 2.5f), 0.6f),
+                new(59 * Footage, idle)
+            };
+            definition.ReleaseVia = new()
+            {
+                new(0f, idle),
+                new(2 * Frame, Shouldered(new(0f, 0.012f, -0.016f), 2.5f), Ease.Out),
+                new(6 * Frame, Shouldered(new(0f, 0.005f, -0.024f), 1f)),
+                new(CombatComponent.RecoilTime, idle)
+            };
+
+            for (int i = 1; i < definition.ReloadVia.Count - 1; i++)
+            {
+                PoseKey key = definition.ReloadVia[i];
+                key.Pose = Turned(key.Pose, 22f);
+                definition.ReloadVia[i] = key;
+            }
+
+            definition.ReloadVia[0] = new(0f, idle);
+            PoseKey bolt = definition.ReloadVia[^2];
+            bolt.Time = 120 * reload;
+            definition.ReloadVia[^2] = bolt;
+            definition.ReloadVia[^1] = PoseKey.Flow(130 * reload, Reaching(Shouldered(new(-0.01f, 0f, 0.035f), -1f), new(-0.02f, 1.4f, 0.48f)), 0.8f);
+            definition.ReloadVia.Add(new(139 * reload, idle));
+        }
+
+        private static BodyPose Shouldered(Vector3 offset, float elevation)
+        {
+            Vector3 grip = new Vector3(0.097f, 1.449f, 0.193f) + offset;
+            BodyPose pose = Turned(CrossbowPose(grip, 0f, elevation, 0f, 0f, new(0.345f, 1.33f, -0.02f)), 38f);
+            BattlePoseRig.TurnGrip(ref pose, new Vector3(-0.5f, 0.8f, 0.1f), new Vector3(-0.6f, -0.4f, 0.6f));
+            pose.MainOpen = 0.1f;
+
+            return Supported(pose, grip + Quaternion.Euler(-elevation, 0f, 0f) * new Vector3(0.018f, -0.044f, 0.352f), new(-0.3f, 0.4f, 0.85f), new(0.7f, 0.3f, 0.5f));
+        }
+
+        /// The left hand on its way to the fore-stock: the palm already faces it, the thumb up.
+        private static BodyPose Reaching(BodyPose pose, Vector3 hand)
+        {
+            return Supported(pose, hand, new(-0.1f, 0.9f, -0.2f), new(0.25f, 0.25f, 0.95f));
+        }
+
+        private static BodyPose Supported(BodyPose pose, Vector3 hand, Vector3 thumb, Vector3 knuckles)
+        {
+            pose.Off = new HandPose(hand, thumb, knuckles) { Elbow = new Vector3(-0.113f, 1.263f, 0.321f), ElbowWeight = 1f };
+            pose.OffOpen = 0.15f;
+
+            return pose;
+        }
+
+        /// The chest bladed to the right behind the crossbow, a little back off it, the head still on the target.
+        private static BodyPose Turned(BodyPose pose, float turn)
+        {
+            pose.Spine = new Vector3(-0.125f * turn, turn, -0.07f * turn);
+            pose.Head = new Vector3(0.04f * turn, -turn, 0.07f * turn);
+
+            return pose;
         }
 
         /// A crossbow pose from its stock: the grip point, the muzzle as yaw and elevation, and roll about the stock, + raising

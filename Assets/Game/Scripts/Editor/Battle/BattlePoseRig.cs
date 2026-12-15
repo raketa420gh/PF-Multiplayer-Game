@@ -64,6 +64,9 @@ namespace Game.Scripts.Editor.Battle
         /// How far the weapon is laid over in the main hand from square to the forearm toward its line, in degrees: at
         /// a long reach the haft lies along the arm, which the wrist alone cannot give it.
         public float Lean;
+        /// How the weapon is turned in the main fist off the way it is mounted there (euler angles in the fist's own space, see
+        /// BattlePoseRig.TurnGrip): a hand that wraps the same stock from the side. The weapon stays where the pose has it.
+        public Vector3 GripTurn;
     }
 
     /// Poses a model instance with FK/IK in root space and converts the result to humanoid muscle curves.
@@ -161,6 +164,7 @@ namespace Game.Scripts.Editor.Battle
         private int _frame = -1;
         private WeaponSocket _offSocket = WeaponSocket.LeftHand;
         private float _palmLean;
+        private bool _isGripTurned;
         private Vector3 _palm;
         private Vector3 _offPalm;
 
@@ -217,6 +221,12 @@ namespace Game.Scripts.Editor.Battle
         public Quaternion GetSocketRotation(WeaponSocket socket, float lean)
         {
             return _socketRests[(int)socket] * Quaternion.AngleAxis(-lean, Vector3.right);
+        }
+
+        /// Puts the main fist on the weapon with its thumb and knuckles facing these ways, the weapon itself left where it is.
+        public static void TurnGrip(ref BodyPose pose, Vector3 thumb, Vector3 knuckles)
+        {
+            pose.GripTurn = (Quaternion.Inverse(Quaternion.LookRotation(thumb, knuckles)) * Quaternion.LookRotation(pose.Main.Forward, pose.Edge)).eulerAngles;
         }
 
         /// WeaponDefinition.PalmLean and PalmDepth of the weapon being posed.
@@ -281,8 +291,9 @@ namespace Game.Scripts.Editor.Battle
             {
                 // An off hand on the haft wraps it at whatever roll its forearm comes from: the haft turns in the lower hand, and
                 // a roll tied to the edge bent that wrist back on itself whenever the edge turned through a cut.
+                _isGripTurned = pose.GripTurn != Vector3.zero;
                 float lean = _palmLean > 0f ? Mathf.Clamp(pose.Lean, -_palmLean, _palmLean) : pose.Lean;
-                _sockets[(int)WeaponSocket.RightHand].SetLocalPositionAndRotation(_palm, GetSocketRotation(WeaponSocket.RightHand, lean));
+                _sockets[(int)WeaponSocket.RightHand].SetLocalPositionAndRotation(_palm, GetSocketRotation(WeaponSocket.RightHand, lean) * Quaternion.Euler(pose.GripTurn));
                 SolveArm(_rightArm, _sockets[(int)WeaponSocket.RightHand], pose.Main, pose.Edge, false, lean * Mathf.Deg2Rad);
                 _offSocket = pose.OffSocket;
                 _sockets[(int)WeaponSocket.LeftHand].localPosition = IsShared(pose) ? _offPalm : _offPalmRest;
@@ -566,6 +577,15 @@ namespace Game.Scripts.Editor.Battle
             Vector3 thumb = isLaid ? weaponAxis * Mathf.Cos(lean) - across * Mathf.Sin(lean) : weaponAxis;
             Vector3 knuckles = isLaid ? across * Mathf.Cos(lean) + weaponAxis * Mathf.Sin(lean) : edge;
             float grip = isLaid ? GripTilt : GripTilt + lean;
+
+            if (arm.Side > 0f && _isGripTurned && edge != Vector3.zero)
+            {
+                Quaternion fist = hand * _socketRests[(int)WeaponSocket.RightHand];
+                thumb = fist * Vector3.forward;
+                knuckles = fist * Vector3.up;
+                grip = GripTilt;
+            }
+
             int best = 0;
 
             for (int i = 0; i < SwivelSamples; i++)

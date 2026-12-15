@@ -106,6 +106,8 @@ namespace Game.Scripts.Battle
         private readonly List<string> _weaponStates = new();
         private readonly string[] _current = { FighterAnimComponent.LocomotionState, string.Empty, string.Empty };
         private Transform[] _spineBones;
+        private Transform _hips;
+        private Quaternion _hipsRest;
         private Transform _headBone;
         private MeleeAttackConfig _attack;
         private string _chainName;
@@ -133,6 +135,8 @@ namespace Game.Scripts.Battle
 
         private void Awake()
         {
+            _hips = _animator.GetBoneTransform(HumanBodyBones.Hips);
+            _hipsRest = Quaternion.Inverse(_animator.transform.rotation) * _hips.rotation;
             _spineBones = new[]
             {
                 _animator.GetBoneTransform(HumanBodyBones.Spine),
@@ -170,6 +174,7 @@ namespace Game.Scripts.Battle
                 SocketMirror.Apply(_sockets);
 
             Transform root = _animator.transform;
+            FighterAnimComponent.HoldChest(root, _hips, _hipsRest, _spineBones, _animator.GetLayerWeight(UpperLayer));
             Quaternion step = Quaternion.AngleAxis(_pitch / _spineBones.Length, root.right);
 
             foreach (Transform bone in _spineBones)

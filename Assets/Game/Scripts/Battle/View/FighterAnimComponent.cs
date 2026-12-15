@@ -242,6 +242,7 @@ namespace Game.Scripts.Battle
         private float _crouch;
         private float _spineHeight;
         private Transform _hips;
+        private Quaternion _hipsRest;
         private Transform[] _legs;
         private Renderer[] _headRenderers;
         private int _pickUpLayer;
@@ -262,6 +263,7 @@ namespace Game.Scripts.Battle
                 _spineHeight = transform.InverseTransformPoint(_spineBones[0].position).y;
 
             _hips = _animator.GetBoneTransform(HumanBodyBones.Hips);
+            _hipsRest = Quaternion.Inverse(transform.rotation) * _hips.rotation;
             _upperArms = new[] { _animator.GetBoneTransform(HumanBodyBones.RightUpperArm), _animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) };
             _pickUpLayer = _animator.GetLayerIndex(PickUpLayerName);
             _offArmLayer = _animator.GetLayerIndex(OffArmLayerName);
@@ -360,6 +362,8 @@ namespace Game.Scripts.Battle
             if (_spineBones.Length == 0)
                 return;
 
+            HoldChest(transform, _hips, _hipsRest, _spineBones, _upperWeight);
+
             // The flinch kicks in at once and fades; the lean chases it, so the torso eases away from the blow instead of snapping.
             _flinch = Vector3.Lerp(_flinch, Vector3.zero, _flinchDecay * Time.deltaTime);
             _lean = Vector3.Lerp(_lean, _flinch, _leanRise * Time.deltaTime);
@@ -377,6 +381,26 @@ namespace Game.Scripts.Battle
 
             SwayWeaponArm();
             HoldUpperBody();
+        }
+
+        /// A stance may turn the pelvis along with the legs. The turn is taken back evenly up the spine: the chest, the arms and
+        /// the weapon stay where the upper-body clips have them, which are authored over a pelvis that faces ahead.
+        public static void HoldChest(Transform root, Transform hips, Quaternion hipsRest, Transform[] spine, float weight)
+        {
+            Vector3 facing = Quaternion.Inverse(root.rotation) * hips.rotation * Quaternion.Inverse(hipsRest) * Vector3.forward;
+            float turn = Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg * weight;
+
+            if (Mathf.Abs(turn) < 0.01f)
+                return;
+
+            Transform chest = spine[^1];
+            Vector3 held = hips.position + Quaternion.AngleAxis(-turn, root.up) * (chest.position - hips.position);
+            Quaternion step = Quaternion.AngleAxis(-turn / spine.Length, root.up);
+
+            foreach (Transform bone in spine)
+                bone.rotation = step * bone.rotation;
+
+            hips.position += held - chest.position;
         }
 
         private static WeaponStates CreateStates(WeaponConfig weapon, Animator animator)

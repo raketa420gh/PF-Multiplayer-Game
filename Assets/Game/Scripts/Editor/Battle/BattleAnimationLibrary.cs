@@ -108,7 +108,7 @@ namespace Game.Scripts.Editor.Battle
         public BodyPose IdleBreath;
         public float IdleCycle;
         /// How the legs stand at rest with this weapon in hand: the feet off the bind stance, the hips where the combat model
-        /// has them. Null = the shared idle.
+        /// has them, turned with the feet if need be (FighterAnimComponent.HoldChest keeps that off the chest). Null = the shared idle.
         public BodyPose? Stance;
         public AttackDefinition[] Attacks = Array.Empty<AttackDefinition>();
         /// The answer to a blocked hit: not a part of the series, it sets off from the block pose.
@@ -658,6 +658,7 @@ namespace Game.Scripts.Editor.Battle
             pose.MainOpen = Mathf.Lerp(a.MainOpen, b.MainOpen, alpha);
             pose.OffOpen = Mathf.Lerp(a.OffOpen, b.OffOpen, alpha);
             pose.Lean = Mathf.Lerp(a.Lean, b.Lean, alpha);
+            pose.GripTurn = a.GripTurn == b.GripTurn ? a.GripTurn : Quaternion.Slerp(Quaternion.Euler(a.GripTurn), Quaternion.Euler(b.GripTurn), alpha).eulerAngles;
 
             // A cut keeps its edge on the path of the strike point itself, not only on the keys.
             // A negative lead is an edge on the heel of the hand.
