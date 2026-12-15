@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-16
+- **Skeleton Mage на своей модели Tripo** (`Models/Monsters/SkeletonMage`): скелет в рваной робе с капюшоном вместо общего скелета с процедурной накидкой. Накидка-болванка удалена (`AddMageCloak`, `Mage*.asset`, `MageCloth.mat`). Тело моба теперь задаётся полем `MonsterDef.Model`; пальцы Tripo-ригов с пястными костями (имена как в Unreal) сопоставляются явно — `DungeonSkeletonBuilder.MapFingers`.
+
 ## 2026-12-15
 - **Франциска, метательный нож и набор для костра на моделях Tripo** (`Models/Items/Francisca`, `ThrowingKnife`, `CampfireKit`): иконки, предмет на полу и в руке. Брошенное оружие летит своей моделью, кувыркаясь (раньше летела стрела), и застревает остриём / лезвием по точке `Tip` — топорище франциски торчит наружу и вниз; поднимается как обычный предмет. См. [Items](#/catalog/items#francisca-axe-throwing-knife).
 - **Вывески торговцев в хабе**: из Tripo-ящика `SignCrate` вырезана передняя стенка — плоская доска `MerchantSign` (`MerchantSignBuilder`). Над окнами интенданта, бронника и оценщика, на стене за оружейницей и сестрой Агнетой; на доске выжжено ремесло (Quartermaster, Weaponsmith, Armourer, Cathedral of Repose, Appraiser). Место ищется лучами по блокауту (`Hub/Hang Merchant Signs`, и при Apply Mockup).

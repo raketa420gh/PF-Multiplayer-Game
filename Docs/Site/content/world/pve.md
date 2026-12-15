@@ -150,16 +150,16 @@
 
 **Атаки.** Канальное заклинание `MonsterSpellComponent` (каст и канал — busy-состояния), вид — `MonsterSpellVisualComponent` + `AbilityVfx.SpellCharge` / `SpellRay`.
 
-**Звуки / анимации / модель.** Звуки `Audio/Dungeon/Monsters/SkeletonMage/{CastLoop,BeamStart,BeamLoop,BeamStop}` (как Skeleton Mage в DaD, CC0-слои), голос и шаги скелетные. Накидка — процедурная болванка (`DungeonSkeletonBuilder.AddMageCloak`), посох — болванка; позы `CastFp` / `CastReleaseFp`.
+**Звуки / анимации / модель.** Звуки `Audio/Dungeon/Monsters/SkeletonMage/{CastLoop,BeamStart,BeamLoop,BeamStop}` (как Skeleton Mage в DaD, CC0-слои), голос и шаги скелетные. Модель — своя, Tripo: `Models/Monsters/SkeletonMage` (скелет в рваной робе с капюшоном), посох — Magic Staff; позы `CastFp` / `CastReleaseFp`.
 
-**Статус.** Код и звуки — 2026-12-06 (829df2a3); ассеты собраны, вызывается из F2 в Dungeon Test с 2026-12-07; комнаты (Apply Mockups) и серверная сборка ещё не пересобраны; модели — болванки до Tripo; не проверено в игре. Все числа — мои выборы, не подтверждены (memory: skeleton-mage-task).
+**Статус.** Код и звуки — 2026-12-06 (829df2a3); ассеты собраны, вызывается из F2 в Dungeon Test с 2026-12-07; комнаты (Apply Mockups) и серверная сборка ещё не пересобраны; модель Tripo стоит с 2026-12-16; не проверено в игре. Все числа — мои выборы, не подтверждены (memory: skeleton-mage-task).
 
 **Источник.** `DungeonContentBuilder.cs` BuildMonster("SkeletonMage"), DD-034.
 
 ### Дизайн (DD-034)
 Нежить, Поднятые (DD-033). Ориентир звука — Skeleton Mage из DaD (`Monsters_SkeletonMage_*`).
 
-**Вид.** Обычный скелет, рваная накидка мага (капюшон, мантия до середины спины, юбка лохмотьями до голеней), магический посох в правой руке. Сейчас болванки: накидка — процедурные меши на костях модели (`DungeonSkeletonBuilder.AddMageCloak`, `Models/Monsters/SkeletonMage/Mage*.asset`), посох — общий Magic Staff. Модели заменятся генерацией в Tripo.
+**Вид.** Скелет в рваной коричневой робе с капюшоном, грудь открыта, подол лохмотьями до колен, обмотки на предплечьях и голенях; магический посох в правой руке. Модель Tripo `Models/Monsters/SkeletonMage/SkeletonMage.fbx` — одна скин-сетка вместе с робой (19.9k треугольников), ставится через `MonsterDef.Model`; посох — общий Magic Staff.
 
 Поведение по шагам (пользователь):
 1. Спокойный — медленно (шагом) патрулирует маленькую область вокруг своей точки: идёт к случайной точке, стоит 1.5–4 с, идёт к следующей.

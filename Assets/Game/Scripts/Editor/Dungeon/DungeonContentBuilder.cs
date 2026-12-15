@@ -99,7 +99,7 @@ namespace Game.Scripts.Editor.Dungeon
             BuildMonster(new MonsterDef { Name = "SkeletonWarrior", IsDormant = true, DisplayName = "Skeleton Warrior", Health = 165, Damage = 1.3f, MoveSpeed = 200f, ActionSpeed = 0.65f, Aggro = 10f, CanBlock = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SwordEcu), Experience = 40, Loot = loot["Warrior"], Scale = 1f,
                 Armor = 0.15f }, loadouts, arrow, orb, database, pieceSet);
             // Caster: patrols a small area at a walk, turns to the target, casts for 3 s, then holds a dark beam on its chest (MonsterSpellComponent).
-            BuildMonster(new MonsterDef { Name = "SkeletonMage", DisplayName = "Skeleton Mage", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 1f, Aggro = 13f,
+            BuildMonster(new MonsterDef { Name = "SkeletonMage", Model = "SkeletonMage", DisplayName = "Skeleton Mage", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 1f, Aggro = 13f,
                 WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonStaff), Experience = 35, Loot = loot["Mage"], Scale = 1f, IsDirect = true, Patrol = 3.5f,
                 Spell = new MonsterSpell { Range = 12f, CastTime = 3f, TickInterval = 0.5f, TickDamage = 5, StartAngle = 10f, BackAngle = 100f, TrackSpeed = 45f } },
                 loadouts, arrow, orb, database, pieceSet);
@@ -1249,6 +1249,8 @@ namespace Game.Scripts.Editor.Dungeon
             public bool IsDormant;
             /// Falls apart into flying bones when it dies (BoneBurstComponent) instead of folding into a heap.
             public bool IsBursting;
+            /// Its Tripo body: Models/Monsters/{Model}.
+            public string Model = "Skeleton";
             /// How badly the model limps on its right leg, 0..1 (RetargetedModelComponent).
             public float Limp;
             public int WeaponIndex;
@@ -1533,7 +1535,7 @@ namespace Game.Scripts.Editor.Dungeon
             GameObject root = parts.Root;
             BattleEditorUtility.Set(parts.Fighter, "_respawnDelay", 0f);
             parts.Animator.transform.localScale = Vector3.one * def.Scale;
-            DungeonSkeletonBuilder.Attach(root, parts.Animator, def.Limp);
+            DungeonSkeletonBuilder.Attach(root, parts.Animator, def.Model, def.Limp);
 
             root.GetComponent<CharacterController>().radius = 0.3f * def.Scale;
             root.GetComponent<CharacterController>().height = 1.85f * def.Scale;
@@ -1559,10 +1561,7 @@ namespace Game.Scripts.Editor.Dungeon
                 DungeonSkeletonBuilder.AddBurst(root, parts.Animator, monster);
 
             if (def.Spell.Range > 0f)
-            {
                 AddSpell(root, parts.Animator, monster);
-                DungeonSkeletonBuilder.AddMageCloak(root);
-            }
 
             BattleEditorUtility.Set(root.AddComponent<FootstepComponent>(), "_fighter", parts.Fighter);
             BattleContentBuilder.SavePrefab(root, Prefab(def.Name));
