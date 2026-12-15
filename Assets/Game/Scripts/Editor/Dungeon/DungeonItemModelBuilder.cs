@@ -27,6 +27,9 @@ namespace Game.Scripts.Editor.Dungeon
         private const float SerumGrip = 0.05f;
         private const float BandageLength = 0.1f;
         private const float BandageRadius = 0.25f;
+        private const float FranciscaLength = 0.45f;
+        private const float ThrowingKnifeLength = 0.3f;
+        private const float CampfireKitLength = 0.45f;
 
         public static GameObject Build(ItemDef def)
         {
@@ -77,11 +80,11 @@ namespace Game.Scripts.Editor.Dungeon
                 // A brass-bound syringe lying flat (Tripo model: needle to +Z, finger rings across X): the fist closes round the
                 // barrel, rings on top by the thumb, needle out of the little-finger side.
                 case ConsumableEffect.HealInstant when def.Magnitude >= 100f:
-                    ModelOnFloor("MarrowSerum", parent, SerumLength, Vector3.zero, new Vector3(0f, SerumAxis - SerumBarrel, SerumGrip), Vector3.back, Vector3.right);
+                    Seat(HandItem.GripName, ModelOnFloor("MarrowSerum", parent, SerumLength, Vector3.zero), new Vector3(0f, SerumAxis - SerumBarrel, SerumGrip), Vector3.back, Vector3.right);
                     break;
                 // A linen roll lying on its side (Tripo model: roll axis along Y), held upright in the fist like a bottle.
                 case ConsumableEffect.HealInstant:
-                    ModelOnFloor("Bandage", parent, BandageLength, new Vector3(0f, 0f, 90f), new Vector3(BandageRadius, 0.5f, 0f), Vector3.up, Vector3.forward);
+                    Seat(HandItem.GripName, ModelOnFloor("Bandage", parent, BandageLength, new Vector3(0f, 0f, 90f)), new Vector3(BandageRadius, 0.5f, 0f), Vector3.up, Vector3.forward);
                     break;
                 case ConsumableEffect.Haste:
                     BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Mug", parent, new Vector3(0f, 0.08f, 0f), Vector3.zero, new Vector3(0.12f, 0.08f, 0.12f), BattleEditorUtility.GetMaterial("DarkWood", new Color(0.22f, 0.14f, 0.08f)));
@@ -121,23 +124,28 @@ namespace Game.Scripts.Editor.Dungeon
         private static void BuildUtility(ItemDef def, Transform parent)
         {
             Material steel = BattleEditorUtility.GetMaterial("Steel", new Color(0.75f, 0.77f, 0.8f), 0.9f, 0.7f);
-            Material wood = BattleEditorUtility.GetMaterial("BowWood", new Color(0.4f, 0.26f, 0.13f));
+            Transform model;
 
+            // Tripo models stand along +Y with their flat in XY: laid flat, head to +Z. Held by the end of the haft (knife: the
+            // wrapped grip), head out of the thumb side, edge to the knuckles; the Tip goes into what the throw hits.
             switch (def.Utility)
             {
+                // Francisca: haft at x -0.225, bit to +X with its edge at x 0.3 between y 0.45 and 0.95.
                 case UtilityKind.ThrowingWeapon when def.Name.Contains("Axe"):
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Handle", parent, new Vector3(0f, 0.03f, 0f), new Vector3(90f, 0f, 0f), new Vector3(0.025f, 0.18f, 0.025f), wood);
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Head", parent, new Vector3(0f, 0.09f, 0.14f), new Vector3(0f, 0f, 15f), new Vector3(0.015f, 0.12f, 0.1f), steel);
+                    model = ModelOnFloor("Francisca", parent, FranciscaLength, new Vector3(90f, 0f, 0f));
+                    Seat(HandItem.GripName, model, new Vector3(-0.225f, 0.2f, -0.07f), Vector3.up, Vector3.right);
+                    Seat(WorldItemComponent.TipName, model, new Vector3(0.3f, 0.72f, 0f), Vector3.right, Vector3.up);
                     break;
+                // Throwing knife: ring pommel at y 0, wrapped grip y 0.1–0.45, double-edged leaf blade to the point at y 1.
                 case UtilityKind.ThrowingWeapon:
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Blade", parent, new Vector3(0f, 0.03f, 0.08f), Vector3.zero, new Vector3(0.012f, 0.035f, 0.2f), steel);
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Grip", parent, new Vector3(0f, 0.03f, -0.07f), Vector3.zero, new Vector3(0.025f, 0.04f, 0.1f), BattleEditorUtility.GetMaterial("Leather", new Color(0.25f, 0.15f, 0.08f)));
+                    model = ModelOnFloor("ThrowingKnife", parent, ThrowingKnifeLength, new Vector3(90f, 0f, 0f));
+                    Seat(HandItem.GripName, model, new Vector3(0f, 0.28f, -0.025f), Vector3.up, Vector3.right);
+                    Seat(WorldItemComponent.TipName, model, new Vector3(0f, 1f, 0f), Vector3.up, Vector3.right);
                     break;
+                // A bundle of sticks tied round the middle (Tripo model: along Z), carried by the rope from above.
                 case UtilityKind.Campfire:
-                    for (int i = 0; i < 3; i++)
-                        BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Log" + i, parent, new Vector3(0f, 0.035f + i * 0.03f, 0f), new Vector3(0f, i * 60f, 90f), new Vector3(0.05f, 0.18f, 0.05f), wood);
-
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Rope", parent, new Vector3(0f, 0.08f, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.14f, 0.02f, 0.14f), BattleEditorUtility.GetMaterial("Linen", new Color(0.88f, 0.86f, 0.78f), 0f, 0.1f));
+                    model = ModelOnFloor("CampfireKit", parent, CampfireKitLength, Vector3.zero);
+                    Seat(HandItem.GripName, model, new Vector3(0f, 0.373f, 0f), Vector3.forward, Vector3.right);
                     break;
                 case UtilityKind.Lockpick:
                     BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Pick", parent, new Vector3(0f, 0.02f, 0f), new Vector3(0f, 30f, 0f), new Vector3(0.006f, 0.006f, 0.22f), steel);
@@ -147,8 +155,7 @@ namespace Game.Scripts.Editor.Dungeon
         }
 
         /// An item model from Models/Items/{name}: scaled to `length` on its longest side, turned by `euler` and set on the floor.
-        /// Its Grip child (see HandItem) is placed at `grip` on the model with its z and y along the model's `thumb` and `knuckles`.
-        private static void ModelOnFloor(string name, Transform parent, float length, Vector3 euler, Vector3 grip, Vector3 thumb, Vector3 knuckles)
+        private static Transform ModelOnFloor(string name, Transform parent, float length, Vector3 euler)
         {
             GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelsFolder}/{name}/{name}.fbx");
             Transform model = ((GameObject)PrefabUtility.InstantiatePrefab(source, parent)).transform;
@@ -158,8 +165,15 @@ namespace Game.Scripts.Editor.Dungeon
             Bounds bounds = DungeonKitBuilder.Bounds(model.gameObject);
             model.localPosition = new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
 
-            Transform seat = BattleEditorUtility.CreateChild(HandItem.GripName, parent, model.TransformPoint(grip)).transform;
-            seat.rotation = model.rotation * Quaternion.LookRotation(thumb, knuckles);
+            return model;
+        }
+
+        /// A child of the item beside its model at `point` on the model, its z and y along the model's `forward` and `up`: the Grip
+        /// (see HandItem; forward = thumb, up = knuckles) or the Tip of a thrown weapon (see WorldItemComponent).
+        private static void Seat(string name, Transform model, Vector3 point, Vector3 forward, Vector3 up)
+        {
+            Transform seat = BattleEditorUtility.CreateChild(name, model.parent, model.parent.InverseTransformPoint(model.TransformPoint(point))).transform;
+            seat.rotation = model.rotation * Quaternion.LookRotation(forward, up);
         }
 
         /// Worn leather belt pouch: a flat body, a flap over its top and a strap loop behind.

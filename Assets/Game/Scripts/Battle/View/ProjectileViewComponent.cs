@@ -1,3 +1,4 @@
+using System;
 using Fusion;
 using Game.Scripts.Dungeon;
 using UnityEngine;
@@ -7,6 +8,9 @@ namespace Game.Scripts.Battle
     public sealed class ProjectileViewComponent : NetworkBehaviour
     {
         private const byte NoLook = 255;
+        /// A thrown weapon goes over end, tip up as it leaves the hand.
+        private const float ThrownSpin = 720f;
+        private const float ThrownStartAngle = -90f;
 
         [SerializeField]
         private ProjectileComponent _projectiles;
@@ -46,6 +50,19 @@ namespace Game.Scripts.Battle
         private readonly int[] _shotTicks = new int[ProjectileComponent.Capacity];
         private readonly int[] _impactTicks = new int[ProjectileComponent.Capacity];
         private readonly bool[] _isFresh = new bool[ProjectileComponent.Capacity];
+        /// Per-slot holder of a thrown weapon's model, the model and its item.
+        private readonly Transform[] _thrown = new Transform[ProjectileComponent.Capacity];
+        private readonly GameObject[] _thrownModels = new GameObject[ProjectileComponent.Capacity];
+        private readonly short[] _thrownItems = new short[ProjectileComponent.Capacity];
+        private Func<short, GameObject> _itemModels;
+        /// The knives of a fan carry no item but the middle one: they all look like it.
+        private short _lastThrownItem;
+
+        /// The world model of an item by its id, for thrown weapons; without it they fly as arrows.
+        public void SetItemModels(Func<short, GameObject> itemModels)
+        {
+            _itemModels = itemModels;
+        }
 
         public override void Spawned()
         {
@@ -58,6 +75,8 @@ namespace Game.Scripts.Battle
             {
                 _arrows[i] = Instantiate(_arrowPrefab).transform;
                 _arrows[i].gameObject.SetActive(false);
+                _thrown[i] = new GameObject("ThrownItem").transform;
+                _thrown[i].gameObject.SetActive(false);
                 _shotTicks[i] = _projectiles.Projectiles[i].FireTick;
                 _impactTicks[i] = _shotTicks[i];
                 _lookKinds[i] = NoLook;
@@ -83,6 +102,9 @@ namespace Game.Scripts.Battle
                 if (_arrows[i] != null)
                     Destroy(_arrows[i].gameObject);
 
+                if (_thrown[i] != null)
+                    Destroy(_thrown[i].gameObject);
+
                 if (_orbs[i] != null)
                     Destroy(_orbs[i].gameObject);
 
@@ -100,7 +122,8 @@ namespace Game.Scripts.Battle
                 ProjectileData data = _projectiles.Projectiles[i];
                 bool isMagic = data.KindValue is not (ProjectileKind.Arrow or ProjectileKind.Thrown);
                 Transform magic = _spells[i] != null ? _spells[i] : _orbs[i];
-                Transform visual = isMagic && magic != null ? magic : _arrows[i];
+                Transform thrown = data.KindValue == ProjectileKind.Thrown && data.FireTick > 0 ? ThrownLook(i, data.Item) : null;
+                Transform visual = thrown != null ? thrown : isMagic && magic != null ? magic : _arrows[i];
 
                 if (data.FireTick != _shotTicks[i] && data.FireTick > 0)
                 {
@@ -121,6 +144,9 @@ namespace Game.Scripts.Battle
                 if (isVisible && isMagic && _spinners[i] != null)
                     Spin(_spinners[i], data.KindValue, Mathf.Max(0f, (renderTick - data.FireTick) * Runner.DeltaTime));
 
+                if (isVisible && thrown != null)
+                    thrown.rotation *= Quaternion.AngleAxis(ThrownStartAngle + ThrownSpin * Mathf.Max(0f, (renderTick - data.FireTick) * Runner.DeltaTime), Vector3.right);
+
                 if (visual.gameObject.activeSelf != isVisible)
                     visual.gameObject.SetActive(isVisible);
 
@@ -133,6 +159,7 @@ namespace Game.Scripts.Battle
                 }
 
                 Hide(_arrows[i], visual);
+                Hide(_thrown[i], visual);
                 Hide(_orbs[i], visual);
                 Hide(_spells[i], visual);
 
@@ -203,6 +230,37 @@ namespace Game.Scripts.Battle
 
             if (light != null)
                 light.color = color;
+        }
+
+        /// The slot's holder with the thrown item's model in it, tip along the holder's forward and turned about the point between
+        /// tip and grip; null when the item has no model.
+        private Transform ThrownLook(int index, short item)
+        {
+            if (item > 0)
+                _lastThrownItem = item;
+            else
+                item = _lastThrownItem;
+
+            GameObject prefab = item > 0 && _itemModels != null ? _itemModels(item) : null;
+
+            if (prefab == null)
+                return null;
+
+            if (_thrownModels[index] != null && _thrownItems[index] == item)
+                return _thrown[index];
+
+            if (_thrownModels[index] != null)
+                Destroy(_thrownModels[index]);
+
+            Transform tip = prefab.transform.Find(WorldItemComponent.TipName);
+            Transform grip = prefab.transform.Find(HandItem.GripName);
+            Quaternion turn = tip != null ? Quaternion.Inverse(tip.localRotation) : Quaternion.identity;
+            Vector3 center = tip != null && grip != null ? (tip.localPosition + grip.localPosition) * 0.5f : Vector3.zero;
+            _thrownItems[index] = item;
+            _thrownModels[index] = Instantiate(prefab, _thrown[index], false);
+            _thrownModels[index].transform.SetLocalPositionAndRotation(-(turn * center), turn);
+
+            return _thrown[index];
         }
 
         /// Builds the slot's look for the kind unless it already wears it.

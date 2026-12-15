@@ -118,6 +118,13 @@ namespace Game.Scripts.Editor.Dungeon
         /// lights fade linearly and URP's by the square, so a light of a longer reach is brighter in step with the reach.
         private const float TorchIntensity = 3.5f;
         private const float TorchRange = 13f;
+        private const string Signs = "Signs";
+        /// Merchant signs: width, the band over the head where a front wall carries one, how far the customer stands, gap over the window.
+        private const float SignWidth = 1.4f;
+        private const float SignLowest = 2.1f;
+        private const float SignHighest = 3.2f;
+        private const float SignReach = 2.8f;
+        private const float SignGap = 0.08f;
 
         /// Marker of the mockup → what pressing F there opens, and the elements of the mockup that are its model: the crosshair
         /// on any piece of them finds the station. A merchant behind a window or a counter is the figure and the counter.
@@ -244,6 +251,8 @@ namespace Game.Scripts.Editor.Dungeon
 
             // The mirror itself is a part of the scene (HubSceneBuilder): the blockout only keeps where it hangs, glass along the forward.
             BattleEditorUtility.CreateChild(Mirror, root.transform, ToVector(data.mirror.p)).transform.localRotation = Quaternion.Euler(0f, data.mirror.yaw, 0f);
+            Physics.SyncTransforms();
+            HangSigns(root.transform, markers);
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             UnityEngine.Object.DestroyImmediate(root);
@@ -251,6 +260,116 @@ namespace Game.Scripts.Editor.Dungeon
             Debug.Log($"[{nameof(HubBlockoutBuilder)}] Blockout built: {data.meshes.Length} pieces, {data.lights.Length} lights, {s_stations.Length} stations");
 
             return prefab;
+        }
+
+        /// Hangs the merchant signs on the prefab as it is, keeping hand edits of the rest.
+        [MenuItem("Tools/Game/Dungeon/Hub/Hang Merchant Signs")]
+        public static void HangSigns()
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath);
+            Export data = JsonUtility.FromJson<Export>(File.ReadAllText(JsonPath));
+            HangSigns(root.transform, data.markers.ToDictionary(marker => marker.id));
+            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        /// A signboard with the merchant's trade over each window or counter: on the front wall over the window when the merchant
+        /// stands behind one, else on the wall behind the merchant, face to the customer.
+        private static void HangSigns(Transform root, Dictionary<string, Marker> markers)
+        {
+            Transform old = root.Find(Signs);
+
+            if (old != null)
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+
+            Transform signs = BattleEditorUtility.CreateChild(Signs, root).transform;
+            Mesh mesh = MerchantSignBuilder.Build();
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(MerchantSignBuilder.MaterialPath);
+            PhysicsScene physics = root.gameObject.scene.GetPhysicsScene();
+
+            foreach ((string _, HubStation station, int _, string title, string _, string[] tags, bool _) in s_stations)
+            {
+                if (station is not (HubStation.Merchant or HubStation.Appraiser))
+                    continue;
+
+                Marker figure = markers[tags[0]];
+                Vector3 feet = ToVector(figure.p);
+                Quaternion facing = Quaternion.Euler(0f, figure.yaw, 0f);
+                Vector3 forward = facing * Vector3.forward;
+                List<(Vector3 point, Vector3 normal)> places = new();
+
+                // The front wall: the lowest height over the head where a ray from the customer's side stops before the merchant.
+                for (float y = SignLowest; y < SignHighest && places.Count == 0; y += 0.05f)
+                {
+                    if (Cast(physics, root, feet + forward * SignReach + Vector3.up * y, -forward, SignReach) is { } hit)
+                        places.Add((hit.point + Vector3.up * SignGap, hit.normal));
+                }
+
+                // The back wall, straight behind or a step aside, where nothing stands before it.
+                foreach (float y in new[] { SignLowest, SignHighest - SignWidth * 0.4f })
+                {
+                    foreach (float aside in new[] { 0f, -0.8f, 0.8f, -1.6f, 1.6f })
+                    {
+                        if (Cast(physics, root, feet + facing * new Vector3(aside, y, 0f), -forward, 10f) is { } back)
+                            places.Add((back.point, back.normal));
+                    }
+                }
+
+                int found = places.FindIndex(place => IsInView(physics, root, place.point, place.normal, mesh.bounds.size * SignWidth));
+
+                if (found < 0)
+                {
+                    Debug.LogError($"[{nameof(HubBlockoutBuilder)}] No wall for the sign of {title}");
+
+                    continue;
+                }
+
+                (Vector3 point, Vector3 normal) = places[found];
+                string trade = title.Substring(title.IndexOf('·') + 1).Trim();
+                GameObject sign = BattleEditorUtility.CreateChild("Sign " + trade, signs, point);
+                sign.transform.rotation = Quaternion.LookRotation(new Vector3(normal.x, 0f, normal.z));
+                sign.transform.localScale = Vector3.one * SignWidth;
+                sign.AddComponent<MeshFilter>().sharedMesh = mesh;
+                sign.AddComponent<MeshRenderer>().sharedMaterial = material;
+
+                // Letters burnt into the planks, readable from the front (+Z).
+                GameObject letters = BattleEditorUtility.CreateChild("Trade", sign.transform, new Vector3(0f, mesh.bounds.center.y, mesh.bounds.max.z + 0.002f));
+                letters.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                TMPro.TextMeshPro text = letters.AddComponent<TMPro.TextMeshPro>();
+                text.rectTransform.sizeDelta = new Vector2(0.86f, mesh.bounds.size.y * 0.7f);
+                text.text = trade.ToUpperInvariant();
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 0.2f;
+                text.fontSizeMax = 1.6f;
+                text.alignment = TMPro.TextAlignmentOptions.Center;
+                text.characterSpacing = 8f;
+                text.color = new Color(0.09f, 0.05f, 0.03f);
+            }
+        }
+
+        /// A sign of `size` hung at `point` (bottom middle) on a wall of `normal`: every corner has the wall behind it and nothing before it.
+        private static bool IsInView(PhysicsScene physics, Transform root, Vector3 point, Vector3 normal, Vector3 size)
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, normal).normalized;
+
+            foreach (Vector2 corner in new[] { new Vector2(-0.45f, 0.05f), new Vector2(0.45f, 0.05f), new Vector2(-0.45f, 0.95f), new Vector2(0.45f, 0.95f) })
+            {
+                Vector3 face = point + right * corner.x * size.x + Vector3.up * corner.y * size.y + normal * size.z;
+
+                if (Cast(physics, root, face, -normal, size.z + 0.1f) == null || Cast(physics, root, face + normal * SignReach, -normal, SignReach - 0.01f) != null)
+                    return false;
+            }
+
+            return true;
+        }
+
+        /// The nearest solid of the blockout along the ray, not a trigger and not a scene object outside it.
+        private static RaycastHit? Cast(PhysicsScene physics, Transform root, Vector3 origin, Vector3 direction, float distance)
+        {
+            RaycastHit[] hits = new RaycastHit[16];
+            int count = physics.Raycast(origin, direction, hits, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+            return hits.Take(count).Where(hit => hit.transform.IsChildOf(root)).OrderBy(hit => hit.distance).Cast<RaycastHit?>().FirstOrDefault();
         }
 
         private static void CreatePiece(Piece piece, Transform parent, Material material, Mesh[] meshes, bool isStation)

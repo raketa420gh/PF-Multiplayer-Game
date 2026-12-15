@@ -439,6 +439,9 @@ namespace Game.Scripts.Dungeon
             _actions.SetOwner(this);
             _fighter.Combat.Projectiles.OnReceiverHit += OnProjectileHit;
             _fighter.Receiver.OnHitDealt += OnHitDealt;
+
+            if (_fighter.Combat.Projectiles.TryGetComponent(out ProjectileViewComponent projectileView))
+                projectileView.SetItemModels(item => _database.Get(item) is { } config ? config.WorldModel : null);
             _fighter.Receiver.OnHitTaken += OnHitTaken;
             _fighter.Combat.Projectiles.OnImpact += OnProjectileImpact;
             _effects.OnExpired += OnEffectExpired;
@@ -2399,8 +2402,8 @@ namespace Game.Scripts.Dungeon
 
             if ((data.Flags & ProjectileFlags.HitBody) == 0)
             {
-                Runner.Spawn(_worldItemPrefab, point + direction * StickDepth, WorldItemComponent.StuckRotation(direction), PlayerRef.None,
-                    (_, item) => item.GetComponent<WorldItemComponent>().Setup(stack));
+                Pose stuck = WorldItemComponent.StuckPose(config, point, direction, StickDepth);
+                Runner.Spawn(_worldItemPrefab, stuck.position, stuck.rotation, PlayerRef.None, (_, item) => item.GetComponent<WorldItemComponent>().Setup(stack));
 
                 return;
             }

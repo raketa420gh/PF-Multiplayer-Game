@@ -7,6 +7,9 @@ namespace Game.Scripts.Dungeon
     /// An item lying on the floor. Picked up instantly; belt items go onto the belt first.
     public sealed class WorldItemComponent : InteractableComponent
     {
+        /// Child of a thrown weapon's model: the point that goes into what it hits, its z along the blow.
+        public const string TipName = "Tip";
+
         private const int WorldMask = 1;
         private const float FlightRadius = 0.05f;
         /// End over end, in degrees a second; a wall sends it back at this share of its speed.
@@ -90,10 +93,19 @@ namespace Game.Scripts.Dungeon
             _isPermanent = isPermanent;
         }
 
-        /// Rotation of a thrown weapon stuck in a surface: head first along its flight (the model lies along -x, head up at the throw).
-        public static Quaternion StuckRotation(Vector3 direction)
+        /// A thrown weapon stuck in a surface: its Tip `depth` deep at `point` along the flight, the Tip's up kept up (the haft of an
+        /// axe hangs below its bit, a knife's edge looks up); without a Tip head first along the flight (model along -x).
+        public static Pose StuckPose(ItemConfig config, Vector3 point, Vector3 direction, float depth)
         {
-            return Quaternion.LookRotation(direction) * Quaternion.Euler(90f, 0f, 0f) * Quaternion.Euler(0f, 0f, -90f);
+            Transform tip = config.WorldModel != null ? config.WorldModel.transform.Find(TipName) : null;
+            Quaternion flight = Quaternion.LookRotation(direction, Mathf.Abs(direction.y) > 0.99f ? Vector3.forward : Vector3.up);
+
+            if (tip == null)
+                return new Pose(point + direction * depth, flight * Quaternion.Euler(90f, 0f, 0f) * Quaternion.Euler(0f, 0f, -90f));
+
+            Quaternion rotation = flight * Quaternion.Inverse(tip.localRotation);
+
+            return new Pose(point + direction * depth - rotation * tip.localPosition, rotation);
         }
 
         /// A thrown item flies from where it was spawned. Called before Spawned.

@@ -220,6 +220,8 @@ No weapons, no armour plates, no jewellery, no helmet, no cloak, no text other t
 
 В стартовом наборе Archivist и Confessor. По [Классам (дизайн)](#/gameplay/classes): серый костёр горит 18 с, как junk Campfire Kit в DaD.
 
+Модель — связка хвороста 45 см, перетянутая верёвкой (Tripo, `Models/Items/CampfireKit`); в руке держится за верёвку. Звук доставания взят у факела.
+
 **Источник:** `DungeonItemLibrary.cs` Utility("Campfire Kit")
 
 ### Lockpick
@@ -238,6 +240,8 @@ No weapons, no armour plates, no jewellery, no helmet, no cloak, no text other t
 
 ### Francisca Axe / Throwing Knife
 **Русское имя: не задано** · утилита (`UtilityKind.ThrowingWeapon`). Метательное на поясе; числа и описание — [Оружие → Francisca Axe](#/catalog/weapons#francisca-axe), [Throwing Knife](#/catalog/weapons#throwing-knife).
+
+Модели Tripo: франциска 45 см (`Models/Items/Francisca`), нож 30 см с кольцом на навершии (`Models/Items/ThrowingKnife`). В руке — за конец топорища / обмотку рукояти, лезвие к костяшкам. Летит сама модель, кувыркаясь через голову (2 оборота в секунду, в момент броска остриё вверх). Попав в стену, пол или дверь, застревает тем, чем бьёт: нож — остриём, франциска — лезвием, топорище наружу и вниз (точка `Tip` в префабе предмета, глубина 6 см); такой предмет поднимается как обычный. Попавший в тело падает на пол. Лежит 300 с, как любой предмет на полу (исчезновение через ~30 с — на потом, по итогам тестов).
 
 ## Сумки
 

@@ -14,6 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Battle.WeaponSoundConfig
   _id: 0
   _swing: []
+  _swing1: []
+  _swing2: []
+  _swing3: []
+  _swing4: []
+  _riposte: []
   _flesh: []
   _bone: []
   _plate: []
@@ -27,7 +32,19 @@ MonoBehaviour:
   _snow: []
   _woodHard: []
   _handleShare: 0
-  _equip: []
+  _equip:
+  - {fileID: 8300000, guid: 3e5441b7af383d743ad50e13b9dadbf4, type: 3}
+  - {fileID: 8300000, guid: eef53bce0f49cf149b6e1042f65ed483, type: 3}
+  - {fileID: 8300000, guid: ac0a487de50dc2342950078e5f71c5e4, type: 3}
+  - {fileID: 8300000, guid: 0f1b762973124c145a1e3f40cb1b7381, type: 3}
+  - {fileID: 8300000, guid: 1fc31e4b7481376438f0b0a02a5865e2, type: 3}
+  - {fileID: 8300000, guid: 81bf4288fdfd91e46bbd78edb348b622, type: 3}
+  - {fileID: 8300000, guid: 6fb24c434c2f2894ab6915f68eba6dba, type: 3}
+  - {fileID: 8300000, guid: e84f388c9df5f9d458476135d3b39fef, type: 3}
+  - {fileID: 8300000, guid: ae14d623fa4ca1f41994c26501cd226c, type: 3}
+  - {fileID: 8300000, guid: f39a8258272897f498f8c0bf6fd924e9, type: 3}
+  _unequip: []
+  _blockRaise: []
   _drop:
   - {fileID: 8300000, guid: 85f2aa72a03534b43906a8233583d8b3, type: 3}
   - {fileID: 8300000, guid: 7948e68068ef4054fac7e42f9efc0d7e, type: 3}
@@ -83,7 +100,17 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 871fb9c6fe238734b9674c680c6901bb, type: 3}
   - {fileID: 8300000, guid: 8e0836b714bfe2741a12d80557c26ea6, type: 3}
   - {fileID: 8300000, guid: 2cd1a4f3316673841ae5f2cd8d9ee1ec, type: 3}
-  _throw: []
+  _throw:
+  - {fileID: 8300000, guid: fc0f9275136014d44858d135f9041aa1, type: 3}
+  - {fileID: 8300000, guid: 0df3692932d58984eb7def4b7aaa5b70, type: 3}
+  - {fileID: 8300000, guid: 6dc931e69db4558449ff548d30ba77c8, type: 3}
+  - {fileID: 8300000, guid: 33a96c921a54f88439332e11e084fa59, type: 3}
+  - {fileID: 8300000, guid: 2596748c4f0a4864686fb40337346f68, type: 3}
+  - {fileID: 8300000, guid: 4c926a0a01bce72449088c6b4f056d3b, type: 3}
+  - {fileID: 8300000, guid: ec5bc3c3a0284bf4ea8f0c6d8b4318f1, type: 3}
+  - {fileID: 8300000, guid: dbc91dc98b65b8c42b8da229966b361c, type: 3}
+  - {fileID: 8300000, guid: 1828cdae0d490df43a456d9823a1f515, type: 3}
+  - {fileID: 8300000, guid: 69095d70da9d1044aa79a97b902e8295, type: 3}
   _impact: []
   _ignite:
   - {fileID: 8300000, guid: b71517fc0848b6840adb2f3013f68d3c, type: 3}
@@ -101,6 +128,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 9e9d787012bea574a9375597d4d0ce28, type: 3}
   - {fileID: 8300000, guid: 32b6750cfa7a8e741973219fa84fa6cc, type: 3}
   - {fileID: 8300000, guid: ed0c8e70bd8d6f84a907576c58f2c478, type: 3}
+  _release: []
   _draw: []
   _creak: []
   _hold: []

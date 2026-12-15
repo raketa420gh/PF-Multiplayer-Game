@@ -53,7 +53,7 @@ namespace Game.Scripts.Editor.Battle
         private static readonly Dictionary<string, string> s_itemParents = new()
         {
             ["ale"] = ItemsFolder + "/potion", ["bandage"] = ItemsFolder + "/fabric", ["serum"] = ItemsFolder + "/potion", ["throwknife"] = WeaponsFolder + "/dagger",
-            ["coinpurse"] = ItemsFolder + "/leather", ["coinchest"] = ItemsFolder + "/treasure_l"
+            ["coinpurse"] = ItemsFolder + "/leather", ["coinchest"] = ItemsFolder + "/treasure_l", ["campfire"] = ItemsFolder + "/torch"
         };
         private static readonly string[] s_itemCategories = { "drop", "pickup", "drag", "place", "equip", "use", "throw", "impact", "ignite", "burn", "release" };
 
