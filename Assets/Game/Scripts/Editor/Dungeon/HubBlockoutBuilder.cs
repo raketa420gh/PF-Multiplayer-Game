@@ -146,6 +146,9 @@ namespace Game.Scripts.Editor.Dungeon
             ("C1.1", HubStation.Appraiser, 0, "Cassian Veit · Appraiser", "Sell to Cassian Veit", new[] { "M5", "C1.1" }, false)
         };
 
+        /// Figures of the mockup that have a model (MerchantFigureBuilder): its prefab stands in place of their primitives.
+        private static readonly Dictionary<string, string> s_figures = new() { { "M1", "QuartermasterHalvard" } };
+
         /// Arrival points by the marker they stand at, named after HubArrival (and the gate of the guests).
         private static readonly (string id, string name)[] s_spawns = { ("F1", "Home"), ("A4", "Anchor"), ("D2", "Infirmary"), ("G2", "Gate") };
         /// Static dummies of the mockup: the game spawns networked ones on their spots.
@@ -201,8 +204,10 @@ namespace Game.Scripts.Editor.Dungeon
                 return group;
             }
 
-            foreach (Piece piece in data.meshes.Where(piece => !s_dummies.Contains(piece.t)))
+            foreach (Piece piece in data.meshes.Where(piece => !s_dummies.Contains(piece.t) && !s_figures.ContainsKey(piece.t)))
                 CreatePiece(piece, Group(piece.t), materials[piece.m], meshes, models.ContainsKey(piece.t));
+
+            PlaceFigures(root.transform, markers);
 
             foreach ((string id, HubStation _, int _, string _, string _, string[] _, bool fill) in s_stations)
             {
@@ -266,11 +271,42 @@ namespace Game.Scripts.Editor.Dungeon
         [MenuItem("Tools/Game/Dungeon/Hub/Hang Merchant Signs")]
         public static void HangSigns()
         {
+            EditPrefab(HangSigns);
+        }
+
+        /// Puts the merchants that have a model at their stations on the prefab as it is, keeping hand edits of the rest.
+        [MenuItem("Tools/Game/Dungeon/Hub/Place Merchant Figures")]
+        public static void PlaceFigures()
+        {
+            EditPrefab(PlaceFigures);
+        }
+
+        private static void EditPrefab(Action<Transform, Dictionary<string, Marker>> edit)
+        {
             GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath);
             Export data = JsonUtility.FromJson<Export>(File.ReadAllText(JsonPath));
-            HangSigns(root.transform, data.markers.ToDictionary(marker => marker.id));
+            edit(root.transform, data.markers.ToDictionary(marker => marker.id));
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        private static void PlaceFigures(Transform root, Dictionary<string, Marker> markers)
+        {
+            foreach ((string id, HubStation _, int _, string _, string _, string[] tags, bool _) in s_stations)
+            {
+                foreach (string tag in tags.Where(s_figures.ContainsKey))
+                {
+                    Transform station = root.Find($"{Stations}/{id}");
+                    Transform old = station.Find(tag);
+
+                    if (old != null)
+                        UnityEngine.Object.DestroyImmediate(old.gameObject);
+
+                    Transform group = BattleEditorUtility.CreateChild(tag, station).transform;
+                    group.SetPositionAndRotation(ToVector(markers[tag].p), Quaternion.Euler(0f, markers[tag].yaw, 0f));
+                    PrefabUtility.InstantiatePrefab(MerchantFigureBuilder.Build(s_figures[tag]), group);
+                }
+            }
         }
 
         /// A signboard with the merchant's trade over each window or counter: on the front wall over the window when the merchant
