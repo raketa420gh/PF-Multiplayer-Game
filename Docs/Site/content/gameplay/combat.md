@@ -30,7 +30,7 @@
 
 ## Weapon Categories
 - One-handed melee — мечи, булавы, кинжалы; с любым щитом образуют пару.
-- Two-handed melee — Zweihander, Battle Axe, War Maul, Magic Staff.
+- Two-handed melee — Zweihander, War Maul, Magic Staff (Battle Axe отложен: нет в луте и у кузнеца).
 - Focus — Spellbook, Magic Staff.
 - Shield — Round Shield, Écu.
 - Ranged (двуручное) — Crossbow, Recurve Bow.

@@ -74,6 +74,8 @@
 **Источник:** `DungeonWeaponLibrary.cs` CreateZweihander(); `ZweihanderMotions.cs`; memory zweihander-task.md
 
 ## Battle Axe
+**Отложен** (743a6a7f): убран из обеих лут-таблиц и с прилавка кузнеца; предмет остаётся в библиотеке ради id.
+
 **Русское имя: не задано** · двуручное, топор (`WeaponClass.Axe`)
 
 | Параметр | Значение |

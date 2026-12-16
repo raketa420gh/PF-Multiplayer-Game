@@ -37,7 +37,7 @@
 | Arming Sword | ✔ | ☐ |
 | Viking Sword | ✔ | ☐ |
 | Zweihander | ✔ | ☐ |
-| Battle Axe | ✔ | ☐ |
+| Battle Axe (отложен) | ✔ | ☐ |
 | Morning Star | ✔ | ☐ |
 | Flanged Mace | ✔ | ☐ |
 | Club | ✔ | ☐ |

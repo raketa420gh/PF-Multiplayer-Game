@@ -21,7 +21,7 @@
 | `Configs/Dungeon` | `ItemDatabase.asset`, `Dungeon.asset`, `Items/`, `Classes/`, `Abilities/`, `Loot/`, `Monsters/`, `Merchants/`, `Footsteps.asset`, `AbilityVfx.asset`, Volume-профили сцен, `SpiderBody.asset` и др. |
 | `Lightmaps` | Лайтмапы комнат `<Room>-N.exr`, `Bake.lighting` |
 | `Materials/{Battle,Dungeon,Hub,Vfx}` | Материалы (Hub: плоские `Hub_*` блокаута) |
-| `Meshes/{Battle,Dungeon,Vfx}` | Сгенерированные меши. `Meshes/Dungeon/Detail/<Room>.catdetail` — look-слой комнат и хаба |
+| `Meshes/{Battle,Dungeon,Vfx}` | Сгенерированные меши. `Meshes/Dungeon/Detail/Hub.catdetail` — look-слой хаба (пустой; у комнат удалён, DD-041) |
 | `Models/{Animations,Armor,Characters,Environment,Items,Monsters,Weapons}` | Сторонние и Tripo-модели: `<Category>/<PascalName>/` (Mixamo в `Animations/Mixamo`, тело игрока `Characters/Player`) |
 | `Prefabs/Battle` | `Fighter`, `Character`, оружие, снаряды |
 | `Prefabs/Dungeon` | Adventurer, монстры, контейнеры, двери, порталы, `Mech*` (механизмы комнат), `Catacombs/` (комнаты и кит, **принадлежат пользователю**), `Hub/` (`HubBlockout.prefab`), `Tripo/`, `Armor/`, `Items/`, `UI/`, `Medieval/` |
