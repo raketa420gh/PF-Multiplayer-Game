@@ -1,66 +1,58 @@
-# QA Strategy
+# Стратегия QA
 
-## Functional
-- Combat
-- Inventory
-- Loot
-- Quests
-- Extraction
-- Progression
-- UI
+Как запускать игру и тесты — [Тестирование и запуск](#/pipelines/testing). Перед любым плей-тестом — бэкап сохранения пользователя ([там же](#/pipelines/testing#перед-любым-плей-тестом-сохранение-пользователя)).
 
-## Multiplayer
-- 2 players
-- 3 players
-- multiple teams
-- PvE + PvP
-- boss + players
-- simultaneous loot
+## Уровни проверки
+| Уровень | Чем | Когда |
+|---|---|---|
+| Компиляция и сборка | `RebuildVerify.Run("Verify")` (режимы `Battle`, `Dungeon`, `All`); без редактора — csc ([проверка компиляции](#/pipelines/testing#проверка-компиляции-без-unity)) | после каждой правки |
+| Механика в одиночку | сцена Dungeon Test, список мобов `F2`; хаб как песочница, тренировочный зал | новый моб, оружие, способность |
+| Комнаты | `Check Rooms` (NavMesh, двери, контейнеры) | после `Apply Mockups` |
+| Мультиплеер | клон ParrelSync, dedicated server, рецепты ниже | изменения сети, сессий, лута |
+| Плейтест человеком | пользователь | перед вехой; большинство фич пока не проверено человеком (тег НЕ ПРОВЕРЕНО) |
 
-### Local Setup
-Second editor (ParrelSync clone), clone as dedicated server, server build, Photon region — [Тестирование и запуск → мультиплеер и dedicated server](#/pipelines/testing#мультиплеер-и-dedicated-server).
+## Функционально
+Бой (атаки, блок, рипост, стрельба), инвентарь и экипировка, лут и контейнеры, эвакуация и рой, смерть, воскрешение, кража карты, прогрессия и классы, хаб (торговцы, тайник, отряд), UI. Квестов и боссов в игре нет.
 
-### Recipes
-- Solo vs solo: both register for Solo → same dungeon, different start rooms.
-- Party: create a party, join by code from the clone, Trio queue → one session, one start room.
-- Late join: a second player registering within 180 s of the first joins the same dungeon; after the window a new one is opened.
-- Portals: four escape portals rise one by one at 7:00, 10:00, 12:00 and 14:30 of the floor clock (pedestal + map mark, hold F, walk in).
-- Descend: not testable now — the Tangled Catacombs are floor 1 and the only floor, no descend portals are placed (DD-036). The transfer code stays: health, charges and kit arrive on the next floor; teammates descending later land in the same session.
+## Мультиплеер
+- 2–3 игрока, несколько команд, PvE + PvP одновременно, одновременный лут одного контейнера.
 
-## Network
-- high latency
-- packet loss
-- disconnect
-- reconnect
-- late join (180 s window, see Recipes)
-- host fallback: the dungeon ends when the hosting player leaves
+### Как поднять
+Второй редактор (клон ParrelSync), клон как dedicated server, серверный билд, регион Photon — [Тестирование и запуск → мультиплеер и dedicated server](#/pipelines/testing#мультиплеер-и-dedicated-server).
 
-## Security
-- duplication
-- currency manipulation
-- inventory injection
-- movement manipulation
-- damage manipulation
-- extraction abuse
+### Рецепты
+- **Соло против соло:** оба встают в Solo → одно подземелье, разные стартовые комнаты.
+- **Отряд:** создать отряд, войти по коду из клона, очередь Trio → одна сессия, одна стартовая комната.
+- **Поздний вход:** второй игрок, вставший в очередь в течение 180 с после первого, попадает в то же подземелье; после окна открывается новое.
+- **Порталы:** четыре портала выхода поднимаются по одному в 7:00, 10:00, 12:00 и 14:30 часов этажа (постамент + метка на карте, удержать F, войти).
+- **Спуск:** сейчас не проверить — Запутанные катакомбы единственный этаж, порталов спуска нет (DD-036). Код переноса остался: здоровье, заряды и кит переходят на следующий этаж, спустившиеся позже союзники попадают в ту же сессию.
 
-## Regression Checklist
+## Сеть
+- Высокий пинг, потери пакетов, обрыв и переподключение.
+- Поздний вход (окно 180 с, см. рецепты).
+- Уход хоста: при host fallback подземелье закрывается вместе с хостом.
 
-### Before Playtest
-- [ ] Build launches
-- [ ] Login works
-- [ ] Matchmaking works
-- [ ] Spawn works
-- [ ] Combat works
-- [ ] Loot works
-- [ ] Extraction works
-- [ ] Death works
-- [ ] Persistence works
-- [ ] Post-raid works
+## Безопасность
+Дюп, подмена валюты, инъекция предметов, speed hack, подмена урона, абуз эвакуации — сейчас сервер этого не проверяет ([Сетевые правила и античит](#/multiplayer/security)).
 
-### Multiplayer
-- [ ] Team formation
-- [ ] Player visibility
-- [ ] Damage authority
-- [ ] AI authority
-- [ ] Inventory authority
-- [ ] Disconnect handling
+## Регрессия
+
+### Перед плейтестом
+- [ ] Билд запускается
+- [ ] Вход и выбор персонажа
+- [ ] Очередь и матчмейкинг
+- [ ] Спавн в стартовой комнате
+- [ ] Бой
+- [ ] Лут
+- [ ] Эвакуация
+- [ ] Смерть и экран итога
+- [ ] Сохранение (кит, тайник, профиль)
+- [ ] Возврат в хаб
+
+### Мультиплеер
+- [ ] Сбор отряда по коду
+- [ ] Игроки видят друг друга
+- [ ] Урон считает хост
+- [ ] Мобы считаются на хосте
+- [ ] Инвентарь считает хост
+- [ ] Обрыв соединения

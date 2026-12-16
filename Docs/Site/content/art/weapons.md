@@ -26,8 +26,7 @@
 - Одна анимация для first- и third-person: все персонажи играют first-person клипы действий и держат верхнюю часть тела; отдельного рига рук нет.
 
 ## VFX / Audio
-- Attack trail/impact: `[TBD]`
-- Shield impact VFX: `[TBD]`
+- След удара — `TrailRenderer` оружия (`WeaponVisual._trail`), включается в активной фазе атаки; попадание и блок — частицы `BattleFeedback._hitVfx / _blockVfx` (одни на всё оружие). Своих эффектов под оружие и поверхность нет.
 - Звуки оружия — наборы из CC0-записей, по нескольку вариантов на звук; см. [Звук](#/pipelines/sound).
 
 ## Readability

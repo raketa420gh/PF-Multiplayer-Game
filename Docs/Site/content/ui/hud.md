@@ -1,32 +1,27 @@
 # HUD
 
-## Required Information
-- HP
-- Заряды заклинаний и перезарядки навыков (стамины в игре нет)
-- Currently equipped weapon/item
-- Active hand / attack input context when needed
-- Ammo
-- Quest/objective
-- Team status
-- Interaction prompt
-- Extraction state
-- Important status effects
+## Что на экране (в игре)
+`DungeonHudView` + части без `Show / Hide` — [Код → UI и звук](#/code/ui#экраны).
 
-## Combat Feedback
-HUD itself should remain minimal; combat readability primarily comes from first-person hands, weapon animation, audio and impact feedback.
+| Элемент | Что показывает |
+|---|---|
+| Здоровье | полоса, восстановимая часть (`_recoverableFill`), число, вспышка при уроне, виньетка |
+| Оружие | наборы оружия (`WeaponSet`), активный подсвечен; стрелы `в колчане/всего` или болты, подсказка `[R] reload` |
+| Пояс | слоты пояса (`BeltSlot`), выбранный подсвечен |
+| Навыки и заклинания | иконки (`AbilitySlot`) с кулдауном и зарядами; заготовленное заклинание (`_readiedText`), маркер цели (`SpellMarkerView`) |
+| Каст | полоса и название (бинт, сыворотка, заклинание) |
+| Эффекты | ячейки с иконкой (или инициалами) и секундами; вредные — красная рамка |
+| Взаимодействие | подсказка и кольцо удержания (`F` у порталов, сундуков, рычагов) |
+| Прицел | только у стрелкового оружия и заклинаний (`AimCrosshairView`) |
+| Забег | имя, этаж, часы этажа, рой (`_swarmText`), убийства и опыт за забег, таймер окна позднего входа |
+| Босс | полоса здоровья (`_bossRoot`) — сейчас не используется: боссов нет |
+| Навигация | миникарта, компас — ниже |
 
-Optional/contextual feedback:
-- current weapon;
-- block state;
-- temporary block recovery / inability to block;
-- combo continuation feedback, if testing shows it is necessary.
+Стамины, квестов и состояния союзников на HUD нет: стамины нет в игре, квестов нет, состояния команды пока нет ([Командная игра → Не решено](#/gameplay/teamplay#не-решено)).
 
-## Information Priority
-1. Immediate survival
-2. Combat state
-3. Team state
-4. Objectives
-5. Navigation
+## Принципы
+- HUD минимален: бой читается по рукам, оружию, звуку и отдаче удара, а не по полосам. Состояния блока и окна комбо на HUD нет и добавляется только если плейтест покажет нужду.
+- Приоритет информации: выживание → бой → команда → цели → навигация.
 
 ## Навигация (в игре)
 - **Миникарта** — справа внизу: окно 70 м вокруг игрока на пергаменте этажа, стрелка игрока в центре, под ней название текущего модуля, над ней часы этажа (`MinimapView`).
