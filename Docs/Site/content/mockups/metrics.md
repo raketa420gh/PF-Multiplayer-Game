@@ -10,7 +10,7 @@
 
 ## Адреса
 
-Параметры идут после id страницы: `#/mockups/metrics#goldenChest` — фокус на объекте, `#cmp=player,door,juggernaut` — сравнение, `#table`, `#report`. Добавки: `&levels`, `&colliders`, `&eyes`, `&noghost`, `&clean`.
+Параметры идут после id страницы: `#/mockups/metrics#goldenChest` — фокус на объекте, `#cmp=player,door,statue` — сравнение, `#table`, `#report`. Добавки: `&levels`, `&colliders`, `&eyes`, `&noghost`, `&clean`.
 
 ## Обновление
 

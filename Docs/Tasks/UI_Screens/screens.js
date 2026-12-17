@@ -794,7 +794,7 @@ const SCREENS = [
       buildHud(r, {});
       const w = img('Window', r, TOPLEFT, V(20, -120), V(260, 600), [.2, .2, .2, .92], { sprite: 'UISprite', pivot: TOPLEFT });
       txt('Title', w, TOP, V(0, -4), V(260, 20), 13, 'Center', 'Dungeon Test · F2', { pivot: TOP, color: [.85, .85, .85, 1] });
-      ['Skeleton Warrior', 'Skeleton Swordsman', 'Skeleton Archer', 'Skeleton Crossbowman', 'Bone Spider', 'Flying Head', 'Iron Juggernaut', 'Clear monsters'].forEach((n, i) =>
+      ['Skeleton Warrior', 'Skeleton Swordsman', 'Skeleton Archer', 'Skeleton Crossbowman', 'Bone Spider', 'Flying Head', 'Living Statue', 'Clear monsters'].forEach((n, i) =>
         btn(n, w, TOPLEFT, V(8, -30 - i * 24), V(244, 21), n, { pivot: TOPLEFT, color: [.33, .33, .33, 1], fs: 12, textColor: [.9, .9, .9, 1] }));
       txt('Fps', r, TOPLEFT, V(10, -10), V(300, 50), 27, 'TopLeft', '<color=#4f4>72 FPS  13.9 ms</color>', { pivot: TOPLEFT });
     } },

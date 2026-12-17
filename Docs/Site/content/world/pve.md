@@ -2,7 +2,7 @@
 
 Все мобы — карточками: выбери моба в ленте или листай стрелками ← → (кнопки или клавиатура). «Все» — карточки списком, «Таблица» — сводка ключевых чисел. Под карточками — общие правила, расстановка, план ростера и шаблон новой карточки.
 
-Цифры — из `Assets/Game/Scripts/Editor/Dungeon/DungeonContentBuilder.cs` (вызовы `BuildMonster` / `BuildStatue` / `BuildFlyingHead` / `BuildJuggernaut` / `BuildSpider` / `BuildSpiderPot`, общие значения — `BuildMonsterConfig`, лут — `BuildLootTables`), поля — `MonsterConfig.cs`; решения — [Decision Log](#/decisions/log). Общее для всех мобов, если не сказано иначе: Leash 24 м, броня −22 %, маг. сопротивление −17 %, пауза между атаками 0.7–1.6 с, тир `Common`, нежить (`IsUndead` по умолчанию). Русских имён в коде и документах нет — везде «не задано».
+Цифры — из `Assets/Game/Scripts/Editor/Dungeon/DungeonContentBuilder.cs` (вызовы `BuildMonster` / `BuildStatue` / `BuildFlyingHead` / `BuildSpider` / `BuildSpiderPot`, общие значения — `BuildMonsterConfig`, лут — `BuildLootTables`), поля — `MonsterConfig.cs`; решения — [Decision Log](#/decisions/log). Общее для всех мобов, если не сказано иначе: Leash 24 м, броня −22 %, маг. сопротивление −17 %, пауза между атаками 0.7–1.6 с, тир `Common`, нежить (`IsUndead` по умолчанию). Русских имён в коде и документах нет — везде «не задано».
 
 ## Skeleton Swordsman
 ![Skeleton Swordsman](assets/mobs/skeleton-swordsman.png)
@@ -341,41 +341,12 @@
 Не решено:
 - Расстановка в комнатах среди статуй-декора (маркеры `Mob.Statue` в макетах ещё не поставлены).
 
-## Iron Juggernaut
-![Iron Juggernaut](assets/mobs/iron-juggernaut.png)
-
-Семейство не задано · Melee, тяжёлый · в игре не размещён · `IsUndead` по умолчанию = true · русское имя не задано
-
-| Параметр | Значение |
-|---|---|
-| **HP** | 220 |
-| **Урон** | 32 — удар кулаком `JuggernautFist`, ×1 |
-| **Move Speed** | 190 |
-| **Action Speed** | 0.8 |
-| **Aggro** | 12 м |
-| **Опыт** | 60 |
-| Удар | дальность 1.6 м, замах 0.85 с, активно 0.2 с, отход 0.95 с, стаггер 0.6 |
-| Броня / маг. сопр. | −22 % / −17 % |
-| Лут | `Monster` |
-
-**Где встречается.** В игре не размещён: в катакомбах для него нет ни маркера, ни веса в случайных точках, слот босса (`DungeonDirector._bossPrefab`) пуст, в списке F2 его тоже нет.
-
-**Поведение.** Сильный ближний бой; сверх общего мозга ничего своего не задано.
-
-**Атаки.** Прямой удар кулаком от правого плеча.
-
-**Звуки / анимации / модель.** Пак Iron Juggernaut на своём аниматоре (`DungeonJuggernautBuilder`, `CreatureAnimComponent`): idle, walk, run, fall, punch, flinch, death из библиотеки анимаций. Голос `Growl`.
-
-**Статус.** Есть конфиг и префаб, в игре не размещён; дизайна в DD нет; кандидат в минибоссы CBT, не решено ([roadmap, этап 2](#/plan/roadmap#этап-2-мобы)). В макете UI-экранов значится боссом — неизвестно, решение ли это.
-
-**Источник.** `DungeonContentBuilder.cs` BuildJuggernaut, BuildFist.
-
 ---
 
 ## Общие правила
 Конфиги — `Configs/Dungeon/Monsters/*.asset` (`MonsterConfig`). Скелеты — модель Stylized Skeleton поверх скрытого боевого рига (`RetargetedModelComponent`). Skeleton Champion (босс) удалён.
 
-Все — нежить (`IsUndead` по умолчанию). Archer, Crossbowman, Flying Head и Iron Juggernaut — общий лут-тейбл `Monster`; Warrior — лорный `Warrior` (общий + мечи, щиты, Ironclad), Mage — лорный `Mage`; у Swordsman, Bone Spider и Living Statue лута нет. Опыт — 25–30 у рядовых (Swordsman, Archer, Crossbowman, Flying Head), точные значения — в карточках.
+Все — нежить (`IsUndead` по умолчанию). Archer, Crossbowman и Flying Head — общий лут-тейбл `Monster`; Warrior — лорный `Warrior` (общий + мечи, щиты, Ironclad), Mage — лорный `Mage`; у Swordsman, Bone Spider и Living Statue лута нет. Опыт — 25–30 у рядовых (Swordsman, Archer, Crossbowman, Flying Head), точные значения — в карточках.
 
 Агр: монстр берёт целью видимого игрока в радиусе Aggro (у присевшего — вдвое меньше). Игрока, который только что появился и ещё не шевелился (до 20 с), монстры не замечают; ближе 18 м к стартам монстры не ставятся — см. [Дизайн карты → Spawn Rules](#/world/map#spawn-rules).
 
@@ -384,7 +355,6 @@
 Расхождения код ↔ дизайн (код не правился, решение за пользователем):
 - **Living Statue** — в коде нежить (`MonsterConfig._isUndead` = true по умолчанию, билдер флаг не снимает); по дизайну DD-032 — Сделанные, не нежить.
 - **Bone Spider** — опыт 5 в коде; по дизайну 0 (как в DaD, иначе гнездо — бесконечная ферма).
-- **Iron Juggernaut** — конфиг и префаб собираются, но в игре он не размещён (ни маркера, ни веса, слот босса пуст, в F2 не вызывается); дизайна в DD нет.
 
 ## Расстановка
 - **Сейчас монстры в забеге выключены** (2026-12-08): `DungeonConfig._isMonstersEnabled` = false (ставит `DungeonContentBuilder.BuildSwarmStages`), поэтому `DungeonDirector.SpawnMonster` никого не ставит. Гнёзда пауков — маркер-ловушка, они работают; в Dungeon Test мобы вызываются из F2.

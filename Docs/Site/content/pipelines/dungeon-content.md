@@ -10,7 +10,7 @@
 | Классы, перки, навыки, заклинания | `DungeonClassLibrary` (строки `Art` = промпты иконок) | `Configs/Dungeon/Classes/*`, `Configs/Dungeon/Abilities/*` |
 | Боевые параметры и позы оружия | `DungeonWeaponLibrary`, `BattleAnimationLibrary`, `*Attacks.cs` / `*Motions.cs` в `Editor/Battle` | `Configs/Battle/<Prefix>.asset`, клипы `Animations/Battle` |
 | Таблицы лута | `DungeonContentBuilder.BuildLootTables` | `Configs/Dungeon/Loot/*` (`Monster`, `Warrior`, `Mage`, `ChestCommon`, `ChestLarge`, `ChestOrnate`, `Coffin`, `Barrel`, `Bookshelf`…) |
-| Монстры | вызовы `BuildMonster(new MonsterDef { … })`, `BuildFlyingHead`, `BuildJuggernaut`, `BuildSpider`, `BuildStatue` в `DungeonContentBuilder.Build` | `Configs/Dungeon/Monsters/*`, `Prefabs/Dungeon/<Name>.prefab` |
+| Монстры | вызовы `BuildMonster(new MonsterDef { … })`, `BuildFlyingHead`, `BuildSpider`, `BuildStatue` в `DungeonContentBuilder.Build` | `Configs/Dungeon/Monsters/*`, `Prefabs/Dungeon/<Name>.prefab` |
 | Контейнеры, двери, порталы, святилища, рычаги | `BuildContainer`, `BuildDoor`, `BuildPortal`, `BuildShrine`, `BuildLever` … | префабы в `Prefabs/Dungeon` |
 | Торговцы | `BuildMerchants` | `Configs/Dungeon/Merchants/*` |
 | Звуки предметов | `ItemDef.Sounds` (семейство) → `CombatSoundBuilder.LoadItemSet` | `Configs/Battle/Sounds/Items/<family>.asset` |
@@ -36,7 +36,6 @@ Build Content дополнительно собирает кит (`DungeonKitBui
 |---|---|---|
 | SkeletonSwordsman / Archer / Crossbowman / Warrior / Mage | `BuildMonster` | общее Tripo-тело `Models/Monsters/Skeleton` (rigged humanoid, `globalScale 1.75`) через `DungeonSkeletonBuilder.Attach`, оружие из каталога (`WeaponIndex = Catalog(...)`) |
 | FlyingHead | `BuildFlyingHead` | Tripo-череп `Models/Monsters/FlyingSkull` |
-| Juggernaut | `BuildJuggernaut` | собственный аниматор: `CreatureAnimComponent` + `DungeonJuggernautBuilder`, фиксированный луч атаки `BuildFixedAttack` |
 | BoneSpider (+ SpiderPot) | `BuildSpider`, `BuildSpiderPot` | `DungeonSpiderBuilder` ригует статичный Tripo-меш в коде и запекает клипы с IK ног |
 | LivingStatue | `BuildStatue` | статуя из декора |
 
@@ -53,7 +52,7 @@ Build Content дополнительно собирает кит (`DungeonKitBui
 7. **Расстановка.**
    - Случайный спавн: имя и вес в массив `kinds` в `DungeonSceneBuilder` (→ `DungeonDirector._monsters`).
    - Только комнатой или пропсом (без случайного выбора): маркер в макете комнаты (например `Mob.Mage` → `CatacombMarkerComponent` в префабе) или trap-маркер пропса (как `Trap SpiderPot`).
-8. **Всегда добавлять в список спавна Dungeon Test.** Панель F2 показывает `DungeonDirector.TestMonsters` = `_monsters` + `_testExtras` + `_bossPrefab` (босс в сцене сейчас не назначен, так что `Juggernaut` в F2 не попадает). Если монстр не попадает в `_monsters`, его имя добавляется в `_testExtras` в `DungeonSceneBuilder` (сейчас там `BoneSpider` и `LivingStatue`). Иначе протестировать его в Dungeon Test нельзя.
+8. **Всегда добавлять в список спавна Dungeon Test.** Панель F2 показывает `DungeonDirector.TestMonsters` = `_monsters` + `_testExtras` + `_bossPrefab` (босс в сцене сейчас не назначен). Если монстр не попадает в `_monsters`, его имя добавляется в `_testExtras` в `DungeonSceneBuilder` (сейчас там `BoneSpider` и `LivingStatue`). Иначе протестировать его в Dungeon Test нельзя.
 9. **Сеть.** Новые NetworkObject-префабы требуют `Tools/Fusion/Rebuild Prefab Table` (`RebuildPrefabTable()`). Всё, что спавнится в рантайме, должно иметь `NetworkTransform`.
 10. **Сборка:** Battle rebuild (если есть оружие) → Build Content → Build Combat Sounds + Apply Combat Sounds To Scenes → Apply Mockups комнат с маркерами + bake → Build Scene → (сервер). Потом проверка рендеров поз, VFX, плей-тест в Dungeon Test.
 

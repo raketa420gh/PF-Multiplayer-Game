@@ -87,7 +87,7 @@ Return -> Idle
 
 ## Как добавить моба
 
-1. Определение `MonsterDef` в `Editor/Dungeon/DungeonContentBuilder.cs` (числа, оружие по имени из каталога, лут) → `BuildMonsterConfig` и `BuildMonster` соберут `Configs/Dungeon/Monsters/<Имя>.asset` и префаб: боец + `MonsterComponent` + `MonsterBrainComponent` + вид (`AddMonsterLogic`). Нестандартное тело — свой билдер по образцу `DungeonSpiderBuilder`, `DungeonJuggernautBuilder`, `BuildStatue`.
+1. Определение `MonsterDef` в `Editor/Dungeon/DungeonContentBuilder.cs` (числа, оружие по имени из каталога, лут) → `BuildMonsterConfig` и `BuildMonster` соберут `Configs/Dungeon/Monsters/<Имя>.asset` и префаб: боец + `MonsterComponent` + `MonsterBrainComponent` + вид (`AddMonsterLogic`). Нестандартное тело — свой билдер по образцу `DungeonSpiderBuilder`, `BuildStatue`.
 2. Оружие и атаки моба — запись в `DungeonWeaponLibrary` (в конец `CatalogOrder`) и клипы; у мобов свои файлы движений, например `SkeletonSwordMotions`.
 3. Зарегистрировать: маркер комнаты — значение в `CatacombRoomBuilder.Mob` + ветка `MonsterPrefab` (маркер кита `Monster <Kind>`); в `DungeonSceneBuilder` — в `_monsters` директора (с весом: точки без своего префаба и список F2); моб, которого нет в `_monsters`, — **в `_testExtras`** — правило проекта: любой моб должен вызываться из списка F2 в Dungeon Test.
 4. Звуки — `Audio/Dungeon/Monsters/<Kind>` и `CombatSoundBuilder`.

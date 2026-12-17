@@ -100,7 +100,6 @@ namespace Game.Scripts.Editor.Battle
             ["Dungeon/SkeletonCrossbowman"] = (ImpactSurface.Bone, ImpactSurface.Clash, Footwear.Bare),
             ["Dungeon/SkeletonMage"] = (ImpactSurface.Bone, ImpactSurface.Clash, Footwear.Bare),
             ["Dungeon/FlyingHead"] = (ImpactSurface.Bone, ImpactSurface.Clash, Footwear.Bare),
-            ["Dungeon/Juggernaut"] = (ImpactSurface.Flesh, ImpactSurface.Clash, Footwear.Heavy),
             ["Dungeon/LivingStatue"] = (ImpactSurface.Stone, ImpactSurface.Clash, Footwear.Heavy)
         };
 

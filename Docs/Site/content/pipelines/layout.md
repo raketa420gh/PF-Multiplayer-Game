@@ -14,7 +14,7 @@
 | `Scripts/Editor/Dungeon` | Контент и уровни: `DungeonContentBuilder`, библиотеки `DungeonItemLibrary` / `DungeonClassLibrary` / `DungeonWeaponLibrary`, `Catacomb*` (комнаты, кит, detail, свет, проверки), `Hub*`, `DungeonUiBuilder`, `NetworkBuildMenu`, `TripoPropBuilder` |
 | `Animations/Battle` | Сгенерированные клипы оружия/тела, `Fighter.controller` |
 | `Animations/BattleSource` | Исходные клипы для ручных правок (Source записей `AnimationEdits`) |
-| `Animations/Dungeon` | Контроллеры и маски монстров со своим аниматором (BoneSpider, Juggernaut) |
+| `Animations/Dungeon` | Контроллеры и маски монстров со своим аниматором (BoneSpider), idle торговцев (`MerchantIdle`, `MannequinIdle.FBX`) |
 | `Audio/Battle/Weapons/<set>/` | Звуки оружия по наборам |
 | `Audio/Dungeon/{Steps,Items,Monsters,Props,Abilities,Portal}` | Шаги, звуки предметов по семействам, монстры, пропсы, способности. В корне старые синтезированные/одиночные wav |
 | `Configs/Battle` | Конфиги оружия `<Prefix>.asset` (модель боя, не менять дрейфом), пары оружие+щит (`<Weapon>Shield/Ecu.asset`), `AnimationEdits.asset`, `Body.asset`, `HitZones.asset`, `Movement.asset`, `Sounds/` |

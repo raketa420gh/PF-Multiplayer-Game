@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-17
+- **Iron Juggernaut удалён целиком** — его делать не будем: пак модели `Models/Monsters/IronJuggernaut`, материалы, контроллер и маска, конфиги `Juggernaut` / `JuggernautFist`, префаб, `DungeonJuggernautBuilder`, `BuildJuggernaut` / `BuildFist`, карточка на странице PvE, запись в метриках объектов. Кандидата в минибоссы CBT больше нет. Idle торговцев (`MM_Idle` из пака) перенесён в `Animations/Dungeon/MannequinIdle.FBX` со своим аватаром. Серверную сборку нужно пересобрать.
 - Вики: **Макеты → [Метрики объектов](#/mockups/metrics)** — 3D-сцена с реальными моделями игры (персонажи, двери, сундуки, порталы, алтари, оружие, расходники), размеры и анализ. Выгрузка из Unity — `ObjectMetricsExporter`, меню `Tools/Game/Docs/Export Object Metrics`.
 
 ## 2026-12-16

@@ -65,7 +65,7 @@ const D = {
     effects: [{ icon: A('Haste') }, { icon: A('Blessing') }, { icon: A('IronSkin') }, { icon: A('BloodFrenzy'), debuff: true, stacks: 2 }, { icon: A('CausticVenom'), debuff: true }, { icon: A('Weakness'), debuff: true }],
     weaponSlot: 0, weaponSets: [{ main: 'ArmingSword', off: 'RoundShield' }, { main: 'RecurveBow' }],
     weapon: 'Arming Sword  <size=70%>Attack 2</size>', timer: '11:42', swarm: 'Next portal in 2:18', module: 'Alchemy Lab',
-    floor: 'Tangled Catacombs', kills: 'Kills 4   XP +86\n<color=#9ab8d8>Late entry open 1:12</color>', boss: 'Iron Juggernaut',
+    floor: 'Tangled Catacombs', kills: 'Kills 4   XP +86\n<color=#9ab8d8>Late entry open 1:12</color>', boss: 'Boss',
   },
   minimap: ['Crypt', 'Ossuary', 'BonePit', 'Armory', 'AlchemyLab', 'Forge', 'Chapel', 'BellTower', 'Mint', 'GreatHall', 'Labyrinth', 'Aqueduct', 'Storeroom', 'Tribunal', 'Refectory', 'Mausoleum', 'GuardRoom', 'PillaredHall'].map(n => 'Catacomb' + n),
   floor: ['CornerVault', 'Crypt', 'BurialNiches', 'Ossuary', 'BonePit', 'Mausoleum', 'CornerWatch', 'Aqueduct', 'Armory', 'Forge', 'AlchemyLab', 'Mint', 'SpikeGallery', 'Chapel',

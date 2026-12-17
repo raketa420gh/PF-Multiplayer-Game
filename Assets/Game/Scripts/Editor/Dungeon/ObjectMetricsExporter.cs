@@ -25,7 +25,7 @@ namespace Game.Scripts.Editor.Dungeon
         private const string Prefabs = "Assets/Game/Prefabs/";
         private const string ItemConfigs = "Assets/Game/Configs/Dungeon/Items";
         private const string IdleClip = "Idle_Loop";
-        /// Figures outside the fighter rig (the juggernaut, the merchants) stand in the idle of their own controller.
+        /// Figures outside the fighter rig (the merchants) stand in the idle of their own controller.
         private const string OwnIdleClip = "MM_Idle";
         private const int Triangles = 4000;
         private const int FigureTriangles = 12000;
@@ -55,7 +55,6 @@ namespace Game.Scripts.Editor.Dungeon
             new("skeleton", "monsters", "Скелет (все четыре бойца)", "Dungeon/SkeletonSwordsman", true),
             new("skeletonMage", "monsters", "Скелет-маг", "Dungeon/SkeletonMage", true),
             new("statue", "monsters", "Живая статуя", "Dungeon/LivingStatue", true),
-            new("juggernaut", "monsters", "Джаггернаут", "Dungeon/Juggernaut", true),
             new("flyingHead", "monsters", "Летающая голова", "Dungeon/FlyingHead"),
             new("boneSpider", "monsters", "Костяной паук", "Dungeon/BoneSpider"),
             new("doorway", "doors", "Дверной проём", "Dungeon/Catacombs/CatacombSide3", partAt: CatacombRoomBuilder.DoorOffset),

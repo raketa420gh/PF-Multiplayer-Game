@@ -16,7 +16,7 @@ namespace Game.Scripts.Editor.Dungeon
         private const string MaterialsFolder = "Assets/Game/Materials/Hub";
         private const string ControllerPath = "Assets/Game/Animations/Dungeon/MerchantIdle.controller";
         /// The calm stand of Unreal's mannequin: the idles of the library are a fighter's, fist closed.
-        private const string IdlePath = "Assets/Game/Models/Monsters/IronJuggernaut/Animations/MM_Idle.FBX";
+        private const string IdlePath = "Assets/Game/Animations/Dungeon/MannequinIdle.FBX";
         private const float Height = 1.86f;
         private const float Radius = 0.35f;
 
