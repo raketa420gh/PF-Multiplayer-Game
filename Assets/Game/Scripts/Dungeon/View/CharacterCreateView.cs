@@ -47,11 +47,17 @@ namespace Game.Scripts.Dungeon
 
         private void Awake()
         {
-            for (int i = 0; i < _classButtons.Length; i++)
+            Vector2[] places = Array.ConvertAll(_classButtons, button => ((RectTransform)button.transform).anchoredPosition);
+
+            for (int i = 0, shown = 0; i < _classButtons.Length; i++)
             {
                 int index = i;
                 _classButtons[i].onClick.AddListener(() => { Click(); Select(index); });
-                _classButtons[i].interactable = _classes[i].IsPlayable;
+                _classButtons[i].gameObject.SetActive(_classes[i].IsPlayable);
+
+                if (_classes[i].IsPlayable)
+                    ((RectTransform)_classButtons[i].transform).anchoredPosition = places[shown++];
+
                 _classButtons[i].GetComponentInChildren<TMP_Text>().text = _classes[i].DisplayName + InDevelopment;
             }
 

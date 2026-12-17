@@ -304,7 +304,7 @@ namespace Game.Scripts.Editor.Dungeon
 
             return new ClassDef
             {
-                Id = 2, Name = "Alchemist", IsPlayable = true,Description = "A guild alchemist's apprentice thrown out on the street. No money for dear reagents, so he went into the vein for ossarite: above, it buys everything else.",
+                Id = 2, Name = "Alchemist", IsPlayable = false,Description = "A guild alchemist's apprentice thrown out on the street. No money for dear reagents, so he went into the vein for ossarite: above, it buys everything else.",
                 Stats = new ClassStats(8, 9, 7, 10, 8, 8), Color = amber, Body = Color.white,
                 Subclasses = new[]
                 {
@@ -668,7 +668,7 @@ namespace Game.Scripts.Editor.Dungeon
 
             return new ClassDef
             {
-                Id = 5, Name = "Knave", IsPlayable = true,Description = "A grave robber: the Cathedral chased him off every churchyard and threatened the stake. The vein is the biggest graveyard in the world, and here the same work pays. Takes what the dead wear.",
+                Id = 5, Name = "Knave", IsPlayable = false,Description = "A grave robber: the Cathedral chased him off every churchyard and threatened the stake. The vein is the biggest graveyard in the world, and here the same work pays. Takes what the dead wear.",
                 Stats = new ClassStats(6, 6, 4, 8, 13, 13), Color = shade, Body = Color.white,
                 Subclasses = new[]
                 {
