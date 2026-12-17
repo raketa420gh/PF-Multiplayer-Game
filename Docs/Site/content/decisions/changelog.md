@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-17
+- Вики: **Макеты → [Метрики объектов](#/mockups/metrics)** — 3D-сцена с реальными моделями игры (персонажи, двери, сундуки, порталы, алтари, оружие, расходники), размеры и анализ. Выгрузка из Unity — `ObjectMetricsExporter`, меню `Tools/Game/Docs/Export Object Metrics`.
+
 ## 2026-12-16
 - **Хальвард Рик на своей модели** (`Models/Characters/QuartermasterHalvard`, 1.86 м): первый торговец хаба без болванки. Скелет и веса делает `Tools/NpcRig/rig_halvard.py` (левая рука — культя, предплечье и кисть — пустые кости ради humanoid-аватара), стоит в спокойном `MM_Idle`. Префаб собирает `MerchantFigureBuilder`, на станцию его ставит `Hub/Place Merchant Figures` (и Apply Mockup).
 - **Skeleton Mage на своей модели Tripo** (`Models/Monsters/SkeletonMage`): скелет в рваной робе с капюшоном вместо общего скелета с процедурной накидкой. Накидка-болванка удалена (`AddMageCloak`, `Mage*.asset`, `MageCloth.mat`). Тело моба теперь задаётся полем `MonsterDef.Model`; пальцы Tripo-ригов с пястными костями (имена как в Unreal) сопоставляются явно — `DungeonSkeletonBuilder.MapFingers`.

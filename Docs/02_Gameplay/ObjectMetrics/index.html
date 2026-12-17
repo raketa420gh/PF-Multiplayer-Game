@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Метрики объектов</title>
+<style>
+  :root { --bg: #0f0e0d; --panel: #161412; --panel2: #1c1a17; --line: #2c2823; --line2: #3a342c; --text: #d8cfbd; --bone: #e9e0cc; --muted: #8f8573;
+    --cyan: #6cc6dc; --ember: #d0873a; --gold: #c4a265; --ok: #5fb86b; --check: #d8a13c; --fix: #d64545;
+    --serif: "Palatino Linotype", Palatino, Georgia, serif; --mono: Consolas, monospace; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; font-size: 13px; color: var(--text); background: rgba(22, 20, 18, .9); border: 1px solid var(--line2); border-radius: 3px; padding: 4px 11px; cursor: pointer; }
+  button:hover { border-color: var(--gold); } button.on { border-color: var(--gold); background: #2b2419; color: #ffe9bd; }
+  h2 { font: 600 20px/1.25 var(--serif); color: var(--bone); margin: 22px 0 8px; } h2:first-child { margin-top: 0; }
+  a { color: var(--cyan); text-decoration: none; cursor: pointer; } a:hover { text-decoration: underline; }
+  #bar { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  #bar .date { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+  #scene { flex: 1; display: grid; grid-template-columns: 252px 1fr 330px; min-height: 0; }
+  #list, #card { background: var(--panel); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+  #list { border-right: 1px solid var(--line); padding: 6px 0 20px; } #card { border-left: 1px solid var(--line); padding: 14px 16px 24px; }
+  #list h3 { font: 600 13.5px var(--serif); color: var(--gold); margin: 12px 12px 3px; }
+  #list div { display: flex; align-items: center; gap: 7px; padding: 2px 12px; cursor: pointer; font-size: 13.5px; }
+  #list div:hover { background: var(--panel2); } #list div.on { background: #2b2419; color: #ffe9bd; }
+  #list input { margin: 0; accent-color: var(--gold); opacity: .25; } #list div:hover input, #list input:checked { opacity: 1; }
+  #list i { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-left: auto; }
+  .ok { background: var(--ok); } .check { background: var(--check); } .fix { background: var(--fix); }
+  #view { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; } #gl.tape { cursor: crosshair; }
+  #tools { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; } #tools button { pointer-events: auto; }
+  #hint { position: absolute; left: 10px; bottom: 10px; font-size: 12.5px; color: #b9b09c; background: rgba(12, 11, 10, .75); padding: 3px 9px; border-radius: 3px; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #labels span { position: absolute; white-space: nowrap; transform: translate(-50%, -50%); font: 12.5px var(--mono); padding: 1px 6px; border-radius: 3px; background: rgba(12, 11, 10, .82); color: #ffe2a8; }
+  #labels .name { color: var(--bone); font: 12px "Segoe UI", sans-serif; background: rgba(12, 11, 10, .6); }
+  #labels .level { color: #9fdcea; transform: translate(0, -50%); } #labels .tape { color: #ffb08a; }
+  #card h2 { margin-bottom: 2px; } #card .path { font: 12px var(--mono); color: var(--muted); word-break: break-all; margin-bottom: 12px; }
+  #card .size { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  #card .size div { background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 5px 8px; } #card .size b { display: block; font: 600 17px var(--mono); color: #ffe2a8; } #card .size span { font-size: 12px; color: var(--muted); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 12px; } dt { color: var(--muted); } dd { margin: 0; text-align: right; }
+  .note { border: 1px solid var(--line2); background: var(--panel2); border-radius: 3px; padding: 9px 11px; }
+  .mark { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 9px; color: #14100b; font-weight: 600; white-space: nowrap; }
+  .page:focus-visible { outline: none; }
+  .page { flex: 1; overflow-y: auto; padding: 22px 28px 60px; } .page > * { max-width: 1240px; }
+  [hidden] { display: none !important; }
+  table { border-collapse: collapse; width: 100%; } th, td { text-align: left; vertical-align: top; padding: 5px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; position: sticky; top: -22px; background: var(--bg); } td.num { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+  tr.group td { font: 600 16px var(--serif); color: var(--gold); padding-top: 18px; }
+  .find { display: grid; grid-template-columns: 104px 1fr; gap: 4px 14px; padding: 11px 0; border-bottom: 1px solid var(--line); } .find b { color: var(--bone); } .find p { margin: 2px 0 0; }
+  @media (max-width: 1000px) { #scene { grid-template-columns: 190px 1fr; } #card { position: absolute; right: 0; bottom: 0; width: 290px; max-height: 45%; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div id="bar">
+  <button data-tab="scene">3D-сцена</button><button data-tab="table">Все размеры</button><button data-tab="report">Анализ</button>
+  <span class="date" id="date"></span>
+</div>
+<div id="scene">
+  <div id="list"></div>
+  <div id="view">
+    <canvas id="gl"></canvas><div id="labels"></div>
+    <div id="tools">
+      <button id="t-all" title="Вся экспозиция">Обзор</button>
+      <button id="t-compare" title="Поставить рядом только отмеченные галочками">Сравнить отмеченные</button>
+      <button id="t-ghost">Игрок рядом</button><button id="t-size">Размеры</button><button id="t-levels">Высоты игрока</button>
+      <button id="t-colliders">Коллайдеры</button><button id="t-eyes">Глазами игрока</button><button id="t-tape">Рулетка</button>
+    </div>
+    <div id="hint"></div>
+  </div>
+  <div id="card"></div>
+</div>
+<div id="table" class="page" hidden></div>
+<div id="report" class="page" hidden></div>
+<script src="../HubMockup/three.min.js"></script>
+<script src="data/objects.js"></script>
+<script src="data/models.js"></script>
+<script src="notes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
