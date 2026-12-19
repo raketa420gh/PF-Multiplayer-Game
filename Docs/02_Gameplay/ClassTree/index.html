@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Древо класса — макет экрана</title>
+<style>
+  :root { --bone: #d9cfb4; --dim: #7d776a; --dark: #0c0b0a; --gold: #e3c35a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #060606; color: var(--bone); font: 13px/1.35 "Segoe UI", Arial, sans-serif; overflow: hidden; }
+  #bar { height: 46px; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: #121110; border-bottom: 1px solid #2a2722; white-space: nowrap; }
+  #tabs { display: flex; gap: 4px; }
+  .tab { display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border: 1px solid #2e2b25; border-radius: 3px; background: #181614; color: var(--dim); cursor: pointer; }
+  .tab img { width: 26px; height: 26px; border-radius: 50%; filter: grayscale(1) brightness(.7); }
+  .tab.on { color: var(--bone); border-color: #8d8571; background: #24211c; }
+  .tab.on img { filter: none; }
+  #bar label { color: var(--dim); display: flex; align-items: center; gap: 6px; }
+  #bar input[type=range] { width: 190px; accent-color: #b9a56a; }
+  #bar select, #bar button { background: #1b1916; color: var(--bone); border: 1px solid #3a362e; border-radius: 3px; padding: 4px 8px; font: inherit; cursor: pointer; }
+  #bar b { color: var(--gold); min-width: 18px; display: inline-block; text-align: right; }
+  #hint { margin-left: auto; color: #6c665a; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+
+  #wrap { position: absolute; inset: 46px 0 0 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #stage { position: relative; width: 1230px; height: 880px; flex: none; transform-origin: center; font-family: Georgia, "Palatino Linotype", serif;
+    background:
+      radial-gradient(ellipse at 50% 46%, rgba(70,64,54,.34), rgba(14,13,12,0) 62%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 84px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, transparent 1px 84px),
+      #0e0d0c;
+    border: 1px solid #3b372f; box-shadow: inset 0 0 0 4px #0a0908, inset 0 0 0 5px #2b2822, inset 0 0 140px 30px #000; }
+  #emblem { position: absolute; left: 50%; top: 42%; width: 520px; height: 520px; transform: translate(-50%, -50%); opacity: .07; filter: grayscale(1) blur(1px); border-radius: 50%; pointer-events: none; }
+  #lines { position: absolute; inset: 0; pointer-events: none; }
+  #lines line { stroke: #46423a; stroke-width: 2; }
+  #lines line.on { stroke: var(--c, var(--bone)); stroke-width: 2.5; opacity: .95; }
+  #lines line.next { stroke: #8a7f5e; stroke-dasharray: 5 4; }
+
+  .blabel { position: absolute; transform: translate(-50%, -50%); text-align: center; letter-spacing: .22em; text-transform: uppercase; font-size: 15px; color: var(--c); cursor: pointer; padding: 3px 10px; text-shadow: 0 0 12px rgba(0,0,0,.9); opacity: .9; }
+  .blabel small { display: block; letter-spacing: .08em; font-size: 10.5px; color: var(--dim); text-transform: none; }
+  .blabel:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+
+  .node { position: absolute; width: var(--s); height: var(--s); transform: translate(-50%, -50%); cursor: default; --edge: #4a463e; }
+  .node .f, .node .g, .node .i { position: absolute; clip-path: var(--clip); }
+  .node .f { inset: 0; background: var(--edge); }
+  .node .g { inset: 2px; background: #0b0a09; }
+  .node .i { inset: 5px; background: #17150f; display: flex; align-items: center; justify-content: center; overflow: hidden; outline: 1px solid var(--edge); }
+  .node img { width: var(--img, 100%); height: var(--img, 100%); object-fit: cover; filter: grayscale(1) brightness(.42); }
+  .node svg { width: 68%; height: 68%; stroke: #6d675b; fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+  .node svg .fill { fill: #6d675b; stroke: none; }
+  .t-s { --s: 52px; --clip: inset(0 round 3px); }
+  .t-m { --s: 56px; --clip: circle(50%); }
+  .t-p { --s: 64px; --clip: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); --img: 72%; }
+  .t-w { --s: 62px; --clip: polygon(50% 0, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%); }
+  .t-p .i { inset: 7px; } .t-w .i { inset: 6px; }
+  .node.can { --edge: var(--gold); cursor: pointer; animation: pulse 1.6s ease-in-out infinite; }
+  .node.can img { filter: grayscale(.55) brightness(.8); }
+  .node.can svg { stroke: #b9a56a; } .node.can svg .fill { fill: #b9a56a; }
+  .node.on { --edge: var(--bone); filter: drop-shadow(0 0 7px var(--c, rgba(217,207,180,.55))); cursor: pointer; }
+  .node.on img { filter: none; }
+  .node.on svg { stroke: var(--bone); } .node.on svg .fill { fill: var(--bone); }
+  .node.root { cursor: default; }
+  .node:hover { z-index: 5; }
+  .node:hover .f { background: #fff; }
+  @keyframes pulse { 50% { filter: drop-shadow(0 0 8px rgba(227,195,90,.75)); } }
+  .name { position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); width: 92px; text-align: center; font: 10px/11px "Segoe UI", Arial, sans-serif; color: #6a6458; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+  .t-p .name, .t-w .name { top: calc(100% - 3px); }
+  .node.on .name { color: #cfc6ad; } .node.can .name { color: #a99a6b; }
+  body.nonames .name { display: none; }
+
+  #foot { position: absolute; left: 0; right: 0; bottom: 14px; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 34px; pointer-events: none; }
+  #spec, #slots { width: 380px; font: 12px/1.5 "Segoe UI", Arial, sans-serif; color: var(--dim); }
+  #slots { text-align: right; }
+  .bar { display: flex; align-items: center; gap: 8px; }
+  .bar i { flex: none; width: 62px; font-style: normal; color: var(--c); letter-spacing: .06em; }
+  .bar u { flex: 1; height: 5px; background: #24221d; text-decoration: none; position: relative; }
+  .bar u::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--c); }
+  .bar em { flex: none; width: 34px; font-style: normal; text-align: right; color: #a39b86; }
+  #plaque { text-align: center; }
+  #title { font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--bone); margin-bottom: 5px; }
+  #title span { color: var(--c); }
+  #lv { display: inline-block; padding: 5px 30px; border: 1px solid #7d7460; border-radius: 16px; background: linear-gradient(#1d1a16, #0f0e0c); box-shadow: inset 0 0 0 2px #0a0908, 0 0 0 3px #15130f; color: var(--gold); font-size: 17px; letter-spacing: .04em; }
+  #slots b { color: var(--bone); font-weight: normal; } #slots .pip { color: var(--gold); letter-spacing: .15em; }
+
+  #tip { position: absolute; width: 290px; padding: 11px 13px 12px; background: rgba(13,12,11,.97); border: 1px solid #7d7460; box-shadow: 0 6px 26px #000, inset 0 0 0 2px #0a0908; pointer-events: none; display: none; z-index: 20; font: 12.5px/1.4 "Segoe UI", Arial, sans-serif; }
+  #tip h4 { margin: 0; font: 16px Georgia, serif; color: #f0e6c8; letter-spacing: .03em; }
+  #tip .ru { color: #b3a988; margin-top: 1px; }
+  #tip .ty { margin: 5px 0 7px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--c, var(--dim)); }
+  #tip p { margin: 0; color: #cfc8b6; }
+  #tip .st { margin-top: 8px; padding-top: 7px; border-top: 1px solid #2c2923; color: #8f8873; font-size: 11.5px; }
+  #tip .st.ok { color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <div id="tabs"></div>
+  <label>Уровень <input id="level" type="range" min="1" max="50" value="1"><b id="lvn">1</b></label>
+  <label>Очко <select id="step"><option value="1">каждый уровень · 49</option><option value="2">каждые 2 уровня · 25</option><option value="3" selected>каждые 3 уровня · 17</option></select></label>
+  <button id="reset">Сбросить</button>
+  <label><input id="names" type="checkbox" checked> подписи</label>
+  <span id="hint">ЛКМ — изучить · ПКМ — забыть · клик по названию ветки — пройти её до конца</span>
+</div>
+<div id="wrap">
+  <div id="stage">
+    <img id="emblem" alt="">
+    <svg id="lines"></svg>
+    <div id="nodes"></div>
+    <div id="foot">
+      <div id="spec"></div>
+      <div id="plaque"><div id="title"></div><div id="lv"></div></div>
+      <div id="slots"></div>
+    </div>
+    <div id="tip"></div>
+  </div>
+</div>
+<script src="trees.js"></script>
+<script>
+'use strict';
+const W = 1230, H = 880, OX = 75, OY = 78, CW = 67.5, RH = 84, MAX = 50;
+const ICONS = '../../Site/assets/classes/';
+const GLYPH = {
+  sword: '<path d="M48 10 24 40"/><path d="M16 32 32 48"/><path d="M24 40 14 50"/><circle class="fill" cx="12" cy="52" r="3.5"/>',
+  shield: '<path d="M32 8 52 14V31C52 44 42 52 32 57 22 52 12 44 12 31V14Z"/><path d="M32 16V48"/>',
+  axe: '<path d="M22 56 40 12"/><path class="fill" d="M35 13C47 8 56 18 54 31 48 26 41 26 31 29Z"/>',
+  mace: '<path d="M18 56 36 28"/><circle class="fill" cx="41" cy="20" r="9"/><path d="M41 5V9M54 12 51 15M56 24H52M30 12 33 15"/>',
+  crossbow: '<path d="M32 8V56"/><path d="M10 26Q32 6 54 26"/><path d="M10 26H54"/><path d="M26 50H38"/>',
+  bow: '<path d="M22 8Q52 32 22 56"/><path d="M22 8V56"/><path d="M10 32H50"/><path d="M44 26 50 32 44 38"/>',
+  spear: '<path d="M12 56 44 18"/><path class="fill" d="M54 6 51 24 38 13Z"/>',
+  magic: '<path d="M10 38 32 46 54 38V22L32 30 10 22Z"/><path d="M32 30V46"/><path class="fill" d="M32 3 35 11 43 14 35 17 32 25 29 17 21 14 29 11Z"/>',
+};
+const TYPE = { w: 'Владение оружием', p: 'Перк', s: 'Навык' };
+const PERK_SLOTS = [1, 5, 15, 20], SKILL_SLOTS = [1, 10];
+const $ = id => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+// Parsed trees: nodes as objects, children index, learned order per class (roots are not in it).
+const K = Object.keys(TREES);
+for (const k of K) {
+  const t = TREES[k];
+  t.nodes = t.nodes.map(([id, type, x, y, parent, branch, icon, name, ru, text]) => ({ id, type, x, y, parent, branch, icon, name, ru, text }));
+  t.by = Object.fromEntries(t.nodes.map(n => [n.id, n]));
+  t.order = [];
+}
+const S = { cls: K[0], level: 1, step: 3 };
+const tree = () => TREES[S.cls];
+const points = () => S.level < 2 ? 0 : Math.floor((S.level - 2) / S.step) + 1;
+const has = n => n.branch < 0 || tree().order.includes(n.id);
+const free = () => points() - tree().order.length;
+const open = n => !has(n) && has(tree().by[n.parent]);
+const X = n => OX + n.x * CW, Y = n => OY + n.y * RH;
+const color = n => n.branch < 0 ? '#d9cfb4' : tree().branches[n.branch].color;
+
+function learn(n) { if (open(n) && free() > 0) { tree().order.push(n.id); draw(); } }
+function forget(n) {
+  const t = tree();
+  if (!t.order.includes(n.id) || t.nodes.some(c => c.parent === n.id && t.order.includes(c.id))) return;
+  t.order.splice(t.order.indexOf(n.id), 1); draw();
+}
+// Walk a branch to its end, deepest chain first, while points last.
+function walk(b) {
+  const t = tree(), rest = () => t.nodes.filter(n => n.branch === b && open(n)).sort((p, q) => q.y - p.y || p.x - q.x);
+  for (let r = rest(); r.length && free() > 0; r = rest()) t.order.push(r[0].id);
+  draw();
+}
+function trim() { const t = tree(); while (t.order.length > points()) t.order.pop(); }
+
+function draw() {
+  const t = tree();
+  trim();
+  $('tabs').replaceChildren(...K.map(k => {
+    const b = el('div', 'tab' + (k === S.cls ? ' on' : ''), `<img src="${ICONS}${TREES[k].icon}.webp" alt="">${TREES[k].ru}`);
+    b.onclick = () => { S.cls = k; draw(); };
+    return b;
+  }));
+  $('emblem').src = ICONS + t.icon + '.webp';
+  $('lvn').textContent = S.level; $('level').value = S.level; $('step').value = S.step;
+
+  $('lines').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('lines').innerHTML = t.nodes.filter(n => n.parent || n.branch < 0).map(n => {
+    const p = t.by[n.parent] || rootLink(n);
+    if (!p) return '';
+    const cls = has(n) ? 'on' : open(n) && free() > 0 ? 'next' : '';
+    return `<line class="${cls}" style="--c:${color(n)}" x1="${X(p)}" y1="${Y(p)}" x2="${X(n)}" y2="${Y(n)}"/>`;
+  }).join('');
+
+  const box = $('nodes');
+  box.replaceChildren();
+  t.branches.forEach((b, i) => {
+    if (b.common) return;
+    const own = t.nodes.filter(n => n.branch === i), top = own.reduce((a, n) => n.y < a.y ? n : a);
+    const l = el('div', 'blabel', `${b.name}<small>${own.filter(has).length} / ${own.length}</small>`);
+    l.style.cssText = `left:${X(top)}px;top:${Y(top) - 62}px;--c:${b.color}`;
+    l.onclick = () => walk(i);
+    box.append(l);
+  });
+  for (const n of t.nodes) {
+    const state = has(n) ? (n.branch < 0 ? 'on root' : 'on') : open(n) && free() > 0 ? 'can' : '';
+    const d = el('div', `node t-${n.type} ${state}`,
+      `<div class="f"></div><div class="g"></div><div class="i">${n.type === 'w' ? `<svg viewBox="0 0 64 64">${GLYPH[n.icon]}</svg>` : `<img src="${ICONS}${n.icon}.webp" alt="">`}</div><div class="name">${n.name}</div>`);
+    d.style.cssText = `left:${X(n)}px;top:${Y(n)}px;--c:${color(n)}`;
+    d.onclick = () => learn(n);
+    d.oncontextmenu = e => { e.preventDefault(); forget(n); };
+    d.onmouseenter = () => tip(n, d);
+    d.onmouseleave = () => { $('tip').style.display = 'none'; };
+    box.append(d);
+  }
+  foot();
+}
+// Root nodes stand in a row or a column: join each to the nearest other root so the cluster reads as one.
+function rootLink(n) {
+  const roots = tree().nodes.filter(r => r.branch < 0), i = roots.indexOf(n);
+  return i > 0 ? roots.slice(0, i).reduce((a, r) => Math.hypot(r.x - n.x, r.y - n.y) < Math.hypot(a.x - n.x, a.y - n.y) ? r : a) : null;
+}
+
+function foot() {
+  const t = tree(), cnt = t.branches.map((b, i) => [t.nodes.filter(n => n.branch === i && has(n)).length, t.nodes.filter(n => n.branch === i).length]);
+  $('spec').innerHTML = t.branches.map((b, i) => `<div class="bar" style="--c:${b.color};--w:${100 * cnt[i][0] / cnt[i][1]}%"><i>${b.name}</i><u></u><em>${cnt[i][0]}/${cnt[i][1]}</em></div>`).join('');
+  // The name of the old subclass comes by itself: the branch with the most nodes, once it is clearly ahead.
+  const lead = t.branches.map((b, i) => ({ b, n: cnt[i][0] })).filter(o => !o.b.common).sort((p, q) => q.n - p.n);
+  const who = lead[0].n >= 4 && lead[0].n > lead[1].n ? lead[0].b : null;
+  $('title').innerHTML = t.ru + (who ? ` · <span style="--c:${who.color}">${who.title}</span>` : '');
+  $('lv').textContent = `Class Lv ${S.level} (${free()})`;
+  const learned = t.nodes.filter(has), q = ty => learned.filter(n => n.type === ty).length;
+  const perks = PERK_SLOTS.filter(l => S.level >= l).length, skills = SKILL_SLOTS.filter(l => S.level >= l).length;
+  const caster = t.nodes.some(n => n.type === 'm');
+  $('slots').innerHTML =
+    `Слоты перков <span class="pip">${'◆'.repeat(perks)}${'◇'.repeat(4 - perks)}</span> · навыков <span class="pip">${'■'.repeat(skills)}${'□'.repeat(2 - skills)}</span><br>` +
+    `Изучено: перков <b>${q('p')}</b> · навыков <b>${q('s')}</b>` + (caster ? ` · ${t.spell === 'Молитва' ? 'молитв' : 'заклинаний'} <b>${q('m')}</b>` : '') + ` · оружия <b>${q('w')}</b><br>` +
+    `Очков: <b>${t.order.length}</b> из <b>${points()}</b> на ${S.level} ур. · к 50-му — <b>${Math.floor((MAX - 2) / S.step) + 1}</b> из ${t.nodes.filter(n => n.branch >= 0).length} узлов`;
+}
+
+function tip(n, d) {
+  const t = tree(), tp = $('tip'), p = t.by[n.parent];
+  let st = '', ok = '';
+  if (has(n)) st = n.branch < 0 ? 'Доступно с 1 уровня' : 'Изучено';
+  else if (open(n)) { st = free() > 0 ? 'ЛКМ — изучить за 1 очко' : 'Нет свободных очков'; ok = free() > 0 ? ' ok' : ''; }
+  else st = 'Сначала: ' + p.name;
+  tp.style.setProperty('--c', color(n));
+  tp.innerHTML = `<h4>${n.name}</h4>${n.ru ? `<div class="ru">${n.ru}</div>` : ''}<div class="ty">${n.type === 'm' ? t.spell : TYPE[n.type]}${n.branch >= 0 ? ' · ' + t.branches[n.branch].name : ''}</div><p>${n.text}</p><div class="st${ok}">${st}</div>`;
+  tp.style.display = 'block';
+  const x = X(n) + 44 + 290 > W - 10 ? X(n) - 44 - 290 : X(n) + 44;
+  tp.style.left = x + 'px';
+  tp.style.top = Math.max(10, Math.min(H - tp.offsetHeight - 10, Y(n) - 30)) + 'px';
+}
+
+function fit() {
+  const w = $('wrap');
+  $('stage').style.transform = `scale(${Math.min(w.clientWidth / (W + 16), w.clientHeight / (H + 16), 1.5)})`;
+}
+
+$('level').oninput = e => { S.level = +e.target.value; draw(); };
+$('step').onchange = e => { S.step = +e.target.value; draw(); };
+$('reset').onclick = () => { tree().order = []; draw(); };
+$('names').onchange = e => document.body.classList.toggle('nonames', !e.target.checked);
+addEventListener('resize', fit);
+
+// #c=archivist&lvl=50&step=3&walk=0,3&nonames — a ready state for links and screenshots.
+const arg = Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s => s.split('=')));
+if (TREES[arg.c]) S.cls = arg.c;
+if (arg.lvl) S.level = Math.max(1, Math.min(MAX, +arg.lvl));
+if (arg.step) S.step = +arg.step;
+if ('nonames' in arg) { $('names').checked = false; document.body.classList.add('nonames'); }
+fit(); draw();
+if (arg.walk) arg.walk.split(',').forEach(b => walk(+b));
+</script>
+</body>
+</html>
