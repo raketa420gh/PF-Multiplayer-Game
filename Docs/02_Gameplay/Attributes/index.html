@@ -118,7 +118,7 @@ const ICONS = '../../Site/assets/classes/';
 const A = [
   { id: 'Strength', ru: 'Сила', c: '#ed9942', gist: 'Урон оружием. Влияет на урон только через Physical Power.', th: '+5 Physical Power' },
   { id: 'Vitality', ru: 'Живучесть', c: '#e05447', gist: 'Здоровье.', th: 'Отдых лечит вдвое быстрее' },
-  { id: 'Spirit', ru: 'Дух', c: '#b875eb', gist: 'Урон заклинаний через Magical Power. Лечение заклинаниями — не через Дух, а через ребро с Живучестью.', th: '+5 Magical Power' },
+  { id: 'Spirit', ru: 'Дух', c: '#b875eb', gist: 'Урон заклинаний через Magical Power. Лечение от атрибутов не растёт — только от экипировки и перков.', th: '+5 Magical Power' },
   { id: 'Knowledge', ru: 'Знание', c: '#619ef5', gist: 'Скорость чтения заклинаний и память — бонусные заряды.', th: 'Первое заклинание после полного отдыха (и в начале забега) не тратит заряд' },
   { id: 'Agility', ru: 'Ловкость', c: '#52cc9e', gist: 'Скорость бега — единственный источник.', th: 'Замедления не действуют' },
   { id: 'Dexterity', ru: 'Проворство', c: '#d1d652', gist: 'Скорость действий — единственный источник. На бег не влияет.', th: 'Запертые двери открываются без отмычки' },
@@ -149,14 +149,14 @@ const S = [
   { n: 'Spell Memory', ru: 'Память (бонусные заряды)', src: [3], val: v => [15, 25, 35].filter(t => v[3] >= t).length, txt: x => '+' + x, f: '+1 заряд на Знании 15 / 25 / 35.', w: 'Каждому заклинанию с зарядами — <code>AdventurerComponent.GetMaxCharges</code>.' },
   { n: 'Move Speed', ru: 'Скорость бега', src: [4], val: v => Math.min(330, 300 * scale(v[4], .2)), txt: num, f: '<code>300 × Scale(Agility, 0.2)</code> + штрафы брони и оружия как есть, потолок 330.', w: '<code>MoveSpeedRating</code>' },
   { n: 'Action Speed', ru: 'Скорость действий', src: [5], val: v => scale(v[5], .5) - 1, txt: pct, f: '<code>Scale(Dexterity, 0.5)</code> + бонусы', w: 'Темп атак, блока, натяжения лука, питья зелий (вместе с анимацией). На бег не влияет.' },
-  { n: 'Physical Healing', ru: 'Физическое лечение', src: [0, 1], wt: .6, w: 'Бинты, сыворотка мозга, костёр, регенерация во время отдыха.' },
-  { n: 'Magical Healing', ru: 'Магическое лечение', src: [1, 2], wt: .6, w: 'Зелья лечения, лечащие заклинания (<code>AdventurerComponent.HealScale</code>).' },
+  { n: 'Debuff Reduction', ru: 'Стойкость', src: [0, 1], wt: .5, f: '<code>0.5 × k(√(Сила·Живучесть))</code> + экипировка и перки. Длительность дебаффа × <code>1 − значение</code>; ниже 10 дебаффы длиннее.', w: 'Вредные эффекты на тебе: Slow, Burn, Poison, Silence, Root, Vulnerable, Weakened, Cursed, Marked, Festering, PhysicalWeakness. У Burn и Poison на ту же долю падает суммарный урон (<code>AdventurerStats.GetDurationScale</code>).' },
+  { n: 'Buff Duration', ru: 'Длительность баффов', src: [1, 2], wt: .5, w: 'Баффы на себя и союзников, крики, щиты, невидимость, зачарование оружия; лечение во времени от своих навыков растягивается (то же здоровье за большее время).' },
   { n: 'Magical Interaction', ru: 'Маг. взаимодействие', src: [2, 3], wt: 1.5, w: 'Алтари (<code>InteractableComponent.IsMagical</code>).' },
   { n: 'Perception', ru: 'Чутьё', src: [3, 4], wt: 1, w: 'Только скорость обыска: <code>SearchTime(rarity) / Perception</code>. На громкость шагов не влияет.' },
   { n: 'Interaction Speed', ru: 'Взаимодействие', src: [4, 5], wt: 1.5, w: 'Двери, рычаги, порталы, подбор предметов, отдых у костра.' },
   { n: 'Handling', ru: 'Ловкость рук', src: [5, 0], wt: 1, w: 'Смена оружия, перезарядка, бинты, утилиты.' },
 ];
-for (const s of S) if (s.wt) { s.val = v => scale(edge(v[s.src[0]], v[s.src[1]]), s.wt) - 1; s.txt = pct; s.f = `<code>Scale(√(${A[s.src[0]].ru}·${A[s.src[1]].ru}), ${s.wt})</code>`; }
+for (const s of S) if (s.wt) { s.val = v => scale(edge(v[s.src[0]], v[s.src[1]]), s.wt) - 1; s.txt = pct; s.f = s.f || `<code>Scale(√(${A[s.src[0]].ru}·${A[s.src[1]].ru}), ${s.wt})</code>`; }
 const mix = (a, b) => '#' + [1, 3, 5].map(i => Math.round((parseInt(a.substr(i, 2), 16) + parseInt(b.substr(i, 2), 16)) / 2).toString(16).padStart(2, '0')).join('');
 const color = s => s.src.length > 1 ? mix(A[s.src[0]].c, A[s.src[1]].c) : A[s.src[0]].c;
 
