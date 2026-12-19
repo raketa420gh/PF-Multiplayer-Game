@@ -8,7 +8,19 @@ const STEP = 0.2, EXT = 17.4, N = Math.round(2 * EXT / STEP), R_CELLS = 2, BODY 
 let NZ = N;
 const toI = v => Math.floor((v + EXT) / STEP), toV = i => -EXT + (i + 0.5) * STEP;
 const idx = (i, j) => i * NZ + j;
+// Наклонный блок (q — кватернион Unity [x, y, z, w]): поворот вектора и отрезок вертикали (x, z) внутри блока.
+const turn = ([x, y, z, w], [a, b, c]) => { const tx = 2 * (y * c - z * b), ty = 2 * (z * a - x * c), tz = 2 * (x * b - y * a); return [a + w * tx + y * tz - z * ty, b + w * ty + z * tx - x * tz, c + w * tz + x * ty - y * tx]; };
+const span = (o, x, z) => {
+  const inv = [-o.q[0], -o.q[1], -o.q[2], o.q[3]], p = turn(inv, [x - o.p[0], -o.p[1], z - o.p[2]]), d = turn(inv, [0, 1, 0]), lo = [-o.s[0] / 2, 0, -o.s[2] / 2], hi = [o.s[0] / 2, o.s[1], o.s[2] / 2];
+  let t0 = -1e9, t1 = 1e9;
+  for (let k = 0; k < 3; k++) {
+    if (Math.abs(d[k]) < 1e-9) { if (p[k] < lo[k] || p[k] > hi[k]) return null; continue; }
+    const a = (lo[k] - p[k]) / d[k], b = (hi[k] - p[k]) / d[k]; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b));
+  }
+  return t1 > t0 ? [t0, t1] : null;
+};
 const footprint = o => {
+  if (o.q) { const c = [0, 1, 2, 3, 4, 5, 6, 7].map(i => turn(o.q, [(i & 1 ? 0.5 : -0.5) * o.s[0], i & 2 ? o.s[1] : 0, (i & 4 ? 0.5 : -0.5) * o.s[2]])); return [o.p[0] + Math.min(...c.map(v => v[0])), o.p[2] + Math.min(...c.map(v => v[2])), o.p[0] + Math.max(...c.map(v => v[0])), o.p[2] + Math.max(...c.map(v => v[2]))]; }
   const yaw = (o.ry || 0) * Math.PI / 180, c = Math.abs(Math.cos(yaw)), s = Math.abs(Math.sin(yaw));
   const w = o.s[0] * c + o.s[2] * s, d = o.s[0] * s + o.s[2] * c;
   return [o.p[0] - w / 2, o.p[2] - d / 2, o.p[0] + w / 2, o.p[2] + d / 2];
@@ -40,7 +52,8 @@ function buildColumns(items, isOpen) {
     } else if (SOLID.has(o.cat)) {
       const isWalk = o.cat === 'floor' || o.cat === 'platform';
       each(o, (i, j) => { solids[idx(i, j)].push([y0, y1 - (isWalk ? 0.001 : 0)]); if (isWalk) tops[idx(i, j)].push(y1); });
-    } else if (o.cat === 'prop' && o.s[1] > 0.3) each(o, (i, j) => solids[idx(i, j)].push([y0, y1]));
+    } else if (o.q) each(o, (i, j) => { const s = span(o, toV(i), toV(j)); if (s) solids[idx(i, j)].push(s); });
+    else if (o.cat === 'prop' && o.s[1] > 0.3) each(o, (i, j) => solids[idx(i, j)].push([y0, y1]));
     else if (o.cat === 'trap' && o.name === 'SecretDoor' && !isOpen) each(o, (i, j) => solids[idx(i, j)].push([y0, y1]));
     else if (o.cat === 'trap' && o.name === 'Lift') {
       for (const y of [y0, y0 + (isOpen ? o.travel : 0)]) each(o, (i, j) => tops[idx(i, j)].push(y));

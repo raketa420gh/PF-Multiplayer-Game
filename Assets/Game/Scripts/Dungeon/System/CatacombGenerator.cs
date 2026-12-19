@@ -71,7 +71,7 @@ namespace Game.Scripts.Dungeon
         private bool _isKeyRoomLong;
 
         [SerializeField, Tooltip("Dungeon Test lays these rooms of the pool, by prefab name, in rows of three east from the middle cell, the next row north of it; none = a random room of the pool. The key room's name puts it into the middle cell, the rows start east of it")]
-        private string[] _testRooms = { "Arena", "MinersRow", "Aqueduct", "SleepersWarren", "ColossusWorks", "Chapel", "GreatHallShaft" };
+        private string[] _testRooms = { "ColossusWorks", "Ziggurat" };
 
         [SerializeField, Tooltip("Side between two cells by its open doorways (bit 0 at local -X, bit 1 at +X); length runs along local X")]
         private GameObject[] _sides = new GameObject[4];

@@ -4,7 +4,7 @@ const [name, ys, cuts] = process.argv.slice(2), y0 = +ys, cut = y0 + (cuts ? +cu
 const ATLAS = { room: (n, a) => { ATLAS.items = a; } };
 new Function('ATLAS', fs.readFileSync(path.join(__dirname, '..', 'data', `${name}.js`), 'utf8'))(ATLAS);
 const fp = o => { const y = (o.ry || 0) * Math.PI / 180, c = Math.abs(Math.cos(y)), s = Math.abs(Math.sin(y)), w = o.s[0] * c + o.s[2] * s, d = o.s[0] * s + o.s[2] * c; return [o.p[0] - w / 2, o.p[2] - d / 2, o.p[0] + w / 2, o.p[2] + d / 2]; };
-const hits = (o, x, z) => { if (!o.s) return false; const f = fp(o), m = Math.max(0.3, 0); return x + m > f[0] && x - m < f[2] && z + m > f[1] && z - m < f[3]; };
+const hits = (o, x, z) => { if (!o.s || o.q) return false; const f = fp(o), m = Math.max(0.3, 0); return x + m > f[0] && x - m < f[2] && z + m > f[1] && z - m < f[3]; };
 const inCut = o => o.p[1] <= cut && o.p[1] + o.s[1] >= cut;
 const marks = { Door: 'D', DoorHalf: 'D', SecretLever: 'L', FloorPlate: 'P', SecretDoor: 'X', Lift: 'E', MonsterDrop: 'V' };
 const lines = [], far = ATLAS.items.some(o => o.cat === 'shell') ? 34.2 : 0;

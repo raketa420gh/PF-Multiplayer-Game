@@ -104,8 +104,8 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Tooltip("Dungeon Test: one of each stands in a row in the first room, to test loot")]
         private NetworkObject[] _testChests;
 
-        [SerializeField, Tooltip("Dungeon Test: the middle of the chest row in room space (the Arena's lowest stand, next to the start) and the step between chests")]
-        private Vector3 _testChestRow = new(-4.95f, 0.25f, 11.95f);
+        [SerializeField, Tooltip("Dungeon Test: the middle of the chest row in room space (the Colossus Works north wall, behind the start) and the step between chests")]
+        private Vector3 _testChestRow = new(12.4f, 0f, 16.2f);
 
         [SerializeField]
         private float _testChestGap = 1.45f;

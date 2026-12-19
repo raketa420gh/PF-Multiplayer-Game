@@ -68,7 +68,7 @@ node Docs/LevelMockups/Atlas/tools/shot.js <Room> out.png "cam=…;at=…"
 
 ### Dungeon Test
 
-`CatacombGenerator._testRooms` содержит **имена префабов** комнат. Они выкладываются рядами по `TestColumns = 3` к востоку от средней ячейки, следующий ряд севернее. Ключевая комната (`GreatHallShaft`, 1×2) встаёт в среднюю ячейку. Старт и ряд сундуков (`_testChests`) есть только в первой комнате. Список задан и в коде, и в сериализованном поле `DungeonScene.unity`. Сейчас: Arena, MinersRow, Aqueduct, SleepersWarren, ColossusWorks, Chapel, GreatHallShaft.
+`CatacombGenerator._testRooms` содержит **имена префабов** комнат. Они выкладываются рядами по `TestColumns = 3` к востоку от средней ячейки, следующий ряд севернее. Ключевая комната (`GreatHallShaft`, 1×2), если она есть в списке, встаёт в среднюю ячейку. Старт и ряд сундуков (`_testChests`, место ряда — `DungeonDirector._testChestRow` в координатах первой комнаты) есть только в первой комнате. Список задан и в коде, и в сериализованном поле `DungeonScene.unity`; имя без префаба в пуле просто пропускается. Сейчас (2026-12-20): ColossusWorks, Ziggurat — у Зиккурата пока только макет, префаб появится после утверждения, до тех пор в тесте один Колосс.
 
 ### Работа со страницей
 
