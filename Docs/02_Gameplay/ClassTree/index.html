@@ -71,6 +71,10 @@
   .rk { position: absolute; top: -5px; right: -9px; padding: 0 4px; font: 10px/14px "Segoe UI", Arial, sans-serif; color: #8f8873; background: #0b0a09; border: 1px solid #3a362e; border-radius: 7px; }
   .node.on .rk { color: var(--bone); border-color: #8d8571; }
   .node.up .rk { color: var(--gold); border-color: var(--gold); animation: pulse 1.6s ease-in-out infinite; }
+  .node.prop::after { content: ''; position: absolute; inset: -8px; border: 2px dashed #5fd38a; border-radius: 50%; pointer-events: none; }
+  .node.prop .name { color: #5fd38a; }
+  #tip .pr { margin-top: 6px; color: #5fd38a; font-size: 11.5px; }
+  #slots .pr { color: #5fd38a; }
   .node:hover { z-index: 5; }
   .node:hover .f { background: #fff; }
   @keyframes pulse { 50% { filter: drop-shadow(0 0 8px rgba(227,195,90,.75)); } }
@@ -150,7 +154,7 @@ const K = Object.keys(TREES);
 for (const k of K) {
   const t = TREES[k];
   t.nodes = t.nodes.map(([id, type, x, y, parent, branch, icon, name, ru, text, r = 1]) =>
-    ({ id, type, x, y, parent, branch, icon, name, ru, r, text: text + (r < 2 ? '' : type === 'm' ? ' <i>Ранг 2: +1 заряд.</i>' : type === 's' ? ' <i>Ранг 2: откат на 25% короче.</i>' : '') }));
+    ({ id, type, x, y, parent, branch, icon, name, ru, r, prop: (t.proposed || []).includes(id), text: text + (r < 2 ? '' : type === 'm' ? ' <i>Ранг 2: +1 заряд.</i>' : type === 's' ? ' <i>Ранг 2: откат на 25% короче.</i>' : '') }));
   t.by = Object.fromEntries(t.nodes.map(n => [n.id, n]));
   t.order = [];
 }
@@ -166,7 +170,12 @@ const free = () => points() - tree().order.length;
 const gateDone = () => { const t = tree(); return !t.gate || t.gate.every(id => t.order.includes(id)); };
 const gated = n => !gateDone() && (!tree().gate.includes(n.id) || has(n));
 const needLv = n => tree().tiers[n.y];
-const locked = n => S.level < needLv(n) || gated(n);
+// `either` pairs: learning one side closes the other (and everything that hangs from it).
+const rival = n => { const p = (tree().either || []).find(p => p.includes(n.id)); return p && tree().by[p.find(id => id !== n.id)]; };
+const closed = n => !!rival(n) && has(rival(n));
+const locked = n => S.level < needLv(n) || gated(n) || closed(n);
+// All nodes under (and including) id; the closed side of an `either` pair never counts toward the cap.
+const under = id => tree().nodes.filter(n => { for (let p = n; p; p = tree().by[p.parent]) if (p.id === id) return true; return false; });
 const open = n => rank(n) < n.r && has(tree().by[n.parent]) && !locked(n);
 // Element of a spell: its element branch, or the tree's own element for spells outside those branches.
 const elem = n => { const t = tree(), b = t.branches[n.branch]; return n.type !== 'm' || !t.element ? null : b && !b.common ? b : t.element; };
@@ -234,7 +243,7 @@ function draw() {
   for (const n of t.nodes) {
     const can = open(n) && free() > 0;
     const state = n.branch < 0 ? 'on root' : has(n) ? 'on' + (can ? ' up' : '') : can ? 'can' : locked(n) ? 'lock' : '';
-    const d = el('div', `node t-${n.type} ${state}`,
+    const d = el('div', `node t-${n.type} ${state}${n.prop ? ' prop' : ''}`,
       `<div class="f"></div><div class="g"></div><div class="i">${n.type === 'w' ? `<svg viewBox="0 0 64 64">${GLYPH[n.icon]}</svg>` : `<img src="${ICONS}${n.icon}.webp" alt="">`}</div>` +
       (n.r > 1 && n.branch >= 0 ? `<div class="rk">${rank(n)}/${n.r}</div>` : '') + `<div class="name">${n.name}</div>`);
     d.style.cssText = `left:${X(n)}px;top:${Y(n)}px;--c:${color(n)}`;
@@ -266,8 +275,9 @@ function foot() {
   $('slots').innerHTML =
     `Слоты перков <span class="pip">${'◆'.repeat(perks)}${'◇'.repeat(4 - perks)}</span> · навыков <span class="pip">${'■'.repeat(skills)}${'□'.repeat(2 - skills)}</span><br>` +
     `Изучено: перков <b>${q('p')}</b> · навыков <b>${q('s')}</b>` + (caster ? ` · ${t.spell === 'Молитва' ? 'молитв' : 'заклинаний'} <b>${q('m')}</b>` : '') + ` · оружия <b>${q('w')}</b><br>` +
-    `Очков: <b>${t.order.length}</b> из <b>${points()}</b> на ${S.level} ур. · к 50-му — <b>${MAX - 1}</b> из ${ranks(t.nodes.filter(n => n.branch >= 0))} рангов` +
-    (t.gate && !t.gate.every(id => t.order.includes(id)) ? `<br>Первые очки — ${t.gate.map(id => t.by[id].name).join(', ')}` : '');
+    `Очков: <b>${t.order.length}</b> из <b>${points()}</b> на ${S.level} ур. · к 50-му — <b>${MAX - 1}</b> из ${ranks(t.nodes.filter(n => n.branch >= 0)) - (t.either || []).reduce((a, p) => a + Math.min(...p.map(id => ranks(under(id)))), 0)} рангов` +
+    (t.gate && !t.gate.every(id => t.order.includes(id)) ? `<br>Первые очки — ${t.gate.map(id => t.by[id].name).join(', ')}` : '') +
+    (t.proposed ? `<br><span class="pr">◌ зелёный пунктир — предложение (${t.proposed.length})</span>` : '');
 }
 
 function tip(n, d) {
@@ -278,10 +288,11 @@ function tip(n, d) {
   else if (rank(n) === n.r) st = 'Изучено';
   else if (S.level < needLv(n)) st = `Откроется на ${needLv(n)} уровне`;
   else if (gated(n)) st = 'Сначала: ' + t.gate.map(id => t.by[id].name).join(', ');
+  else if (closed(n)) st = 'Закрыто: выбрано ' + rival(n).name;
   else st = 'Сначала: ' + p.name;
   const rk = n.r > 1 && n.branch >= 0 ? ` · ранг ${rank(n)} / ${n.r}` : '';
   tp.style.setProperty('--c', color(n));
-  tp.innerHTML = `<h4>${n.name}</h4>${n.ru ? `<div class="ru">${n.ru}</div>` : ''}<div class="ty">${n.type === 'm' ? t.spell : TYPE[n.type]}${elem(n) ? ' · ' + elem(n).name : n.branch >= 0 ? ' · ' + t.branches[n.branch].name : ''}${rk}</div><p>${n.text}</p><div class="st${ok}">${st}</div>`;
+  tp.innerHTML = `<h4>${n.name}</h4>${n.ru ? `<div class="ru">${n.ru}</div>` : ''}<div class="ty">${n.type === 'm' ? t.spell : TYPE[n.type]}${elem(n) ? ' · ' + elem(n).name : n.branch >= 0 ? ' · ' + t.branches[n.branch].name : ''}${rk}</div><p>${n.text}</p>${n.prop ? '<div class="pr">Предложение, не утверждено · иконка временная</div>' : ''}<div class="st${ok}">${st}</div>`;
   tp.style.display = 'block';
   const x = X(n) + 44 + 290 > W - 10 ? X(n) - 44 - 290 : X(n) + 44;
   tp.style.left = x + 'px';

@@ -9,7 +9,9 @@
 //   ranks  points the node takes; each rank is one point (a spell's rank 2 = +1 charge)
 // Tree options: gate = ids of the first picks, nothing else opens until all of them are learned;
 //   element = the element of every spell that stands outside the element branches;
-//   tiers = character level that opens each row (a point comes every level; rows are drawn as level bands).
+//   tiers = character level that opens each row (a point comes every level; rows are drawn as level bands);
+//   either = pairs of nodes where learning one closes the other with all that hangs from it;
+//   proposed = ids of nodes the assistant suggests, not yet approved (drawn with a green dashed ring).
 const TREES = {
   archivist: {
     name: 'Archivist', ru: 'Архивариус', icon: 'Class_Archivist', spell: 'Заклинание',
@@ -84,6 +86,8 @@ const TREES = {
       ['secondwind', 's', 7, 0, '', -1, 'SecondWind', 'Second Wind', 'Второе дыхание', 'Восстанавливает 40% здоровья за 12 с. Один заряд, возвращается отдыхом у костра.'],
 
       ['hardened', 'p', 1, 1, 'shield', 0, 'Hardened', 'Hardened', 'Закалённый', '+4% к максимальному здоровью за ранг (до +12%).', 3],
+      ['irongrip', 'p', 0, 5, 'headdown', 0, 'Accustomed', 'Iron Grip', 'Железная хватка', 'Блок щитом поглощает на 5% больше урона за ранг (до +10%).', 2],
+      ['shieldrush', 's', 2, 5, 'counter', 0, 'StrongCharge', 'Shield Rush', 'Рывок со щитом', 'Рывок на 4 м с поднятым щитом: первого встречного отбрасывает и замедляет на 30% на 1,5 с. Нужен щит. Откат 25 с.', 2],
       ['steady', 'p', 1, 2, 'hardened', 0, 'SteadyStance', 'Steady Stance', 'Твёрдая стойка', 'Блок замедляет на 25% меньше и поднимается на 10% быстрее за ранг (до вдвое меньше и +20%).', 2],
       ['bash', 's', 1, 3, 'steady', 0, 'ShieldBash', 'Shield Bash', 'Удар щитом', 'Удар щитом на месте: 8 урона всем перед тобой и короткий отброс. Нужен щит. Откат 16 с.', 2],
       ['headdown', 'p', 0, 4, 'bash', 0, 'HeadDown', 'Head Down', '', '+10% к снижению урона от стрел, болтов и метательного оружия за ранг (до +20%).', 2],
@@ -96,28 +100,37 @@ const TREES = {
       ['shoulder', 's', 6, 3, 'onslaught', 1, 'ShoulderBlow', 'Shoulder Blow', 'Удар с плеча', 'Следующий удар оружием в течение 10 с получает +40% к бонусу физического урона. Откат 20 с.', 2],
       ['lightstep', 'p', 5, 4, 'shoulder', 1, 'LightStep', 'Light Step', 'Лёгкий шаг', '+5 к скорости передвижения за ранг (до +15), пока на тебе нет лат.', 3],
       ['swordtraining', 'p', 7, 4, 'shoulder', 1, 'SwordTraining', 'Sword Training', 'Выучка меча', '+5% урона мечами за ранг (до +15%).', 3],
+      ['hamstring', 'p', 5, 5, 'lightstep', 1, 'FortheThroat', 'Hamstring', 'Подсечка', 'Удар оружием по ногам замедляет цель на 10% за ранг на 2 с (до 20%).', 2],
+      ['bleed', 'p', 7, 5, 'swordtraining', 1, 'FirstBlood', 'Bloodletting', 'Кровопуск', 'Рубящий удар с шансом 10% за ранг (до 20%) пускает кровь: 3 урона в секунду 3 с.', 2],
       ['fury', 's', 6, 5, 'shoulder', 1, 'Fury', 'Fury', 'Ярость', '8 с атакуешь на 20% быстрее и двигаешься на 5% быстрее, но теряешь 10 п. снижения физического урона. Откат 45 с.', 2],
       ['anysharp', 'p', 6, 6, 'fury', 1, 'AnythingSharp', 'Anything Sharp', 'Чем попало', 'Можешь сражаться любым оружием: ограничение класса снято.'],
 
       ['underbanner', 'p', 11, 1, 'secondwind', 2, 'UndertheBanner', 'Under the Banner', 'Под знаменем', 'Союзники в 6 м получают +5 брони за ранг (до +15).', 3],
-      ['longbreath', 'p', 11, 2, 'underbanner', 2, 'LongBreath', 'Long Breath', '', '+12,5% к длительности усилений и боевых кличей за ранг (до +25%).', 2],
-      ['overhere', 's', 11, 3, 'longbreath', 2, 'OverHere', 'Over Here!', '', 'Монстры в 8 м идут на тебя 4 с; все враги в 8 м 6 с наносят на 10% меньше физического урона. Откат 30 с.', 2],
+      ['deepbreath', 'p', 11, 2, 'underbanner', 2, 'HealthySpirit', 'Deep Breath', 'Глубокий вдох', 'Второе дыхание лечит на 5% здоровья больше за ранг (до 55% вместо 40%).', 3],
+      ['overhere', 's', 11, 3, 'deepbreath', 2, 'OverHere', 'Over Here!', '', 'Монстры в 8 м идут на тебя 4 с; все враги в 8 м 6 с наносят на 10% меньше физического урона. Откат 30 с.', 2],
       ['example', 'p', 10, 4, 'overhere', 2, 'SettheExample', 'Set the Example', 'Пример для отряда', 'Ты и союзники в 6 м двигаетесь на 1,25% быстрее за ранг (до 2,5%).', 2],
+      ['longbreath', 'p', 11, 4, 'overhere', 2, 'LongBreath', 'Long Breath', '', '+12,5% к длительности усилений и боевых кличей за ранг (до +25%). Стоит после первого клича: удлинять одно Второе дыхание невыгодно.', 2],
       ['voice', 'p', 12, 4, 'overhere', 2, 'Voice', 'Voice', 'Голос', 'Боевые кличи достают на 25% дальше за ранг (до 50%).', 2],
       ['order', 'p', 10, 5, 'example', 2, 'BattleOrder', 'Battle Order', 'Боевой порядок', 'Союзники в 6 м получают +2,5 физической и +2,5 магической силы за ранг (до +5).', 2],
-      ['hold', 's', 11, 5, 'overhere', 2, 'HoldtheLine', 'Hold the Line!', '«Держать строй!»', 'Ты и союзники в 8 м: +15 п. к снижению физического и магического урона на 8 с. Откат 40 с.', 2],
+      ['hold', 's', 11, 5, 'longbreath', 2, 'HoldtheLine', 'Hold the Line!', '«Держать строй!»', 'Ты и союзники в 8 м: +15 п. к снижению физического и магического урона на 8 с. Откат 40 с.', 2],
       ['charge', 's', 12, 5, 'voice', 2, 'Charge', 'Charge!', '«В атаку!»', 'Ты и союзники в 8 м 8 с атакуете на 10% быстрее. Откат 40 с.', 2],
       ['banner', 's', 11, 6, 'hold', 2, 'Banner', 'Banner', 'Знамя', 'Втыкаешь знамя на 20 с: союзники в 5 м получают +3 ко всем атрибутам. Откат 60 с.'],
 
-      ['axe', 'w', 3, 2, 'sword', 3, 'axe', 'Axes', 'Топоры', 'Владение топорами: Battle Axe.'],
-      ['crossbow', 'w', 3, 3, 'axe', 3, 'crossbow', 'Crossbows', 'Арбалеты', 'Владение арбалетами.'],
+      ['crossbow', 'w', 3, 2, 'sword', 3, 'crossbow', 'Crossbows', 'Арбалеты', 'Владение арбалетами. Развилка: арбалеты или луки — второе закрывается. Топоры, булавы и прочее — через «Чем попало».'],
+      ['crank', 'p', 3, 3, 'crossbow', 3, 'QuickHand', 'Quick Crank', 'Быстрый ворот', 'Арбалет заряжается на 10% быстрее за ранг (до 20%).', 2],
+      ['pointblank', 's', 3, 4, 'crank', 3, 'FinishHim', 'Point Blank', 'В упор', 'Следующий болт в течение 10 с отбрасывает цель на 2 м и сбивает ей удар или каст. Откат 30 с.', 2],
       ['strongback', 'p', 4, 2, 'sword', 3, 'StrongBack', 'Strong Back', 'Крепкая спина', '+1 Силы за ранг (до +3).', 3],
       ['platehabit', 'p', 4, 3, 'strongback', 3, 'PlateHabit', 'Plate Habit', 'Привычка к латам', 'Тяжёлая броня замедляет на 25% меньше за ранг (до вдвое меньше).', 2],
       ['grit', 's', 4, 5, 'platehabit', 3, 'GritYourTeeth', 'Grit Your Teeth', 'Стиснуть зубы', '+15 п. к снижению физического урона на 6 с. Откат 60 с.', 2],
       ['oldscars', 'p', 8, 2, 'sword', 3, 'OldScars', 'Old Scars', 'Старые шрамы', '+1 Живучести за ранг (до +3).', 3],
       ['readyagain', 'p', 8, 3, 'oldscars', 3, 'ReadyAgain', 'Ready Again', '', '+5% к восстановлению перезарядки за ранг (до +15%): навыки возвращаются раньше.', 3],
-      ['mace', 'w', 9, 2, 'sword', 3, 'mace', 'Maces', 'Булавы', 'Владение булавами: Morning Star, Flanged Mace, War Maul.'],
+      ['kick', 's', 8, 5, 'readyagain', 3, 'OpenUp', 'Kick', 'Пинок', 'Пинок вперёд: 5 урона, отброс на 2 м, сбивает натяжку лука и каст. Руки не нужны. Откат 12 с.', 2],
+      ['mbow', 'w', 9, 2, 'sword', 3, 'bow', 'Bows', 'Луки', 'Владение луками: Recurve Bow. Развилка: луки или арбалеты — второе закрывается. Топоры, булавы и прочее — через «Чем попало».'],
+      ['drawarm', 'p', 9, 3, 'mbow', 3, 'TrueThrow', 'Drawing Arm', 'Набитая рука', 'Лук натягивается на 7,5% быстрее за ранг (до 15%).', 2],
+      ['volley', 's', 9, 4, 'drawarm', 3, 'WideSpread', 'Volley', 'Залп', 'Следующий выстрел из лука в течение 10 с выпускает 3 стрелы веером, каждая на 60% урона. Откат 30 с.', 2],
     ],
+    either: [['crossbow', 'mbow']],
+    proposed: ['irongrip', 'shieldrush', 'hamstring', 'bleed', 'deepbreath', 'crank', 'pointblank', 'kick', 'mbow', 'drawarm', 'volley'],
   },
 
   confessor: {
