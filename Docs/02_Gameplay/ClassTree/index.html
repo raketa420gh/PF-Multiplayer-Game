@@ -29,9 +29,18 @@
     border: 1px solid #3b372f; box-shadow: inset 0 0 0 4px #0a0908, inset 0 0 0 5px #2b2822, inset 0 0 140px 30px #000; }
   #emblem { position: absolute; left: 50%; top: 42%; width: 520px; height: 520px; transform: translate(-50%, -50%); opacity: .07; filter: grayscale(1) blur(1px); border-radius: 50%; pointer-events: none; }
   #lines { position: absolute; inset: 0; pointer-events: none; }
-  #lines line { stroke: #46423a; stroke-width: 2; }
-  #lines line.on { stroke: var(--c, var(--bone)); stroke-width: 2.5; opacity: .95; }
-  #lines line.next { stroke: #8a7f5e; stroke-dasharray: 5 4; }
+  #lines > * { stroke: #46423a; stroke-width: 2; fill: none; }
+  #lines > .on { stroke: var(--c, var(--bone)); stroke-width: 2.5; opacity: .95; }
+  #lines > .next { stroke: #8a7f5e; stroke-dasharray: 5 4; }
+  #lines > .lock { stroke: #26231f; stroke-dasharray: 2 5; }
+
+  .tier { position: absolute; left: 8px; right: 8px; border-top: 1px solid rgba(255,255,255,.045); pointer-events: none; }
+  .tier span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: baseline; gap: 5px; font: 11px "Segoe UI", Arial, sans-serif; color: var(--dim); letter-spacing: .08em; }
+  .tier span b { font: 22px Georgia, serif; color: var(--bone); letter-spacing: 0; }
+  .tier small { position: absolute; left: 14px; top: calc(50% + 15px); width: 112px; font: 10px/12px "Segoe UI", Arial, sans-serif; color: #8a7f5e; }
+  .tier.lock { background: repeating-linear-gradient(135deg, rgba(0,0,0,.42) 0 7px, rgba(0,0,0,.26) 7px 14px); }
+  .tier.lock span b { color: #4f4a40; }
+  .tier.lock span::before { content: ''; width: 13px; height: 15px; align-self: center; background: #6d675b; clip-path: polygon(15% 45%, 15% 25%, 30% 5%, 70% 5%, 85% 25%, 85% 45%, 70% 45%, 70% 28%, 62% 18%, 38% 18%, 30% 28%, 30% 45%, 100% 45%, 100% 100%, 0 100%, 0 45%); }
 
   .blabel { position: absolute; transform: translate(-50%, -50%); text-align: center; letter-spacing: .22em; text-transform: uppercase; font-size: 15px; color: var(--c); cursor: pointer; padding: 3px 10px; text-shadow: 0 0 12px rgba(0,0,0,.9); opacity: .9; }
   .blabel small { display: block; letter-spacing: .08em; font-size: 10.5px; color: var(--dim); text-transform: none; }
@@ -57,6 +66,12 @@
   .node.on img { filter: none; }
   .node.on svg { stroke: var(--bone); } .node.on svg .fill { fill: var(--bone); }
   .node.root { cursor: default; }
+  .node.lock .f, .node.lock .g, .node.lock .i, .node.lock .rk { opacity: .3; }
+  .node.lock .name { color: #3f3b34; }
+  .rk { position: absolute; top: -5px; right: -9px; padding: 0 4px; font: 10px/14px "Segoe UI", Arial, sans-serif; color: #8f8873; background: #0b0a09; border: 1px solid #3a362e; border-radius: 7px; }
+  .node.on .rk { color: var(--bone); border-color: #8d8571; }
+  .node.up .rk { color: var(--gold); border-color: var(--gold); animation: pulse 1.6s ease-in-out infinite; }
+  body.tiered .name { width: 78px; }
   .node:hover { z-index: 5; }
   .node:hover .f { background: #fff; }
   @keyframes pulse { 50% { filter: drop-shadow(0 0 8px rgba(227,195,90,.75)); } }
@@ -86,16 +101,17 @@
   #tip p { margin: 0; color: #cfc8b6; }
   #tip .st { margin-top: 8px; padding-top: 7px; border-top: 1px solid #2c2923; color: #8f8873; font-size: 11.5px; }
   #tip .st.ok { color: var(--gold); }
+  #tip p i { color: #a39b86; }
 </style>
 </head>
 <body>
 <div id="bar">
   <div id="tabs"></div>
   <label>Уровень <input id="level" type="range" min="1" max="50" value="1"><b id="lvn">1</b></label>
-  <label>Очко <select id="step"><option value="1">каждый уровень · 49</option><option value="2">каждые 2 уровня · 25</option><option value="3" selected>каждые 3 уровня · 17</option></select></label>
+  <label id="steplbl">Очко <select id="step"><option value="1">каждый уровень · 49</option><option value="2">каждые 2 уровня · 25</option><option value="3" selected>каждые 3 уровня · 17</option></select></label>
   <button id="reset">Сбросить</button>
   <label><input id="names" type="checkbox" checked> подписи</label>
-  <span id="hint">ЛКМ — изучить · ПКМ — забыть · клик по названию ветки — пройти её до конца</span>
+  <span id="hint">ЛКМ — изучить / следующий ранг · ПКМ — забыть ранг · клик по названию ветки — пройти её до конца</span>
 </div>
 <div id="wrap">
   <div id="stage">
@@ -114,6 +130,8 @@
 <script>
 'use strict';
 const W = 1230, H = 880, OX = 75, OY = 78, CW = 67.5, RH = 84, MAX = 50;
+// Grid of a tree with `tiers`: 13 columns, rows from the bottom, level labels on the left.
+const TG = { OX: 150, CW: 77, Y0: 728, RH: 101 };
 const ICONS = '../../Site/assets/classes/';
 const GLYPH = {
   sword: '<path d="M48 10 24 40"/><path d="M16 32 32 48"/><path d="M24 40 14 50"/><circle class="fill" cx="12" cy="52" r="3.5"/>',
@@ -134,38 +152,51 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 const K = Object.keys(TREES);
 for (const k of K) {
   const t = TREES[k];
-  t.nodes = t.nodes.map(([id, type, x, y, parent, branch, icon, name, ru, text]) => ({ id, type, x, y, parent, branch, icon, name, ru, text }));
+  t.nodes = t.nodes.map(([id, type, x, y, parent, branch, icon, name, ru, text, r = 1]) =>
+    ({ id, type, x, y, parent, branch, icon, name, ru, r, text: text + (type === 'm' && r > 1 ? ' <i>Ранг 2: +1 заряд.</i>' : '') }));
   t.by = Object.fromEntries(t.nodes.map(n => [n.id, n]));
   t.order = [];
 }
 const S = { cls: K[0], level: 1, step: 3 };
 const tree = () => TREES[S.cls];
-const points = () => S.level < 2 ? 0 : Math.floor((S.level - 2) / S.step) + 1;
-const has = n => n.branch < 0 || tree().order.includes(n.id);
+const tiered = () => !!tree().tiers;
+// A tree with tiers gets a point every level; the others keep the step from the bar.
+const pointsAt = l => l < 2 ? 0 : tiered() ? l - 1 : Math.floor((l - 2) / S.step) + 1;
+const points = () => pointsAt(S.level);
+// order holds one entry per learned rank, in the order they were taken.
+const rank = n => n.branch < 0 ? n.r : tree().order.filter(id => id === n.id).length;
+const has = n => rank(n) > 0;
 const free = () => points() - tree().order.length;
-// A tree may name its first picks (`gate`): until all of them are learned nothing else opens.
-const gated = n => { const t = tree(); return !!t.gate && !t.gate.includes(n.id) && !t.gate.every(id => t.order.includes(id)); };
-const open = n => !has(n) && has(tree().by[n.parent]) && !gated(n);
+// A tree may name its first picks (`gate`): until all of them are learned nothing else opens, not even their second rank.
+const gateDone = () => { const t = tree(); return !t.gate || t.gate.every(id => t.order.includes(id)); };
+const gated = n => !gateDone() && (!tree().gate.includes(n.id) || has(n));
+const needLv = n => tiered() ? tree().tiers[n.y] : 1;
+const locked = n => S.level < needLv(n) || gated(n);
+const open = n => rank(n) < n.r && has(tree().by[n.parent]) && !locked(n);
 // Element of a spell: its element branch, or the tree's own element for spells outside those branches.
 const elem = n => { const t = tree(), b = t.branches[n.branch]; return n.type !== 'm' || !t.element ? null : b && !b.common ? b : t.element; };
-const X = n => OX + n.x * CW, Y = n => OY + n.y * RH;
+const X = n => tiered() ? TG.OX + n.x * TG.CW : OX + n.x * CW;
+const Y = n => tiered() ? TG.Y0 - n.y * TG.RH : OY + n.y * RH;
 const color = n => (elem(n) || (n.branch < 0 ? { color: '#d9cfb4' } : tree().branches[n.branch])).color;
+const ranks = ns => ns.reduce((a, n) => a + n.r, 0);
 
 function learn(n) { if (open(n) && free() > 0) { tree().order.push(n.id); draw(); } }
 function forget(n) {
-  const t = tree();
-  if (!t.order.includes(n.id) || t.nodes.some(c => c.parent === n.id && t.order.includes(c.id))) return;
-  if (t.gate && t.gate.includes(n.id) && t.order.some(id => !t.gate.includes(id))) return;
-  t.order.splice(t.order.indexOf(n.id), 1); draw();
+  const t = tree(), i = t.order.lastIndexOf(n.id);
+  if (i < 0) return;
+  if (rank(n) === 1 && (t.nodes.some(c => c.parent === n.id && has(c)) || t.gate && t.gate.includes(n.id) && t.order.some(id => !t.gate.includes(id)))) return;
+  t.order.splice(i, 1); draw();
 }
-// Walk a branch to its end, deepest chain first, while points last.
+// Walk a branch to its end, lowest nodes and their ranks first, while points last.
 function walk(b) {
-  const t = tree(), rest = () => t.nodes.filter(n => n.branch === b && open(n)).sort((p, q) => q.y - p.y || p.x - q.x);
+  const t = tree(), d = n => tiered() ? n.y : -n.y;
+  const rest = () => t.nodes.filter(n => n.branch === b && open(n)).sort((p, q) => d(p) - d(q) || p.x - q.x);
   for (const id of t.gate || []) if (!t.order.includes(id) && free() > 0) t.order.push(id);
   for (let r = rest(); r.length && free() > 0; r = rest()) t.order.push(r[0].id);
   draw();
 }
-function trim() { const t = tree(); while (t.order.length > points()) t.order.pop(); }
+// Replay the picks against the current level: drops what the level no longer pays for or opens.
+function trim() { const t = tree(), old = t.order; t.order = []; for (const id of old) if (free() > 0 && open(t.by[id])) t.order.push(id); }
 
 function draw() {
   const t = tree();
@@ -177,29 +208,44 @@ function draw() {
   }));
   $('emblem').src = ICONS + t.icon + '.webp';
   $('lvn').textContent = S.level; $('level').value = S.level; $('step').value = S.step;
+  $('steplbl').style.display = tiered() ? 'none' : '';
+  document.body.classList.toggle('tiered', tiered());
 
+  // Lines: dim ones first so a learned or open path is drawn over a shared stretch. In a tiered tree a line
+  // leaves the parent upward, turns half a row above it and climbs into the child's column.
+  const LAYER = ['lock', '', 'next', 'on'];
   $('lines').setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('lines').innerHTML = t.nodes.filter(n => n.parent || n.branch < 0).map(n => {
     const p = t.by[n.parent] || rootLink(n);
-    if (!p) return '';
-    const cls = has(n) ? 'on' : open(n) && free() > 0 ? 'next' : '';
-    return `<line class="${cls}" style="--c:${color(n)}" x1="${X(p)}" y1="${Y(p)}" x2="${X(n)}" y2="${Y(n)}"/>`;
-  }).join('');
+    if (!p) return null;
+    const cls = has(n) ? 'on' : open(n) && free() > 0 ? 'next' : locked(n) ? 'lock' : '';
+    const geo = tiered() && p.y !== n.y ? `<path d="M${X(p)} ${Y(p)}V${Y(p) - TG.RH / 2}H${X(n)}V${Y(n)}"` : `<line x1="${X(p)}" y1="${Y(p)}" x2="${X(n)}" y2="${Y(n)}"`;
+    return { cls, svg: `${geo} class="${cls}" style="--c:${color(n)}"/>` };
+  }).filter(Boolean).sort((a, b) => LAYER.indexOf(a.cls) - LAYER.indexOf(b.cls)).map(l => l.svg).join('');
 
   const box = $('nodes');
   box.replaceChildren();
+  // Level bands: a row above the character's level, or behind the gate, is shaded and carries a lock.
+  (t.tiers || []).forEach((lv, i) => {
+    const low = S.level < lv, gt = i > 0 && !gateDone() && !t.gate.some(id => t.by[id].y === i);
+    const b = el('div', 'tier' + (low || gt ? ' lock' : ''), `<span><b>${lv}</b>ур.</span>${gt && !low ? `<small>${t.gateText}</small>` : ''}`);
+    b.style.cssText = `top:${TG.Y0 - (i + .5) * TG.RH}px;height:${TG.RH}px`;
+    box.append(b);
+  });
   t.branches.forEach((b, i) => {
     if (b.common) return;
-    const own = t.nodes.filter(n => n.branch === i), top = own.reduce((a, n) => n.y < a.y ? n : a);
-    const l = el('div', 'blabel', `${b.name}<small>${own.filter(has).length} / ${own.length}</small>`);
+    const own = t.nodes.filter(n => n.branch === i), top = own.reduce((a, n) => Y(n) < Y(a) ? n : a);
+    const l = el('div', 'blabel', `${b.name}<small>${own.reduce((a, n) => a + rank(n), 0)} / ${ranks(own)}</small>`);
     l.style.cssText = `left:${X(top)}px;top:${Y(top) - 62}px;--c:${b.color}`;
     l.onclick = () => walk(i);
     box.append(l);
   });
   for (const n of t.nodes) {
-    const state = has(n) ? (n.branch < 0 ? 'on root' : 'on') : open(n) && free() > 0 ? 'can' : '';
+    const can = open(n) && free() > 0;
+    const state = n.branch < 0 ? 'on root' : has(n) ? 'on' + (can ? ' up' : '') : can ? 'can' : locked(n) ? 'lock' : '';
     const d = el('div', `node t-${n.type} ${state}`,
-      `<div class="f"></div><div class="g"></div><div class="i">${n.type === 'w' ? `<svg viewBox="0 0 64 64">${GLYPH[n.icon]}</svg>` : `<img src="${ICONS}${n.icon}.webp" alt="">`}</div><div class="name">${n.name}</div>`);
+      `<div class="f"></div><div class="g"></div><div class="i">${n.type === 'w' ? `<svg viewBox="0 0 64 64">${GLYPH[n.icon]}</svg>` : `<img src="${ICONS}${n.icon}.webp" alt="">`}</div>` +
+      (n.r > 1 && n.branch >= 0 ? `<div class="rk">${rank(n)}/${n.r}</div>` : '') + `<div class="name">${n.name}</div>`);
     d.style.cssText = `left:${X(n)}px;top:${Y(n)}px;--c:${color(n)}`;
     d.onclick = () => learn(n);
     d.oncontextmenu = e => { e.preventDefault(); forget(n); };
@@ -216,11 +262,11 @@ function rootLink(n) {
 }
 
 function foot() {
-  const t = tree(), cnt = t.branches.map((b, i) => [t.nodes.filter(n => n.branch === i && has(n)).length, t.nodes.filter(n => n.branch === i).length]);
+  const t = tree(), cnt = t.branches.map((b, i) => { const own = t.nodes.filter(n => n.branch === i); return [own.reduce((a, n) => a + rank(n), 0), ranks(own)]; });
   $('spec').innerHTML = t.branches.map((b, i) => `<div class="bar" style="--c:${b.color};--w:${100 * cnt[i][0] / cnt[i][1]}%"><i>${b.name}</i><u></u><em>${cnt[i][0]}/${cnt[i][1]}</em></div>`).join('');
   // The name of the old subclass comes by itself: the branch with the most nodes, once it is clearly ahead.
   const lead = t.branches.map((b, i) => ({ b, n: cnt[i][0] })).filter(o => !o.b.common).sort((p, q) => q.n - p.n);
-  const who = lead[0].n >= 4 && lead[0].n > lead[1].n ? lead[0].b : null;
+  const who = lead[0].n >= 5 && lead[0].n > lead[1].n ? lead[0].b : null;
   $('title').innerHTML = t.ru + (who ? ` · <span style="--c:${who.color}">${who.title}</span>` : '');
   $('lv').textContent = `Class Lv ${S.level} (${free()})`;
   const learned = t.nodes.filter(has), q = ty => learned.filter(n => n.type === ty).length;
@@ -229,18 +275,22 @@ function foot() {
   $('slots').innerHTML =
     `Слоты перков <span class="pip">${'◆'.repeat(perks)}${'◇'.repeat(4 - perks)}</span> · навыков <span class="pip">${'■'.repeat(skills)}${'□'.repeat(2 - skills)}</span><br>` +
     `Изучено: перков <b>${q('p')}</b> · навыков <b>${q('s')}</b>` + (caster ? ` · ${t.spell === 'Молитва' ? 'молитв' : 'заклинаний'} <b>${q('m')}</b>` : '') + ` · оружия <b>${q('w')}</b><br>` +
-    `Очков: <b>${t.order.length}</b> из <b>${points()}</b> на ${S.level} ур. · к 50-му — <b>${Math.floor((MAX - 2) / S.step) + 1}</b> из ${t.nodes.filter(n => n.branch >= 0).length} узлов` +
+    `Очков: <b>${t.order.length}</b> из <b>${points()}</b> на ${S.level} ур. · к 50-му — <b>${pointsAt(MAX)}</b> из ${ranks(t.nodes.filter(n => n.branch >= 0))} ${tiered() ? 'рангов' : 'узлов'}` +
     (t.gate && !t.gate.every(id => t.order.includes(id)) ? `<br>Первые очки — ${t.gate.map(id => t.by[id].name).join(', ')}` : '');
 }
 
 function tip(n, d) {
   const t = tree(), tp = $('tip'), p = t.by[n.parent];
   let st = '', ok = '';
-  if (has(n)) st = n.branch < 0 ? 'Доступно с 1 уровня' : 'Изучено';
-  else if (open(n)) { st = free() > 0 ? 'ЛКМ — изучить за 1 очко' : 'Нет свободных очков'; ok = free() > 0 ? ' ok' : ''; }
-  else st = 'Сначала: ' + (gated(n) ? t.gate.map(id => t.by[id].name).join(', ') : p.name);
+  if (n.branch < 0) st = 'Доступно с 1 уровня';
+  else if (open(n)) { st = free() > 0 ? `ЛКМ — ${has(n) ? 'следующий ранг' : 'изучить'} за 1 очко` : 'Нет свободных очков'; ok = free() > 0 ? ' ok' : ''; }
+  else if (rank(n) === n.r) st = 'Изучено';
+  else if (S.level < needLv(n)) st = `Откроется на ${needLv(n)} уровне`;
+  else if (gated(n)) st = 'Сначала: ' + t.gate.map(id => t.by[id].name).join(', ');
+  else st = 'Сначала: ' + p.name;
+  const rk = n.r > 1 && n.branch >= 0 ? ` · ранг ${rank(n)} / ${n.r}` : '';
   tp.style.setProperty('--c', color(n));
-  tp.innerHTML = `<h4>${n.name}</h4>${n.ru ? `<div class="ru">${n.ru}</div>` : ''}<div class="ty">${n.type === 'm' ? t.spell : TYPE[n.type]}${elem(n) ? ' · ' + elem(n).name : n.branch >= 0 ? ' · ' + t.branches[n.branch].name : ''}</div><p>${n.text}</p><div class="st${ok}">${st}</div>`;
+  tp.innerHTML = `<h4>${n.name}</h4>${n.ru ? `<div class="ru">${n.ru}</div>` : ''}<div class="ty">${n.type === 'm' ? t.spell : TYPE[n.type]}${elem(n) ? ' · ' + elem(n).name : n.branch >= 0 ? ' · ' + t.branches[n.branch].name : ''}${rk}</div><p>${n.text}</p><div class="st${ok}">${st}</div>`;
   tp.style.display = 'block';
   const x = X(n) + 44 + 290 > W - 10 ? X(n) - 44 - 290 : X(n) + 44;
   tp.style.left = x + 'px';

@@ -1,17 +1,21 @@
 'use strict';
 // Class trees of the mockup. Only what the game already has (catalog/class-*.md), re-laid as one tree per class.
-// Node: [id, type, x, y, parent, branch, icon, English name, Russian name, text]
+// Node: [id, type, x, y, parent, branch, icon, English name, Russian name, text, ranks = 1]
 //   type   w = weapon mastery (hexagon), p = perk (diamond), s = skill (square), m = spell / prayer (circle)
-//   x, y   grid cell, y = 8 is the root row at the bottom
+//   x, y   grid cell; y = 8 is the root row at the bottom, or, in a tree with `tiers`, the tier index (0 = roots)
 //   parent id of the node that must be learned first; '' = root, learned at level 1
 //   branch index in `branches`, -1 = root
 //   icon   file in Docs/Site/assets/classes without .webp, or a weapon glyph name for type w
+//   ranks  points the node takes; each rank is one point (a spell's rank 2 = +1 charge)
 // Tree options: gate = ids of the first picks, nothing else opens until all of them are learned;
-//   element = the element of every spell that stands outside the element branches.
+//   element = the element of every spell that stands outside the element branches;
+//   tiers = character level that opens each row, with a point every level (rows are drawn as level bands).
 const TREES = {
   archivist: {
     name: 'Archivist', ru: 'Архивариус', icon: 'Class_Archivist', spell: 'Заклинание',
-    gate: ['fireball', 'lightning', 'iceshard'], element: { name: 'Тайнопись', color: '#d884c8' },
+    gate: ['fireball', 'lightning', 'iceshard'], gateText: 'после трёх первых заклинаний',
+    element: { name: 'Тайнопись', color: '#d884c8' },
+    tiers: [1, 2, 5, 10, 15, 20, 30],
     branches: [
       { name: 'Огонь', title: 'Пламенник', color: '#e0723a' },
       { name: 'Буря', title: 'Громовник', color: '#a58bf0' },
@@ -19,45 +23,45 @@ const TREES = {
       { name: 'Канон', title: '', color: '#cdbf96', common: true },
     ],
     nodes: [
-      ['magic', 'w', 8, 8, '', -1, 'magic', 'Magic Implements', 'Магическое оружие', 'Книга заклинаний и магический посох. «Магическое» — отдельный признак предмета, а не тип оружия: боевой посох без магии сюда не входит, а любой новый магический предмет войдёт сразу.'],
-      ['sm1', 's', 8, 7, 'magic', -1, 'SpellMemoryI', 'Spell Memory I', '', 'Колесо на 5 заклинаний. Удерживай, чтобы выбрать слово; читается с книгой или посохом в руке.'],
-      ['prickly', 'm', 8, 6, 'sm1', -1, 'PricklyWord', 'Prickly Word', 'Колючее слово', 'Колючий знак тайнописи: 18 магического урона. 6 зарядов.'],
+      ['magic', 'w', 5, 0, '', -1, 'magic', 'Magic Implements', 'Магическое оружие', 'Книга заклинаний и магический посох. «Магическое» — отдельный признак предмета, а не тип оружия: боевой посох без магии сюда не входит, а любой новый магический предмет войдёт сразу.'],
+      ['sm1', 's', 6, 0, '', -1, 'SpellMemoryI', 'Spell Memory I', '', 'Колесо на 5 заклинаний. Удерживай, чтобы выбрать слово; читается с книгой или посохом в руке.'],
+      ['prickly', 'm', 7, 0, '', -1, 'PricklyWord', 'Prickly Word', 'Колючее слово', 'Колючий знак тайнописи: 18 магического урона. 6 зарядов.'],
 
-      ['fireball', 'm', 6, 5, 'prickly', 0, 'Fireball', 'Fireball', 'Огненный шар', 'Взрыв в 2 м: 26 магического урона и горение на 3 с. 4 заряда.'],
-      ['hotflame', 'p', 5, 4, 'fireball', 0, 'HotFlame', 'Hot Flame', 'Жаркое пламя', '+15% урона огнём.'],
-      ['wall', 'm', 4, 3, 'hotflame', 0, 'WallofFire', 'Wall of Fire', 'Огненная стена', 'Полоса огня 4 м на 6 с: 10 урона в секунду и горение тому, кто её пересечёт. 2 заряда.'],
-      ['burnt', 'p', 5.15, 2.3, 'wall', 0, 'BurntHands', 'Burnt Hands', 'Обожжённые руки', 'Собственный огонь ранит тебя на 50% слабее.'],
-      ['smoulder', 'p', 3, 2, 'wall', 0, 'LongSmoulder', 'Long Smoulder', 'Долгое тление', 'Твоё горение длится на 2 с дольше.'],
-      ['pyre', 'm', 2, 1, 'smoulder', 0, 'FuneralPyre', 'Funeral Pyre', 'Погребальный костёр', 'Метка 3 м под прицелом; через 1,5 с в неё бьёт столб огня на 50 магического урона. 1 заряд.'],
-      ['fheat', 'p', 1, 0, 'pyre', 0, 'FuneralHeat', 'Funeral Heat', 'Погребальный жар', 'Враг, убитый твоим огнём, вспыхивает: 8 урона всем в 2 м.'],
+      ['fireball', 'm', 1, 1, 'sm1', 0, 'Fireball', 'Fireball', 'Огненный шар', 'Взрыв в 2 м: 26 магического урона и горение на 3 с. 4 заряда.', 2],
+      ['hotflame', 'p', 1, 2, 'fireball', 0, 'HotFlame', 'Hot Flame', 'Жаркое пламя', '+5% урона огнём за ранг (до +15%).', 3],
+      ['wall', 'm', 1, 3, 'hotflame', 0, 'WallofFire', 'Wall of Fire', 'Огненная стена', 'Полоса огня 4 м на 6 с: 10 урона в секунду и горение тому, кто её пересечёт. 2 заряда.', 2],
+      ['burnt', 'p', 0, 4, 'wall', 0, 'BurntHands', 'Burnt Hands', 'Обожжённые руки', 'Собственный огонь ранит тебя на 25% слабее за ранг (до 50%).', 2],
+      ['smoulder', 'p', 2, 4, 'wall', 0, 'LongSmoulder', 'Long Smoulder', 'Долгое тление', 'Твоё горение длится на 1 с дольше за ранг (до +2 с).', 2],
+      ['pyre', 'm', 1, 5, 'wall', 0, 'FuneralPyre', 'Funeral Pyre', 'Погребальный костёр', 'Метка 3 м под прицелом; через 1,5 с в неё бьёт столб огня на 50 магического урона. 1 заряд.'],
+      ['fheat', 'p', 1, 6, 'pyre', 0, 'FuneralHeat', 'Funeral Heat', 'Погребальный жар', 'Враг, убитый твоим огнём, вспыхивает: 8 урона всем в 2 м.'],
 
-      ['lightning', 'm', 8, 5, 'prickly', 1, 'Lightning', 'Lightning', 'Молния', 'Мгновенный разряд до 15 м: 24 магического урона. 5 зарядов.'],
-      ['dryair', 'p', 8, 4, 'lightning', 1, 'DryAir', 'Dry Air', 'Сухой воздух', '+15% урона молнией.'],
-      ['ironcalls', 'p', 6.85, 3.3, 'dryair', 1, 'IronCalls', 'Iron Calls', 'Железо зовёт', '+20% урона молнией по целям в латах.'],
-      ['chain', 'm', 8, 3, 'dryair', 1, 'ChainLightning', 'Chain Lightning', 'Цепная молния', 'Бьёт цель и перескакивает на 2 ближайших в 5 м, союзников тоже: 20 урона, слабее с каждым прыжком. 3 заряда.'],
-      ['longchain', 'p', 9.15, 2.3, 'chain', 1, 'LongChain', 'Long Chain', 'Длинная цепь', 'Цепная молния прыгает ещё на одну цель.'],
-      ['quickword', 'p', 8, 2, 'chain', 1, 'QuickWord', 'Quick Word', 'Быстрое слово', 'Заклинания молнии читаются на 15% быстрее.'],
-      ['thunder', 'm', 8, 1, 'quickword', 1, 'Thunderstorm', 'Thunderstorm', 'Гроза', '4 м под прицелом: за 4 с четыре разряда по 22 урона в случайные точки. 1 заряд.'],
+      ['lightning', 'm', 6, 1, 'sm1', 1, 'Lightning', 'Lightning', 'Молния', 'Мгновенный разряд до 15 м: 24 магического урона. 5 зарядов.', 2],
+      ['dryair', 'p', 6, 2, 'lightning', 1, 'DryAir', 'Dry Air', 'Сухой воздух', '+5% урона молнией за ранг (до +15%).', 3],
+      ['chain', 'm', 6, 3, 'dryair', 1, 'ChainLightning', 'Chain Lightning', 'Цепная молния', 'Бьёт цель и перескакивает на 2 ближайших в 5 м, союзников тоже: 20 урона, слабее с каждым прыжком. 3 заряда.', 2],
+      ['ironcalls', 'p', 5, 4, 'chain', 1, 'IronCalls', 'Iron Calls', 'Железо зовёт', '+10% урона молнией по целям в латах за ранг (до +20%).', 2],
+      ['quickword', 'p', 7, 4, 'chain', 1, 'QuickWord', 'Quick Word', 'Быстрое слово', 'Заклинания молнии читаются на 5% быстрее за ранг (до 15%).', 3],
+      ['thunder', 'm', 6, 5, 'chain', 1, 'Thunderstorm', 'Thunderstorm', 'Гроза', '4 м под прицелом: за 4 с четыре разряда по 22 урона в случайные точки. 1 заряд.'],
+      ['longchain', 'p', 6, 6, 'thunder', 1, 'LongChain', 'Long Chain', 'Длинная цепь', 'Цепная молния прыгает ещё на одну цель.'],
 
-      ['iceshard', 'm', 10, 5, 'prickly', 2, 'IceShard', 'Ice Shard', 'Ледяной осколок', '18 магического урона и замедление на 30% на 2 с. 6 зарядов.'],
-      ['piercing', 'p', 11, 4, 'iceshard', 2, 'PiercingCold', 'Piercing Cold', 'Пробирающий холод', 'Твои замедления на 15% сильнее.'],
-      ['rime', 'm', 12, 3, 'piercing', 2, 'Rime', 'Rime', 'Изморозь', '3 м изморози под прицелом на 6 с: все в ней замедлены на 40%. 2 заряда.'],
-      ['rimeskin', 'p', 10.85, 2.3, 'rime', 2, 'RimeontheSkin', 'Rime on the Skin', 'Иней на коже', '+10% к рейтингу брони.'],
-      ['brittle', 'p', 13, 2, 'rime', 2, 'Brittleness', 'Brittleness', 'Хрупкость', 'Замедленные тобой враги получают на 10% больше урона от всех.'],
-      ['shackles', 'm', 14, 1, 'brittle', 2, 'FrozenShackles', 'Frozen Shackles', 'Стылые оковы', 'Цель под прицелом не может двигаться 1,5 с. 2 заряда.'],
-      ['winter', 'p', 15, 0, 'shackles', 2, 'WinterMemory', 'Winter Memory', 'Зимняя память', '+1 заряд каждому заклинанию стужи.'],
+      ['iceshard', 'm', 11, 1, 'sm1', 2, 'IceShard', 'Ice Shard', 'Ледяной осколок', '18 магического урона и замедление на 30% на 2 с. 6 зарядов.', 2],
+      ['piercing', 'p', 11, 2, 'iceshard', 2, 'PiercingCold', 'Piercing Cold', 'Пробирающий холод', 'Твои замедления на 5% сильнее за ранг (до 15%).', 3],
+      ['rime', 'm', 11, 3, 'piercing', 2, 'Rime', 'Rime', 'Изморозь', '3 м изморози под прицелом на 6 с: все в ней замедлены на 40%. 2 заряда.', 2],
+      ['rimeskin', 'p', 10, 4, 'rime', 2, 'RimeontheSkin', 'Rime on the Skin', 'Иней на коже', '+5% к рейтингу брони за ранг (до +10%).', 2],
+      ['brittle', 'p', 12, 4, 'rime', 2, 'Brittleness', 'Brittleness', 'Хрупкость', 'Замедленные тобой враги получают на 5% больше урона от всех за ранг (до 10%).', 2],
+      ['shackles', 'm', 11, 5, 'rime', 2, 'FrozenShackles', 'Frozen Shackles', 'Стылые оковы', 'Цель под прицелом не может двигаться 1,5 с. 2 заряда.'],
+      ['winter', 'p', 11, 6, 'shackles', 2, 'WinterMemory', 'Winter Memory', 'Зимняя память', '+1 заряд каждому заклинанию стужи.'],
 
-      ['shoving', 'm', 5, 7, 'firmword', 3, 'ShovingWord', 'Shoving Word', 'Толкающее слово', 'Толчок вокруг себя: 8 урона всем в 3 м и отброс. 3 заряда.'],
-      ['warding', 'm', 3.5, 7, 'shoving', 3, 'WardingWord', 'Warding Word', 'Ограждающее слово', 'Оберег на союзника под прицелом или на себя: поглощает 25 урона 12 с. 3 заряда.'],
-      ['shortstep', 'm', 11, 8, 'concentration', 3, 'ShortStep', 'Short Step', 'Короткий шаг', 'Мгновенный шаг на 6 м по взгляду, до первой преграды. 2 заряда.'],
-      ['lantern', 'm', 6.5, 8, 'magic', 3, 'Lantern', 'Lantern', 'Светоч', 'Ставишь перед собой призрачный фонарь: 60 с он стоит на месте и светит вокруг магическим светом, как факел. 3 заряда.'],
-      ['copyist', 'p', 5, 8, 'lantern', 3, 'NightCopyist', 'Night Copyist', '', 'Пока стоишь в свете своего Светоча, читаешь заклинания на 10% быстрее.'],
-      ['wellread', 'p', 9.5, 7, 'sm1', 3, 'Well-Read', 'Well-Read', 'Начитанный', '+3 Знания.'],
-      ['frugal', 'p', 11, 7, 'wellread', 3, 'FrugalWord', 'Frugal Word', 'Скупое слово', '10% шанс, что заклинание не потратит заряд.'],
-      ['recall', 's', 12.5, 7, 'frugal', 3, 'Reread', 'Recall', 'Припомнить', '5 с стоишь на месте и вспоминаешь слова — каждое заклинание получает один заряд. Книга не нужна: работает с любым магическим предметом и с пустыми руками. Откат 120 с.'],
-      ['sm2', 's', 2, 7, 'warding', 3, 'SpellMemoryII', 'Spell Memory II', '', 'Второе колесо на 5 заклинаний. Занимает второй слот навыка (открывается на 10 уровне).'],
-      ['firmword', 'p', 6.5, 7, 'sm1', 3, 'FirmWord', 'Firm Word', 'Твёрдое слово', '+3 Духа.'],
-      ['concentration', 's', 9.5, 8, 'magic', 3, 'Concentration', 'Concentration', 'Сосредоточение', 'Заклинания читаются на 20% быстрее 10 с. Откат 60 с.'],
+      ['lantern', 'm', 3, 2, 'magic', 3, 'Lantern', 'Lantern', 'Светоч', 'Ставишь перед собой призрачный фонарь: 60 с он стоит на месте и светит вокруг магическим светом, как факел. 3 заряда.', 2],
+      ['copyist', 'p', 3, 3, 'lantern', 3, 'NightCopyist', 'Night Copyist', '', 'Пока стоишь в свете своего Светоча, читаешь заклинания на 5% быстрее за ранг (до 10%).', 2],
+      ['firmword', 'p', 4, 2, 'sm1', 3, 'FirmWord', 'Firm Word', 'Твёрдое слово', '+1 Духа за ранг (до +3).', 3],
+      ['shoving', 'm', 4, 3, 'firmword', 3, 'ShovingWord', 'Shoving Word', 'Толкающее слово', 'Толчок вокруг себя: 8 урона всем в 3 м и отброс. 3 заряда.', 2],
+      ['warding', 'm', 4, 4, 'shoving', 3, 'WardingWord', 'Warding Word', 'Ограждающее слово', 'Оберег на союзника под прицелом или на себя: поглощает 25 урона 12 с. 3 заряда.', 2],
+      ['sm2', 's', 4, 5, 'warding', 3, 'SpellMemoryII', 'Spell Memory II', '', 'Второе колесо на 5 заклинаний. Занимает второй слот навыка (открывается на 10 уровне).'],
+      ['wellread', 'p', 8, 2, 'sm1', 3, 'Well-Read', 'Well-Read', 'Начитанный', '+1 Знания за ранг (до +3).', 3],
+      ['frugal', 'p', 8, 3, 'wellread', 3, 'FrugalWord', 'Frugal Word', 'Скупое слово', '5% шанс за ранг (до 10%), что заклинание не потратит заряд.', 2],
+      ['recall', 's', 8, 5, 'frugal', 3, 'Reread', 'Recall', 'Припомнить', '5 с стоишь на месте и вспоминаешь слова — каждое заклинание получает один заряд. Книга не нужна: работает с любым магическим предметом и с пустыми руками. Откат 120 с.'],
+      ['concentration', 's', 9, 3, 'magic', 3, 'Concentration', 'Concentration', 'Сосредоточение', 'Заклинания читаются на 20% быстрее 10 с. Откат 60 с. Слот навыка E открывается на 10 уровне.'],
+      ['shortstep', 'm', 9, 4, 'concentration', 3, 'ShortStep', 'Short Step', 'Короткий шаг', 'Мгновенный шаг на 6 м по взгляду, до первой преграды. 2 заряда.', 2],
     ],
   },
 
