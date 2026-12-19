@@ -71,11 +71,10 @@
   .rk { position: absolute; top: -5px; right: -9px; padding: 0 4px; font: 10px/14px "Segoe UI", Arial, sans-serif; color: #8f8873; background: #0b0a09; border: 1px solid #3a362e; border-radius: 7px; }
   .node.on .rk { color: var(--bone); border-color: #8d8571; }
   .node.up .rk { color: var(--gold); border-color: var(--gold); animation: pulse 1.6s ease-in-out infinite; }
-  body.tiered .name { width: 78px; }
   .node:hover { z-index: 5; }
   .node:hover .f { background: #fff; }
   @keyframes pulse { 50% { filter: drop-shadow(0 0 8px rgba(227,195,90,.75)); } }
-  .name { position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); width: 92px; text-align: center; font: 10px/11px "Segoe UI", Arial, sans-serif; color: #6a6458; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+  .name { position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); width: 78px; text-align: center; font: 10px/11px "Segoe UI", Arial, sans-serif; color: #6a6458; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
   .t-p .name, .t-w .name { top: calc(100% - 3px); }
   .node.on .name { color: #cfc6ad; } .node.can .name { color: #a99a6b; }
   body.nonames .name { display: none; }
@@ -108,7 +107,6 @@
 <div id="bar">
   <div id="tabs"></div>
   <label>Уровень <input id="level" type="range" min="1" max="50" value="1"><b id="lvn">1</b></label>
-  <label id="steplbl">Очко <select id="step"><option value="1">каждый уровень · 49</option><option value="2">каждые 2 уровня · 25</option><option value="3" selected>каждые 3 уровня · 17</option></select></label>
   <button id="reset">Сбросить</button>
   <label><input id="names" type="checkbox" checked> подписи</label>
   <span id="hint">ЛКМ — изучить / следующий ранг · ПКМ — забыть ранг · клик по названию ветки — пройти её до конца</span>
@@ -129,9 +127,8 @@
 <script src="trees.js"></script>
 <script>
 'use strict';
-const W = 1230, H = 880, OX = 75, OY = 78, CW = 67.5, RH = 84, MAX = 50;
-// Grid of a tree with `tiers`: 13 columns, rows from the bottom, level labels on the left.
-const TG = { OX: 150, CW: 77, Y0: 728, RH: 101 };
+// Grid: 13 columns, tier rows from the bottom, level labels on the left.
+const W = 1230, H = 880, OX = 150, CW = 77, Y0 = 728, RH = 101, MAX = 50;
 const ICONS = '../../Site/assets/classes/';
 const GLYPH = {
   sword: '<path d="M48 10 24 40"/><path d="M16 32 32 48"/><path d="M24 40 14 50"/><circle class="fill" cx="12" cy="52" r="3.5"/>',
@@ -153,16 +150,14 @@ const K = Object.keys(TREES);
 for (const k of K) {
   const t = TREES[k];
   t.nodes = t.nodes.map(([id, type, x, y, parent, branch, icon, name, ru, text, r = 1]) =>
-    ({ id, type, x, y, parent, branch, icon, name, ru, r, text: text + (type === 'm' && r > 1 ? ' <i>Ранг 2: +1 заряд.</i>' : '') }));
+    ({ id, type, x, y, parent, branch, icon, name, ru, r, text: text + (r < 2 ? '' : type === 'm' ? ' <i>Ранг 2: +1 заряд.</i>' : type === 's' ? ' <i>Ранг 2: откат на 25% короче.</i>' : '') }));
   t.by = Object.fromEntries(t.nodes.map(n => [n.id, n]));
   t.order = [];
 }
-const S = { cls: K[0], level: 1, step: 3 };
+const S = { cls: K[0], level: 1 };
 const tree = () => TREES[S.cls];
-const tiered = () => !!tree().tiers;
-// A tree with tiers gets a point every level; the others keep the step from the bar.
-const pointsAt = l => l < 2 ? 0 : tiered() ? l - 1 : Math.floor((l - 2) / S.step) + 1;
-const points = () => pointsAt(S.level);
+// A point every level from the 2nd; `tiers` give the level that opens each row.
+const points = () => Math.max(0, S.level - 1);
 // order holds one entry per learned rank, in the order they were taken.
 const rank = n => n.branch < 0 ? n.r : tree().order.filter(id => id === n.id).length;
 const has = n => rank(n) > 0;
@@ -170,13 +165,12 @@ const free = () => points() - tree().order.length;
 // A tree may name its first picks (`gate`): until all of them are learned nothing else opens, not even their second rank.
 const gateDone = () => { const t = tree(); return !t.gate || t.gate.every(id => t.order.includes(id)); };
 const gated = n => !gateDone() && (!tree().gate.includes(n.id) || has(n));
-const needLv = n => tiered() ? tree().tiers[n.y] : 1;
+const needLv = n => tree().tiers[n.y];
 const locked = n => S.level < needLv(n) || gated(n);
 const open = n => rank(n) < n.r && has(tree().by[n.parent]) && !locked(n);
 // Element of a spell: its element branch, or the tree's own element for spells outside those branches.
 const elem = n => { const t = tree(), b = t.branches[n.branch]; return n.type !== 'm' || !t.element ? null : b && !b.common ? b : t.element; };
-const X = n => tiered() ? TG.OX + n.x * TG.CW : OX + n.x * CW;
-const Y = n => tiered() ? TG.Y0 - n.y * TG.RH : OY + n.y * RH;
+const X = n => OX + n.x * CW, Y = n => Y0 - n.y * RH;
 const color = n => (elem(n) || (n.branch < 0 ? { color: '#d9cfb4' } : tree().branches[n.branch])).color;
 const ranks = ns => ns.reduce((a, n) => a + n.r, 0);
 
@@ -189,8 +183,7 @@ function forget(n) {
 }
 // Walk a branch to its end, lowest nodes and their ranks first, while points last.
 function walk(b) {
-  const t = tree(), d = n => tiered() ? n.y : -n.y;
-  const rest = () => t.nodes.filter(n => n.branch === b && open(n)).sort((p, q) => d(p) - d(q) || p.x - q.x);
+  const t = tree(), rest = () => t.nodes.filter(n => n.branch === b && open(n)).sort((p, q) => p.y - q.y || p.x - q.x);
   for (const id of t.gate || []) if (!t.order.includes(id) && free() > 0) t.order.push(id);
   for (let r = rest(); r.length && free() > 0; r = rest()) t.order.push(r[0].id);
   draw();
@@ -207,11 +200,9 @@ function draw() {
     return b;
   }));
   $('emblem').src = ICONS + t.icon + '.webp';
-  $('lvn').textContent = S.level; $('level').value = S.level; $('step').value = S.step;
-  $('steplbl').style.display = tiered() ? 'none' : '';
-  document.body.classList.toggle('tiered', tiered());
+  $('lvn').textContent = S.level; $('level').value = S.level;
 
-  // Lines: dim ones first so a learned or open path is drawn over a shared stretch. In a tiered tree a line
+  // Lines: dim ones first so a learned or open path is drawn over a shared stretch. A line
   // leaves the parent upward, turns half a row above it and climbs into the child's column.
   const LAYER = ['lock', '', 'next', 'on'];
   $('lines').setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -219,17 +210,17 @@ function draw() {
     const p = t.by[n.parent] || rootLink(n);
     if (!p) return null;
     const cls = has(n) ? 'on' : open(n) && free() > 0 ? 'next' : locked(n) ? 'lock' : '';
-    const geo = tiered() && p.y !== n.y ? `<path d="M${X(p)} ${Y(p)}V${Y(p) - TG.RH / 2}H${X(n)}V${Y(n)}"` : `<line x1="${X(p)}" y1="${Y(p)}" x2="${X(n)}" y2="${Y(n)}"`;
+    const geo = p.y !== n.y ? `<path d="M${X(p)} ${Y(p)}V${Y(p) - RH / 2}H${X(n)}V${Y(n)}"` : `<line x1="${X(p)}" y1="${Y(p)}" x2="${X(n)}" y2="${Y(n)}"`;
     return { cls, svg: `${geo} class="${cls}" style="--c:${color(n)}"/>` };
   }).filter(Boolean).sort((a, b) => LAYER.indexOf(a.cls) - LAYER.indexOf(b.cls)).map(l => l.svg).join('');
 
   const box = $('nodes');
   box.replaceChildren();
   // Level bands: a row above the character's level, or behind the gate, is shaded and carries a lock.
-  (t.tiers || []).forEach((lv, i) => {
+  t.tiers.forEach((lv, i) => {
     const low = S.level < lv, gt = i > 0 && !gateDone() && !t.gate.some(id => t.by[id].y === i);
     const b = el('div', 'tier' + (low || gt ? ' lock' : ''), `<span><b>${lv}</b>ур.</span>${gt && !low ? `<small>${t.gateText}</small>` : ''}`);
-    b.style.cssText = `top:${TG.Y0 - (i + .5) * TG.RH}px;height:${TG.RH}px`;
+    b.style.cssText = `top:${Y0 - (i + .5) * RH}px;height:${RH}px`;
     box.append(b);
   });
   t.branches.forEach((b, i) => {
@@ -275,7 +266,7 @@ function foot() {
   $('slots').innerHTML =
     `Слоты перков <span class="pip">${'◆'.repeat(perks)}${'◇'.repeat(4 - perks)}</span> · навыков <span class="pip">${'■'.repeat(skills)}${'□'.repeat(2 - skills)}</span><br>` +
     `Изучено: перков <b>${q('p')}</b> · навыков <b>${q('s')}</b>` + (caster ? ` · ${t.spell === 'Молитва' ? 'молитв' : 'заклинаний'} <b>${q('m')}</b>` : '') + ` · оружия <b>${q('w')}</b><br>` +
-    `Очков: <b>${t.order.length}</b> из <b>${points()}</b> на ${S.level} ур. · к 50-му — <b>${pointsAt(MAX)}</b> из ${ranks(t.nodes.filter(n => n.branch >= 0))} ${tiered() ? 'рангов' : 'узлов'}` +
+    `Очков: <b>${t.order.length}</b> из <b>${points()}</b> на ${S.level} ур. · к 50-му — <b>${MAX - 1}</b> из ${ranks(t.nodes.filter(n => n.branch >= 0))} рангов` +
     (t.gate && !t.gate.every(id => t.order.includes(id)) ? `<br>Первые очки — ${t.gate.map(id => t.by[id].name).join(', ')}` : '');
 }
 
@@ -303,16 +294,14 @@ function fit() {
 }
 
 $('level').oninput = e => { S.level = +e.target.value; draw(); };
-$('step').onchange = e => { S.step = +e.target.value; draw(); };
 $('reset').onclick = () => { tree().order = []; draw(); };
 $('names').onchange = e => document.body.classList.toggle('nonames', !e.target.checked);
 addEventListener('resize', fit);
 
-// #c=archivist&lvl=50&step=3&walk=0,3&nonames — a ready state for links and screenshots.
+// #c=archivist&lvl=50&walk=0,3&nonames — a ready state for links and screenshots.
 const arg = Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s => s.split('=')));
 if (TREES[arg.c]) S.cls = arg.c;
 if (arg.lvl) S.level = Math.max(1, Math.min(MAX, +arg.lvl));
-if (arg.step) S.step = +arg.step;
 if ('nonames' in arg) { $('names').checked = false; document.body.classList.add('nonames'); }
 fit(); draw();
 if (arg.walk) arg.walk.split(',').forEach(b => walk(+b));
