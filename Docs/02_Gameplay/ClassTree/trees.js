@@ -10,7 +10,6 @@
 // Tree options: gate = ids of the first picks, nothing else opens until all of them are learned;
 //   element = the element of every spell that stands outside the element branches;
 //   tiers = character level that opens each row (a point comes every level; rows are drawn as level bands);
-//   either = pairs of nodes where learning one closes the other with all that hangs from it;
 //   proposed = ids of nodes the assistant suggests, not yet approved (drawn with a green dashed ring).
 const TREES = {
   archivist: {
@@ -116,21 +115,16 @@ const TREES = {
       ['charge', 's', 12, 5, 'voice', 2, 'Charge', 'Charge!', '«В атаку!»', 'Ты и союзники в 8 м 8 с атакуете на 10% быстрее. Откат 40 с.', 2],
       ['banner', 's', 11, 6, 'hold', 2, 'Banner', 'Banner', 'Знамя', 'Втыкаешь знамя на 20 с: союзники в 5 м получают +3 ко всем атрибутам. Откат 60 с.'],
 
-      ['crossbow', 'w', 3, 2, 'sword', 3, 'crossbow', 'Crossbows', 'Арбалеты', 'Владение арбалетами. Развилка: арбалеты или луки — второе закрывается. Топоры, булавы и прочее — через «Чем попало».'],
-      ['crank', 'p', 3, 3, 'crossbow', 3, 'QuickHand', 'Quick Crank', 'Быстрый ворот', 'Арбалет заряжается на 10% быстрее за ранг (до 20%).', 2],
-      ['pointblank', 's', 3, 4, 'crank', 3, 'FinishHim', 'Point Blank', 'В упор', 'Следующий болт в течение 10 с отбрасывает цель на 2 м и сбивает ей удар или каст. Откат 30 с.', 2],
+      ['crossbow', 'w', 3, 2, 'sword', 3, 'crossbow', 'Crossbows', 'Арбалеты', 'Владение арбалетами. Дальний бой — дополнение к ближнему, без своих усилений. Топоры, булавы и прочее — через «Чем попало».'],
       ['strongback', 'p', 4, 2, 'sword', 3, 'StrongBack', 'Strong Back', 'Крепкая спина', '+1 Силы за ранг (до +3).', 3],
       ['platehabit', 'p', 4, 3, 'strongback', 3, 'PlateHabit', 'Plate Habit', 'Привычка к латам', 'Тяжёлая броня замедляет на 25% меньше за ранг (до вдвое меньше).', 2],
       ['grit', 's', 4, 5, 'platehabit', 3, 'GritYourTeeth', 'Grit Your Teeth', 'Стиснуть зубы', '+15 п. к снижению физического урона на 6 с. Откат 60 с.', 2],
       ['oldscars', 'p', 8, 2, 'sword', 3, 'OldScars', 'Old Scars', 'Старые шрамы', '+1 Живучести за ранг (до +3).', 3],
       ['readyagain', 'p', 8, 3, 'oldscars', 3, 'ReadyAgain', 'Ready Again', '', '+5% к восстановлению перезарядки за ранг (до +15%): навыки возвращаются раньше.', 3],
       ['kick', 's', 8, 5, 'readyagain', 3, 'OpenUp', 'Kick', 'Пинок', 'Пинок вперёд: 5 урона, отброс на 2 м, сбивает натяжку лука и каст. Руки не нужны. Откат 12 с.', 2],
-      ['mbow', 'w', 9, 2, 'sword', 3, 'bow', 'Bows', 'Луки', 'Владение луками: Recurve Bow. Развилка: луки или арбалеты — второе закрывается. Топоры, булавы и прочее — через «Чем попало».'],
-      ['drawarm', 'p', 9, 3, 'mbow', 3, 'TrueThrow', 'Drawing Arm', 'Набитая рука', 'Лук натягивается на 7,5% быстрее за ранг (до 15%).', 2],
-      ['volley', 's', 9, 4, 'drawarm', 3, 'WideSpread', 'Volley', 'Залп', 'Следующий выстрел из лука в течение 10 с выпускает 3 стрелы веером, каждая на 60% урона. Откат 30 с.', 2],
+      ['mbow', 'w', 9, 2, 'sword', 3, 'bow', 'Bows', 'Луки', 'Владение луками: Recurve Bow. Дальний бой — дополнение к ближнему, без своих усилений. Топоры, булавы и прочее — через «Чем попало».'],
     ],
-    either: [['crossbow', 'mbow']],
-    proposed: ['irongrip', 'shieldrush', 'hamstring', 'bleed', 'deepbreath', 'crank', 'pointblank', 'kick', 'mbow', 'drawarm', 'volley'],
+    proposed: ['irongrip', 'shieldrush', 'hamstring', 'bleed', 'deepbreath', 'kick', 'mbow'],
   },
 
   confessor: {

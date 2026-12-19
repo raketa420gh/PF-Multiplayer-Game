@@ -170,12 +170,7 @@ const free = () => points() - tree().order.length;
 const gateDone = () => { const t = tree(); return !t.gate || t.gate.every(id => t.order.includes(id)); };
 const gated = n => !gateDone() && (!tree().gate.includes(n.id) || has(n));
 const needLv = n => tree().tiers[n.y];
-// `either` pairs: learning one side closes the other (and everything that hangs from it).
-const rival = n => { const p = (tree().either || []).find(p => p.includes(n.id)); return p && tree().by[p.find(id => id !== n.id)]; };
-const closed = n => !!rival(n) && has(rival(n));
-const locked = n => S.level < needLv(n) || gated(n) || closed(n);
-// All nodes under (and including) id; the closed side of an `either` pair never counts toward the cap.
-const under = id => tree().nodes.filter(n => { for (let p = n; p; p = tree().by[p.parent]) if (p.id === id) return true; return false; });
+const locked = n => S.level < needLv(n) || gated(n);
 const open = n => rank(n) < n.r && has(tree().by[n.parent]) && !locked(n);
 // Element of a spell: its element branch, or the tree's own element for spells outside those branches.
 const elem = n => { const t = tree(), b = t.branches[n.branch]; return n.type !== 'm' || !t.element ? null : b && !b.common ? b : t.element; };
@@ -275,7 +270,7 @@ function foot() {
   $('slots').innerHTML =
     `Слоты перков <span class="pip">${'◆'.repeat(perks)}${'◇'.repeat(4 - perks)}</span> · навыков <span class="pip">${'■'.repeat(skills)}${'□'.repeat(2 - skills)}</span><br>` +
     `Изучено: перков <b>${q('p')}</b> · навыков <b>${q('s')}</b>` + (caster ? ` · ${t.spell === 'Молитва' ? 'молитв' : 'заклинаний'} <b>${q('m')}</b>` : '') + ` · оружия <b>${q('w')}</b><br>` +
-    `Очков: <b>${t.order.length}</b> из <b>${points()}</b> на ${S.level} ур. · к 50-му — <b>${MAX - 1}</b> из ${ranks(t.nodes.filter(n => n.branch >= 0)) - (t.either || []).reduce((a, p) => a + Math.min(...p.map(id => ranks(under(id)))), 0)} рангов` +
+    `Очков: <b>${t.order.length}</b> из <b>${points()}</b> на ${S.level} ур. · к 50-му — <b>${MAX - 1}</b> из ${ranks(t.nodes.filter(n => n.branch >= 0))} рангов` +
     (t.gate && !t.gate.every(id => t.order.includes(id)) ? `<br>Первые очки — ${t.gate.map(id => t.by[id].name).join(', ')}` : '') +
     (t.proposed ? `<br><span class="pr">◌ зелёный пунктир — предложение (${t.proposed.length})</span>` : '');
 }
@@ -288,7 +283,6 @@ function tip(n, d) {
   else if (rank(n) === n.r) st = 'Изучено';
   else if (S.level < needLv(n)) st = `Откроется на ${needLv(n)} уровне`;
   else if (gated(n)) st = 'Сначала: ' + t.gate.map(id => t.by[id].name).join(', ');
-  else if (closed(n)) st = 'Закрыто: выбрано ' + rival(n).name;
   else st = 'Сначала: ' + p.name;
   const rk = n.r > 1 && n.branch >= 0 ? ` · ранг ${rank(n)} / ${n.r}` : '';
   tp.style.setProperty('--c', color(n));
