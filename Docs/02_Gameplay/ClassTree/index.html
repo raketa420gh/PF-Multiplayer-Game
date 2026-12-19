@@ -143,19 +143,25 @@ const tree = () => TREES[S.cls];
 const points = () => S.level < 2 ? 0 : Math.floor((S.level - 2) / S.step) + 1;
 const has = n => n.branch < 0 || tree().order.includes(n.id);
 const free = () => points() - tree().order.length;
-const open = n => !has(n) && has(tree().by[n.parent]);
+// A tree may name its first picks (`gate`): until all of them are learned nothing else opens.
+const gated = n => { const t = tree(); return !!t.gate && !t.gate.includes(n.id) && !t.gate.every(id => t.order.includes(id)); };
+const open = n => !has(n) && has(tree().by[n.parent]) && !gated(n);
+// Element of a spell: its element branch, or the tree's own element for spells outside those branches.
+const elem = n => { const t = tree(), b = t.branches[n.branch]; return n.type !== 'm' || !t.element ? null : b && !b.common ? b : t.element; };
 const X = n => OX + n.x * CW, Y = n => OY + n.y * RH;
-const color = n => n.branch < 0 ? '#d9cfb4' : tree().branches[n.branch].color;
+const color = n => (elem(n) || (n.branch < 0 ? { color: '#d9cfb4' } : tree().branches[n.branch])).color;
 
 function learn(n) { if (open(n) && free() > 0) { tree().order.push(n.id); draw(); } }
 function forget(n) {
   const t = tree();
   if (!t.order.includes(n.id) || t.nodes.some(c => c.parent === n.id && t.order.includes(c.id))) return;
+  if (t.gate && t.gate.includes(n.id) && t.order.some(id => !t.gate.includes(id))) return;
   t.order.splice(t.order.indexOf(n.id), 1); draw();
 }
 // Walk a branch to its end, deepest chain first, while points last.
 function walk(b) {
   const t = tree(), rest = () => t.nodes.filter(n => n.branch === b && open(n)).sort((p, q) => q.y - p.y || p.x - q.x);
+  for (const id of t.gate || []) if (!t.order.includes(id) && free() > 0) t.order.push(id);
   for (let r = rest(); r.length && free() > 0; r = rest()) t.order.push(r[0].id);
   draw();
 }
@@ -223,7 +229,8 @@ function foot() {
   $('slots').innerHTML =
     `Слоты перков <span class="pip">${'◆'.repeat(perks)}${'◇'.repeat(4 - perks)}</span> · навыков <span class="pip">${'■'.repeat(skills)}${'□'.repeat(2 - skills)}</span><br>` +
     `Изучено: перков <b>${q('p')}</b> · навыков <b>${q('s')}</b>` + (caster ? ` · ${t.spell === 'Молитва' ? 'молитв' : 'заклинаний'} <b>${q('m')}</b>` : '') + ` · оружия <b>${q('w')}</b><br>` +
-    `Очков: <b>${t.order.length}</b> из <b>${points()}</b> на ${S.level} ур. · к 50-му — <b>${Math.floor((MAX - 2) / S.step) + 1}</b> из ${t.nodes.filter(n => n.branch >= 0).length} узлов`;
+    `Очков: <b>${t.order.length}</b> из <b>${points()}</b> на ${S.level} ур. · к 50-му — <b>${Math.floor((MAX - 2) / S.step) + 1}</b> из ${t.nodes.filter(n => n.branch >= 0).length} узлов` +
+    (t.gate && !t.gate.every(id => t.order.includes(id)) ? `<br>Первые очки — ${t.gate.map(id => t.by[id].name).join(', ')}` : '');
 }
 
 function tip(n, d) {
@@ -231,9 +238,9 @@ function tip(n, d) {
   let st = '', ok = '';
   if (has(n)) st = n.branch < 0 ? 'Доступно с 1 уровня' : 'Изучено';
   else if (open(n)) { st = free() > 0 ? 'ЛКМ — изучить за 1 очко' : 'Нет свободных очков'; ok = free() > 0 ? ' ok' : ''; }
-  else st = 'Сначала: ' + p.name;
+  else st = 'Сначала: ' + (gated(n) ? t.gate.map(id => t.by[id].name).join(', ') : p.name);
   tp.style.setProperty('--c', color(n));
-  tp.innerHTML = `<h4>${n.name}</h4>${n.ru ? `<div class="ru">${n.ru}</div>` : ''}<div class="ty">${n.type === 'm' ? t.spell : TYPE[n.type]}${n.branch >= 0 ? ' · ' + t.branches[n.branch].name : ''}</div><p>${n.text}</p><div class="st${ok}">${st}</div>`;
+  tp.innerHTML = `<h4>${n.name}</h4>${n.ru ? `<div class="ru">${n.ru}</div>` : ''}<div class="ty">${n.type === 'm' ? t.spell : TYPE[n.type]}${elem(n) ? ' · ' + elem(n).name : n.branch >= 0 ? ' · ' + t.branches[n.branch].name : ''}</div><p>${n.text}</p><div class="st${ok}">${st}</div>`;
   tp.style.display = 'block';
   const x = X(n) + 44 + 290 > W - 10 ? X(n) - 44 - 290 : X(n) + 44;
   tp.style.left = x + 'px';

@@ -6,9 +6,12 @@
 //   parent id of the node that must be learned first; '' = root, learned at level 1
 //   branch index in `branches`, -1 = root
 //   icon   file in Docs/Site/assets/classes without .webp, or a weapon glyph name for type w
+// Tree options: gate = ids of the first picks, nothing else opens until all of them are learned;
+//   element = the element of every spell that stands outside the element branches.
 const TREES = {
   archivist: {
     name: 'Archivist', ru: 'Архивариус', icon: 'Class_Archivist', spell: 'Заклинание',
+    gate: ['fireball', 'lightning', 'iceshard'], element: { name: 'Тайнопись', color: '#d884c8' },
     branches: [
       { name: 'Огонь', title: 'Пламенник', color: '#e0723a' },
       { name: 'Буря', title: 'Громовник', color: '#a58bf0' },
@@ -18,7 +21,7 @@ const TREES = {
     nodes: [
       ['magic', 'w', 8, 8, '', -1, 'magic', 'Magic Implements', 'Магическое оружие', 'Книга заклинаний и магический посох. «Магическое» — отдельный признак предмета, а не тип оружия: боевой посох без магии сюда не входит, а любой новый магический предмет войдёт сразу.'],
       ['sm1', 's', 8, 7, 'magic', -1, 'SpellMemoryI', 'Spell Memory I', '', 'Колесо на 5 заклинаний. Удерживай, чтобы выбрать слово; читается с книгой или посохом в руке.'],
-      ['prickly', 'm', 8, 6, 'sm1', -1, 'PricklyWord', 'Prickly Word', 'Колючее слово', 'Снаряд чистой силы: 18 магического урона. 6 зарядов.'],
+      ['prickly', 'm', 8, 6, 'sm1', -1, 'PricklyWord', 'Prickly Word', 'Колючее слово', 'Колючий знак тайнописи: 18 магического урона. 6 зарядов.'],
 
       ['fireball', 'm', 6, 5, 'prickly', 0, 'Fireball', 'Fireball', 'Огненный шар', 'Взрыв в 2 м: 26 магического урона и горение на 3 с. 4 заряда.'],
       ['hotflame', 'p', 5, 4, 'fireball', 0, 'HotFlame', 'Hot Flame', 'Жаркое пламя', '+15% урона огнём.'],
@@ -44,17 +47,17 @@ const TREES = {
       ['shackles', 'm', 14, 1, 'brittle', 2, 'FrozenShackles', 'Frozen Shackles', 'Стылые оковы', 'Цель под прицелом не может двигаться 1,5 с. 2 заряда.'],
       ['winter', 'p', 15, 0, 'shackles', 2, 'WinterMemory', 'Winter Memory', 'Зимняя память', '+1 заряд каждому заклинанию стужи.'],
 
-      ['shoving', 'm', 6.5, 7, 'sm1', 3, 'ShovingWord', 'Shoving Word', 'Толкающее слово', 'Толчок вокруг себя: 8 урона всем в 3 м и отброс. 3 заряда.'],
-      ['warding', 'm', 5, 7, 'shoving', 3, 'WardingWord', 'Warding Word', 'Ограждающее слово', 'Оберег на союзника под прицелом или на себя: поглощает 25 урона 12 с. 3 заряда.'],
-      ['shortstep', 'm', 3.5, 7, 'warding', 3, 'ShortStep', 'Short Step', 'Короткий шаг', 'Мгновенный шаг на 6 м по взгляду, до первой преграды. 2 заряда.'],
+      ['shoving', 'm', 5, 7, 'firmword', 3, 'ShovingWord', 'Shoving Word', 'Толкающее слово', 'Толчок вокруг себя: 8 урона всем в 3 м и отброс. 3 заряда.'],
+      ['warding', 'm', 3.5, 7, 'shoving', 3, 'WardingWord', 'Warding Word', 'Ограждающее слово', 'Оберег на союзника под прицелом или на себя: поглощает 25 урона 12 с. 3 заряда.'],
+      ['shortstep', 'm', 11, 8, 'concentration', 3, 'ShortStep', 'Short Step', 'Короткий шаг', 'Мгновенный шаг на 6 м по взгляду, до первой преграды. 2 заряда.'],
       ['lantern', 'm', 6.5, 8, 'magic', 3, 'Lantern', 'Lantern', 'Светоч', 'Ставишь перед собой призрачный фонарь: 60 с он стоит на месте и светит вокруг магическим светом, как факел. 3 заряда.'],
       ['copyist', 'p', 5, 8, 'lantern', 3, 'NightCopyist', 'Night Copyist', '', 'Пока стоишь в свете своего Светоча, читаешь заклинания на 10% быстрее.'],
       ['wellread', 'p', 9.5, 7, 'sm1', 3, 'Well-Read', 'Well-Read', 'Начитанный', '+3 Знания.'],
       ['frugal', 'p', 11, 7, 'wellread', 3, 'FrugalWord', 'Frugal Word', 'Скупое слово', '10% шанс, что заклинание не потратит заряд.'],
       ['recall', 's', 12.5, 7, 'frugal', 3, 'Reread', 'Recall', 'Припомнить', '5 с стоишь на месте и вспоминаешь слова — каждое заклинание получает один заряд. Книга не нужна: работает с любым магическим предметом и с пустыми руками. Откат 120 с.'],
-      ['sm2', 's', 2, 7, 'shortstep', 3, 'SpellMemoryII', 'Spell Memory II', '', 'Второе колесо на 5 заклинаний. Занимает второй слот навыка (открывается на 10 уровне).'],
-      ['firmword', 'p', 9.5, 8, 'magic', 3, 'FirmWord', 'Firm Word', 'Твёрдое слово', '+3 Духа.'],
-      ['concentration', 's', 11, 8, 'firmword', 3, 'Concentration', 'Concentration', 'Сосредоточение', 'Заклинания читаются на 20% быстрее 10 с. Откат 60 с.'],
+      ['sm2', 's', 2, 7, 'warding', 3, 'SpellMemoryII', 'Spell Memory II', '', 'Второе колесо на 5 заклинаний. Занимает второй слот навыка (открывается на 10 уровне).'],
+      ['firmword', 'p', 6.5, 7, 'sm1', 3, 'FirmWord', 'Firm Word', 'Твёрдое слово', '+3 Духа.'],
+      ['concentration', 's', 9.5, 8, 'magic', 3, 'Concentration', 'Concentration', 'Сосредоточение', 'Заклинания читаются на 20% быстрее 10 с. Откат 60 с.'],
     ],
   },
 
