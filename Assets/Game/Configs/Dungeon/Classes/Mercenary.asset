@@ -38,16 +38,17 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 630c368736f188d43ad72da1eeb5565b, type: 2}
   - {fileID: 11400000, guid: 75cd9f0edc313264e95fd2035a4a3ec4, type: 2}
   - {fileID: 11400000, guid: 9bc31553c5924a146a7331574625665b, type: 2}
+  - {fileID: 11400000, guid: 67592e76f91f3884888b3a9082ad523e, type: 2}
   _spells: []
   _perks:
   - _name: Hardened
-    _description: '+10% max health.
+    _description: '+4% max health per rank (up to +12%).
 
-      <i><color=#a89f8a>"So many scars there
-      is no room for new ones."</color></i>'
+      <i><color=#a89f8a>"So
+      many scars there is no room for new ones."</color></i>'
     _modifiers:
     - Stat: 6
-      Value: 10
+      Value: 12
     _icon: {fileID: 21300000, guid: f804e792f0da9474bae36dc0ba896e90, type: 3}
     _subclass: -1
     _isPerStack: 0
@@ -56,7 +57,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Plate Habit
-    _description: 'Heavy armor slows you half as much.
+    _description: 'Heavy armor slows you 25% less per rank (up to half as much).
 
       <i><color=#a89f8a>"Twenty
       years in iron."</color></i>'
@@ -82,10 +83,11 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Head Down
-    _description: '+20% projectile damage reduction: arrows, bolts and thrown weapons.
+    _description: '+10% projectile damage reduction per rank (up to +20%): arrows,
+      bolts and thrown weapons.
 
-      <i><color=#a89f8a>"The
-      ones who looked up stayed in the field."</color></i>'
+      <i><color=#a89f8a>"The ones who looked up
+      stayed in the field."</color></i>'
     _modifiers:
     - Stat: 20
       Value: 0.2
@@ -97,11 +99,11 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Long Breath
-    _description: '+25% buff duration: the buffs and war cries of your skills last
-      longer; Second Wind heals the same over a longer time.
+    _description: '+12.5% buff duration per rank (up to +25%): the buffs and war
+      cries of your skills last longer; Second Wind heals the same over a longer
+      time.
 
-      <i><color=#a89f8a>"Shout
-      once. Make it last."</color></i>'
+      <i><color=#a89f8a>"Shout once. Make it last."</color></i>'
     _modifiers:
     - Stat: 21
       Value: 0.25
@@ -113,10 +115,11 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Steady Stance
-    _description: 'Your block slows you half as much and goes up 20% faster.
+    _description: 'Your block slows you 25% less and goes up 10% faster per rank
+      (up to half as much and 20% faster).
 
-      <i><color=#a89f8a>"Feet
-      first, then the shield."</color></i>'
+      <i><color=#a89f8a>"Feet first,
+      then the shield."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: 721d085e125f54e4a96295008377c517, type: 3}
     _subclass: 0
@@ -126,10 +129,10 @@ MonoBehaviour:
     _secondEffect: 4
     _secondValue: 0.2
   - _name: Ready Again
-    _description: '+15% cooldown recovery: your skills come back sooner.
+    _description: '+5% cooldown recovery per rank (up to +15%): your skills come
+      back sooner.
 
-      <i><color=#a89f8a>"Breathe
-      out. Shield up."</color></i>'
+      <i><color=#a89f8a>"Breathe out. Shield up."</color></i>'
     _modifiers:
     - Stat: 15
       Value: 15
@@ -141,10 +144,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Counterblow
-    _description: 'After a blocked hit your attacks are 25% faster for 2s.
+    _description: 'After a blocked hit your attacks are 12.5% faster per rank (up
+      to 25%) for 2s.
 
-      <i><color=#a89f8a>"Your
-      turn is over."</color></i>'
+      <i><color=#a89f8a>"Your turn is over."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: fd1525608503a254891f628bdb747a45, type: 3}
     _subclass: 0
@@ -180,7 +183,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Light Step
-    _description: '+15 move speed while you wear no plate.
+    _description: '+5 move speed per rank (up to +15) while you wear no plate.
 
       <i><color=#a89f8a>"Iron
       is for the dead."</color></i>'
@@ -193,10 +196,11 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Onslaught
-    _description: 'Each hit in a row on the same foe makes your attacks 5% faster,
-      up to 25%.
+    _description: 'Each hit in a row on the same foe makes your attacks 2.5% faster
+      per rank (5% at rank 2), up to 25% in all.
 
-      <i><color=#a89f8a>"Don''t let him breathe."</color></i>'
+      <i><color=#a89f8a>"Don''t
+      let him breathe."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: 459aa020de1a32f4fad652d2b9211870, type: 3}
     _subclass: 1
@@ -206,13 +210,13 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Quick Hands
-    _description: '+5% action speed.
+    _description: '+2% action speed per rank (up to +6%).
 
-      <i><color=#a89f8a>"Faster than the other
-      side."</color></i>'
+      <i><color=#a89f8a>"Faster
+      than the other side."</color></i>'
     _modifiers:
     - Stat: 12
-      Value: 5
+      Value: 6
     _icon: {fileID: 21300000, guid: 292f507b4ba3fd244b9ef7c8e45bd204, type: 3}
     _subclass: 1
     _isPerStack: 0
@@ -221,7 +225,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Under the Banner
-    _description: 'Allies within 6m get +15 armor.
+    _description: 'Allies within 6m get +5 armor per rank (up to +15).
 
       <i><color=#a89f8a>"Stay
       in sight of the colours."</color></i>'
@@ -234,7 +238,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Set the Example
-    _description: 'You and allies within 6m move 2.5% faster.
+    _description: 'You and allies within 6m move 1.25% faster per rank (up to 2.5%).
 
       <i><color=#a89f8a>"Follow
       me."</color></i>'
@@ -247,10 +251,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Battle Order
-    _description: 'Allies within 6m get +5 physical power and +5 magical power.
+    _description: 'Allies within 6m get +2.5 physical and +2.5 magical power per
+      rank (up to +5).
 
-      <i><color=#a89f8a>"Each
-      one to his place."</color></i>'
+      <i><color=#a89f8a>"Each one to his place."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: 6012a05fa2ffb4445a8737de8e069f04, type: 3}
     _subclass: 2
@@ -260,7 +264,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Voice
-    _description: 'Your war cries reach 50% farther.
+    _description: 'Your war cries reach 25% farther per rank (up to 50%).
 
       <i><color=#a89f8a>"Heard
       over any steel."</color></i>'
@@ -270,6 +274,88 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 13
     _value: 0.5
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Sword Training
+    _description: '+5% sword damage per rank (up to +15%).
+
+      <i><color=#a89f8a>"A
+      sword is a trade like any other."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 984f235e951d946489e3e281abf0f9a2, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 80
+    _value: 0.15
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Strong Back
+    _description: '+1 Strength per rank (up to +3).
+
+      <i><color=#a89f8a>"Carried
+      more than the mule."</color></i>'
+    _modifiers:
+    - Stat: 0
+      Value: 3
+    _icon: {fileID: 21300000, guid: dff402db630449a4ab85330b824ce696, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 0
+    _value: 0
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Old Scars
+    _description: '+1 Vitality per rank (up to +3).
+
+      <i><color=#a89f8a>"Each
+      one taught something."</color></i>'
+    _modifiers:
+    - Stat: 1
+      Value: 3
+    _icon: {fileID: 21300000, guid: 92809f90c6aea1947a415c731f9003c4, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 0
+    _value: 0
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Finisher
+    _description: 'Weapon hits on foes below 30% health deal 7.5% more damage per
+      rank (up to +15%).
+
+      <i><color=#a89f8a>"Finish it. Don''t play."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: a0f656bc7e35ae042b187338a5d344b8, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 30
+    _value: 0.15
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Bloodletting
+    _description: 'A melee weapon hit has a 10% chance per rank (up to 20%) to open
+      a bleed: 3 damage a second for 3s.
+
+      <i><color=#a89f8a>"Let it run."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 2958360c5d9fc2b4fb9373ca46a4e822, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 84
+    _value: 0.2
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Deep Breath
+    _description: 'Second Wind heals 5% more health per rank (up to 55% instead of
+      40%).
+
+      <i><color=#a89f8a>"All the way down."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 6d0d6130fec1c514e9fab103948c5375, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 82
+    _value: 15
     _secondEffect: 0
     _secondValue: 0
   _subclasses:
@@ -325,5 +411,452 @@ MonoBehaviour:
     _slot: 4
     _count: 1
     _isEquipped: 1
-  _allowedWeapons: 000102080906
+  _allowedWeapons: 09
   _castFocus: 0
+  _tree:
+  - _kind: 0
+    _entry: 256
+    _x: 5
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: Shields
+    _description: "Mastery of shields: \xC9cu, Round Shield."
+    _icon: {fileID: 21300000, guid: 134f0d44d5b6f4c4d9e663583c377375, type: 3}
+  - _kind: 0
+    _entry: 1
+    _x: 6
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: Swords
+    _description: 'Mastery of swords: Arming Sword, Viking Sword, Zweihander.'
+    _icon: {fileID: 21300000, guid: 2c7afb0f0cc84be48af64db3558e6f73, type: 3}
+  - _kind: 2
+    _entry: 0
+    _x: 7
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 0
+    _x: 1
+    _tier: 1
+    _parent: 0
+    _branch: 0
+    _ranks: 3
+    _isGate: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 5
+    _x: 1
+    _tier: 2
+    _parent: 3
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 2
+    _x: 1
+    _tier: 3
+    _parent: 4
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 3
+    _x: 0
+    _tier: 4
+    _parent: 5
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 7
+    _x: 2
+    _tier: 4
+    _parent: 5
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 3
+    _x: 1
+    _tier: 5
+    _parent: 5
+    _branch: 0
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 4
+    _entry: 1
+    _x: 0
+    _tier: 5
+    _parent: 6
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: Iron Grip
+    _description: A shield block absorbs 5% more damage per rank (up to +10%).
+    _icon: {fileID: 21300000, guid: 518407e8a22a5d849ab12a5eea95a803, type: 3}
+  - _kind: 4
+    _entry: 2
+    _x: 2
+    _tier: 5
+    _parent: 7
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: Shield Rush
+    _description: 'Rush 4m with the shield up: the first one in the way is thrown
+      back and slowed by 30% for 1.5s. Needs a shield. Cooldown 25s.'
+    _icon: {fileID: 21300000, guid: 0465012d9ba79ba40b8c4c5d22877d16, type: 3}
+  - _kind: 1
+    _entry: 8
+    _x: 1
+    _tier: 6
+    _parent: 8
+    _branch: 0
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 12
+    _x: 6
+    _tier: 1
+    _parent: 1
+    _branch: 1
+    _ranks: 3
+    _isGate: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 11
+    _x: 6
+    _tier: 2
+    _parent: 12
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 17
+    _x: 7
+    _tier: 2
+    _parent: 12
+    _branch: 1
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 4
+    _x: 6
+    _tier: 3
+    _parent: 13
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 10
+    _x: 5
+    _tier: 4
+    _parent: 15
+    _branch: 1
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 21
+    _x: 7
+    _tier: 4
+    _parent: 15
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 20
+    _x: 5
+    _tier: 5
+    _parent: 16
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 5
+    _x: 6
+    _tier: 5
+    _parent: 15
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 9
+    _x: 6
+    _tier: 6
+    _parent: 19
+    _branch: 1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 13
+    _x: 11
+    _tier: 1
+    _parent: 2
+    _branch: 2
+    _ranks: 3
+    _isGate: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 22
+    _x: 11
+    _tier: 2
+    _parent: 21
+    _branch: 2
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 9
+    _x: 11
+    _tier: 3
+    _parent: 22
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 14
+    _x: 10
+    _tier: 4
+    _parent: 23
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 4
+    _x: 11
+    _tier: 4
+    _parent: 23
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 16
+    _x: 12
+    _tier: 4
+    _parent: 23
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 15
+    _x: 10
+    _tier: 5
+    _parent: 24
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 6
+    _x: 11
+    _tier: 5
+    _parent: 25
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 7
+    _x: 12
+    _tier: 5
+    _parent: 26
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 8
+    _x: 11
+    _tier: 6
+    _parent: 28
+    _branch: 2
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 0
+    _entry: 64
+    _x: 3
+    _tier: 2
+    _parent: 1
+    _branch: 3
+    _ranks: 1
+    _isGate: 0
+    _name: Crossbows
+    _description: 'Mastery of crossbows. Ranged fighting is an addition to melee:
+      no ranged boosts of its own.'
+    _icon: {fileID: 21300000, guid: 032671b921fd0b14f97342742df34563, type: 3}
+  - _kind: 1
+    _entry: 19
+    _x: 4
+    _tier: 2
+    _parent: 1
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 1
+    _x: 4
+    _tier: 3
+    _parent: 32
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 1
+    _x: 4
+    _tier: 5
+    _parent: 33
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 18
+    _x: 8
+    _tier: 2
+    _parent: 1
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 6
+    _x: 8
+    _tier: 3
+    _parent: 35
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 10
+    _x: 8
+    _tier: 5
+    _parent: 36
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 0
+    _entry: 32
+    _x: 9
+    _tier: 2
+    _parent: 1
+    _branch: 3
+    _ranks: 1
+    _isGate: 0
+    _name: Bows
+    _description: 'Mastery of bows: Recurve Bow. Ranged fighting is an addition to
+      melee: no ranged boosts of its own.'
+    _icon: {fileID: 21300000, guid: f1352bcf12c21bf4c8fcd14c426b93d5, type: 3}
+  _branches:
+  - _name: Shield
+    _title: Shieldbearer
+    _color: {r: 0.42, g: 0.76, b: 0.9, a: 1}
+  - _name: Blade
+    _title: Hewer
+    _color: {r: 0.88, g: 0.45, b: 0.23, a: 1}
+  - _name: Banner
+    _title: Captain
+    _color: {r: 0.56, g: 0.81, b: 0.48, a: 1}
+  - _name: Craft
+    _title: 
+    _color: {r: 0.8, g: 0.75, b: 0.59, a: 1}
+  _tierLevels: 0100000002000000050000000a0000000f000000140000001e000000

@@ -50,10 +50,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 12a7feb50383bb340b332bc06c8c3c9e, type: 2}
   _perks:
   - _name: Well-Read
-    _description: '+3 Knowledge.
+    _description: '+1 Knowledge per rank (up to +3).
 
-      <i><color=#a89f8a>"Copied it by hand, so
-      I remember it."</color></i>'
+      <i><color=#a89f8a>"Copied
+      it by hand, so I remember it."</color></i>'
     _modifiers:
     - Stat: 3
       Value: 3
@@ -65,10 +65,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Firm Word
-    _description: '+3 Spirit.
+    _description: '+1 Spirit per rank (up to +3).
 
-      <i><color=#a89f8a>"A word weighs what you put
-      in it."</color></i>'
+      <i><color=#a89f8a>"A word
+      weighs what you put in it."</color></i>'
     _modifiers:
     - Stat: 2
       Value: 3
@@ -80,10 +80,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Frugal Word
-    _description: '10% chance a spell does not spend its charge.
+    _description: '5% chance per rank (up to 10%) that a spell does not spend its
+      charge.
 
-      <i><color=#a89f8a>"Ink
-      is dear. So is strength."</color></i>'
+      <i><color=#a89f8a>"Ink is dear. So is strength."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: 7a1284e4b55d3044b947fb3d4dcca6f4, type: 3}
     _subclass: -1
@@ -121,10 +121,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Hot Flame
-    _description: '+15% fire damage.
+    _description: '+5% fire damage per rank (up to +15%).
 
-      <i><color=#a89f8a>"Mornheim burned its
-      dead to ash. I learned from the best."</color></i>'
+      <i><color=#a89f8a>"Mornheim
+      burned its dead to ash. I learned from the best."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: 940c417d4cde1364e98a8014455a9e17, type: 3}
     _subclass: 0
@@ -134,7 +134,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Long Smoulder
-    _description: 'Your burning lasts 2s longer.
+    _description: 'Your burning lasts 1s longer per rank (up to +2s).
 
       <i><color=#a89f8a>"Embers
       remember longer than people."</color></i>'
@@ -147,7 +147,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Burnt Hands
-    _description: 'Your own fire hurts you 50% less.
+    _description: 'Your own fire hurts you 25% less per rank (up to 50%).
 
       <i><color=#a89f8a>"I
       burned the first hundred pages with my fingers."</color></i>'
@@ -173,10 +173,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Piercing Cold
-    _description: 'Your slows are 15% stronger.
+    _description: 'Your slows are 5% stronger per rank (up to 15%).
 
-      <i><color=#a89f8a>"Cold does
-      not strike. Cold waits."</color></i>'
+      <i><color=#a89f8a>"Cold
+      does not strike. Cold waits."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: 774bb96a4b7b10b4299da676ce0553b6, type: 3}
     _subclass: 1
@@ -186,10 +186,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Brittleness
-    _description: 'Foes you slow take 10% more damage from everyone.
+    _description: 'Foes you slow take 5% more damage from everyone per rank (up to
+      10%).
 
-      <i><color=#a89f8a>"Frozen
-      bone breaks like glass."</color></i>'
+      <i><color=#a89f8a>"Frozen bone breaks like glass."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: a059b2fb3f780c541b353d9c83e1a643, type: 3}
     _subclass: 1
@@ -198,17 +198,20 @@ MonoBehaviour:
     _value: 10
     _secondEffect: 0
     _secondValue: 0
-  - _name: Rime on the Skin
-    _description: '+10% armor rating.
+  - _name: Ice Skin
+    _description: '+10 armor rating per rank (up to +20). Whoever strikes you in
+      melee gets frostbite: slowed by 30% for 0.5s.
 
-      <i><color=#a89f8a>"I am not cold. I
-      have not been cold for a long time."</color></i>'
-    _modifiers: []
-    _icon: {fileID: 21300000, guid: cbca6c56465bfc3448deb04b8aad8080, type: 3}
+      <i><color=#a89f8a>"I am
+      not cold. I have not been cold for a long time."</color></i>'
+    _modifiers:
+    - Stat: 7
+      Value: 20
+    _icon: {fileID: 21300000, guid: 8f6ca570910708d4e816d73c097a29a8, type: 3}
     _subclass: 1
     _isPerStack: 0
-    _effect: 75
-    _value: 0.1
+    _effect: 83
+    _value: 1
     _secondEffect: 0
     _secondValue: 0
   - _name: Winter Memory
@@ -225,10 +228,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Dry Air
-    _description: '+15% lightning damage.
+    _description: '+5% lightning damage per rank (up to +15%).
 
-      <i><color=#a89f8a>"No storms underground.
-      So all of it is mine."</color></i>'
+      <i><color=#a89f8a>"No
+      storms underground. So all of it is mine."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: c4d473bb8db87e84694c721954fdf090, type: 3}
     _subclass: 2
@@ -238,7 +241,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Iron Calls
-    _description: '+20% lightning damage to foes in plate.
+    _description: '+10% lightning damage to foes in plate per rank (up to +20%).
 
       <i><color=#a89f8a>"Plate
       is the best lightning rod."</color></i>'
@@ -264,7 +267,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Quick Word
-    _description: 'Lightning spells are cast 15% faster.
+    _description: 'Lightning spells are cast 5% faster per rank (up to 15%).
 
       <i><color=#a89f8a>"Thunder
       does not wait. Nor do I."</color></i>'
@@ -273,6 +276,32 @@ MonoBehaviour:
     _subclass: 2
     _isPerStack: 0
     _effect: 49
+    _value: 0.15
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Fire Memory
+    _description: '+1 charge to every fire spell.
+
+      <i><color=#a89f8a>"The funeral
+      books were long. I remember every page."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 4eabe79a3e3add2408419c284257dd5c, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 77
+    _value: 1
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Staff Training
+    _description: '+5% damage of staff blows per rank (up to +15%).
+
+      <i><color=#a89f8a>"A
+      staff is also a stick."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: a2694778571e5804ea12b7b04c04913b, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 79
     _value: 0.15
     _secondEffect: 0
     _secondValue: 0
@@ -337,5 +366,444 @@ MonoBehaviour:
     _slot: 4
     _count: 1
     _isEquipped: 1
-  _allowedWeapons: 070a09
+  _allowedWeapons: 09
   _castFocus: 0
+  _tree:
+  - _kind: 0
+    _entry: 1073741824
+    _x: 5
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: Magic Implements
+    _description: 'Mastery of magical items: spellbooks and magic staffs. Magical
+      is a trait of the item, not a weapon class: a battle staff without magic is
+      not one.'
+    _icon: {fileID: 21300000, guid: 7f8e381726e8b7b4bbb72977dc793f90, type: 3}
+  - _kind: 2
+    _entry: 0
+    _x: 6
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 1
+    _x: 7
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 2
+    _x: 1
+    _tier: 1
+    _parent: 1
+    _branch: 0
+    _ranks: 2
+    _isGate: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 5
+    _x: 1
+    _tier: 2
+    _parent: 3
+    _branch: 0
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 3
+    _x: 1
+    _tier: 3
+    _parent: 4
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 7
+    _x: 0
+    _tier: 4
+    _parent: 5
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 6
+    _x: 2
+    _tier: 4
+    _parent: 5
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 4
+    _x: 1
+    _tier: 5
+    _parent: 5
+    _branch: 0
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 8
+    _x: 2
+    _tier: 5
+    _parent: 7
+    _branch: 0
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 17
+    _x: 1
+    _tier: 6
+    _parent: 8
+    _branch: 0
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 8
+    _x: 6
+    _tier: 1
+    _parent: 1
+    _branch: 1
+    _ranks: 2
+    _isGate: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 13
+    _x: 6
+    _tier: 2
+    _parent: 11
+    _branch: 1
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 9
+    _x: 6
+    _tier: 3
+    _parent: 12
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 14
+    _x: 5
+    _tier: 4
+    _parent: 13
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 16
+    _x: 7
+    _tier: 4
+    _parent: 13
+    _branch: 1
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 10
+    _x: 6
+    _tier: 5
+    _parent: 13
+    _branch: 1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 15
+    _x: 6
+    _tier: 6
+    _parent: 16
+    _branch: 1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 5
+    _x: 11
+    _tier: 1
+    _parent: 1
+    _branch: 2
+    _ranks: 2
+    _isGate: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 9
+    _x: 11
+    _tier: 2
+    _parent: 18
+    _branch: 2
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 6
+    _x: 11
+    _tier: 3
+    _parent: 19
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 11
+    _x: 10
+    _tier: 4
+    _parent: 20
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 10
+    _x: 12
+    _tier: 4
+    _parent: 20
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 4
+    _entry: 3
+    _x: 10
+    _tier: 5
+    _parent: 21
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: Ice Wall
+    _description: 'A wall of ice 4 x 2.5 x 0.6m rises under the crosshair: it stands
+      10s and lets no one through until it melts. Cast 1s. 2 charges.'
+    _icon: {fileID: 21300000, guid: 25b563294ecb4024dac0369ced892f27, type: 3}
+  - _kind: 3
+    _entry: 7
+    _x: 11
+    _tier: 5
+    _parent: 20
+    _branch: 2
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 12
+    _x: 11
+    _tier: 6
+    _parent: 24
+    _branch: 2
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 0
+    _x: 3
+    _tier: 2
+    _parent: 0
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 4
+    _entry: 1
+    _x: 3
+    _tier: 3
+    _parent: 26
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: Night Copyist
+    _description: While you stand in the light of your own Lantern you cast 5% faster
+      per rank (up to 10%).
+    _icon: {fileID: 21300000, guid: 7ac5f61150f708f49a620125bf5363a0, type: 3}
+  - _kind: 1
+    _entry: 1
+    _x: 4
+    _tier: 2
+    _parent: 1
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 13
+    _x: 4
+    _tier: 3
+    _parent: 28
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 11
+    _x: 4
+    _tier: 4
+    _parent: 29
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 3
+    _x: 4
+    _tier: 5
+    _parent: 30
+    _branch: 3
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 18
+    _x: 5
+    _tier: 2
+    _parent: 0
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 0
+    _x: 8
+    _tier: 2
+    _parent: 1
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 2
+    _x: 8
+    _tier: 3
+    _parent: 33
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 4
+    _entry: 2
+    _x: 8
+    _tier: 5
+    _parent: 34
+    _branch: 3
+    _ranks: 1
+    _isGate: 0
+    _name: Meditation
+    _description: 'Spread your arms, raise your head and stand still: while you meditate
+      you cannot move, and spell charges come back twice as fast as by a campfire.
+      Ends on F or once every charge is back. No item in hand needed. Cooldown 180s.'
+    _icon: {fileID: 21300000, guid: 943a41752bfb574448db3e83befb6e93, type: 3}
+  - _kind: 2
+    _entry: 2
+    _x: 9
+    _tier: 3
+    _parent: 0
+    _branch: 3
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 12
+    _x: 9
+    _tier: 4
+    _parent: 36
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  _branches:
+  - _name: Fire
+    _title: Flamer
+    _color: {r: 0.88, g: 0.45, b: 0.23, a: 1}
+  - _name: Storm
+    _title: Stormcaller
+    _color: {r: 0.65, g: 0.55, b: 0.94, a: 1}
+  - _name: Frost
+    _title: Frostbinder
+    _color: {r: 0.42, g: 0.76, b: 0.9, a: 1}
+  - _name: Canon
+    _title: 
+    _color: {r: 0.8, g: 0.75, b: 0.59, a: 1}
+  _tierLevels: 0100000002000000050000000a0000000f000000140000001e000000

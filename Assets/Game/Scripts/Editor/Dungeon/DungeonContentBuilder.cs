@@ -833,11 +833,63 @@ namespace Game.Scripts.Editor.Dungeon
                     weapons.GetArrayElementAtIndex(w).intValue = (int)def.Weapons[w];
 
                 BattleEditorUtility.Set(so, "_castFocus", def.Focus);
+                WriteTree(so, def, database);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 configs[i] = config;
             }
 
             return configs;
+        }
+
+        /// Nodes name their entries and parents; the asset keeps indices. A weapon node shows the icon of its item, a pending one a painted
+        /// icon by name (or a drawn one).
+        private static void WriteTree(SerializedObject so, ClassDef def, ItemDatabase database)
+        {
+            SerializedProperty tree = so.FindProperty("_tree");
+            tree.arraySize = def.Tree.Length;
+
+            for (int n = 0; n < def.Tree.Length; n++)
+            {
+                TreeNodeDef node = def.Tree[n];
+                int entry = node.Kind switch
+                {
+                    TreeNodeKind.Perk => System.Array.FindIndex(def.Perks, perk => perk.Name == node.Entry),
+                    TreeNodeKind.Skill => System.Array.FindIndex(def.Skills, skill => skill.Name == node.Entry),
+                    TreeNodeKind.Spell => System.Array.FindIndex(def.Spells, spell => spell.Name == node.Entry),
+                    TreeNodeKind.Weapon => node.WeaponMask,
+                    _ => (int)node.Shape
+                };
+                int parent = node.Parent == null ? -1 : System.Array.FindIndex(def.Tree, other => other.Id == node.Parent);
+
+                if (entry < 0 || (node.Parent != null && parent < 0))
+                    throw new System.InvalidOperationException($"{def.Name} tree: node {node.Id} names a missing entry {node.Entry} or parent {node.Parent}");
+
+                Sprite icon = node.Kind == TreeNodeKind.Weapon ? (node.Icon != null ? database.Find(node.Icon)?.Icon : null)
+                    : node.Kind == TreeNodeKind.Pending ? DungeonAbilityIconBuilder.BuildOrPainted(node.Icon ?? Sanitize(node.Name), "Chevrons", def.Color) : null;
+                SerializedProperty element = tree.GetArrayElementAtIndex(n);
+                element.FindPropertyRelative("_kind").intValue = (int)node.Kind;
+                element.FindPropertyRelative("_entry").intValue = entry;
+                element.FindPropertyRelative("_x").intValue = node.X;
+                element.FindPropertyRelative("_tier").intValue = node.Tier;
+                element.FindPropertyRelative("_parent").intValue = parent;
+                element.FindPropertyRelative("_branch").intValue = node.Branch;
+                element.FindPropertyRelative("_ranks").intValue = node.Ranks;
+                element.FindPropertyRelative("_isGate").boolValue = System.Array.IndexOf(def.Gate, node.Id) >= 0;
+                element.FindPropertyRelative("_name").stringValue = node.Name ?? string.Empty;
+                element.FindPropertyRelative("_description").stringValue = node.Text ?? string.Empty;
+                element.FindPropertyRelative("_icon").objectReferenceValue = icon;
+            }
+
+            SerializedProperty branches = so.FindProperty("_branches");
+            branches.arraySize = def.Branches.Length;
+
+            for (int b = 0; b < def.Branches.Length; b++)
+            {
+                SerializedProperty element = branches.GetArrayElementAtIndex(b);
+                element.FindPropertyRelative("_name").stringValue = def.Branches[b].name;
+                element.FindPropertyRelative("_title").stringValue = def.Branches[b].title;
+                element.FindPropertyRelative("_color").colorValue = def.Branches[b].color;
+            }
         }
 
         private static Dictionary<string, LootTableConfig> BuildLootTables(ItemDatabase database)

@@ -84,7 +84,7 @@ namespace Game.Scripts.Dungeon
 
         /// activeWeaponSet is -1 when the weapons are put away, heldBeltSlot is -1 when no belt item is in hand; stacks of the
         /// subclass resource multiply the per-stack perks.
-        public void Recalculate(ClassConfig config, InventoryComponent inventory, StatusEffectComponent effects, int activeWeaponSet, int perkCount,
+        public void Recalculate(ClassConfig config, InventoryComponent inventory, StatusEffectComponent effects, int activeWeaponSet, long perkRanks,
             ShapeshiftForm form = ShapeshiftForm.None, int perkMask = 0, int heldBeltSlot = -1, int stacks = 0, float[] perks = null)
         {
             System.Array.Clear(_flat, 0, _flat.Length);
@@ -132,18 +132,17 @@ namespace Game.Scripts.Dungeon
                     Apply(modifier);
             }
 
-            int applied = 0;
-
-            for (int i = 0; i < config.Perks.Length && applied < perkCount; i++)
+            // A perk gives its share of the full value by its rank in the class tree.
+            for (int i = 0; i < config.Perks.Length; i++)
             {
                 if ((perkMask & (1 << i)) == 0)
                     continue;
 
-                applied++;
                 PerkDefinition perk = config.Perks[i];
+                float scale = config.PerkScale(i, perkRanks) * (perk.IsPerStack ? stacks : 1f);
 
                 foreach (StatModifier modifier in perk.Modifiers)
-                    Apply(perk.IsPerStack ? new StatModifier(modifier.Stat, modifier.Value * stacks) : modifier);
+                    Apply(new StatModifier(modifier.Stat, modifier.Value * scale));
             }
 
             // Plate and leather weigh on the feet; drilled bodies carry them lighter, the unarmoured step quicker.

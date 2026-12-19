@@ -103,9 +103,12 @@ namespace Game.Scripts.Dungeon
             return hasShield && _weaponsWithShield[off.ShieldIndex] != null ? _weaponsWithShield[off.ShieldIndex] : _weapon;
         }
 
-        public bool Fits(ClassConfig config)
+        /// The weapon mask (ClassConfig.WeaponMask) opens it by its weapon class, or by the magical trait for a focus.
+        public bool Fits(ClassConfig config, int weaponMask)
         {
-            return config.CanUseWeapon(_weaponClass) && (_classes.Length == 0 || Array.IndexOf(_classes, config) >= 0);
+            bool isOpen = (weaponMask & (1 << (int)_weaponClass)) != 0 || (_isFocus && (weaponMask & ClassConfig.MagicBit) != 0);
+
+            return isOpen && (_classes.Length == 0 || Array.IndexOf(_classes, config) >= 0);
         }
     }
 }

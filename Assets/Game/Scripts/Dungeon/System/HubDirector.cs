@@ -109,7 +109,7 @@ namespace Game.Scripts.Dungeon
             if (session == null || session.Object == null || !session.Object.IsValid || !session.HasLoadedKit)
                 return;
 
-            int build = HashCode.Combine(session.ClassId, session.Level, session.Subclass, session.SkillA, session.SkillB, session.PerkMask, session.SpellLayout);
+            int build = HashCode.Combine(session.ClassId, session.Level, session.TreeVersion, session.SkillA, session.SkillB, session.PerkMask, session.SpellLayout);
             AdventurerComponent adventurer = resident.Adventurer;
             bool isAlive = adventurer != null && adventurer.Object != null && adventurer.Object.IsValid && adventurer.State == AdventurerState.Alive;
 

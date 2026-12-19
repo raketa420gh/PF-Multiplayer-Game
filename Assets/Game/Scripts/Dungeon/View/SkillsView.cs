@@ -7,8 +7,8 @@ using UnityEngine.UI;
 
 namespace Game.Scripts.Dungeon
 {
-    /// "Perks and Skills" page of the hub: attribute sheet, the subclass tabs (while subclasses are enabled), the doll with the equipped
-    /// perk and skill slots (or, on the second tab, the spell wheels), the pools of the class and the chosen subclass to pick from. Perks and skills are equipped by a click or by dragging them onto a slot of their kind.
+    /// "Perks and Skills" page of the hub: attribute sheet, the doll with the equipped perk and skill slots (or, on the other tabs, the
+    /// spell wheels and the class tree), the pools of what the class tree taught to pick from. Perks and skills are equipped by a click or by dragging them onto a slot of their kind.
     public sealed class SkillsView : DisplayableView
     {
         [SerializeField]
@@ -42,18 +42,15 @@ namespace Game.Scripts.Dungeon
         private TMP_Text _tooltipText;
 
         [SerializeField]
-        private Button[] _subclassTabs;
-
-        [SerializeField]
-        private Image[] _subclassIcons;
-
-        [SerializeField]
-        private TMP_Text _subclassText;
+        private TMP_Text _treeLine;
 
         [SerializeField]
         private SpellsView _spells;
 
-        [SerializeField, Tooltip("Perks and skills, spell wheels")]
+        [SerializeField]
+        private ClassTreeView _tree;
+
+        [SerializeField, Tooltip("Perks and skills, spell wheels, class tree")]
         private Button[] _modeTabs;
 
         [SerializeField, Tooltip("Indexed like the mode tabs")]
@@ -67,8 +64,8 @@ namespace Game.Scripts.Dungeon
         private readonly List<AbilityIconView> _skillIcons = new();
         private PlayerSessionComponent _session;
         private int _shownClass = -1;
-        private int _shownSubclass = -1;
-        private (byte, byte, int, int, byte) _shownBuild;
+        private int _shownTree = -1;
+        private (byte, byte, int, int, int) _shownBuild;
         /// Which perk each slot shows. The session only knows the set of perks; their places around the doll are the page's own.
         private int[] _slotPerks;
         private int _dropSlot = NoPerk;
@@ -97,12 +94,6 @@ namespace Game.Scripts.Dungeon
                 slot.OnClicked += OnSkillSlotClicked;
             }
 
-            for (int i = 0; i < _subclassTabs.Length; i++)
-            {
-                byte subclass = (byte)i;
-                _subclassTabs[i].onClick.AddListener(() => OnSubclassClicked(subclass));
-            }
-
             for (int i = 0; i < _modeTabs.Length; i++)
             {
                 int mode = i;
@@ -129,21 +120,21 @@ namespace Game.Scripts.Dungeon
             if (_shownClass != config.Id)
             {
                 _shownClass = config.Id;
-                _shownSubclass = -1;
+                _shownTree = -1;
                 Array.Fill(_slotPerks, NoPerk);
                 _preview.Bind(_session.Kit, config);
                 _modeTabs[1].gameObject.SetActive(config.HasSpellWheels);
                 SelectMode(0);
             }
 
-            if (_shownSubclass != _session.Subclass)
+            if (_shownTree != _session.TreeVersion)
             {
-                _shownSubclass = _session.Subclass;
+                _shownTree = _session.TreeVersion;
                 _shownBuild = default;
                 BuildIcons(config);
             }
 
-            (byte, byte, int, int, byte) build = (_session.SkillA, _session.SkillB, _session.PerkMask, _session.Level, _session.SubclassMask);
+            (byte, byte, int, int, int) build = (_session.SkillA, _session.SkillB, _session.PerkMask, _session.Level, _session.TreeVersion);
 
             if (_shownBuild != build)
             {
@@ -157,8 +148,9 @@ namespace Game.Scripts.Dungeon
             _session = session;
             _stats.Bind(stats);
             _spells.Bind(session);
+            _tree.Bind(session);
             _shownClass = -1;
-            _shownSubclass = -1;
+            _shownTree = -1;
         }
 
         public override void Hide()
@@ -199,12 +191,13 @@ namespace Game.Scripts.Dungeon
             icon.OnDragEnded += OnDragEnded;
         }
 
-        /// Only what the class and the chosen subclass offer goes into the pools.
+        /// Only what the class tree taught goes into the pools.
         private void BuildIcons(ClassConfig config)
         {
-            int subclass = _session.Subclass;
-            Fill(_perkIcons, _perkIconPrefab, _perksRoot, config.Perks.Length, i => ClassConfig.IsAvailable(config.Perks[i].Subclass, subclass), OnPerkClicked);
-            Fill(_skillIcons, _skillIconPrefab, _skillsRoot, config.Skills.Length, i => config.IsSkillAvailable(i, subclass), OnSkillClicked);
+            int perks = config.AvailablePerkMask(_session.PerkRanks);
+            long skills = _session.SkillRanks;
+            Fill(_perkIcons, _perkIconPrefab, _perksRoot, config.Perks.Length, i => (perks & (1 << i)) != 0, OnPerkClicked);
+            Fill(_skillIcons, _skillIconPrefab, _skillsRoot, config.Skills.Length, i => config.IsSkillAvailable(i, skills), OnSkillClicked);
 
             foreach (AbilityIconView icon in _perkIcons)
                 Show(icon, config, icon.Index);
@@ -213,45 +206,14 @@ namespace Game.Scripts.Dungeon
                 icon.SetAbility(icon.Index, config.Skills[icon.Index]);
         }
 
-        /// The tab of the chosen subclass is lit (no tabs while subclasses are hidden); a subclass the level cannot open yet shows the level
-        /// it opens at. The line under the tabs tells what the chosen one is about, or when the first one opens.
-        private void ShowSubclasses(ClassConfig config)
+        /// The line under the title: free points of the class tree and the title its leading branch gives.
+        private void ShowTreeLine(ClassConfig config)
         {
-            int opened = 0;
-
-            for (int i = 0; i < config.Subclasses.Length; i++)
-                opened += _session.IsSubclassOpen(i) ? 1 : 0;
-
-            for (int i = 0; i < _subclassTabs.Length; i++)
-            {
-                SubclassDefinition subclass = ClassConfig.AreSubclassesEnabled && i < config.Subclasses.Length ? config.Subclasses[i] : null;
-                _subclassTabs[i].gameObject.SetActive(subclass != null);
-
-                if (subclass == null)
-                    continue;
-
-                bool isChosen = i == _session.Subclass;
-                bool isLocked = !_session.CanOpenSubclass(i);
-                _subclassTabs[i].interactable = !isLocked;
-                Image icon = i < _subclassIcons.Length ? _subclassIcons[i] : null;
-
-                if (icon != null)
-                {
-                    icon.sprite = subclass.Icon;
-                    icon.enabled = subclass.Icon != null;
-                    icon.color = isChosen ? Color.white : new Color(0.6f, 0.6f, 0.6f);
-                }
-
-                TMP_Text label = _subclassTabs[i].GetComponentInChildren<TMP_Text>();
-                label.text = isLocked ? $"{subclass.Name}  Lv {ClassConfig.SubclassLevel(opened)}" : subclass.Name;
-                label.color = isChosen ? subclass.Color : isLocked ? new Color(0.4f, 0.37f, 0.33f) : new Color(0.62f, 0.58f, 0.5f);
-                _subclassTabs[i].image.color = isChosen ? new Color(0.24f, 0.19f, 0.12f, 0.95f) : new Color(0.08f, 0.07f, 0.06f, 0.9f);
-            }
-
-            SubclassDefinition chosen = config.GetSubclass(_session.Subclass);
-            _subclassText.text = chosen != null ? chosen.Description
-                : opened == 0 && ClassConfig.SubclassCountForLevel(_session.Level) == 0 ? $"A subclass can be chosen at level {ClassConfig.SubclassLevel(0)}."
-                : "Choose a subclass.";
+            byte[] ranks = _session.TreeRanks;
+            int free = ClassConfig.TreePoints(_session.Level) - config.SpentPoints(ranks);
+            string title = config.TreeTitle(ranks);
+            string points = free > 0 ? $"{free} tree point{(free == 1 ? string.Empty : "s")} to spend" : string.Empty;
+            _treeLine.text = config.HasTree ? string.Join("  ·  ", Array.FindAll(new[] { title.Length > 0 ? $"{title} {config.DisplayName}" : string.Empty, points }, part => part.Length > 0)) : string.Empty;
         }
 
         private void Fill(List<AbilityIconView> icons, AbilityIconView prefab, RectTransform root, int count, Predicate<int> isShown,
@@ -279,7 +241,7 @@ namespace Game.Scripts.Dungeon
 
         private void RefreshBuild(ClassConfig config)
         {
-            ShowSubclasses(config);
+            ShowTreeLine(config);
             int skillSlots = ClassConfig.SkillSlotCountForLevel(_session.Level);
 
             foreach (AbilityIconView icon in _skillIcons)
@@ -350,12 +312,15 @@ namespace Game.Scripts.Dungeon
             }
         }
 
-        private static void Show(AbilityIconView icon, ClassConfig config, int perk)
+        private void Show(AbilityIconView icon, ClassConfig config, int perk)
         {
             PerkDefinition definition = config.Perks[perk];
             string[] words = definition.Name.Split(' ');
             string glyph = words.Length > 1 ? $"{words[0][0]}{words[1][0]}" : definition.Name.Substring(0, Mathf.Min(2, definition.Name.Length));
-            icon.Set(perk, definition.Icon, glyph, config.Color, $"<b>{definition.Name}</b>\n{definition.Description}");
+            int node = config.FindNode(TreeNodeKind.Perk, perk);
+            int ranks = node >= 0 ? config.Tree[node].Ranks : 1;
+            string rank = ranks > 1 ? $"\n<size=80%><color=#9a927f>Rank {ClassConfig.RankOf(_session.PerkRanks, perk)} of {ranks}</color></size>" : string.Empty;
+            icon.Set(perk, definition.Icon, glyph, config.Color, $"<b>{definition.Name}</b>\n{definition.Description}{rank}");
         }
 
         private bool IsPerk(AbilityIconView icon)
@@ -410,12 +375,6 @@ namespace Game.Scripts.Dungeon
             _ghost.gameObject.SetActive(false);
             // The slots get their own frame colours back with the next refresh.
             _shownBuild = default;
-        }
-
-        private void OnSubclassClicked(byte subclass)
-        {
-            DungeonAudioComponent.PlayUi(DungeonSound.Click, 0.5f);
-            _session?.RpcSelectSubclass(subclass);
         }
 
         private void OnPerkClicked(AbilityIconView icon, PointerEventData.InputButton button)

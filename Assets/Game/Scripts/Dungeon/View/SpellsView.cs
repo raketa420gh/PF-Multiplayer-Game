@@ -85,7 +85,7 @@ namespace Game.Scripts.Dungeon
 
             ClassConfig config = _session.Class;
 
-            int shownClass = config.Id | (_session.Subclass << 16);
+            int shownClass = HashCode.Combine(config.Id, _session.SpellRanks);
 
             if (_shownClass != shownClass)
             {
@@ -133,7 +133,7 @@ namespace Game.Scripts.Dungeon
 
             for (int i = 0; i < config.Spells.Length; i++)
             {
-                if (!ClassConfig.IsAvailable(config.Spells[i].Subclass, _session.Subclass))
+                if (!config.IsSpellAvailable(i, _session.SpellRanks))
                     continue;
 
                 AbilityIconView icon = Instantiate(_spellIconPrefab, _spellsRoot);

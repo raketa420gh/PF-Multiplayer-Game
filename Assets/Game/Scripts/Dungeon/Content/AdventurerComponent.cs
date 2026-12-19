@@ -160,6 +160,19 @@ namespace Game.Scripts.Dungeon
         [Networked]
         public int PerkMask { get; private set; }
 
+        /// Ranks the class tree gave the perks, skills and spells (ClassConfig.EntryRanks), and the weapons it opened.
+        [Networked]
+        public long PerkRanks { get; private set; }
+
+        [Networked]
+        public long SkillRanks { get; private set; }
+
+        [Networked]
+        public long SpellRanks { get; private set; }
+
+        [Networked]
+        public int WeaponMask { get; private set; }
+
         /// Just spawned and not acted yet: the client may still be loading in, so monsters leave the adventurer alone.
         [Networked]
         public NetworkBool IsLoadingIn { get; private set; }
@@ -554,8 +567,12 @@ namespace Game.Scripts.Dungeon
             SkillA = session.SkillA;
             SkillB = session.SkillB;
             PerkMask = session.PerkMask;
+            PerkRanks = session.PerkRanks;
+            SkillRanks = session.SkillRanks;
+            SpellRanks = session.SpellRanks;
+            WeaponMask = session.WeaponMask;
             SpellLayout = session.SpellLayout;
-            Subclass = session.Subclass;
+            Subclass = ClassConfig.NoSubclass;
             Floor = floor;
             State = AdventurerState.Alive;
             IsLoadingIn = true;
@@ -708,14 +725,23 @@ namespace Game.Scripts.Dungeon
             if (!config.IsSpell || config.IsCooldownBased)
                 return config.Charges;
 
-            float perks = (config.Has(AbilityFlags.Frost) ? Perk(PerkEffect.WinterMemory) : 0f) + (config.Has(AbilityFlags.Healing) ? Perk(PerkEffect.Patience) : 0f);
+            float perks = (config.Has(AbilityFlags.Frost) ? Perk(PerkEffect.WinterMemory) : 0f) + (config.Has(AbilityFlags.Healing) ? Perk(PerkEffect.Patience) : 0f)
+                + (config.Has(AbilityFlags.Fire) ? Perk(PerkEffect.FireMemory) : 0f) + (config.Has(AbilityFlags.Holy) ? Perk(PerkEffect.Litany) : 0f);
 
-            return config.Charges + _stats.BonusCharges + Mathf.RoundToInt(perks);
+            return config.Charges + _stats.BonusCharges + Mathf.RoundToInt(perks) + ClassConfig.SpellRankCharges(SpellRanks, ability - _skillCount);
         }
 
         public float GetCooldownDuration(int ability)
         {
-            return _abilities[ability].Cooldown / _stats.CooldownSpeed;
+            float rank = ability < _skillCount ? ClassConfig.SkillCooldownScale(SkillRanks, SkillIndex(ability)) : 1f;
+
+            return _abilities[ability].Cooldown * rank / _stats.CooldownSpeed;
+        }
+
+        /// The class skill index of an ability in the skill part of the list.
+        private int SkillIndex(int ability)
+        {
+            return ability == _skillAbilities[0] ? SkillA : SkillB;
         }
 
         public float InteractProgress => Pending == PendingAction.Interact ? _fighter.Combat.BusyProgress : 0f;
@@ -923,8 +949,8 @@ namespace Game.Scripts.Dungeon
             _appliedForm = Form;
             _appliedBelt = BeltSlot;
             _appliedWeaponSet = HeldWeaponSet;
-            _class.SumPerkEffects(PerkMask, ClassConfig.PerkCountForLevel(level), _perks);
-            _stats.Recalculate(_class, _inventory, _effects, _appliedWeaponSet, ClassConfig.PerkCountForLevel(level), Form, PerkMask, HasBeltItemInHand ? BeltSlot : -1, Resource, _perks);
+            _class.SumPerkEffects(PerkMask, PerkRanks, _perks);
+            _stats.Recalculate(_class, _inventory, _effects, _appliedWeaponSet, PerkRanks, Form, PerkMask, HasBeltItemInHand ? BeltSlot : -1, Resource, _perks);
 
             if (!HasStateAuthority)
                 return;
@@ -1782,7 +1808,9 @@ namespace Game.Scripts.Dungeon
         private void Heal(AdventurerComponent target, AbilityConfig ability)
         {
             // A longer buff duration stretches a heal over time: the same health over more seconds.
-            HealTarget(target, Power(ability), ability.IsPercentHealth, ability.Duration > 0f, ability.Duration * _stats.BuffDuration, HealScale(ability), ability.DamageType == DamageType.Magical);
+            // Deep Breath: Second Wind (the campfire heal) heals a few percent more.
+            float power = Power(ability) + (ability.Has(AbilityFlags.Campfire) ? Perk(PerkEffect.DeepBreath) : 0f);
+            HealTarget(target, power, ability.IsPercentHealth, ability.Duration > 0f, ability.Duration * _stats.BuffDuration, HealScale(ability), ability.DamageType == DamageType.Magical);
 
             if (ability.IsSpell)
                 RpcFlash(BodyPoint(target._fighter.Receiver), ability.Color, 5f);
@@ -2149,6 +2177,15 @@ namespace Game.Scripts.Dungeon
             if (data.LifeSteal > 0f)
                 _fighter.Health.Restore(Mathf.RoundToInt(data.Damage * data.LifeSteal));
 
+            // Fire Arrow: the shot sets the body alight, 5 magical damage of fire at once and a burn.
+            if ((data.Flags & ProjectileFlags.Flare) != 0 && result == HitResult.Hit && receiver.IsAlive)
+            {
+                BonusHit(receiver, FireArrowDamage, DamageType.Magical, 0f);
+
+                if (receiver.TryGetComponent(out StatusEffectComponent burning))
+                    ApplyEffectTo(burning, StatusEffectKind.Burn, FireArrowBurn, FireArrowBurnTime, AbilityFlags.Fire);
+            }
+
             AbilityConfig ability = data.Ability < _abilities.Count ? _abilities[data.Ability] : null;
 
             // Light throws back only the undead.
@@ -2218,6 +2255,9 @@ namespace Game.Scripts.Dungeon
 
             if (rupture > 0f && effects != null)
                 effects.Add(StatusEffectKind.Burn, rupture, 5f);
+
+            if (effects != null && Random.value < Perk(PerkEffect.Bloodletting))
+                effects.Add(StatusEffectKind.Burn, BleedDamage, BleedTime);
 
             if (fire > 0f)
                 Enchant(victim, fire, effects, StatusEffectKind.Burn, fire, EnchantBurnTime);
@@ -2727,7 +2767,7 @@ namespace Game.Scripts.Dungeon
         {
             return item switch
             {
-                WeaponItemConfig weapon => weapon.Fits(_class) || Perk(PerkEffect.AnyWeapon) > 0f,
+                WeaponItemConfig weapon => weapon.Fits(_class, WeaponMask) || Perk(PerkEffect.AnyWeapon) > 0f,
                 ArmorItemConfig armor => armor.Fits(_class, Perk(PerkEffect.PlateWear) > 0f),
                 _ => true
             };

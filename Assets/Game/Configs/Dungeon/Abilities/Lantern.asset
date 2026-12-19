@@ -13,20 +13,20 @@ MonoBehaviour:
   m_Name: Lantern
   m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.AbilityConfig
   _displayName: Lantern
-  _description: 'A small light floats over your head for 60s and lights the way like
-    a torch; both hands stay free.
+  _description: 'Set a ghostly lantern in front of you: for 60s it stands where you
+    put it and lights the place around with magic light, like a torch.
 
-    <i><color=#a89f8a>"A torch is for those with
-    nothing to hold a book with."</color></i>'
-  _kind: 1
+    <i><color=#a89f8a>"A
+    torch is for those with nothing to hold a book with."</color></i>'
+  _kind: 20
   _isSpell: 1
   _charges: 3
   _cooldown: 1
   _castTime: 0.6
-  _magnitude: 1
-  _duration: 60
+  _magnitude: 0
+  _duration: 0
   _radius: 0
-  _effect: 45
+  _effect: 0
   _damageType: 1
   _projectileSpeed: 26
   _projectileGravity: 0
@@ -48,17 +48,17 @@ MonoBehaviour:
   _isOnAlly: 0
   _coneAngle: 0
   _push: 0
-  _range: 0
+  _range: 3
   _auraTime: 0
-  _isGround: 0
+  _isGround: 1
   _secondEffect: 0
   _secondMagnitude: 0
   _secondDuration: 0
   _isPercentHealth: 0
   _flags: 0
-  _zone: 0
-  _zoneRadius: 0
-  _zoneDuration: 0
+  _zone: 12
+  _zoneRadius: 1
+  _zoneDuration: 60
   _zoneDelay: 0
   _zoneTick: 0
   _channel: 0

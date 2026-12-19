@@ -10,6 +10,14 @@ namespace Game.Scripts.Dungeon
     {
         private const float PerkAuraRadius = 6f;
         private const float PoisonPerSecond = 3f;
+        private const float FrostbiteSlow = 30f;
+        private const float FrostbiteTime = 0.5f;
+        /// Bloodletting: 3 damage a second for 3 s (a bleed is a burn, as Rupture's).
+        private const float BleedDamage = 9f;
+        private const float BleedTime = 3f;
+        private const float FireArrowDamage = 5f;
+        private const float FireArrowBurn = 6f;
+        private const float FireArrowBurnTime = 3f;
         private const float RetaliationTime = 2f;
         private const float OnslaughtTime = 2.5f;
         private const int OnslaughtMax = 5;
@@ -236,6 +244,15 @@ namespace Game.Scripts.Dungeon
             if (isWeapon && IsHolding(WeaponClass.Dagger))
                 bonus += Perk(PerkEffect.ShortBlade);
 
+            if (isWeapon && IsHolding(WeaponClass.Staff))
+                bonus += Perk(PerkEffect.StaffTraining);
+
+            if (isWeapon && IsHolding(WeaponClass.Sword))
+                bonus += Perk(PerkEffect.SwordTraining);
+
+            if (isWeapon && IsHolding(WeaponClass.Spear))
+                bonus += Perk(PerkEffect.SpearTraining);
+
             if ((tag & DamageTag.Ranged) != 0)
                 bonus += Perk(PerkEffect.LongShot) * Mathf.Clamp01(Vector3.Distance(victim.transform.position, transform.position) / LongShotRange);
 
@@ -340,6 +357,11 @@ namespace Game.Scripts.Dungeon
 
             if (request.Attacker != null && request.Attacker.TryGetComponent(out MonsterComponent monster) && monster.Config.IsUndead)
                 taken *= 1f - Perk(PerkEffect.Requiem);
+
+            // Ice Skin: whoever strikes in melee gets frostbite, a short slow.
+            if (HasStateAuthority && Perk(PerkEffect.IceSkin) > 0f && (request.Tag & DamageTag.Melee) != 0 && request.Attacker != null
+                && request.Attacker != _fighter.Receiver && request.Attacker.TryGetComponent(out StatusEffectComponent attacker))
+                attacker.Add(StatusEffectKind.Slow, FrostbiteSlow, FrostbiteTime);
 
             int result = Mathf.RoundToInt(reduced * Mathf.Max(0f, taken));
 

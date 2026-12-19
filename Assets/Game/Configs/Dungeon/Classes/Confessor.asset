@@ -68,7 +68,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Requiem
-    _description: 'The undead deal you 25% less damage.
+    _description: 'The undead deal you 12.5% less damage per rank (up to 25%).
 
       <i><color=#a89f8a>"Sleep.
       You''ve been sung to rest."</color></i>'
@@ -81,10 +81,11 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Pilgrim
-    _description: 'A spellbook or a staff in hand slows your walk half as much.
+    _description: 'A spellbook or a staff in hand slows your walk 25% less per rank
+      (up to half as much).
 
-      <i><color=#a89f8a>"From
-      the Cathedral to the vein on foot. The book never got heavier."</color></i>'
+      <i><color=#a89f8a>"From the Cathedral to the vein
+      on foot. The book never got heavier."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: a15a6d009ba35b640990530efcd96d3b, type: 3}
     _subclass: -1
@@ -94,8 +95,8 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Scourge
-    _description: 'You take 3 less damage from any source, but never less than 1;
-      a burn or a poison loses 3 of its whole damage.
+    _description: 'You take 1 less damage per rank (up to 3) from any source, but
+      never less than 1; a burn or a poison loses as much of its whole damage.
 
       <i><color=#a89f8a>"After
       the scourge a blade is almost a mercy."</color></i>'
@@ -110,11 +111,11 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Clean Conscience
-    _description: '+20% debuff reduction: slows, burns, poisons, curses and other
-      harmful effects on you end sooner.
+    _description: '+10% debuff reduction per rank (up to +20%): slows, burns, poisons,
+      curses and other harmful effects on you end sooner.
 
-      <i><color=#a89f8a>"Nothing sticks
-      to a clean conscience."</color></i>'
+      <i><color=#a89f8a>"Nothing
+      sticks to a clean conscience."</color></i>'
     _modifiers:
     - Stat: 22
       Value: 0.2
@@ -126,13 +127,13 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Warm Hands
-    _description: '+5 bonus healing.
+    _description: '+2 bonus healing of every healing prayer per rank (up to +6).
 
-      <i><color=#a89f8a>"Everything is cold
-      down here. Except the hands."</color></i>'
+      <i><color=#a89f8a>"Everything
+      is cold down here. Except the hands."</color></i>'
     _modifiers:
     - Stat: 24
-      Value: 5
+      Value: 6
     _icon: {fileID: 21300000, guid: d06ef3e10fbb1cf4bbe9f0546b2a4aad, type: 3}
     _subclass: 0
     _isPerStack: 0
@@ -180,7 +181,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Heavy Hand
-    _description: '+10% damage with blunt weapons.
+    _description: '+5% damage with blunt weapons per rank (up to +15%).
 
       <i><color=#a89f8a>"Bone
       is not cut. Bone is crushed."</color></i>'
@@ -189,7 +190,7 @@ MonoBehaviour:
     _subclass: 1
     _isPerStack: 0
     _effect: 55
-    _value: 0.1
+    _value: 0.15
     _secondEffect: 0
     _secondValue: 0
   - _name: Strength of Faith
@@ -210,11 +211,11 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Righteous Wrath
-    _description: 'After you take physical damage your next weapon attack deals 15%
-      more physical damage (at most once in 12s).
+    _description: 'After you take physical damage your next weapon attack deals 7.5%
+      more physical damage per rank (up to 15%), at most once in 12s.
 
-      <i><color=#a89f8a>"You struck.
-      Here''s my answer."</color></i>'
+      <i><color=#a89f8a>"You
+      struck. Here''s my answer."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: 0ea1b1b9287bb0840b95f72dac42dd32, type: 3}
     _subclass: 1
@@ -224,10 +225,11 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Bone Breaker
-    _description: 'Your weapon hits deal 15% more physical damage to the undead.
+    _description: 'Your weapon hits deal 7.5% more physical damage to the undead
+      per rank (up to 15%).
 
-      <i><color=#a89f8a>"They''ve
-      had their rest. Now they get the mace."</color></i>'
+      <i><color=#a89f8a>"They''ve had their rest. Now
+      they get the mace."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: d2c8719d65df4804b9ec419157c15a16, type: 3}
     _subclass: 1
@@ -237,10 +239,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Lingering Curse
-    _description: 'Your curses last 50% longer.
+    _description: 'Your curses last 25% longer per rank (up to 50%).
 
-      <i><color=#a89f8a>"He forgets
-      nothing."</color></i>'
+      <i><color=#a89f8a>"He
+      forgets nothing."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: e93dbc8a23318b74bab379cf7a4547d3, type: 3}
     _subclass: 2
@@ -250,10 +252,11 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Louder in the Dark
-    _description: 'While below half health your prayers deal 15% more damage.
+    _description: 'While below half health your prayers deal 7.5% more damage per
+      rank (up to 15%).
 
-      <i><color=#a89f8a>"The
-      less life in me, the louder He is."</color></i>'
+      <i><color=#a89f8a>"The less life in me, the louder
+      He is."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: 1e4b834d865916a409c17054f87e1836, type: 3}
     _subclass: 2
@@ -263,10 +266,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Rot
-    _description: 'Foes you curse lose 10% physical and 10% magical damage reduction.
+    _description: 'Foes you curse lose 5% physical and 5% magical damage reduction
+      per rank (up to 10%).
 
-      <i><color=#a89f8a>"Rot
-      does not choose."</color></i>'
+      <i><color=#a89f8a>"Rot does not choose."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: 732e7ce535364d04397f4b2a0ebf2d02, type: 3}
     _subclass: 2
@@ -299,6 +302,19 @@ MonoBehaviour:
     _subclass: -1
     _isPerStack: 0
     _effect: 76
+    _value: 1
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Litany
+    _description: '+1 charge to every holy prayer.
+
+      <i><color=#a89f8a>"Said
+      so often the words wore smooth."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: c6cc03c4ef3e4244e96123c0b1a6bb71, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 78
     _value: 1
     _secondEffect: 0
     _secondValue: 0
@@ -367,5 +383,472 @@ MonoBehaviour:
     _slot: 4
     _count: 1
     _isEquipped: 1
-  _allowedWeapons: 02070a0809
+  _allowedWeapons: 09
   _castFocus: 0
+  _tree:
+  - _kind: 3
+    _entry: 0
+    _x: 4
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 0
+    _x: 5
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 0
+    _entry: 256
+    _x: 6
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: Shields
+    _description: 'Mastery of shields: Round Shield.'
+    _icon: {fileID: 21300000, guid: 8da12890d2f637c46a60f9060b5a47a9, type: 3}
+  - _kind: 0
+    _entry: 4
+    _x: 7
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: Maces
+    _description: 'Mastery of maces: Morning Star, Flanged Mace.'
+    _icon: {fileID: 21300000, guid: b46eee6ee07e7fa438c993cb8eafcaf3, type: 3}
+  - _kind: 0
+    _entry: 1073741824
+    _x: 8
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: Magic Implements
+    _description: 'Spellbooks and magic staffs: no prayer is read without one. Magical
+      is a trait of the item, not a weapon class.'
+    _icon: {fileID: 21300000, guid: 7f8e381726e8b7b4bbb72977dc793f90, type: 3}
+  - _kind: 3
+    _entry: 2
+    _x: 1
+    _tier: 1
+    _parent: 1
+    _branch: 0
+    _ranks: 2
+    _isGate: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 5
+    _x: 1
+    _tier: 2
+    _parent: 5
+    _branch: 0
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 13
+    _x: 1
+    _tier: 3
+    _parent: 6
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 6
+    _x: 0
+    _tier: 4
+    _parent: 7
+    _branch: 0
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 4
+    _x: 2
+    _tier: 4
+    _parent: 7
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 8
+    _x: 0
+    _tier: 5
+    _parent: 8
+    _branch: 0
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 3
+    _x: 1
+    _tier: 5
+    _parent: 7
+    _branch: 0
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 14
+    _x: 2
+    _tier: 5
+    _parent: 9
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 7
+    _x: 1
+    _tier: 6
+    _parent: 11
+    _branch: 0
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 1
+    _x: 6
+    _tier: 1
+    _parent: 1
+    _branch: 1
+    _ranks: 2
+    _isGate: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 10
+    _x: 6
+    _tier: 2
+    _parent: 14
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 12
+    _x: 6
+    _tier: 3
+    _parent: 15
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 1
+    _x: 5
+    _tier: 4
+    _parent: 16
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 11
+    _x: 7
+    _tier: 4
+    _parent: 16
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 12
+    _x: 5
+    _tier: 5
+    _parent: 17
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 6
+    _x: 6
+    _tier: 5
+    _parent: 16
+    _branch: 1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 18
+    _x: 6
+    _tier: 6
+    _parent: 20
+    _branch: 1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 8
+    _x: 11
+    _tier: 1
+    _parent: 1
+    _branch: 2
+    _ranks: 2
+    _isGate: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 13
+    _x: 11
+    _tier: 2
+    _parent: 22
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 9
+    _x: 11
+    _tier: 3
+    _parent: 23
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 14
+    _x: 10
+    _tier: 4
+    _parent: 24
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 15
+    _x: 12
+    _tier: 4
+    _parent: 24
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 7
+    _x: 11
+    _tier: 5
+    _parent: 24
+    _branch: 2
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 16
+    _x: 11
+    _tier: 6
+    _parent: 27
+    _branch: 2
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 17
+    _x: 3
+    _tier: 2
+    _parent: 2
+    _branch: 3
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 3
+    _x: 3
+    _tier: 3
+    _parent: 29
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 11
+    _x: 3
+    _tier: 4
+    _parent: 30
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 10
+    _x: 4
+    _tier: 2
+    _parent: 1
+    _branch: 3
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 9
+    _x: 4
+    _tier: 3
+    _parent: 32
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 3
+    _x: 4
+    _tier: 4
+    _parent: 33
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 3
+    _entry: 5
+    _x: 4
+    _tier: 5
+    _parent: 34
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 0
+    _x: 8
+    _tier: 2
+    _parent: 1
+    _branch: 3
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 2
+    _x: 8
+    _tier: 3
+    _parent: 36
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 1
+    _x: 8
+    _tier: 5
+    _parent: 37
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 4
+    _x: 9
+    _tier: 2
+    _parent: 4
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 2
+    _x: 9
+    _tier: 3
+    _parent: 39
+    _branch: 3
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  _branches:
+  - _name: Infirmary
+    _title: Infirmarian
+    _color: {r: 0.56, g: 0.81, b: 0.48, a: 1}
+  - _name: Judgement
+    _title: Smiter
+    _color: {r: 0.9, g: 0.77, b: 0.35, a: 1}
+  - _name: Darkness
+    _title: Apostate
+    _color: {r: 0.65, g: 0.55, b: 0.94, a: 1}
+  - _name: Rule
+    _title: 
+    _color: {r: 0.8, g: 0.75, b: 0.59, a: 1}
+  _tierLevels: 0100000002000000050000000a0000000f000000140000001e000000

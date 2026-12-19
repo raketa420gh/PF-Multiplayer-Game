@@ -23,6 +23,8 @@ namespace Game.Scripts.Dungeon
         private const string SpellsKey = "spells";
         private const string SpellSlotsKey = "spellSlots";
         private const string SubclassKey = "subclass";
+        /// Ranks of the class tree nodes (base64). A character saved before the tree has none: its build starts over.
+        private const string TreeKey = "tree";
         /// Version of the item list the saves refer to, see Migrate.
         private const int ItemsVersion = 5;
         /// Stash pages saves had before the stash became fewer, bigger pages; see MergeLegacyPages.
@@ -85,14 +87,27 @@ namespace Game.Scripts.Dungeon
         public static int LoadExperience() => PlayerPrefs.GetInt(Key(s_slot, ExperienceKey), 0);
         public static byte LoadClass() => LoadClass(s_slot);
         public static string LoadName() => LoadName(s_slot);
-        public static byte LoadSkillA() => (byte)PlayerPrefs.GetInt(Key(s_slot, SkillAKey), 0);
-        public static byte LoadSkillB() => (byte)PlayerPrefs.GetInt(Key(s_slot, SkillBKey), 1);
-        public static int LoadPerkMask() => PlayerPrefs.GetInt(Key(s_slot, PerksKey), 1);
-        public static long LoadSpellLayout() => long.TryParse(PlayerPrefs.GetString(Key(s_slot, SpellSlotsKey), string.Empty), out long layout) ? layout
+        public static byte LoadSkillA() => HasTree ? (byte)PlayerPrefs.GetInt(Key(s_slot, SkillAKey), 0) : (byte)0;
+        public static byte LoadSkillB() => HasTree ? (byte)PlayerPrefs.GetInt(Key(s_slot, SkillBKey), 1) : (byte)1;
+        public static int LoadPerkMask() => HasTree ? PlayerPrefs.GetInt(Key(s_slot, PerksKey), 1) : 0;
+        public static long LoadSpellLayout() => !HasTree ? ClassConfig.DefaultSpellLayout : long.TryParse(PlayerPrefs.GetString(Key(s_slot, SpellSlotsKey), string.Empty), out long layout) ? layout
             : PlayerPrefs.HasKey(Key(s_slot, SpellsKey)) ? LayoutFromMask(PlayerPrefs.GetInt(Key(s_slot, SpellsKey))) : ClassConfig.DefaultSpellLayout;
-        /// The subclass key keeps the chosen subclass in the low byte and the mask of the opened ones above it.
-        public static byte LoadSubclass() => (byte)PlayerPrefs.GetInt(Key(s_slot, SubclassKey), ClassConfig.NoSubclass);
-        public static byte LoadSubclassMask() => (byte)(PlayerPrefs.GetInt(Key(s_slot, SubclassKey), 0) >> 8);
+        public static byte[] LoadTree()
+        {
+            string text = PlayerPrefs.GetString(Key(s_slot, TreeKey), string.Empty);
+
+            try
+            {
+                return Convert.FromBase64String(text);
+            }
+            catch (FormatException)
+            {
+                return Array.Empty<byte>();
+            }
+        }
+
+        /// A build saved before the class tree named subclass entries: it is dropped with the subclasses.
+        private static bool HasTree => PlayerPrefs.HasKey(Key(s_slot, TreeKey));
 
         public static void SelectSlot(int slot)
         {
@@ -113,7 +128,7 @@ namespace Game.Scripts.Dungeon
 
         public static void DeleteCharacter(int slot)
         {
-            foreach (string name in new[] { KitKey, LevelKey, ExperienceKey, ClassKey, NameKey, SkillAKey, SkillBKey, PerksKey, SpellsKey, SpellSlotsKey, SubclassKey })
+            foreach (string name in new[] { KitKey, LevelKey, ExperienceKey, ClassKey, NameKey, SkillAKey, SkillBKey, PerksKey, SpellsKey, SpellSlotsKey, SubclassKey, TreeKey })
                 PlayerPrefs.DeleteKey(Key(slot, name));
 
             for (int page = 0; page < PlayerSessionComponent.SharedStashPage; page++)
@@ -122,9 +137,9 @@ namespace Game.Scripts.Dungeon
             PlayerPrefs.Save();
         }
 
-        public static void SaveBuild(int subclass, int subclassMask, int skillA, int skillB, int perkMask, long spellLayout)
+        public static void SaveBuild(int skillA, int skillB, int perkMask, long spellLayout, byte[] tree)
         {
-            PlayerPrefs.SetInt(Key(s_slot, SubclassKey), subclass | (subclassMask << 8));
+            PlayerPrefs.SetString(Key(s_slot, TreeKey), Convert.ToBase64String(tree));
             PlayerPrefs.SetInt(Key(s_slot, SkillAKey), skillA);
             PlayerPrefs.SetInt(Key(s_slot, SkillBKey), skillB);
             PlayerPrefs.SetInt(Key(s_slot, PerksKey), perkMask);

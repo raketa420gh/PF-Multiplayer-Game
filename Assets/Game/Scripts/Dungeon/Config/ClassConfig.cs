@@ -266,6 +266,24 @@ namespace Game.Scripts.Dungeon
         FrostSkin,
         /// Plate can be worn whatever the piece's class list says.
         PlateWear,
+        /// More charges of fire spells.
+        FireMemory,
+        /// More charges of holy prayers.
+        Litany,
+        /// Share more damage of staff blows.
+        StaffTraining,
+        /// Share more sword damage.
+        SwordTraining,
+        /// Share more spear damage.
+        SpearTraining,
+        /// Percent of health more that Second Wind heals.
+        DeepBreath,
+        /// Melee attackers get frostbite (a short slow).
+        IceSkin,
+        /// Chance of a melee weapon hit to open a bleed.
+        Bloodletting,
+        /// Bleed damage of a sprung trap.
+        BarbedTeeth,
         Count
     }
 
@@ -317,6 +335,92 @@ namespace Game.Scripts.Dungeon
         private float _secondValue;
     }
 
+    public enum TreeNodeKind : byte
+    {
+        /// Mastery of weapon classes or of magical items: Entry is a mask of WeaponClass bits and ClassConfig.MagicBit.
+        Weapon,
+        Perk,
+        Skill,
+        Spell,
+        /// Shown in the tree but not learnable yet: its mechanics are not in the game.
+        Pending
+    }
+
+    /// A node of the class tree (Docs/02_Gameplay/ClassTree/trees.js). Roots (no parent, tier 0) are learned from level 1 for free;
+    /// every other rank takes one point, and a point comes every level.
+    [Serializable]
+    public sealed class ClassTreeNode
+    {
+        public TreeNodeKind Kind => _kind;
+        /// Index of the perk, skill or spell; the weapon mask for a weapon node.
+        public int Entry => _entry;
+        public int X => _x;
+        public int Tier => _tier;
+        /// Node to learn first, -1 for a root.
+        public int Parent => _parent;
+        /// Branch in ClassConfig.Branches, -1 for a root.
+        public int Branch => _branch;
+        public int Ranks => _ranks;
+        /// One of the first picks: nothing but the gate opens until every gate node is learned.
+        public bool IsGate => _isGate;
+        /// Name, text and icon of weapon and pending nodes; the others show their entry.
+        public string Name => _name;
+        public string Description => _description;
+        public Sprite Icon => _icon;
+        public bool IsRoot => _parent < 0 && _tier == 0;
+
+        [SerializeField]
+        private TreeNodeKind _kind;
+
+        [SerializeField]
+        private int _entry;
+
+        [SerializeField]
+        private int _x;
+
+        [SerializeField]
+        private int _tier;
+
+        [SerializeField]
+        private int _parent = -1;
+
+        [SerializeField]
+        private int _branch = -1;
+
+        [SerializeField]
+        private int _ranks = 1;
+
+        [SerializeField]
+        private bool _isGate;
+
+        [SerializeField]
+        private string _name;
+
+        [SerializeField, TextArea]
+        private string _description;
+
+        [SerializeField]
+        private Sprite _icon;
+    }
+
+    [Serializable]
+    public sealed class TreeBranch
+    {
+        public string Name => _name;
+        /// What a player who went mostly this way is called (empty for the neutral group).
+        public string Title => _title;
+        public Color Color => _color;
+
+        [SerializeField]
+        private string _name;
+
+        [SerializeField]
+        private string _title;
+
+        [SerializeField]
+        private Color _color = Color.white;
+    }
+
     [Serializable]
     public sealed class StartingItem
     {
@@ -354,6 +458,17 @@ namespace Game.Scripts.Dungeon
         public SubclassDefinition[] Subclasses => _subclasses;
         public StartingItem[] StartingKit => _startingKit;
         public WeaponClass[] AllowedWeapons => _allowedWeapons;
+        public ClassTreeNode[] Tree => _tree;
+        public TreeBranch[] Branches => _branches;
+        /// Character level that opens each tier (row) of the tree.
+        public int[] TierLevels => _tierLevels;
+        public bool HasTree => _tree.Length > 0;
+        /// Weapon mask bit of items with the magical trait (spellbooks, magic staffs), whatever their weapon class.
+        public const int MagicBit = 1 << 30;
+        /// Ranks of the tree nodes are kept in one byte each, so many nodes at most.
+        public const int TreeCapacity = 64;
+        /// Ranks of entries packed RankBits per entry into a long: 32 perks, skills or spells at most.
+        public const int RankBits = 2;
         public const int SpellWheelSize = 5;
         /// The old saved spell mask kept a wheel in each half: bit i is spell i in wheel I, bit WheelBits + i is spell i in wheel II.
         public const int WheelBits = 16;
@@ -363,8 +478,8 @@ namespace Game.Scripts.Dungeon
         public const int SlotBits = 5;
         /// The first five spells in wheel I, the next five in wheel II.
         public static readonly long DefaultSpellLayout = DefaultLayout();
-        /// Every class picks one of its three subclasses; its own perks, skills and spells join the shared ones.
-        public static readonly bool AreSubclassesEnabled = true;
+        /// Subclasses are replaced by the class tree (2026-12-19): one tree per class, the way through it is the specialisation.
+        public static readonly bool AreSubclassesEnabled = false;
         /// No subclass chosen yet: only the shared perks, skills and spells.
         public const byte NoSubclass = byte.MaxValue;
         /// Owner of an entry taken out of the game: no subclass has it, yet it keeps its index for the saved builds.
@@ -423,6 +538,15 @@ namespace Game.Scripts.Dungeon
 
         [SerializeField]
         private CastFocus _castFocus;
+
+        [SerializeField]
+        private ClassTreeNode[] _tree = Array.Empty<ClassTreeNode>();
+
+        [SerializeField]
+        private TreeBranch[] _branches = Array.Empty<TreeBranch>();
+
+        [SerializeField]
+        private int[] _tierLevels = { 1, 2, 5, 10, 15, 20, 30 };
 
         /// The equipped items of the starting kit, by EquipSlot.
         public ItemConfig[] StartingEquipment()
@@ -491,72 +615,282 @@ namespace Game.Scripts.Dungeon
             return AreSubclassesEnabled && subclass >= 0 && subclass < _subclasses.Length ? _subclasses[subclass] : null;
         }
 
-        /// Shared entries (-1) belong to every subclass.
-        public static bool IsAvailable(int owner, int subclass)
+        /// Rank 1 of every entry: a class without a tree offers all it has.
+        public const long AllRanks = 0x5555555555555555L;
+
+        /// Rank of an entry in ranks packed by EntryRanks, 0 for an entry not learned.
+        public static int RankOf(long ranks, int index)
         {
-            return owner < 0 || (AreSubclassesEnabled && owner == subclass);
+            return index >= 0 && index < 64 / RankBits ? (int)((ranks >> (index * RankBits)) & ((1 << RankBits) - 1)) : 0;
         }
 
-        public bool IsSkillAvailable(int index, int subclass)
+        public bool IsSkillAvailable(int index, long skillRanks)
         {
-            return index < _skills.Length && IsAvailable(_skills[index].Subclass, subclass);
+            return index < _skills.Length && RankOf(skillRanks, index) > 0;
         }
 
-        public int AvailablePerkMask(int subclass)
+        public bool IsSpellAvailable(int index, long spellRanks)
+        {
+            return index >= 0 && index < _spells.Length && RankOf(spellRanks, index) > 0;
+        }
+
+        public int AvailablePerkMask(long perkRanks)
         {
             int mask = 0;
 
             for (int i = 0; i < _perks.Length; i++)
             {
-                if (IsAvailable(_perks[i].Subclass, subclass))
+                if (RankOf(perkRanks, i) > 0)
                     mask |= 1 << i;
             }
 
             return mask;
         }
 
-        public bool IsSpellAvailable(int index, int subclass)
+        /// Share of the perk's full value its rank gives: every rank adds an equal step, the last one gives all of it.
+        public float PerkScale(int perk, long perkRanks)
         {
-            return index >= 0 && index < _spells.Length && IsAvailable(_spells[index].Subclass, subclass);
+            int node = FindNode(TreeNodeKind.Perk, perk);
+
+            return node < 0 ? 1f : Mathf.Clamp01((float)RankOf(perkRanks, perk) / Mathf.Max(1, _tree[node].Ranks));
         }
 
-        /// Summed values of the perks in the mask, indexed by PerkEffect; perkCount caps how many count, as in the stats.
-        public void SumPerkEffects(int perkMask, int perkCount, float[] values)
+        /// The second rank of a skill shortens its cooldown by a quarter.
+        public static float SkillCooldownScale(long skillRanks, int skill)
+        {
+            return RankOf(skillRanks, skill) > 1 ? 0.75f : 1f;
+        }
+
+        /// The second rank of a spell adds a charge.
+        public static int SpellRankCharges(long spellRanks, int spell)
+        {
+            return Mathf.Max(0, RankOf(spellRanks, spell) - 1);
+        }
+
+        /// Summed values of the equipped perks, scaled by their ranks, indexed by PerkEffect.
+        public void SumPerkEffects(int perkMask, long perkRanks, float[] values)
         {
             Array.Clear(values, 0, values.Length);
-            int applied = 0;
 
-            for (int i = 0; i < _perks.Length && applied < perkCount; i++)
+            for (int i = 0; i < _perks.Length; i++)
             {
                 if ((perkMask & (1 << i)) == 0)
                     continue;
 
-                applied++;
-                values[(int)_perks[i].Effect] += _perks[i].Value;
-                values[(int)_perks[i].SecondEffect] += _perks[i].SecondValue;
+                float scale = PerkScale(i, perkRanks);
+                values[(int)_perks[i].Effect] += _perks[i].Value * scale;
+                values[(int)_perks[i].SecondEffect] += _perks[i].SecondValue * scale;
             }
         }
 
-        /// Whether one of the perks in the mask (capped by perkCount, as in the stats) has the effect.
-        public bool HasPerkEffect(int perkMask, int perkCount, PerkEffect effect)
+        public bool HasPerkEffect(int perkMask, PerkEffect effect)
         {
-            for (int i = 0, applied = 0; i < _perks.Length && applied < perkCount; i++)
+            for (int i = 0; i < _perks.Length; i++)
             {
-                if ((perkMask & (1 << i)) == 0)
-                    continue;
-
-                if (_perks[i].Effect == effect || _perks[i].SecondEffect == effect)
+                if ((perkMask & (1 << i)) != 0 && (_perks[i].Effect == effect || _perks[i].SecondEffect == effect))
                     return true;
-
-                applied++;
             }
 
             return false;
         }
 
-        public bool CanUseWeapon(WeaponClass weaponClass)
+        /// Index of the tree node that teaches the entry, -1 when no node does.
+        public int FindNode(TreeNodeKind kind, int entry)
         {
-            return Array.IndexOf(_allowedWeapons, weaponClass) >= 0;
+            for (int i = 0; i < _tree.Length; i++)
+            {
+                if (_tree[i].Kind == kind && _tree[i].Entry == entry)
+                    return i;
+            }
+
+            return -1;
+        }
+
+        public static int TreePoints(int level)
+        {
+            return Mathf.Max(0, level - 1);
+        }
+
+        public int NodeRank(byte[] ranks, int node)
+        {
+            return _tree[node].IsRoot ? 1 : node < ranks.Length ? ranks[node] : 0;
+        }
+
+        public int SpentPoints(byte[] ranks)
+        {
+            int spent = 0;
+
+            for (int i = 0; i < _tree.Length; i++)
+                spent += _tree[i].IsRoot ? 0 : NodeRank(ranks, i);
+
+            return spent;
+        }
+
+        public bool IsTierOpen(int tier, int level)
+        {
+            return tier >= 0 && tier < _tierLevels.Length && level >= _tierLevels[tier];
+        }
+
+        public bool IsGateOpen(byte[] ranks)
+        {
+            for (int i = 0; i < _tree.Length; i++)
+            {
+                if (_tree[i].IsGate && _tree[i].Kind != TreeNodeKind.Pending && NodeRank(ranks, i) == 0)
+                    return false;
+            }
+
+            return true;
+        }
+
+        /// Closed by the gate: while the first picks are not all learned, only their first ranks are open.
+        public bool IsGated(byte[] ranks, int node)
+        {
+            ClassTreeNode n = _tree[node];
+
+            return !n.IsRoot && !IsGateOpen(ranks) && !(n.IsGate && NodeRank(ranks, node) == 0);
+        }
+
+        public bool CanLearn(byte[] ranks, int node, int level)
+        {
+            ClassTreeNode n = _tree[node];
+
+            return n.Kind != TreeNodeKind.Pending && !n.IsRoot && NodeRank(ranks, node) < n.Ranks && IsTierOpen(n.Tier, level)
+                && IsParentLearned(ranks, node) && !IsGated(ranks, node) && SpentPoints(ranks) < TreePoints(level);
+        }
+
+        /// The node to learn first is learned; a pending node (not in the game yet) does not block the way: its own parent counts.
+        public bool IsParentLearned(byte[] ranks, int node)
+        {
+            int parent = _tree[node].Parent;
+
+            return parent < 0 || NodeRank(ranks, parent) > 0 || (_tree[parent].Kind == TreeNodeKind.Pending && IsParentLearned(ranks, parent));
+        }
+
+        /// A rank goes back while nothing leans on it: the last rank of a node stays while a child is learned, and a gate node stays
+        /// while anything past the gate is learned.
+        public bool CanForget(byte[] ranks, int node)
+        {
+            ClassTreeNode n = _tree[node];
+            int rank = NodeRank(ranks, node);
+
+            if (n.IsRoot || rank == 0)
+                return false;
+
+            if (rank > 1)
+                return true;
+
+            ranks[node]--;
+            bool isFree = true;
+
+            for (int i = 0; i < _tree.Length && isFree; i++)
+                isFree = NodeRank(ranks, i) == 0 || _tree[i].IsRoot || (IsParentLearned(ranks, i) && !(n.IsGate && !_tree[i].IsGate));
+
+            ranks[node]++;
+
+            return isFree;
+        }
+
+        /// A loaded tree that breaks a rule (another class, an older tree, a lower level) starts over empty.
+        public void FitTree(byte[] ranks, int level)
+        {
+            bool isGateOpen = IsGateOpen(ranks);
+            bool isValid = SpentPoints(ranks) <= TreePoints(level);
+
+            for (int i = 0; i < ranks.Length && isValid; i++)
+            {
+                if (i >= _tree.Length)
+                {
+                    isValid = ranks[i] == 0;
+
+                    continue;
+                }
+
+                ClassTreeNode n = _tree[i];
+
+                if (n.IsRoot || ranks[i] == 0)
+                    continue;
+
+                isValid = n.Kind != TreeNodeKind.Pending && ranks[i] <= n.Ranks && IsTierOpen(n.Tier, level) && IsParentLearned(ranks, i)
+                    && (isGateOpen || (n.IsGate && ranks[i] == 1));
+            }
+
+            if (!isValid)
+                Array.Clear(ranks, 0, ranks.Length);
+
+            for (int i = 0; i < _tree.Length && i < ranks.Length; i++)
+            {
+                if (_tree[i].IsRoot)
+                    ranks[i] = 1;
+            }
+        }
+
+        /// Ranks of the perks, skills or spells the tree teaches, packed RankBits per entry index.
+        public long EntryRanks(byte[] ranks, TreeNodeKind kind)
+        {
+            if (!HasTree)
+                return AllRanks;
+
+            long packed = 0;
+
+            for (int i = 0; i < _tree.Length; i++)
+            {
+                int entry = _tree[i].Entry;
+
+                if (_tree[i].Kind == kind && entry >= 0 && entry < 64 / RankBits)
+                    packed |= (long)Mathf.Min(NodeRank(ranks, i), (1 << RankBits) - 1) << (entry * RankBits);
+            }
+
+            return packed;
+        }
+
+        /// WeaponClass bits the class may use: the always allowed ones and those of the learned weapon nodes; MagicBit for magical items.
+        public int WeaponMask(byte[] ranks)
+        {
+            int mask = 0;
+
+            foreach (WeaponClass weaponClass in _allowedWeapons)
+                mask |= 1 << (int)weaponClass;
+
+            for (int i = 0; i < _tree.Length; i++)
+            {
+                if (_tree[i].Kind == TreeNodeKind.Weapon && NodeRank(ranks, i) > 0)
+                    mask |= _tree[i].Entry;
+            }
+
+            return mask;
+        }
+
+        /// The branch with the most learned ranks gives its title, once it leads the others by a margin.
+        public string TreeTitle(byte[] ranks)
+        {
+            int[] sums = new int[_branches.Length];
+
+            for (int i = 0; i < _tree.Length; i++)
+            {
+                if (_tree[i].Branch >= 0 && _tree[i].Branch < sums.Length)
+                    sums[_tree[i].Branch] += NodeRank(ranks, i);
+            }
+
+            int best = -1;
+            int second = 0;
+
+            for (int b = 0; b < sums.Length; b++)
+            {
+                if (string.IsNullOrEmpty(_branches[b].Title))
+                    continue;
+
+                if (best < 0 || sums[b] > sums[best])
+                {
+                    second = best < 0 ? second : Mathf.Max(second, sums[best]);
+                    best = b;
+                }
+                else
+                {
+                    second = Mathf.Max(second, sums[b]);
+                }
+            }
+
+            return best >= 0 && sums[best] >= 6 && sums[best] >= second + 3 ? _branches[best].Title : string.Empty;
         }
 
         /// Progression.md: perk slots open at levels 1, 5, 15, 20.

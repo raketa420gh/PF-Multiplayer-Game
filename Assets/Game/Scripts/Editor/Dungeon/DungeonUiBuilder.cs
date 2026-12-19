@@ -1660,10 +1660,10 @@ namespace Game.Scripts.Editor.Dungeon
             StatsView stats = BuildStats(sheet.rectTransform, new Vector2(0f, -34f), 530f, 130f, false, page, out RectTransform statsTooltip, 530f);
 
             // The title is a pair of tabs: the doll with the equipped perks and skills, or the spell wheels of a spell class.
-            string[] modes = { "Perks and Skills", "Spell Wheels" };
+            string[] modes = { "Perks and Skills", "Spell Wheels", "Class Tree" };
             Button[] modeTabs = new Button[modes.Length];
             // A class without spells has the first tab alone, centered.
-            RectTransform modeBar = CreateRect("Tabs", page, top, new Vector2(0f, -104f), new Vector2(620f, 40f));
+            RectTransform modeBar = CreateRect("Tabs", page, top, new Vector2(0f, -104f), new Vector2(820f, 40f));
             HorizontalLayoutGroup modeLayout = modeBar.gameObject.AddComponent<HorizontalLayoutGroup>();
             modeLayout.spacing = 20f;
             modeLayout.childAlignment = TextAnchor.MiddleCenter;
@@ -1671,16 +1671,16 @@ namespace Game.Scripts.Editor.Dungeon
 
             for (int i = 0; i < modes.Length; i++)
             {
-                modeTabs[i] = CreateButton("Tab" + modes[i].Replace(" ", string.Empty), modeBar, top, Vector2.zero, new Vector2(300f, 40f), modes[i]);
+                modeTabs[i] = CreateButton("Tab" + modes[i].Replace(" ", string.Empty), modeBar, top, Vector2.zero, new Vector2(250f, 40f), modes[i]);
                 modeTabs[i].image.sprite = DungeonUiSpriteBuilder.Load("Glow");
                 modeTabs[i].image.type = Image.Type.Simple;
                 modeTabs[i].GetComponentInChildren<TMP_Text>().fontSize = 23f;
             }
 
-            CreateImage("TitleRule", page, top, new Vector2(0f, -146f), new Vector2(620f, 2f), s_frame);
-            // The chosen subclass's description under the title, above the arch.
-            TMP_Text subclassText = CreateText("SubclassText", page, top, new Vector2(0f, -160f), new Vector2(900f, 24f), 13f, TextAlignmentOptions.Center);
-            subclassText.color = s_textDim;
+            CreateImage("TitleRule", page, top, new Vector2(0f, -146f), new Vector2(800f, 2f), s_frame);
+            // Free tree points and the title of the leading branch under the title, above the arch.
+            TMP_Text treeLine = CreateText("TreeLine", page, top, new Vector2(0f, -160f), new Vector2(800f, 24f), 13f, TextAlignmentOptions.Center);
+            treeLine.color = s_textDim;
 
             RectTransform character = CreateRect("Character", page, center, Vector2.zero, Vector2.zero);
             Stretch(character, 0f);
@@ -1689,27 +1689,6 @@ namespace Game.Scripts.Editor.Dungeon
             camera.backgroundColor = s_lobbyBack;
             CreateImage("Arch", character, top, new Vector2(0f, -190f), new Vector2(532f, 620f), line).sprite = DungeonUiSpriteBuilder.Load("Arch");
             CreateImage("ArchBase", character, top, new Vector2(0f, -811f), new Vector2(440f, 2f), line);
-
-            // Round subclass buttons stand under the doll's feet, their names under them.
-            Sprite disc = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
-            Button[] subclassTabs = new Button[3];
-            Image[] subclassIcons = new Image[subclassTabs.Length];
-
-            for (int i = 0; i < subclassTabs.Length; i++)
-            {
-                subclassTabs[i] = CreateButton("Subclass" + i, page, top, new Vector2((i - 1) * 150f, -828f), new Vector2(60f, 60f), string.Empty);
-                subclassTabs[i].image.sprite = disc;
-                subclassTabs[i].image.type = Image.Type.Simple;
-                RectTransform tabRect = (RectTransform)subclassTabs[i].transform;
-                CreateImage("Rim", tabRect, center, Vector2.zero, new Vector2(60f, 60f), line).sprite = DungeonUiSpriteBuilder.Load("Circle");
-                subclassIcons[i] = CreateImage("Icon", tabRect, center, Vector2.zero, new Vector2(40f, 40f), Color.white);
-                subclassIcons[i].preserveAspect = true;
-                TMP_Text name = subclassTabs[i].GetComponentInChildren<TMP_Text>();
-                name.rectTransform.anchorMin = name.rectTransform.anchorMax = name.rectTransform.pivot = new Vector2(0.5f, 0f);
-                name.rectTransform.anchoredPosition = new Vector2(0f, -24f);
-                name.rectTransform.sizeDelta = new Vector2(150f, 22f);
-                name.fontSize = 14f;
-            }
 
             // The equipped perks in a row under the subclasses, between the two skills (Q left, E right).
             AbilityIconView[] perkSlots = new AbilityIconView[4];
@@ -1773,6 +1752,7 @@ namespace Game.Scripts.Editor.Dungeon
             CreateImage("Frame", tooltip, top, Vector2.zero, new Vector2(340f, 3f), s_frame);
             TMP_Text tooltipText = CreateText("Text", tooltip, center, Vector2.zero, Vector2.zero, 15f, TextAlignmentOptions.TopLeft);
             Stretch(tooltipText.rectTransform, 12f);
+            ClassTreeView tree = BuildClassTree(page);
             statsTooltip.SetAsLastSibling();
 
             SkillsView view = page.gameObject.AddComponent<SkillsView>();
@@ -1787,13 +1767,69 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_stats", stats);
             BattleEditorUtility.Set(so, "_tooltip", tooltip);
             BattleEditorUtility.Set(so, "_tooltipText", tooltipText);
-            BattleEditorUtility.Set(so, "_subclassTabs", subclassTabs);
-            BattleEditorUtility.Set(so, "_subclassIcons", subclassIcons);
-            BattleEditorUtility.Set(so, "_subclassText", subclassText);
+            BattleEditorUtility.Set(so, "_treeLine", treeLine);
             BattleEditorUtility.Set(so, "_spells", spells);
+            BattleEditorUtility.Set(so, "_tree", tree);
             BattleEditorUtility.Set(so, "_modeTabs", modeTabs);
-            BattleEditorUtility.Set(so, "_modeRoots", new[] { character.gameObject, spells.transform.Find("Wheels").gameObject });
+            BattleEditorUtility.Set(so, "_modeRoots", new[] { character.gameObject, spells.transform.Find("Wheels").gameObject, tree.gameObject });
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            return view;
+        }
+
+        /// "Class Tree" tab of the skills page: the area between the attribute sheet and the pool, where ClassTreeView lays out the tree
+        /// of the class (tiers as rows, branches as columns) from node prefabs of each shape, a line and a label; its own tooltip.
+        private static ClassTreeView BuildClassTree(RectTransform page)
+        {
+            Vector2 center = new Vector2(0.5f, 0.5f);
+            Vector2 top = new Vector2(0.5f, 1f);
+            RectTransform root = CreateRect("ClassTree", page, center, Vector2.zero, Vector2.zero);
+            Stretch(root, 0f);
+            RectTransform content = CreateRect("Nodes", root, top, new Vector2(24f, -212f), new Vector2(740f, 790f));
+            content.pivot = top;
+            TMP_Text header = CreateText("Header", root, top, new Vector2(0f, -1018f), new Vector2(800f, 24f), 15f, TextAlignmentOptions.Center);
+            header.color = s_text;
+            Button reset = CreateButton("Reset", root, top, new Vector2(330f, -1050f), new Vector2(140f, 32f), "Reset tree");
+            reset.GetComponentInChildren<TMP_Text>().fontSize = 15f;
+            TMP_Text hint = CreateText("Hint", root, top, new Vector2(-90f, -1050f), new Vector2(560f, 24f), 12f, TextAlignmentOptions.Center);
+            hint.text = "LMB on a lit node learns its next rank for a point  ·  RMB takes the last rank back  ·  a point comes every level";
+            hint.color = s_textDim;
+
+            RectTransform prefabs = CreateRect("Prefabs", root, center, Vector2.zero, Vector2.zero);
+            string[] shapes = { "Shield", "Diamond", "Square", "Circle" };
+            AbilityIconView[] nodes = new AbilityIconView[shapes.Length];
+
+            for (int i = 0; i < shapes.Length; i++)
+            {
+                nodes[i] = AbilityIcon("Node" + shapes[i], prefabs, center, Vector2.zero, shapes[i], 104f);
+                nodes[i].transform.Find("Badge").GetComponent<TMP_Text>().fontSize = 24f;
+                nodes[i].gameObject.SetActive(false);
+            }
+
+            Image line = CreateImage("Line", prefabs, center, Vector2.zero, new Vector2(4f, 4f), Color.white);
+            line.gameObject.SetActive(false);
+            TMP_Text label = CreateText("Label", prefabs, center, Vector2.zero, new Vector2(140f, 24f), 15f, TextAlignmentOptions.Center);
+            label.color = s_textDim;
+            label.gameObject.SetActive(false);
+
+            RectTransform tooltip = CreateRect("TreeTooltip", root, center, Vector2.zero, new Vector2(360f, 190f));
+            CreateImage("Back", tooltip, center, Vector2.zero, Vector2.zero, new Color(0.03f, 0.03f, 0.03f, 0.96f)).rectTransform.StretchFill();
+            CreateImage("Frame", tooltip, top, Vector2.zero, new Vector2(360f, 3f), s_frame);
+            TMP_Text tooltipText = CreateText("Text", tooltip, center, Vector2.zero, Vector2.zero, 15f, TextAlignmentOptions.TopLeft);
+            Stretch(tooltipText.rectTransform, 12f);
+
+            ClassTreeView view = root.gameObject.AddComponent<ClassTreeView>();
+            SerializedObject so = new SerializedObject(view);
+            BattleEditorUtility.Set(so, "_content", content);
+            BattleEditorUtility.Set(so, "_nodePrefabs", nodes);
+            BattleEditorUtility.Set(so, "_linePrefab", line);
+            BattleEditorUtility.Set(so, "_labelPrefab", label);
+            BattleEditorUtility.Set(so, "_header", header);
+            BattleEditorUtility.Set(so, "_reset", reset);
+            BattleEditorUtility.Set(so, "_tooltip", tooltip);
+            BattleEditorUtility.Set(so, "_tooltipText", tooltipText);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            root.gameObject.SetActive(false);
 
             return view;
         }

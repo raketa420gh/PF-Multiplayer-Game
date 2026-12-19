@@ -239,6 +239,10 @@ namespace Game.Scripts.Dungeon
             {
                 owner.ApplyEffectTo(effects, StatusEffectKind.Root, 1f, _slowDuration + owner.Perk(PerkEffect.HeavyJaws));
 
+                // Barbed Teeth: the jaws open a bleed (a burn, as Rupture's), 2 damage a second.
+                if (owner.Perk(PerkEffect.BarbedTeeth) > 0f)
+                    owner.ApplyEffectTo(effects, StatusEffectKind.Burn, owner.Perk(PerkEffect.BarbedTeeth), owner.Perk(PerkEffect.BarbedTeeth) / 2f);
+
                 if (owner.Perk(PerkEffect.PoisonTeeth) > 0f)
                     owner.ApplyEffectTo(effects, StatusEffectKind.Poison, owner.Perk(PerkEffect.PoisonTeeth) * 3f, owner.Perk(PerkEffect.PoisonTeeth));
 

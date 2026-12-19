@@ -33,14 +33,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b01e40d20a533f7479a1427f9505d191, type: 2}
   - {fileID: 11400000, guid: c9dcc29d93cd21d4cba5d9d6e85d729f, type: 2}
   - {fileID: 11400000, guid: 50f56ee3cec9ea34aa64752d6fb6756e, type: 2}
-  - {fileID: 11400000, guid: cea0de0dc8887524cb57695ecba512fd, type: 2}
+  - {fileID: 11400000, guid: 5cd944d1f18f78e4d988dcdb7c86d2a4, type: 2}
   - {fileID: 11400000, guid: 59590035dc1089b4aaca1387c498f28e, type: 2}
   - {fileID: 11400000, guid: 99295b8f6eb12dd42bb080ba9775d66e, type: 2}
   - {fileID: 11400000, guid: 7b2f0e08bfd40f641b129811df057fe3, type: 2}
+  - {fileID: 11400000, guid: c1983ffb2e27d0a4da6d2bc16816bd57, type: 2}
+  - {fileID: 11400000, guid: 273f7c42aca8ca541b07a455f57ea64e, type: 2}
   _spells: []
   _perks:
   - _name: Beast Habit
-    _description: '+10% damage to monsters (not to players).
+    _description: '+5% damage to monsters (not to players) per rank (up to +15%).
 
       <i><color=#a89f8a>"A
       beast is a beast, however much stone grows in it."</color></i>'
@@ -49,11 +51,11 @@ MonoBehaviour:
     _subclass: -1
     _isPerStack: 0
     _effect: 28
-    _value: 0.1
+    _value: 0.15
     _secondEffect: 0
     _secondValue: 0
   - _name: Knack
-    _description: 'Draw bows and reload crossbows 15% faster.
+    _description: 'Draw bows and reload crossbows 5% faster per rank (up to 15%).
 
       <i><color=#a89f8a>"The
       hand remembers. The head may sleep."</color></i>'
@@ -68,10 +70,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Forest Hardened
-    _description: '+3 Agility.
+    _description: '+1 Agility per rank (up to +3).
 
-      <i><color=#a89f8a>"Thirty winters after deer
-      through windfall."</color></i>'
+      <i><color=#a89f8a>"Thirty
+      winters after deer through windfall."</color></i>'
     _modifiers:
     - Stat: 4
       Value: 3
@@ -83,10 +85,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Lean Winters
-    _description: '+3 Vitality.
+    _description: '+1 Vitality per rank (up to +3).
 
-      <i><color=#a89f8a>"Ate bark one year. Still
-      here."</color></i>'
+      <i><color=#a89f8a>"Ate
+      bark one year. Still here."</color></i>'
     _modifiers:
     - Stat: 1
       Value: 3
@@ -98,7 +100,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Clean Kill
-    _description: '+10% damage of ranged hits on the head.
+    _description: '+5% damage of ranged hits on the head per rank (up to +10%).
 
       <i><color=#a89f8a>"One
       hole. The hide stays whole."</color></i>'
@@ -113,7 +115,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Taut String
-    _description: '+15% damage of ranged weapons.
+    _description: '+5% damage of ranged weapons per rank (up to +15%).
 
       <i><color=#a89f8a>"Grandfather''s
       bow. My string."</color></i>'
@@ -128,10 +130,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Long Shot
-    _description: 'Shots hit harder with distance, up to +20% at 20m and beyond.
+    _description: 'Shots hit harder with distance: up to +10% per rank (up to +20%)
+      at 20m and beyond.
 
-      <i><color=#a89f8a>"Closer
-      is for butchers."</color></i>'
+      <i><color=#a89f8a>"Closer is for butchers."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: b065910e8f01d7a439ce3eed107e1980, type: 3}
     _subclass: 0
@@ -154,9 +156,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Steady Hand
-    _description: '+3 Dexterity.
+    _description: '+1 Dexterity per rank (up to +3).
 
-      <i><color=#a89f8a>"Don''t shake. He doesn''t."</color></i>'
+      <i><color=#a89f8a>"Don''t
+      shake. He doesn''t."</color></i>'
     _modifiers:
     - Stat: 5
       Value: 3
@@ -181,10 +184,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Trap Sense
-    _description: 'Traps hurt you 50% less.
+    _description: 'Traps hurt you 25% less per rank (up to 50%).
 
-      <i><color=#a89f8a>"The same snare,
-      only of stone."</color></i>'
+      <i><color=#a89f8a>"The
+      same snare, only of stone."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: c7420c9525259bc4f8d8f42a44f62b79, type: 3}
     _subclass: 1
@@ -194,7 +197,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Vein Expert
-    _description: 'Search chests and bodies 30% faster.
+    _description: 'Search chests and bodies 15% faster per rank (up to 30%).
 
       <i><color=#a89f8a>"Skin
       it quick, before they come."</color></i>'
@@ -220,10 +223,10 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Heavy Jaws
-    _description: 'Your trap holds 1s longer.
+    _description: 'Your trap holds 0.5s longer per rank (up to 1s).
 
-      <i><color=#a89f8a>"The wolf
-      chewed off its paw. These won''t."</color></i>'
+      <i><color=#a89f8a>"The
+      wolf chewed off its paw. These won''t."</color></i>'
     _modifiers: []
     _icon: {fileID: 21300000, guid: dd4387b063ff7904aafec9f8b46f9196, type: 3}
     _subclass: 2
@@ -259,7 +262,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Prey in the Snare
-    _description: '+15% damage to rooted and slowed targets.
+    _description: '+5% damage to rooted and slowed targets per rank (up to +15%).
 
       <i><color=#a89f8a>"Caught?
       Don''t struggle."</color></i>'
@@ -269,6 +272,60 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 38
     _value: 0.15
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Spear Training
+    _description: '+2% action speed and +2% spear damage per rank (up to +6% and
+      +6%).
+
+      <i><color=#a89f8a>"Keep them at the length of the shaft."</color></i>'
+    _modifiers:
+    - Stat: 12
+      Value: 6
+    _icon: {fileID: 21300000, guid: 4bf57751e61d84848b8e15f4c5fe17a9, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 81
+    _value: 0.06
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Skinner
+    _description: '+5% dagger damage per rank (up to +15%).
+
+      <i><color=#a89f8a>"Skin
+      it quick."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: ac980bbc84900d7429d1b6eb4deabcf3, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 64
+    _value: 0.15
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Thrower
+    _description: '+7.5% damage of throwing weapons per rank (up to +15%): knives,
+      francisca.
+
+      <i><color=#a89f8a>"Over the stream, in the eye."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: e5c23cb094b14164283447945bb8fb2e, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 72
+    _value: 0.15
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Barbed Teeth
+    _description: 'Your trap opens a bleed: 2 damage a second for 3s per rank (up
+      to 6s).
+
+      <i><color=#a89f8a>"The teeth are filed backwards."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 29fb489b46277184ca176d9160efd5ce, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 85
+    _value: 12
     _secondEffect: 0
     _secondValue: 0
   _subclasses:
@@ -302,7 +359,7 @@ MonoBehaviour:
     _slot: 9
     _count: 1
     _isEquipped: 1
-  - _item: {fileID: 11400000, guid: 81485b83cb38163419e5794205a7c787, type: 2}
+  - _item: {fileID: 11400000, guid: 94b997e31d81d0946835331bbad56ca2, type: 2}
     _slot: 11
     _count: 1
     _isEquipped: 1
@@ -338,5 +395,457 @@ MonoBehaviour:
     _slot: 4
     _count: 1
     _isEquipped: 1
-  _allowedWeapons: 0506000409
+  _allowedWeapons: 09
   _castFocus: 0
+  _tree:
+  - _kind: 0
+    _entry: 32
+    _x: 4
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: Bows
+    _description: 'Mastery of bows: Recurve Bow.'
+    _icon: {fileID: 21300000, guid: f1352bcf12c21bf4c8fcd14c426b93d5, type: 3}
+  - _kind: 0
+    _entry: 64
+    _x: 5
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: Crossbows
+    _description: Mastery of crossbows.
+    _icon: {fileID: 21300000, guid: 032671b921fd0b14f97342742df34563, type: 3}
+  - _kind: 2
+    _entry: 0
+    _x: 6
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 0
+    _entry: 8
+    _x: 7
+    _tier: 0
+    _parent: -1
+    _branch: -1
+    _ranks: 1
+    _isGate: 0
+    _name: Daggers
+    _description: 'Mastery of daggers: Misericorde, Poniard, for when it comes to
+      that.'
+    _icon: {fileID: 21300000, guid: 93dd2f99d6751f941b5cf64e777ceb81, type: 3}
+  - _kind: 1
+    _entry: 1
+    _x: 1
+    _tier: 1
+    _parent: 1
+    _branch: 0
+    _ranks: 3
+    _isGate: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 5
+    _x: 1
+    _tier: 2
+    _parent: 4
+    _branch: 0
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 2
+    _x: 1
+    _tier: 3
+    _parent: 5
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 6
+    _x: 0
+    _tier: 4
+    _parent: 6
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 4
+    _x: 2
+    _tier: 4
+    _parent: 6
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 3
+    _x: 1
+    _tier: 5
+    _parent: 6
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 4
+    _entry: 2
+    _x: 2
+    _tier: 5
+    _parent: 8
+    _branch: 0
+    _ranks: 2
+    _isGate: 0
+    _name: Double Shot
+    _description: Your next shot within 10s looses two arrows or bolts side by side;
+      the second deals half damage. Spends one. Cooldown 35s.
+    _icon: {fileID: 21300000, guid: 60003a6b68a236442a421d74b13fcb90, type: 3}
+  - _kind: 1
+    _entry: 7
+    _x: 1
+    _tier: 6
+    _parent: 9
+    _branch: 0
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 4
+    _entry: 1
+    _x: 6
+    _tier: 1
+    _parent: 2
+    _branch: 1
+    _ranks: 2
+    _isGate: 1
+    _name: Keen Ear
+    _description: You hear the steps, doors and shots of foes 15% farther per rank
+      (up to +30%).
+    _icon: {fileID: 21300000, guid: 36d5481c21e95b4429d98a707e963f3b, type: 3}
+  - _kind: 1
+    _entry: 0
+    _x: 6
+    _tier: 2
+    _parent: 12
+    _branch: 1
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 4
+    _x: 6
+    _tier: 3
+    _parent: 13
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 10
+    _x: 5
+    _tier: 4
+    _parent: 14
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 11
+    _x: 7
+    _tier: 4
+    _parent: 14
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 4
+    _entry: 2
+    _x: 6
+    _tier: 5
+    _parent: 14
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: Fresh Trail
+    _description: 'For 10s you see on the floor the footprints foes left within 30m
+      over the last 15s, the fresh ones brighter. Not through walls: only where you
+      look. Cooldown 45s.'
+    _icon: {fileID: 21300000, guid: 838317f663b5e324696aeace7ece7171, type: 3}
+  - _kind: 4
+    _entry: 1
+    _x: 5
+    _tier: 5
+    _parent: 15
+    _branch: 1
+    _ranks: 1
+    _isGate: 0
+    _name: Blood Trail
+    _description: A foe wounded by your shot drips blood for 10s that only you can
+      see.
+    _icon: {fileID: 21300000, guid: e5ffc2d8f70996940ae7e8c6145db49a, type: 3}
+  - _kind: 4
+    _entry: 1
+    _x: 7
+    _tier: 5
+    _parent: 16
+    _branch: 1
+    _ranks: 2
+    _isGate: 0
+    _name: Ambush
+    _description: After 1s crouching still, your first shot or blow deals 10% more
+      damage per rank (up to +20%).
+    _icon: {fileID: 21300000, guid: 8e9aa06352354514c9a52a072141facc, type: 3}
+  - _kind: 1
+    _entry: 12
+    _x: 6
+    _tier: 6
+    _parent: 17
+    _branch: 1
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 16
+    _x: 11
+    _tier: 1
+    _parent: 3
+    _branch: 2
+    _ranks: 3
+    _isGate: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 3
+    _x: 11
+    _tier: 2
+    _parent: 21
+    _branch: 2
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 4
+    _entry: 1
+    _x: 12
+    _tier: 2
+    _parent: 21
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: Quick Set
+    _description: You set traps 20% faster per rank (up to 40%).
+    _icon: {fileID: 21300000, guid: 24fcd10d4c2e3244dbc8dc5581fd0076, type: 3}
+  - _kind: 2
+    _entry: 6
+    _x: 11
+    _tier: 3
+    _parent: 22
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 13
+    _x: 10
+    _tier: 4
+    _parent: 24
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 4
+    _entry: 1
+    _x: 12
+    _tier: 4
+    _parent: 24
+    _branch: 2
+    _ranks: 1
+    _isGate: 0
+    _name: Hidden Jaws
+    _description: '2s after it is set your trap is covered with earth: a foe sees
+      it only within 3m.'
+    _icon: {fileID: 21300000, guid: 2fbd0f86bb322eb46a93110eed83be0b, type: 3}
+  - _kind: 2
+    _entry: 9
+    _x: 10
+    _tier: 5
+    _parent: 25
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 20
+    _x: 12
+    _tier: 5
+    _parent: 26
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 7
+    _x: 11
+    _tier: 5
+    _parent: 24
+    _branch: 2
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 14
+    _x: 11
+    _tier: 6
+    _parent: 29
+    _branch: 2
+    _ranks: 1
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 2
+    _x: 4
+    _tier: 2
+    _parent: 2
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 1
+    _x: 4
+    _tier: 3
+    _parent: 31
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 8
+    _x: 8
+    _tier: 2
+    _parent: 2
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 2
+    _entry: 8
+    _x: 8
+    _tier: 4
+    _parent: 33
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 0
+    _entry: 16
+    _x: 9
+    _tier: 2
+    _parent: 3
+    _branch: 3
+    _ranks: 1
+    _isGate: 0
+    _name: Spears
+    _description: Mastery of spears.
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 17
+    _x: 9
+    _tier: 3
+    _parent: 35
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 18
+    _x: 3
+    _tier: 2
+    _parent: 3
+    _branch: 3
+    _ranks: 3
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 19
+    _x: 3
+    _tier: 3
+    _parent: 37
+    _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  _branches:
+  - _name: Shot
+    _title: Marksman
+    _color: {r: 0.88, g: 0.45, b: 0.23, a: 1}
+  - _name: Trail
+    _title: Tracker
+    _color: {r: 0.56, g: 0.81, b: 0.48, a: 1}
+  - _name: Trap
+    _title: Trapper
+    _color: {r: 0.42, g: 0.76, b: 0.9, a: 1}
+  - _name: Trade
+    _title: 
+    _color: {r: 0.8, g: 0.75, b: 0.59, a: 1}
+  _tierLevels: 0100000002000000050000000a0000000f000000140000001e000000

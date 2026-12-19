@@ -90,6 +90,14 @@ namespace Game.Scripts.Dungeon
             _frame.color = isTargeted ? _targetColor : _isSelected ? _selectedColor : _normalColor;
         }
 
+        /// Class tree look: the frame in the node's state colour, the icon faded while the node is out of reach.
+        public void SetState(Color frame, float iconAlpha)
+        {
+            _frame.color = frame;
+            _icon.color = new Color(1f, 1f, 1f, iconAlpha);
+            _glyph.alpha = iconAlpha;
+        }
+
         public void SetBadge(string text)
         {
             _badge.text = text;

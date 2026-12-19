@@ -111,31 +111,89 @@ namespace Game.Scripts.Editor.Dungeon
                         Name = "Over Here!", Description = Text("Monsters within 8m go for you for 4s; every enemy within 8m deals 10% less physical damage for 6s.", "Me. Look at me."), Kind = AbilityKind.Taunt,
                         Magnitude = 1f, Duration = 4f, Radius = 8f, HitEffect = StatusEffectKind.PhysicalWeakness, HitMagnitude = 10f, HitDuration = 6f, Flags = AbilityFlags.Shout, Cooldown = 30f, CastTime = 0.3f,
                         Glyph = "OH", Color = steel, Vfx = VfxStyle.Shout, Art = "a scarred mercenary bellowing with arms spread wide, sword banging on a shield, ghouls turning toward him"
+                    },
+                    // Class tree (2026-12-19).
+                    new AbilityDef
+                    {
+                        Name = "Forced March", Description = Text("For 5s move 20% faster; slows fall off you and new ones do not hold.", "Walk. Then walk more."), Kind = AbilityKind.Buff,
+                        Effect = StatusEffectKind.Haste, Magnitude = 20f, Duration = 5f, SecondEffect = StatusEffectKind.Splint, SecondMagnitude = 1f, SecondDuration = 5f, Cooldown = 40f, CastTime = 0.15f,
+                        Glyph = "FM", Color = steel, Vfx = VfxStyle.Physical, Art = "a mercenary striding fast through mud, cloak flying"
                     }
                 },
                 Perks = new[]
                 {
-                    Stats("Hardened", "+10% max health.", "So many scars there is no room for new ones.", "a scarred forearm wrapped in old leather straps", -1, new StatModifier(StatType.MaxHealth, 10f)),
-                    Perk("Plate Habit", "Heavy armor slows you half as much.", "Twenty years in iron.", PerkEffect.HeavyArmorTraining, 0.5f, "a dented steel breastplate with straps, worn smooth"),
+                    Stats("Hardened", "+4% max health per rank (up to +12%).", "So many scars there is no room for new ones.", "a scarred forearm wrapped in old leather straps", -1, new StatModifier(StatType.MaxHealth, 12f)),
+                    Perk("Plate Habit", "Heavy armor slows you 25% less per rank (up to half as much).", "Twenty years in iron.", PerkEffect.HeavyArmorTraining, 0.5f, "a dented steel breastplate with straps, worn smooth"),
                     // Out of the game for now (2026-12-10); the entry keeps its place, since saved builds keep perks by bit index.
                     Perk("Used to Wounds", "Bandages heal 30% more.", "Bind it tight. Walk on.", PerkEffect.BandageHealing, 0.3f, "bloody linen bandage tied around a sword arm", ClassConfig.Retired),
-                    Stats("Head Down", "+20% projectile damage reduction: arrows, bolts and thrown weapons.", "The ones who looked up stayed in the field.", "a soldier hunched behind a raised pauldron, arrows glancing off the steel", -1, new StatModifier(StatType.ProjectileReduction, 0.2f)),
-                    Stats("Long Breath", "+25% buff duration: the buffs and war cries of your skills last longer; Second Wind heals the same over a longer time.", "Shout once. Make it last.", "a veteran with a deep chest drawing a long breath before a shout, veins on his neck", -1, new StatModifier(StatType.BuffDuration, 0.25f)),
-                    Perk("Steady Stance", "Your block slows you half as much and goes up 20% faster.", "Feet first, then the shield.", PerkEffect.SteadyBlock, 0.5f, "armored boots planted firmly in mud behind a shield", 0, PerkEffect.ShieldTraining, 0.2f),
-                    Stats("Ready Again", "+15% cooldown recovery: your skills come back sooner.", "Breathe out. Shield up.", "a mercenary shaking out his shield arm, shield already rising again", 0, new StatModifier(StatType.CooldownRecovery, 15f)),
-                    Perk("Counterblow", "After a blocked hit your attacks are 25% faster for 2s.", "Your turn is over.", PerkEffect.Retaliation, 25f, "a sword thrusting out from behind a raised shield", 0),
+                    Stats("Head Down", "+10% projectile damage reduction per rank (up to +20%): arrows, bolts and thrown weapons.", "The ones who looked up stayed in the field.", "a soldier hunched behind a raised pauldron, arrows glancing off the steel", -1, new StatModifier(StatType.ProjectileReduction, 0.2f)),
+                    Stats("Long Breath", "+12.5% buff duration per rank (up to +25%): the buffs and war cries of your skills last longer; Second Wind heals the same over a longer time.", "Shout once. Make it last.", "a veteran with a deep chest drawing a long breath before a shout, veins on his neck", -1, new StatModifier(StatType.BuffDuration, 0.25f)),
+                    Perk("Steady Stance", "Your block slows you 25% less and goes up 10% faster per rank (up to half as much and 20% faster).", "Feet first, then the shield.", PerkEffect.SteadyBlock, 0.5f, "armored boots planted firmly in mud behind a shield", 0, PerkEffect.ShieldTraining, 0.2f),
+                    Stats("Ready Again", "+5% cooldown recovery per rank (up to +15%): your skills come back sooner.", "Breathe out. Shield up.", "a mercenary shaking out his shield arm, shield already rising again", 0, new StatModifier(StatType.CooldownRecovery, 15f)),
+                    Perk("Counterblow", "After a blocked hit your attacks are 12.5% faster per rank (up to 25%) for 2s.", "Your turn is over.", PerkEffect.Retaliation, 25f, "a sword thrusting out from behind a raised shield", 0),
                     Perk("Heavy Bones", "Nothing can knock you back.", "Push. I will wait.", PerkEffect.KnockbackImmune, 1f, "a broad-shouldered warrior standing firm against a wave of dust", 0),
                     Perk("Anything Sharp", "You can wield any weapon.", "A weapon is a weapon.", PerkEffect.AnyWeapon, 1f, "a pile of mismatched weapons: axe, mace, sword, spear", 1),
-                    Perk("Light Step", "+15 move speed while you wear no plate.", "Iron is for the dead.", PerkEffect.LightStep, 15f, "a leather boot mid-stride kicking up dust", 1),
-                    Perk("Onslaught", "Each hit in a row on the same foe makes your attacks 5% faster, up to 25%.", "Don't let him breathe.", PerkEffect.Onslaught, 5f, "a flurry of blade arcs striking one shield again and again", 1),
-                    Stats("Quick Hands", "+5% action speed.", "Faster than the other side.", "calloused hands spinning a short sword", 1, new StatModifier(StatType.ActionSpeed, 5f)),
-                    Perk("Under the Banner", "Allies within 6m get +15 armor.", "Stay in sight of the colours.", PerkEffect.BannerAura, 15f, "soldiers huddled under a tattered banner, shields up", 2),
-                    Perk("Set the Example", "You and allies within 6m move 2.5% faster.", "Follow me.", PerkEffect.ExampleAura, 2.5f, "a captain striding ahead of his men through a dark tunnel", 2),
-                    Perk("Battle Order", "Allies within 6m get +5 physical power and +5 magical power.", "Each one to his place.", PerkEffect.FormationAura, 5f, "a hand drawing battle lines on a map with a dagger", 2),
-                    Perk("Voice", "Your war cries reach 50% farther.", "Heard over any steel.", PerkEffect.Voice, 0.5f, "a war horn of black horn with silver bands", 2)
+                    Perk("Light Step", "+5 move speed per rank (up to +15) while you wear no plate.", "Iron is for the dead.", PerkEffect.LightStep, 15f, "a leather boot mid-stride kicking up dust", 1),
+                    Perk("Onslaught", "Each hit in a row on the same foe makes your attacks 2.5% faster per rank (5% at rank 2), up to 25% in all.", "Don't let him breathe.", PerkEffect.Onslaught, 5f, "a flurry of blade arcs striking one shield again and again", 1),
+                    Stats("Quick Hands", "+2% action speed per rank (up to +6%).", "Faster than the other side.", "calloused hands spinning a short sword", 1, new StatModifier(StatType.ActionSpeed, 6f)),
+                    Perk("Under the Banner", "Allies within 6m get +5 armor per rank (up to +15).", "Stay in sight of the colours.", PerkEffect.BannerAura, 15f, "soldiers huddled under a tattered banner, shields up", 2),
+                    Perk("Set the Example", "You and allies within 6m move 1.25% faster per rank (up to 2.5%).", "Follow me.", PerkEffect.ExampleAura, 2.5f, "a captain striding ahead of his men through a dark tunnel", 2),
+                    Perk("Battle Order", "Allies within 6m get +2.5 physical and +2.5 magical power per rank (up to +5).", "Each one to his place.", PerkEffect.FormationAura, 5f, "a hand drawing battle lines on a map with a dagger", 2),
+                    Perk("Voice", "Your war cries reach 25% farther per rank (up to 50%).", "Heard over any steel.", PerkEffect.Voice, 0.5f, "a war horn of black horn with silver bands", 2),
+                    // Class tree (2026-12-19).
+                    Perk("Sword Training", "+5% sword damage per rank (up to +15%).", "A sword is a trade like any other.", PerkEffect.SwordTraining, 0.15f, "a worn arming sword on a whetstone"),
+                    Stats("Strong Back", "+1 Strength per rank (up to +3).", "Carried more than the mule.", "a broad back under a heavy pack of iron", -1, new StatModifier(StatType.Strength, 3f)),
+                    Stats("Old Scars", "+1 Vitality per rank (up to +3).", "Each one taught something.", "a forearm criss-crossed with old white scars", -1, new StatModifier(StatType.Vitality, 3f)),
+                    Perk("Finisher", "Weapon hits on foes below 30% health deal 7.5% more damage per rank (up to +15%).", "Finish it. Don't play.", PerkEffect.FinishOff, 0.15f, "a blade raised over a fallen foe"),
+                    Perk("Bloodletting", "A melee weapon hit has a 10% chance per rank (up to 20%) to open a bleed: 3 damage a second for 3s.", "Let it run.", PerkEffect.Bloodletting, 0.2f, "a notched blade dripping blood"),
+                    Perk("Deep Breath", "Second Wind heals 5% more health per rank (up to 55% instead of 40%).", "All the way down.", PerkEffect.DeepBreath, 15f, "a soldier filling his lungs, eyes closed")
                 },
                 Kit = new[] { ("Arming Sword", EquipSlot.Weapon1Main, 1, true), ("Écu", EquipSlot.Weapon1Off, 1, true), ("Torch", EquipSlot.Utility1, 1, true) },
-                Weapons = new[] { WeaponClass.Sword, WeaponClass.Axe, WeaponClass.Mace, WeaponClass.Shield, WeaponClass.Torch, WeaponClass.Crossbow }
+                Tree = new[]
+                {
+                    Arms("shield", 5, 0, null, -1, "Shields", "Mastery of shields: Écu, Round Shield.", "Écu", Mask(WeaponClass.Shield)),
+                    Arms("sword", 6, 0, null, -1, "Swords", "Mastery of swords: Arming Sword, Viking Sword, Zweihander.", "Arming Sword", Mask(WeaponClass.Sword)),
+                    Node("secondwind", TreeNodeKind.Skill, "Second Wind", 7, 0, null, -1, 1),
+                    Node("hardened", TreeNodeKind.Perk, "Hardened", 1, 1, "shield", 0, 3),
+                    Node("steady", TreeNodeKind.Perk, "Steady Stance", 1, 2, "hardened", 0, 2),
+                    Node("bash", TreeNodeKind.Skill, "Shield Bash", 1, 3, "steady", 0, 2),
+                    Node("headdown", TreeNodeKind.Perk, "Head Down", 0, 4, "bash", 0, 2),
+                    Node("counter", TreeNodeKind.Perk, "Counterblow", 2, 4, "bash", 0, 2),
+                    Node("brace", TreeNodeKind.Skill, "Brace", 1, 5, "bash", 0, 1),
+                    Soon("irongrip", TreeNodeKind.Perk, 0, 5, "headdown", 0, 2, "Iron Grip", "A shield block absorbs 5% more damage per rank (up to +10%).", "Accustomed"),
+                    Soon("shieldrush", TreeNodeKind.Skill, 2, 5, "counter", 0, 2, "Shield Rush", "Rush 4m with the shield up: the first one in the way is thrown back and slowed by 30% for 1.5s. Needs a shield. Cooldown 25s.", "StrongCharge"),
+                    Node("heavybones", TreeNodeKind.Perk, "Heavy Bones", 1, 6, "brace", 0, 1),
+                    Node("quick", TreeNodeKind.Perk, "Quick Hands", 6, 1, "sword", 1, 3),
+                    Node("onslaught", TreeNodeKind.Perk, "Onslaught", 6, 2, "quick", 1, 2),
+                    Node("swordtraining", TreeNodeKind.Perk, "Sword Training", 7, 2, "quick", 1, 3),
+                    Node("shoulder", TreeNodeKind.Skill, "Shoulder Blow", 6, 3, "onslaught", 1, 2),
+                    Node("lightstep", TreeNodeKind.Perk, "Light Step", 5, 4, "shoulder", 1, 3),
+                    Node("bleed", TreeNodeKind.Perk, "Bloodletting", 7, 4, "shoulder", 1, 2),
+                    Node("finisher", TreeNodeKind.Perk, "Finisher", 5, 5, "lightstep", 1, 2),
+                    Node("fury", TreeNodeKind.Skill, "Fury", 6, 5, "shoulder", 1, 2),
+                    Node("anysharp", TreeNodeKind.Perk, "Anything Sharp", 6, 6, "fury", 1, 1),
+                    Node("underbanner", TreeNodeKind.Perk, "Under the Banner", 11, 1, "secondwind", 2, 3),
+                    Node("deepbreath", TreeNodeKind.Perk, "Deep Breath", 11, 2, "underbanner", 2, 3),
+                    Node("overhere", TreeNodeKind.Skill, "Over Here!", 11, 3, "deepbreath", 2, 2),
+                    Node("example", TreeNodeKind.Perk, "Set the Example", 10, 4, "overhere", 2, 2),
+                    Node("longbreath", TreeNodeKind.Perk, "Long Breath", 11, 4, "overhere", 2, 2),
+                    Node("voice", TreeNodeKind.Perk, "Voice", 12, 4, "overhere", 2, 2),
+                    Node("order", TreeNodeKind.Perk, "Battle Order", 10, 5, "example", 2, 2),
+                    Node("hold", TreeNodeKind.Skill, "Hold the Line!", 11, 5, "longbreath", 2, 2),
+                    Node("charge", TreeNodeKind.Skill, "Charge!", 12, 5, "voice", 2, 2),
+                    Node("banner", TreeNodeKind.Skill, "Banner", 11, 6, "hold", 2, 1),
+                    Arms("crossbow", 3, 2, "sword", 3, "Crossbows", "Mastery of crossbows. Ranged fighting is an addition to melee: no ranged boosts of its own.", "Crossbow", Mask(WeaponClass.Crossbow)),
+                    Node("oldscars", TreeNodeKind.Perk, "Old Scars", 4, 2, "sword", 3, 3),
+                    Node("platehabit", TreeNodeKind.Perk, "Plate Habit", 4, 3, "oldscars", 3, 2),
+                    Node("grit", TreeNodeKind.Skill, "Grit Your Teeth", 4, 5, "platehabit", 3, 2),
+                    Node("strongback", TreeNodeKind.Perk, "Strong Back", 8, 2, "sword", 3, 3),
+                    Node("readyagain", TreeNodeKind.Perk, "Ready Again", 8, 3, "strongback", 3, 3),
+                    Node("forcedmarch", TreeNodeKind.Skill, "Forced March", 8, 5, "readyagain", 3, 2),
+                    Arms("mbow", 9, 2, "sword", 3, "Bows", "Mastery of bows: Recurve Bow. Ranged fighting is an addition to melee: no ranged boosts of its own.", "Recurve Bow", Mask(WeaponClass.Bow))
+                },
+                Branches = new[] { ("Shield", "Shieldbearer", new Color(0.42f, 0.76f, 0.9f)), ("Blade", "Hewer", new Color(0.88f, 0.45f, 0.23f)), ("Banner", "Captain", new Color(0.56f, 0.81f, 0.48f)), ("Craft", "", new Color(0.8f, 0.75f, 0.59f)) },
+                Gate = new[] { "hardened", "quick", "underbanner" },
+                Weapons = new[] { WeaponClass.Torch }
             };
         }
 
@@ -179,8 +237,8 @@ namespace Game.Scripts.Editor.Dungeon
                 {
                     new AbilityDef
                     {
-                        Name = "Lantern", Description = Text("A small light floats over your head for 60s and lights the way like a torch; both hands stay free.", "A torch is for those with nothing to hold a book with."),
-                        Kind = AbilityKind.Buff, IsSpell = true, Charges = 3, Cooldown = 1f, CastTime = 0.6f, Effect = StatusEffectKind.Lightbearer, Magnitude = 1f, Duration = 60f, Range = 0f,
+                        Name = "Lantern", Description = Text("Set a ghostly lantern in front of you: for 60s it stands where you put it and lights the place around with magic light, like a torch.", "A torch is for those with nothing to hold a book with."),
+                        Kind = AbilityKind.Zone, IsSpell = true, Ground = true, Charges = 3, Cooldown = 1f, CastTime = 0.6f, Range = 3f, Zone = ZoneKind.HolyLight, ZoneRadius = 1f, ZoneDuration = 60f,
                         Glyph = "Ln", Color = new Color(1f, 0.92f, 0.7f), Vfx = VfxStyle.Light, Art = "a small floating orb of warm light above an open palm in a dark crypt"
                     },
                     new AbilityDef
@@ -268,28 +326,75 @@ namespace Game.Scripts.Editor.Dungeon
                 },
                 Perks = new[]
                 {
-                    Stats("Well-Read", "+3 Knowledge.", "Copied it by hand, so I remember it.", "a stack of worn leather tomes with a quill", -1, new StatModifier(StatType.Knowledge, 3f)),
-                    Stats("Firm Word", "+3 Spirit.", "A word weighs what you put in it.", "glowing letters burned into a stone tablet", -1, new StatModifier(StatType.Spirit, 3f)),
-                    Perk("Frugal Word", "10% chance a spell does not spend its charge.", "Ink is dear. So is strength.", PerkEffect.FrugalWord, 0.1f, "a nearly empty inkwell with a single drop of glowing ink"),
+                    Stats("Well-Read", "+1 Knowledge per rank (up to +3).", "Copied it by hand, so I remember it.", "a stack of worn leather tomes with a quill", -1, new StatModifier(StatType.Knowledge, 3f)),
+                    Stats("Firm Word", "+1 Spirit per rank (up to +3).", "A word weighs what you put in it.", "glowing letters burned into a stone tablet", -1, new StatModifier(StatType.Spirit, 3f)),
+                    Perk("Frugal Word", "5% chance per rank (up to 10%) that a spell does not spend its charge.", "Ink is dear. So is strength.", PerkEffect.FrugalWord, 0.1f, "a nearly empty inkwell with a single drop of glowing ink"),
                     Perk("Night Copyist", "Your torch lights 30% farther.", "Copied by one candle. Saw by less.", PerkEffect.CatEye, 0.3f, "a candle stub guttering over an open manuscript at night"),
                     // Out of the game (2026-12-10), a replacement is not picked yet; the entry keeps its place, since saved builds keep perks by bit index.
                     Stats("Long Hours", "+3 Vitality.", "The stool was harder than any dungeon.", "a hunched scholar asleep over a desk of books at dawn", ClassConfig.Retired, new StatModifier(StatType.Vitality, 3f)),
-                    Perk("Hot Flame", "+15% fire damage.", "Mornheim burned its dead to ash. I learned from the best.", PerkEffect.FireMastery, 0.15f, "white-hot flames in a cupped hand", 0),
-                    Perk("Long Smoulder", "Your burning lasts 2s longer.", "Embers remember longer than people.", PerkEffect.LongSmoulder, 2f, "glowing embers smouldering in charred bones", 0),
-                    Perk("Burnt Hands", "Your own fire hurts you 50% less.", "I burned the first hundred pages with my fingers.", PerkEffect.BlastHabit, 0.5f, "scarred burnt hands holding a flame", 0),
+                    Perk("Hot Flame", "+5% fire damage per rank (up to +15%).", "Mornheim burned its dead to ash. I learned from the best.", PerkEffect.FireMastery, 0.15f, "white-hot flames in a cupped hand", 0),
+                    Perk("Long Smoulder", "Your burning lasts 1s longer per rank (up to +2s).", "Embers remember longer than people.", PerkEffect.LongSmoulder, 2f, "glowing embers smouldering in charred bones", 0),
+                    Perk("Burnt Hands", "Your own fire hurts you 25% less per rank (up to 50%).", "I burned the first hundred pages with my fingers.", PerkEffect.BlastHabit, 0.5f, "scarred burnt hands holding a flame", 0),
                     Perk("Funeral Heat", "A foe killed by your fire bursts into flame: 8 magical damage to everyone within 2m.", "One pyre lights another.", PerkEffect.FuneralHeat, 8f, "a burning skeleton collapsing and spraying fire", 0),
-                    Perk("Piercing Cold", "Your slows are 15% stronger.", "Cold does not strike. Cold waits.", PerkEffect.DeepCold, 0.15f, "frost creeping up a stone pillar", 1),
-                    Perk("Brittleness", "Foes you slow take 10% more damage from everyone.", "Frozen bone breaks like glass.", PerkEffect.Brittle, 10f, "a frozen bone shattering into icy shards", 1),
-                    Perk("Rime on the Skin", "+10% armor rating.", "I am not cold. I have not been cold for a long time.", PerkEffect.FrostSkin, 0.1f, "a pale hand covered in frost patterns", 1),
+                    Perk("Piercing Cold", "Your slows are 5% stronger per rank (up to 15%).", "Cold does not strike. Cold waits.", PerkEffect.DeepCold, 0.15f, "frost creeping up a stone pillar", 1),
+                    Perk("Brittleness", "Foes you slow take 5% more damage from everyone per rank (up to 10%).", "Frozen bone breaks like glass.", PerkEffect.Brittle, 10f, "a frozen bone shattering into icy shards", 1),
+                    new PerkDef("Ice Skin", Text("+10 armor rating per rank (up to +20). Whoever strikes you in melee gets frostbite: slowed by 30% for 0.5s.", "I am not cold. I have not been cold for a long time."),
+                        new StatModifier(StatType.ArmorRating, 20f)) { Effect = PerkEffect.IceSkin, Value = 1f, Art = "a pale hand covered in frost patterns", Subclass = 1 },
                     Perk("Winter Memory", "+1 charge to every frost spell.", "The bone-scholars wrote small. There was room in the margins.", PerkEffect.WinterMemory, 1f, "a frost-rimed page with tiny blue script in the margins", 1),
-                    Perk("Dry Air", "+15% lightning damage.", "No storms underground. So all of it is mine.", PerkEffect.DryAir, 0.15f, "crackling static sparks between stone walls", 2),
-                    Perk("Iron Calls", "+20% lightning damage to foes in plate.", "Plate is the best lightning rod.", PerkEffect.IronCalls, 0.2f, "lightning striking a knight's steel helmet", 2),
+                    Perk("Dry Air", "+5% lightning damage per rank (up to +15%).", "No storms underground. So all of it is mine.", PerkEffect.DryAir, 0.15f, "crackling static sparks between stone walls", 2),
+                    Perk("Iron Calls", "+10% lightning damage to foes in plate per rank (up to +20%).", "Plate is the best lightning rod.", PerkEffect.IronCalls, 0.2f, "lightning striking a knight's steel helmet", 2),
                     Perk("Long Chain", "Chain lightning leaps to one more body.", "Let it find them itself.", PerkEffect.LongChain, 1f, "a long branching chain of lightning", 2),
-                    Perk("Quick Word", "Lightning spells are cast 15% faster.", "Thunder does not wait. Nor do I.", PerkEffect.QuickWord, 0.15f, "a mouth speaking a word that crackles with sparks", 2)
+                    Perk("Quick Word", "Lightning spells are cast 5% faster per rank (up to 15%).", "Thunder does not wait. Nor do I.", PerkEffect.QuickWord, 0.15f, "a mouth speaking a word that crackles with sparks", 2),
+                    // Class tree (2026-12-19).
+                    Perk("Fire Memory", "+1 charge to every fire spell.", "The funeral books were long. I remember every page.", PerkEffect.FireMemory, 1f, "a charred page with glowing orange script in the margins"),
+                    Perk("Staff Training", "+5% damage of staff blows per rank (up to +15%).", "A staff is also a stick.", PerkEffect.StaffTraining, 0.15f, "a worn wooden staff swung like a club")
                 },
                 Kit = new[] { ("Spellbook", EquipSlot.Weapon1Main, 1, true), ("Magic Staff", EquipSlot.Weapon2Main, 1, true), ("Veinworker Hood", EquipSlot.Head, 1, true),
                     ("Campfire Kit", EquipSlot.Utility1, 1, true), ("Torch", EquipSlot.Utility2, 1, true) },
-                Weapons = new[] { WeaponClass.Staff, WeaponClass.Spellbook, WeaponClass.Torch },
+                Tree = new[]
+                {
+                    Arms("magic", 5, 0, null, -1, "Magic Implements", "Mastery of magical items: spellbooks and magic staffs. Magical is a trait of the item, not a weapon class: a battle staff without magic is not one.", "Spellbook", ClassConfig.MagicBit),
+                    Node("sm1", TreeNodeKind.Skill, "Spell Memory I", 6, 0, null, -1, 1),
+                    Node("prickly", TreeNodeKind.Spell, "Prickly Word", 7, 0, null, -1, 1),
+                    Node("fireball", TreeNodeKind.Spell, "Fireball", 1, 1, "sm1", 0, 2),
+                    Node("hotflame", TreeNodeKind.Perk, "Hot Flame", 1, 2, "fireball", 0, 3),
+                    Node("wall", TreeNodeKind.Spell, "Wall of Fire", 1, 3, "hotflame", 0, 2),
+                    Node("burnt", TreeNodeKind.Perk, "Burnt Hands", 0, 4, "wall", 0, 2),
+                    Node("smoulder", TreeNodeKind.Perk, "Long Smoulder", 2, 4, "wall", 0, 2),
+                    Node("pyre", TreeNodeKind.Spell, "Funeral Pyre", 1, 5, "wall", 0, 1),
+                    Node("fheat", TreeNodeKind.Perk, "Funeral Heat", 2, 5, "smoulder", 0, 1),
+                    Node("firemem", TreeNodeKind.Perk, "Fire Memory", 1, 6, "pyre", 0, 1),
+                    Node("lightning", TreeNodeKind.Spell, "Lightning", 6, 1, "sm1", 1, 2),
+                    Node("dryair", TreeNodeKind.Perk, "Dry Air", 6, 2, "lightning", 1, 3),
+                    Node("chain", TreeNodeKind.Spell, "Chain Lightning", 6, 3, "dryair", 1, 2),
+                    Node("ironcalls", TreeNodeKind.Perk, "Iron Calls", 5, 4, "chain", 1, 2),
+                    Node("quickword", TreeNodeKind.Perk, "Quick Word", 7, 4, "chain", 1, 3),
+                    Node("thunder", TreeNodeKind.Spell, "Thunderstorm", 6, 5, "chain", 1, 1),
+                    Node("longchain", TreeNodeKind.Perk, "Long Chain", 6, 6, "thunder", 1, 1),
+                    Node("iceshard", TreeNodeKind.Spell, "Ice Shard", 11, 1, "sm1", 2, 2),
+                    Node("piercing", TreeNodeKind.Perk, "Piercing Cold", 11, 2, "iceshard", 2, 3),
+                    Node("rime", TreeNodeKind.Spell, "Rime", 11, 3, "piercing", 2, 2),
+                    Node("rimeskin", TreeNodeKind.Perk, "Ice Skin", 10, 4, "rime", 2, 2),
+                    Node("brittle", TreeNodeKind.Perk, "Brittleness", 12, 4, "rime", 2, 2),
+                    Soon("icewall", TreeNodeKind.Spell, 10, 5, "rimeskin", 2, 2, "Ice Wall", "A wall of ice 4 x 2.5 x 0.6m rises under the crosshair: it stands 10s and lets no one through until it melts. Cast 1s. 2 charges.", "IceWall"),
+                    Node("shackles", TreeNodeKind.Spell, "Frozen Shackles", 11, 5, "rime", 2, 1),
+                    Node("winter", TreeNodeKind.Perk, "Winter Memory", 11, 6, "shackles", 2, 1),
+                    Node("lantern", TreeNodeKind.Spell, "Lantern", 3, 2, "magic", 3, 2),
+                    Soon("copyist", TreeNodeKind.Perk, 3, 3, "lantern", 3, 2, "Night Copyist", "While you stand in the light of your own Lantern you cast 5% faster per rank (up to 10%).", "NightCopyist"),
+                    Node("firmword", TreeNodeKind.Perk, "Firm Word", 4, 2, "sm1", 3, 3),
+                    Node("shoving", TreeNodeKind.Spell, "Shoving Word", 4, 3, "firmword", 3, 2),
+                    Node("warding", TreeNodeKind.Spell, "Warding Word", 4, 4, "shoving", 3, 2),
+                    Node("sm2", TreeNodeKind.Skill, "Spell Memory II", 4, 5, "warding", 3, 1),
+                    Node("stafftraining", TreeNodeKind.Perk, "Staff Training", 5, 2, "magic", 3, 3),
+                    Node("wellread", TreeNodeKind.Perk, "Well-Read", 8, 2, "sm1", 3, 3),
+                    Node("frugal", TreeNodeKind.Perk, "Frugal Word", 8, 3, "wellread", 3, 2),
+                    Soon("meditation", TreeNodeKind.Skill, 8, 5, "frugal", 3, 1, "Meditation", "Spread your arms, raise your head and stand still: while you meditate you cannot move, and spell charges come back twice as fast as by a campfire. Ends on F or once every charge is back. No item in hand needed. Cooldown 180s.", "Meditation"),
+                    Node("concentration", TreeNodeKind.Skill, "Concentration", 9, 3, "magic", 3, 1),
+                    Node("shortstep", TreeNodeKind.Spell, "Short Step", 9, 4, "concentration", 3, 2)
+                },
+                Branches = new[] { ("Fire", "Flamer", new Color(0.88f, 0.45f, 0.23f)), ("Storm", "Stormcaller", new Color(0.65f, 0.55f, 0.94f)), ("Frost", "Frostbinder", new Color(0.42f, 0.76f, 0.9f)), ("Canon", "", new Color(0.8f, 0.75f, 0.59f)) },
+                Gate = new[] { "fireball", "lightning", "iceshard" },
+                Weapons = new[] { WeaponClass.Torch },
                 Focus = CastFocus.Magic
             };
         }
@@ -532,35 +637,83 @@ namespace Game.Scripts.Editor.Dungeon
                 Perks = new[]
                 {
                     Stats("Firm Faith", "+5 Spirit, -2 Strength.", "The words are the same. The voice is mine.", "a worn holy symbol on a leather cord", -1, new StatModifier(StatType.Spirit, 5f), new StatModifier(StatType.Strength, -2f)),
-                    Perk("Requiem", "The undead deal you 25% less damage.", "Sleep. You've been sung to rest.", PerkEffect.Requiem, 0.25f, "a candle burning on a skull in a crypt niche"),
-                    Perk("Pilgrim", "A spellbook or a staff in hand slows your walk half as much.", "From the Cathedral to the vein on foot. The book never got heavier.", PerkEffect.Pilgrim, 0.5f,
+                    Perk("Requiem", "The undead deal you 12.5% less damage per rank (up to 25%).", "Sleep. You've been sung to rest.", PerkEffect.Requiem, 0.25f, "a candle burning on a skull in a crypt niche"),
+                    Perk("Pilgrim", "A spellbook or a staff in hand slows your walk 25% less per rank (up to half as much).", "From the Cathedral to the vein on foot. The book never got heavier.", PerkEffect.Pilgrim, 0.5f,
                         "a lone pilgrim in a dusty cassock walking a mountain road, a heavy prayer book under the arm"),
-                    Stats("Scourge", "You take 3 less damage from any source, but never less than 1; a burn or a poison loses 3 of its whole damage.", "After the scourge a blade is almost a mercy.",
+                    Stats("Scourge", "You take 1 less damage per rank (up to 3) from any source, but never less than 1; a burn or a poison loses as much of its whole damage.", "After the scourge a blade is almost a mercy.",
                         "a knotted leather scourge on a stone floor, a priest's bare back with old scourge marks", -1, new StatModifier(StatType.FlatReduction, 3f)),
-                    Stats("Clean Conscience", "+20% debuff reduction: slows, burns, poisons, curses and other harmful effects on you end sooner.", "Nothing sticks to a clean conscience.", "a calm priest with closed eyes, dark smoke sliding off his shoulders like water", -1, new StatModifier(StatType.DebuffReduction, 0.2f)),
-                    Stats("Warm Hands", "+5 bonus healing.", "Everything is cold down here. Except the hands.", "hands glowing warm orange over a cold stone slab", 0, new StatModifier(StatType.BonusHealing, 5f)),
+                    Stats("Clean Conscience", "+10% debuff reduction per rank (up to +20%): slows, burns, poisons, curses and other harmful effects on you end sooner.", "Nothing sticks to a clean conscience.", "a calm priest with closed eyes, dark smoke sliding off his shoulders like water", -1, new StatModifier(StatType.DebuffReduction, 0.2f)),
+                    Stats("Warm Hands", "+2 bonus healing of every healing prayer per rank (up to +6).", "Everything is cold down here. Except the hands.", "hands glowing warm orange over a cold stone slab", 0, new StatModifier(StatType.BonusHealing, 6f)),
                     Perk("Shared Light", "Healing an ally heals you for your bonus healing too.", "What I give comes back to me.", PerkEffect.SharedLight, 1f,
                         "two hands clasped, one giving golden light, the same light flowing back along the arm", 0),
                     Perk("Patience", "+1 charge to healing prayers.", "Pray longer than it hurts.", PerkEffect.Patience, 1f, "an hourglass with glowing golden sand beside a prayer book", 0),
                     Perk("Last Rites", "+5 bonus healing on targets below 25% health.", "Not today. I'm not ready to bury you.", PerkEffect.LastRites, 5f, "a priest holding a dying soldier's hand, light between them", 0),
-                    Perk("Heavy Hand", "+10% damage with blunt weapons.", "Bone is not cut. Bone is crushed.", PerkEffect.HeavyHand, 0.1f, "a heavy iron flanged mace resting on a broken skull", 1),
+                    Perk("Heavy Hand", "+5% damage with blunt weapons per rank (up to +15%).", "Bone is not cut. Bone is crushed.", PerkEffect.HeavyHand, 0.15f, "a heavy iron flanged mace resting on a broken skull", 1),
                     Stats("Strength of Faith", "+5 Strength, -2 Knowledge.", "Prayed with a mace in hand. Holds better.", "a muscular arm gripping a mace with a rosary wrapped on the haft", 1,
                         new StatModifier(StatType.Strength, 5f), new StatModifier(StatType.Knowledge, -2f)),
-                    Perk("Righteous Wrath", "After you take physical damage your next weapon attack deals 15% more physical damage (at most once in 12s).", "You struck. Here's my answer.", PerkEffect.RighteousWrath, 15f, "a priest's furious eyes glowing gold behind a raised mace", 1),
-                    Perk("Bone Breaker", "Your weapon hits deal 15% more physical damage to the undead.", "They've had their rest. Now they get the mace.", PerkEffect.BoneBreaker, 0.15f, "a flanged mace shattering a skeleton's ribcage into bone shards", 1),
-                    Perk("Lingering Curse", "Your curses last 50% longer.", "He forgets nothing.", PerkEffect.LingeringCurse, 0.5f, "a violet curse sigil slowly burning down like a long candle", 2),
-                    Perk("Louder in the Dark", "While below half health your prayers deal 15% more damage.", "The less life in me, the louder He is.", PerkEffect.DarkVoice, 0.15f, "a gaunt figure screaming prayers with violet light from the mouth", 2),
-                    Perk("Rot", "Foes you curse lose 10% physical and 10% magical damage reduction.", "Rot does not choose.", PerkEffect.Rot, 10f, "rotting flesh with violet mould spreading", 2),
+                    Perk("Righteous Wrath", "After you take physical damage your next weapon attack deals 7.5% more physical damage per rank (up to 15%), at most once in 12s.", "You struck. Here's my answer.", PerkEffect.RighteousWrath, 15f, "a priest's furious eyes glowing gold behind a raised mace", 1),
+                    Perk("Bone Breaker", "Your weapon hits deal 7.5% more physical damage to the undead per rank (up to 15%).", "They've had their rest. Now they get the mace.", PerkEffect.BoneBreaker, 0.15f, "a flanged mace shattering a skeleton's ribcage into bone shards", 1),
+                    Perk("Lingering Curse", "Your curses last 25% longer per rank (up to 50%).", "He forgets nothing.", PerkEffect.LingeringCurse, 0.5f, "a violet curse sigil slowly burning down like a long candle", 2),
+                    Perk("Louder in the Dark", "While below half health your prayers deal 7.5% more damage per rank (up to 15%).", "The less life in me, the louder He is.", PerkEffect.DarkVoice, 0.15f, "a gaunt figure screaming prayers with violet light from the mouth", 2),
+                    Perk("Rot", "Foes you curse lose 5% physical and 5% magical damage reduction per rank (up to 10%).", "Rot does not choose.", PerkEffect.Rot, 10f, "rotting flesh with violet mould spreading", 2),
                     Perk("Contagion", "When you kill a cursed foe, the curse jumps with the time it had left to the nearest foe within 6m.", "It does not end with you.", PerkEffect.Contagion, 6f,
                         "a violet wisp of a curse leaping from a corpse to a living man's chest", 2),
                     // Appended 2026-11-17: saved builds keep perks by bit index.
                     Perk("Iron Vestments", "You can wear plate armor.", "The Cathedral armed its brothers before it taught them to read.", PerkEffect.PlateWear, 1f,
-                        "a priest's white surcoat with a golden sun worn over a steel breastplate")
+                        "a priest's white surcoat with a golden sun worn over a steel breastplate"),
+                    // Class tree (2026-12-19).
+                    Perk("Litany", "+1 charge to every holy prayer.", "Said so often the words wore smooth.", PerkEffect.Litany, 1f, "a long scroll of prayers unrolled down cathedral steps")
                 },
                 Kit = new[] { ("Morning Star", EquipSlot.Weapon1Main, 1, true), ("Round Shield", EquipSlot.Weapon1Off, 1, true), ("Spellbook", EquipSlot.Weapon2Main, 1, true),
                     ("Campfire Kit", EquipSlot.Utility1, 1, true),
                     ("Bandage", EquipSlot.Utility2, 2, true), ("Torch", EquipSlot.Utility3, 1, true) },
-                Weapons = new[] { WeaponClass.Mace, WeaponClass.Staff, WeaponClass.Spellbook, WeaponClass.Shield, WeaponClass.Torch },
+                Tree = new[]
+                {
+                    Node("minor", TreeNodeKind.Spell, "Minor Healing", 4, 0, null, -1, 1),
+                    Node("pmem", TreeNodeKind.Skill, "Prayer Memory", 5, 0, null, -1, 1),
+                    Arms("cshield", 6, 0, null, -1, "Shields", "Mastery of shields: Round Shield.", "Round Shield", Mask(WeaponClass.Shield)),
+                    Arms("cmace", 7, 0, null, -1, "Maces", "Mastery of maces: Morning Star, Flanged Mace.", "Morning Star", Mask(WeaponClass.Mace)),
+                    Arms("cmagic", 8, 0, null, -1, "Magic Implements", "Spellbooks and magic staffs: no prayer is read without one. Magical is a trait of the item, not a weapon class.", "Spellbook", ClassConfig.MagicBit),
+                    Node("htouch", TreeNodeKind.Spell, "Healing Touch", 1, 1, "pmem", 0, 2),
+                    Node("warm", TreeNodeKind.Perk, "Warm Hands", 1, 2, "htouch", 0, 3),
+                    Node("transf", TreeNodeKind.Spell, "Transfusion", 1, 3, "warm", 0, 2),
+                    Node("shared", TreeNodeKind.Perk, "Shared Light", 0, 4, "transf", 0, 1),
+                    Node("blessing", TreeNodeKind.Spell, "Blessing", 2, 4, "transf", 0, 2),
+                    Node("lastrites", TreeNodeKind.Perk, "Last Rites", 0, 5, "shared", 0, 1),
+                    Node("circle", TreeNodeKind.Spell, "Circle of Intercession", 1, 5, "transf", 0, 1),
+                    Node("splint", TreeNodeKind.Spell, "Splint", 2, 5, "blessing", 0, 2),
+                    Node("patience", TreeNodeKind.Perk, "Patience", 1, 6, "circle", 0, 1),
+                    Node("rest", TreeNodeKind.Spell, "Rest", 6, 1, "pmem", 1, 2),
+                    Node("holylight", TreeNodeKind.Spell, "Holy Light", 6, 2, "rest", 1, 2),
+                    Node("holybolt", TreeNodeKind.Spell, "Holy Bolt", 6, 3, "holylight", 1, 2),
+                    Node("requiem", TreeNodeKind.Perk, "Requiem", 5, 4, "holybolt", 1, 2),
+                    Node("bind", TreeNodeKind.Spell, "Bind", 7, 4, "holybolt", 1, 2),
+                    Node("bonebreaker", TreeNodeKind.Perk, "Bone Breaker", 5, 5, "requiem", 1, 2),
+                    Node("lightcath", TreeNodeKind.Spell, "Light of the Cathedral", 6, 5, "holybolt", 1, 1),
+                    Node("litany", TreeNodeKind.Perk, "Litany", 6, 6, "lightcath", 1, 1),
+                    Node("curse", TreeNodeKind.Spell, "Curse", 11, 1, "pmem", 2, 2),
+                    Node("lingering", TreeNodeKind.Perk, "Lingering Curse", 11, 2, "curse", 2, 2),
+                    Node("darkbolt", TreeNodeKind.Spell, "Dark Bolt", 11, 3, "lingering", 2, 2),
+                    Node("louder", TreeNodeKind.Perk, "Louder in the Dark", 10, 4, "darkbolt", 2, 2),
+                    Node("rot", TreeNodeKind.Perk, "Rot", 12, 4, "darkbolt", 2, 2),
+                    Node("wither", TreeNodeKind.Spell, "Wither", 11, 5, "darkbolt", 2, 1),
+                    Node("contagion", TreeNodeKind.Perk, "Contagion", 11, 6, "wither", 2, 1),
+                    Node("vest", TreeNodeKind.Perk, "Iron Vestments", 3, 2, "cshield", 3, 1),
+                    Node("scourge", TreeNodeKind.Perk, "Scourge", 3, 3, "vest", 3, 3),
+                    Node("wrath", TreeNodeKind.Perk, "Righteous Wrath", 3, 4, "scourge", 3, 2),
+                    Node("strength", TreeNodeKind.Perk, "Strength of Faith", 4, 2, "pmem", 3, 1),
+                    Node("heavyhand", TreeNodeKind.Perk, "Heavy Hand", 4, 3, "strength", 3, 3),
+                    Node("hallowed", TreeNodeKind.Skill, "Hallowed Weapon", 4, 4, "heavyhand", 3, 2),
+                    Node("sentence", TreeNodeKind.Spell, "Sentence", 4, 5, "hallowed", 3, 2),
+                    Node("firmfaith", TreeNodeKind.Perk, "Firm Faith", 8, 2, "pmem", 3, 1),
+                    Node("pilgrim", TreeNodeKind.Perk, "Pilgrim", 8, 3, "firmfaith", 3, 2),
+                    Node("psalm", TreeNodeKind.Skill, "Psalm by Heart", 8, 5, "pilgrim", 3, 2),
+                    Node("cleanc", TreeNodeKind.Perk, "Clean Conscience", 9, 2, "cmagic", 3, 2),
+                    Node("absol", TreeNodeKind.Skill, "Absolution", 9, 3, "cleanc", 3, 1)
+                },
+                Branches = new[] { ("Infirmary", "Infirmarian", new Color(0.56f, 0.81f, 0.48f)), ("Judgement", "Smiter", new Color(0.9f, 0.77f, 0.35f)), ("Darkness", "Apostate", new Color(0.65f, 0.55f, 0.94f)), ("Rule", "", new Color(0.8f, 0.75f, 0.59f)) },
+                Gate = new[] { "htouch", "rest", "curse" },
+                Weapons = new[] { WeaponClass.Torch },
                 Focus = CastFocus.Magic
             };
         }
@@ -609,7 +762,7 @@ namespace Game.Scripts.Editor.Dungeon
                     },
                     new AbilityDef
                     {
-                        Name = "Flare Arrow", Description = Text("Your next shot within 10s burns where it lands and lights the place like a torch for 15s.", "Let's see who's breathing there."), Kind = AbilityKind.Buff,
+                        Name = "Fire Arrow", Description = Text("Your next shot within 10s is a fire arrow: a body it hits takes 5 magical damage of fire at once and burns for 3s; where it lands it burns and lights the place for 15s.", "Let's see who's breathing there."), Kind = AbilityKind.Buff,
                         Effect = StatusEffectKind.FlareShot, Magnitude = 1f, Duration = 10f, Cooldown = 30f, CastTime = 0.15f, Glyph = "FA", Color = tracker, Subclass = 1, Vfx = VfxStyle.Fire,
                         Art = "a burning arrow stuck in a crypt wall lighting the darkness"
                     },
@@ -630,31 +783,94 @@ namespace Game.Scripts.Editor.Dungeon
                         Name = "Hunting Net", Description = Text("Throw a weighted net: the one it hits is slowed by 50% for 3s.", "Won't kill. Won't let go either."), Kind = AbilityKind.Throw,
                         Projectile = ProjectileKind.Net, Speed = 18f, Gravity = -6f, Magnitude = 2f, DamageType = DamageType.Physical, HitEffect = StatusEffectKind.Slow, HitMagnitude = 50f, HitDuration = 3f,
                         Cooldown = 40f, CastTime = 0.2f, Glyph = "HN", Color = trapper, Subclass = 2, Vfx = VfxStyle.Physical, Art = "a weighted rope net flying through the air"
+                    },
+                    // Class tree (2026-12-19).
+                    new AbilityDef
+                    {
+                        Name = "Trail Ration", Description = Text("Chew on the move: 20 health over 5s, at a walk (slowed by 40%).", "Dried meat. Again."), Kind = AbilityKind.Heal, Magnitude = 20f, Duration = 5f,
+                        DamageType = DamageType.Physical, SecondEffect = StatusEffectKind.Slow, SecondMagnitude = 40f, SecondDuration = 5f, Cooldown = 60f, CastTime = 0.3f, Glyph = "TR", Color = hunt,
+                        Vfx = VfxStyle.Nature, Art = "a strip of dried meat and a leather water flask"
+                    },
+                    new AbilityDef
+                    {
+                        Name = "Caltrops", Description = Text("Scatter spikes on a 2m patch for 10s: whoever walks on them is slowed by 30% and loses 2 health a second.", "Mind your feet."), Kind = AbilityKind.Zone,
+                        Ground = true, Range = 4f, Zone = ZoneKind.Frost, ZoneRadius = 2f, ZoneDuration = 10f, ZoneTick = 2f, HitEffect = StatusEffectKind.Slow, HitMagnitude = 30f, HitDuration = 0.6f,
+                        DamageType = DamageType.Physical, Cooldown = 30f, CastTime = 0.4f, Glyph = "Ca", Color = trapper, Vfx = VfxStyle.Physical, Art = "iron caltrops scattered over a stone floor"
                     }
                 },
                 Perks = new[]
                 {
-                    Perk("Beast Habit", "+10% damage to monsters (not to players).", "A beast is a beast, however much stone grows in it.", PerkEffect.BeastHabit, 0.1f, "a hunter's skinning knife beside a spider's crystal-grown leg"),
-                    Stats("Knack", "Draw bows and reload crossbows 15% faster.", "The hand remembers. The head may sleep.", "fingers nocking an arrow in one fluid motion", -1, new StatModifier(StatType.ReloadSpeed, 15f)),
-                    Stats("Forest Hardened", "+3 Agility.", "Thirty winters after deer through windfall.", "a hunter leaping over a fallen dead tree", -1, new StatModifier(StatType.Agility, 3f)),
-                    Stats("Lean Winters", "+3 Vitality.", "Ate bark one year. Still here.", "a lean hunter by a small fire in the snow", -1, new StatModifier(StatType.Vitality, 3f)),
-                    Stats("Clean Kill", "+10% damage of ranged hits on the head.", "One hole. The hide stays whole.", "an arrow lodged in the eye socket of a skull target", -1, new StatModifier(StatType.HeadshotDamage, 0.1f)),
-                    Stats("Taut String", "+15% damage of ranged weapons.", "Grandfather's bow. My string.", "a bowstring pulled taut, creaking", 0, new StatModifier(StatType.RangedDamageBonus, 0.15f)),
-                    Perk("Long Shot", "Shots hit harder with distance, up to +20% at 20m and beyond.", "Closer is for butchers.", PerkEffect.LongShot, 0.2f, "a distant target seen down the shaft of an arrow", 0),
+                    Perk("Beast Habit", "+5% damage to monsters (not to players) per rank (up to +15%).", "A beast is a beast, however much stone grows in it.", PerkEffect.BeastHabit, 0.15f, "a hunter's skinning knife beside a spider's crystal-grown leg"),
+                    Stats("Knack", "Draw bows and reload crossbows 5% faster per rank (up to 15%).", "The hand remembers. The head may sleep.", "fingers nocking an arrow in one fluid motion", -1, new StatModifier(StatType.ReloadSpeed, 15f)),
+                    Stats("Forest Hardened", "+1 Agility per rank (up to +3).", "Thirty winters after deer through windfall.", "a hunter leaping over a fallen dead tree", -1, new StatModifier(StatType.Agility, 3f)),
+                    Stats("Lean Winters", "+1 Vitality per rank (up to +3).", "Ate bark one year. Still here.", "a lean hunter by a small fire in the snow", -1, new StatModifier(StatType.Vitality, 3f)),
+                    Stats("Clean Kill", "+5% damage of ranged hits on the head per rank (up to +10%).", "One hole. The hide stays whole.", "an arrow lodged in the eye socket of a skull target", -1, new StatModifier(StatType.HeadshotDamage, 0.1f)),
+                    Stats("Taut String", "+5% damage of ranged weapons per rank (up to +15%).", "Grandfather's bow. My string.", "a bowstring pulled taut, creaking", 0, new StatModifier(StatType.RangedDamageBonus, 0.15f)),
+                    Perk("Long Shot", "Shots hit harder with distance: up to +10% per rank (up to +20%) at 20m and beyond.", "Closer is for butchers.", PerkEffect.LongShot, 0.2f, "a distant target seen down the shaft of an arrow", 0),
                     Perk("Finishing Shot", "+20% damage to targets below 30% health.", "A wounded beast is the most dangerous. Give it no time.", PerkEffect.FinishOff, 0.2f, "an arrow striking a wounded fleeing creature", 0),
-                    Stats("Steady Hand", "+3 Dexterity.", "Don't shake. He doesn't.", "a perfectly still hand on a crossbow trigger", 0, new StatModifier(StatType.Dexterity, 3f)),
+                    Stats("Steady Hand", "+1 Dexterity per rank (up to +3).", "Don't shake. He doesn't.", "a perfectly still hand on a crossbow trigger", 0, new StatModifier(StatType.Dexterity, 3f)),
                     Perk("Cat's Eye", "Your torch lights 50% farther.", "Nights are darker in the woods. Used to it.", PerkEffect.CatEye, 0.5f, "a glowing feline eye reflecting torchlight in darkness", 1),
-                    Perk("Trap Sense", "Traps hurt you 50% less.", "The same snare, only of stone.", PerkEffect.TrapSense, 0.5f, "a hand carefully lifting a tripwire in a dungeon corridor", 1),
-                    Perk("Vein Expert", "Search chests and bodies 30% faster.", "Skin it quick, before they come.", PerkEffect.VeinExpert, 0.3f, "hands rummaging through an opened ironbound chest", 1),
+                    Perk("Trap Sense", "Traps hurt you 25% less per rank (up to 50%).", "The same snare, only of stone.", PerkEffect.TrapSense, 0.5f, "a hand carefully lifting a tripwire in a dungeon corridor", 1),
+                    Perk("Vein Expert", "Search chests and bodies 15% faster per rank (up to 30%).", "Skin it quick, before they come.", PerkEffect.VeinExpert, 0.3f, "hands rummaging through an opened ironbound chest", 1),
                     Perk("Hunter's Mark", "Your hits mark the target for 5s: everyone deals 10% more damage to it.", "That one. The lame one.", PerkEffect.HuntersMark, 10f, "a red hunter's sigil painted on a target", 1),
-                    Perk("Heavy Jaws", "Your trap holds 1s longer.", "The wolf chewed off its paw. These won't.", PerkEffect.HeavyJaws, 1f, "massive iron jaws of a trap with thick springs", 2),
+                    Perk("Heavy Jaws", "Your trap holds 0.5s longer per rank (up to 1s).", "The wolf chewed off its paw. These won't.", PerkEffect.HeavyJaws, 1f, "massive iron jaws of a trap with thick springs", 2),
                     Perk("Poisoned Teeth", "Whoever steps into your trap is poisoned for 4s.", "Wolfsbane. The dead don't care, the living have enough.", PerkEffect.PoisonTeeth, 4f, "trap teeth smeared with dark green poison", 2),
                     Perk("Iron Stock", "+1 trap on the ground at once.", "Carries half a pood of iron on his back.", PerkEffect.IronStock, 1f, "a pack loaded with chains and iron traps", 2),
-                    Perk("Prey in the Snare", "+15% damage to rooted and slowed targets.", "Caught? Don't struggle.", PerkEffect.SnaredPrey, 0.15f, "a creature tangled in a net struggling", 2)
+                    Perk("Prey in the Snare", "+5% damage to rooted and slowed targets per rank (up to +15%).", "Caught? Don't struggle.", PerkEffect.SnaredPrey, 0.15f, "a creature tangled in a net struggling", 2),
+                    // Class tree (2026-12-19).
+                    new PerkDef("Spear Training", Text("+2% action speed and +2% spear damage per rank (up to +6% and +6%).", "Keep them at the length of the shaft."),
+                        new StatModifier(StatType.ActionSpeed, 6f)) { Effect = PerkEffect.SpearTraining, Value = 0.06f, Art = "a hunting spear with a crossbar braced against the ground" },
+                    Perk("Skinner", "+5% dagger damage per rank (up to +15%).", "Skin it quick.", PerkEffect.ShortBlade, 0.15f, "a short skinning knife on a stretched hide"),
+                    Perk("Thrower", "+7.5% damage of throwing weapons per rank (up to +15%): knives, francisca.", "Over the stream, in the eye.", PerkEffect.TrueThrow, 0.15f, "a throwing knife spinning through the air"),
+                    Perk("Barbed Teeth", "Your trap opens a bleed: 2 damage a second for 3s per rank (up to 6s).", "The teeth are filed backwards.", PerkEffect.BarbedTeeth, 12f, "barbed iron teeth of a trap, dark with blood")
                 },
-                Kit = new[] { ("Crossbow", EquipSlot.Weapon1Main, 1, true), ("Arming Sword", EquipSlot.Weapon2Main, 1, true), ("Veinworker Hood", EquipSlot.Head, 1, true),
+                Kit = new[] { ("Crossbow", EquipSlot.Weapon1Main, 1, true), ("Poniard", EquipSlot.Weapon2Main, 1, true), ("Veinworker Hood", EquipSlot.Head, 1, true),
                     ("Throwing Knife", EquipSlot.Utility1, 2, true), ("Bandage", EquipSlot.Utility2, 2, true), ("Torch", EquipSlot.Utility3, 1, true), ("Crossbow Bolts", EquipSlot.Head, 20, false) },
-                Weapons = new[] { WeaponClass.Bow, WeaponClass.Crossbow, WeaponClass.Sword, WeaponClass.Spear, WeaponClass.Torch }
+                Tree = new[]
+                {
+                    Arms("bow", 4, 0, null, -1, "Bows", "Mastery of bows: Recurve Bow.", "Recurve Bow", Mask(WeaponClass.Bow)),
+                    Arms("xbow", 5, 0, null, -1, "Crossbows", "Mastery of crossbows.", "Crossbow", Mask(WeaponClass.Crossbow)),
+                    Node("exhale", TreeNodeKind.Skill, "Exhale", 6, 0, null, -1, 1),
+                    Arms("hdagger", 7, 0, null, -1, "Daggers", "Mastery of daggers: Misericorde, Poniard, for when it comes to that.", "Poniard", Mask(WeaponClass.Dagger)),
+                    Node("knack", TreeNodeKind.Perk, "Knack", 1, 1, "xbow", 0, 3),
+                    Node("taut", TreeNodeKind.Perk, "Taut String", 1, 2, "knack", 0, 3),
+                    Node("ap", TreeNodeKind.Skill, "Armor-Piercing", 1, 3, "taut", 0, 2),
+                    Node("longshot", TreeNodeKind.Perk, "Long Shot", 0, 4, "ap", 0, 2),
+                    Node("cleankill", TreeNodeKind.Perk, "Clean Kill", 2, 4, "ap", 0, 2),
+                    Node("pindown", TreeNodeKind.Skill, "Pin Down", 1, 5, "ap", 0, 2),
+                    Soon("doubleshot", TreeNodeKind.Skill, 2, 5, "cleankill", 0, 2, "Double Shot", "Your next shot within 10s looses two arrows or bolts side by side; the second deals half damage. Spends one. Cooldown 35s.", "WideSpread"),
+                    Node("finishing", TreeNodeKind.Perk, "Finishing Shot", 1, 6, "pindown", 0, 1),
+                    Soon("keenear", TreeNodeKind.Perk, 6, 1, "exhale", 1, 2, "Keen Ear", "You hear the steps, doors and shots of foes 15% farther per rank (up to +30%).", "KnowsWheretoLook"),
+                    Node("beast", TreeNodeKind.Perk, "Beast Habit", 6, 2, "keenear", 1, 3),
+                    Node("firearrow", TreeNodeKind.Skill, "Fire Arrow", 6, 3, "beast", 1, 2),
+                    Node("trapsense", TreeNodeKind.Perk, "Trap Sense", 5, 4, "firearrow", 1, 2),
+                    Node("vein", TreeNodeKind.Perk, "Vein Expert", 7, 4, "firearrow", 1, 2),
+                    Soon("freshtrail", TreeNodeKind.Skill, 6, 5, "firearrow", 1, 2, "Fresh Trail", "For 10s you see on the floor the footprints foes left within 30m over the last 15s, the fresh ones brighter. Not through walls: only where you look. Cooldown 45s.", "Tracking"),
+                    Soon("bloodtrail", TreeNodeKind.Perk, 5, 5, "trapsense", 1, 1, "Blood Trail", "A foe wounded by your shot drips blood for 10s that only you can see.", "RottenBlood"),
+                    Soon("ambush", TreeNodeKind.Perk, 7, 5, "vein", 1, 2, "Ambush", "After 1s crouching still, your first shot or blow deals 10% more damage per rank (up to +20%).", "FortheThroat"),
+                    Node("mark", TreeNodeKind.Perk, "Hunter's Mark", 6, 6, "freshtrail", 1, 1),
+                    Node("prey", TreeNodeKind.Perk, "Prey in the Snare", 11, 1, "hdagger", 2, 3),
+                    Node("lean", TreeNodeKind.Perk, "Lean Winters", 11, 2, "prey", 2, 3),
+                    Soon("quickset", TreeNodeKind.Perk, 12, 2, "prey", 2, 2, "Quick Set", "You set traps 20% faster per rank (up to 40%).", "NimbleFingers"),
+                    Node("trap", TreeNodeKind.Skill, "Hunting Trap", 11, 3, "lean", 2, 2),
+                    Node("jaws", TreeNodeKind.Perk, "Heavy Jaws", 10, 4, "trap", 2, 2),
+                    Soon("hiddenjaws", TreeNodeKind.Perk, 12, 4, "trap", 2, 1, "Hidden Jaws", "2s after it is set your trap is covered with earth: a foe sees it only within 3m.", "IronStock"),
+                    Node("caltrops", TreeNodeKind.Skill, "Caltrops", 10, 5, "jaws", 2, 2),
+                    Node("barbed", TreeNodeKind.Perk, "Barbed Teeth", 12, 5, "hiddenjaws", 2, 2),
+                    Node("net", TreeNodeKind.Skill, "Hunting Net", 11, 5, "trap", 2, 2),
+                    Node("poison", TreeNodeKind.Perk, "Poisoned Teeth", 11, 6, "net", 2, 1),
+                    Node("forest", TreeNodeKind.Perk, "Forest Hardened", 4, 2, "exhale", 3, 3),
+                    Node("quiver", TreeNodeKind.Skill, "Full Quiver", 4, 3, "forest", 3, 2),
+                    Node("steadyhand", TreeNodeKind.Perk, "Steady Hand", 8, 2, "exhale", 3, 3),
+                    Node("ration", TreeNodeKind.Skill, "Trail Ration", 8, 4, "steadyhand", 3, 2),
+                    Arms("spear", 9, 2, "hdagger", 3, "Spears", "Mastery of spears.", null, Mask(WeaponClass.Spear)),
+                    Node("speartraining", TreeNodeKind.Perk, "Spear Training", 9, 3, "spear", 3, 3),
+                    Node("skinner", TreeNodeKind.Perk, "Skinner", 3, 2, "hdagger", 3, 3),
+                    Node("thrower", TreeNodeKind.Perk, "Thrower", 3, 3, "skinner", 3, 2)
+                },
+                Branches = new[] { ("Shot", "Marksman", new Color(0.88f, 0.45f, 0.23f)), ("Trail", "Tracker", new Color(0.56f, 0.81f, 0.48f)), ("Trap", "Trapper", new Color(0.42f, 0.76f, 0.9f)), ("Trade", "", new Color(0.8f, 0.75f, 0.59f)) },
+                Gate = new[] { "knack", "keenear", "prey" },
+                Weapons = new[] { WeaponClass.Torch }
             };
         }
 
@@ -761,6 +977,33 @@ namespace Game.Scripts.Editor.Dungeon
         private static SubclassDef Subclass(string name, string description, Color color, string art)
         {
             return new SubclassDef { Name = name, Description = description, Color = color, Art = art };
+        }
+
+        private static int Mask(params WeaponClass[] classes)
+        {
+            int mask = 0;
+
+            foreach (WeaponClass weaponClass in classes)
+                mask |= 1 << (int)weaponClass;
+
+            return mask;
+        }
+
+        private static TreeNodeDef Node(string id, TreeNodeKind kind, string entry, int x, int tier, string parent, int branch, int ranks)
+        {
+            return new TreeNodeDef { Id = id, Kind = kind, Entry = entry, X = x, Tier = tier, Parent = parent, Branch = branch, Ranks = ranks };
+        }
+
+        /// Weapon mastery node: opens the weapon classes of the mask; the icon is the item's.
+        private static TreeNodeDef Arms(string id, int x, int tier, string parent, int branch, string name, string text, string item, int mask)
+        {
+            return new TreeNodeDef { Id = id, Kind = TreeNodeKind.Weapon, WeaponMask = mask, X = x, Tier = tier, Parent = parent, Branch = branch, Name = name, Text = text, Icon = item };
+        }
+
+        /// A node whose mechanics are not in the game yet: shown in the tree, not learnable, its children reachable through it.
+        private static TreeNodeDef Soon(string id, TreeNodeKind shape, int x, int tier, string parent, int branch, int ranks, string name, string text, string icon)
+        {
+            return new TreeNodeDef { Id = id, Kind = TreeNodeKind.Pending, Shape = shape, X = x, Tier = tier, Parent = parent, Branch = branch, Ranks = ranks, Name = name, Text = text, Icon = icon };
         }
 
         private static PerkDef Perk(string name, string effect, string flavor, PerkEffect perk, float value, string art, int subclass = -1, PerkEffect second = PerkEffect.None, float secondValue = 0f)

@@ -160,8 +160,34 @@ namespace Game.Scripts.Editor.Dungeon
         public string Art;
     }
 
+    /// A node of the class tree: Kind and Entry (the name of the perk, skill or spell) say what it teaches; a weapon node opens
+    /// WeaponMask, a pending one shows Name and Text in the shape of Shape. Parent is the Id of the node to learn first (null for a root).
+    internal sealed class TreeNodeDef
+    {
+        public string Id;
+        public TreeNodeKind Kind;
+        public string Entry;
+        public int WeaponMask;
+        public TreeNodeKind Shape;
+        public int X;
+        public int Tier;
+        public string Parent;
+        public int Branch = -1;
+        public int Ranks = 1;
+        public string Name;
+        public string Text;
+        /// Painted icon name of a weapon or pending node (an item name for a weapon node).
+        public string Icon;
+    }
+
     internal sealed class ClassDef
     {
+        /// The class tree (Docs/02_Gameplay/ClassTree/trees.js); empty for a class without one.
+        public TreeNodeDef[] Tree = System.Array.Empty<TreeNodeDef>();
+        public (string name, string title, Color color)[] Branches = System.Array.Empty<(string, string, Color)>();
+        /// Ids of the first picks that open the rest of the tree.
+        public string[] Gate = System.Array.Empty<string>();
+
         public byte Id;
         public string Name;
         public string Description;

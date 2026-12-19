@@ -117,12 +117,34 @@ namespace Game.Scripts.Dungeon
         [Networked]
         public long SpellLayout { get; private set; } = ClassConfig.DefaultSpellLayout;
 
+        /// Ranks of the learned perks, skills and spells (ClassConfig.EntryRanks) and the weapons the tree opened, derived from the tree.
         [Networked]
-        public byte Subclass { get; private set; } = ClassConfig.NoSubclass;
+        public long PerkRanks { get; private set; }
 
-        /// Bit i: subclass i was opened (Progression.md: one more at levels 30, 40, 50).
         [Networked]
-        public byte SubclassMask { get; private set; }
+        public long SkillRanks { get; private set; }
+
+        [Networked]
+        public long SpellRanks { get; private set; }
+
+        [Networked]
+        public int WeaponMask { get; private set; }
+
+        /// Changes whenever a rank does, for the views.
+        [Networked]
+        public int TreeVersion { get; private set; }
+
+        /// Rank of every node of the class tree; a copy, refilled on every read.
+        public byte[] TreeRanks
+        {
+            get
+            {
+                for (int i = 0; i < _treeCopy.Length; i++)
+                    _treeCopy[i] = _tree[i];
+
+                return _treeCopy;
+            }
+        }
 
         private IEnumerable<InventoryComponent> OpenStashes => _stashes.Take(OpenStashPages);
 
@@ -152,6 +174,11 @@ namespace Game.Scripts.Dungeon
 
         [Networked, Capacity(AdventurerComponent.AbilityCapacity)]
         private NetworkArray<byte> _carriedCharges => default;
+
+        [Networked, Capacity(ClassConfig.TreeCapacity)]
+        private NetworkArray<byte> _tree => default;
+
+        private readonly byte[] _treeCopy = new byte[ClassConfig.TreeCapacity];
 
         private readonly byte[][][] _loadChunks = new byte[LoadStash + StashPages][][];
         private readonly byte[] _loadBuffer = new byte[InventoryComponent.Capacity * ItemStack.ByteSize * 2];
@@ -193,7 +220,7 @@ namespace Game.Scripts.Dungeon
             }
 
             RpcSetProfile(StashService.LoadLevel(), StashService.LoadExperience(), StashService.LoadClass(), StashService.LoadName());
-            RpcSetBuild(StashService.LoadSubclass(), StashService.LoadSubclassMask(), StashService.LoadSkillA(), StashService.LoadSkillB(), StashService.LoadPerkMask(), StashService.LoadSpellLayout());
+            RpcSetBuild(StashService.LoadTree(), StashService.LoadSkillA(), StashService.LoadSkillB(), StashService.LoadPerkMask(), StashService.LoadSpellLayout());
             SendInventory(LoadKit, StashService.LoadKit());
 
             for (int page = 0; page < StashPages; page++)
@@ -276,7 +303,7 @@ namespace Game.Scripts.Dungeon
             }
 
             StashService.SaveProfile(Level, Experience, ClassId, DisplayName);
-            StashService.SaveBuild(Subclass, SubclassMask, SkillA, SkillB, PerkMask, SpellLayout);
+            StashService.SaveBuild(SkillA, SkillB, PerkMask, SpellLayout, TreeRanks);
         }
 
         /// Nobody descends naked: an empty kit is replaced by the starting one; what is carried down from above stays as it is.
@@ -389,8 +416,7 @@ namespace Game.Scripts.Dungeon
                 return;
 
             ClassId = classId;
-            Subclass = ClassConfig.NoSubclass;
-            SubclassMask = 0;
+            SetTree(new byte[ClassConfig.TreeCapacity]);
             SkillA = 0;
             SkillB = 1;
             PerkMask = 1;
@@ -400,33 +426,49 @@ namespace Game.Scripts.Dungeon
             GiveDefaultKit();
         }
 
-        /// Another specialisation between runs: an opened one is free to switch to, a new one opens while the level allows another;
-        /// what belonged to the old one leaves the build.
+        /// Spends a point on the next rank of a tree node; what the node teaches joins the pools at once.
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
-        public void RpcSelectSubclass(byte subclass)
+        public void RpcLearnNode(byte node)
         {
-            if (State != SessionState.Lobby || subclass >= Class.Subclasses.Length || Subclass == subclass || !CanOpenSubclass(subclass))
+            byte[] ranks = TreeRanks;
+
+            if (State != SessionState.Lobby || node >= Class.Tree.Length || !Class.CanLearn(ranks, node, Level))
                 return;
 
-            SubclassMask |= (byte)(1 << subclass);
-            Subclass = subclass;
+            ranks[node]++;
+            SetTree(ranks);
             FitBuild();
         }
 
-        public bool IsSubclassOpen(int subclass)
+        /// Takes a rank back, the point returns; a perk, skill or spell no longer learned leaves the build.
+        [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+        public void RpcForgetNode(byte node)
         {
-            return (SubclassMask & (1 << subclass)) != 0;
+            byte[] ranks = TreeRanks;
+
+            if (State != SessionState.Lobby || node >= Class.Tree.Length || !Class.CanForget(ranks, node))
+                return;
+
+            ranks[node]--;
+            SetTree(ranks);
+            FitBuild();
         }
 
-        public bool CanOpenSubclass(int subclass)
+        /// Every point back at once.
+        [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+        public void RpcResetTree()
         {
-            return IsSubclassOpen(subclass) || CountBits(SubclassMask) < ClassConfig.SubclassCountForLevel(Level);
+            if (State != SessionState.Lobby)
+                return;
+
+            SetTree(new byte[ClassConfig.TreeCapacity]);
+            FitBuild();
         }
 
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
         public void RpcSelectSkill(byte slot, byte index)
         {
-            if (State != SessionState.Lobby || slot >= ClassConfig.SkillSlotCountForLevel(Level) || (index != NoSkill && !Class.IsSkillAvailable(index, Subclass)))
+            if (State != SessionState.Lobby || slot >= ClassConfig.SkillSlotCountForLevel(Level) || (index != NoSkill && !Class.IsSkillAvailable(index, SkillRanks)))
                 return;
 
             if (index == NoSkill)
@@ -460,7 +502,7 @@ namespace Game.Scripts.Dungeon
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
         public void RpcTogglePerk(byte index)
         {
-            if (State != SessionState.Lobby || index >= Class.Perks.Length || !ClassConfig.IsAvailable(Class.Perks[index].Subclass, Subclass))
+            if (State != SessionState.Lobby || index >= Class.Perks.Length || (Class.AvailablePerkMask(PerkRanks) & (1 << index)) == 0)
                 return;
 
             int bit = 1 << index;
@@ -482,7 +524,7 @@ namespace Game.Scripts.Dungeon
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
         public void RpcToggleSpell(byte wheel, byte index)
         {
-            if (State != SessionState.Lobby || wheel >= ClassConfig.WheelCount || !Class.HasSpellWheels || !Class.IsSpellAvailable(index, Subclass))
+            if (State != SessionState.Lobby || wheel >= ClassConfig.WheelCount || !Class.HasSpellWheels || !Class.IsSpellAvailable(index, SpellRanks))
                 return;
 
             int slot = ClassConfig.FindSlot(SpellLayout, index);
@@ -500,7 +542,7 @@ namespace Game.Scripts.Dungeon
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
         public void RpcPlaceSpell(byte slot, byte index)
         {
-            if (State != SessionState.Lobby || slot >= ClassConfig.SlotCount || !Class.HasSpellWheels || !Class.IsSpellAvailable(index, Subclass))
+            if (State != SessionState.Lobby || slot >= ClassConfig.SlotCount || !Class.HasSpellWheels || !Class.IsSpellAvailable(index, SpellRanks))
                 return;
 
             int from = ClassConfig.FindSlot(SpellLayout, index);
@@ -632,10 +674,11 @@ namespace Game.Scripts.Dungeon
         }
 
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
-        private void RpcSetBuild(byte subclass, byte subclassMask, byte skillA, byte skillB, int perkMask, long spellLayout)
+        private void RpcSetBuild(byte[] tree, byte skillA, byte skillB, int perkMask, long spellLayout)
         {
-            Subclass = subclass;
-            SubclassMask = subclassMask;
+            byte[] ranks = new byte[ClassConfig.TreeCapacity];
+            Array.Copy(tree, ranks, Mathf.Min(tree.Length, ranks.Length));
+            SetTree(ranks);
             SkillA = skillA;
             SkillB = skillB;
             PerkMask = perkMask;
@@ -643,30 +686,36 @@ namespace Game.Scripts.Dungeon
             FitBuild();
         }
 
-        /// Keeps only what the class and its subclass offer: a build saved for another class or subclass may name perks that
-        /// would take up slots unseen; a skill slot left empty takes the first free skill there is.
+        private void SetTree(byte[] ranks)
+        {
+            for (int i = 0; i < ranks.Length && i < _tree.Length; i++)
+                _tree.Set(i, ranks[i]);
+
+            TreeVersion++;
+        }
+
+        /// Keeps only what the class tree taught: a build saved for another class or an older tree may name perks that would take up
+        /// slots unseen; a skill slot left empty takes the first free skill there is.
         private void FitBuild()
         {
             ClassConfig config = Class;
-            int allowed = ClassConfig.SubclassCountForLevel(Level);
-            int chosen = Subclass < config.Subclasses.Length && allowed > 0 ? 1 << Subclass : 0;
-            // More subclasses than the level allows (an old save): the chosen one stays first.
-            int others = SubclassMask & ((1 << config.Subclasses.Length) - 1) & ~chosen;
-            SubclassMask = (byte)((SubclassMask & chosen) | KeepBits(others, allowed - CountBits(SubclassMask & chosen)));
-
-            if (Subclass != ClassConfig.NoSubclass && !IsSubclassOpen(Subclass))
-                Subclass = ClassConfig.NoSubclass;
-
-            PerkMask = KeepBits(PerkMask & config.AvailablePerkMask(Subclass), ClassConfig.PerkCountForLevel(Level));
+            byte[] ranks = TreeRanks;
+            config.FitTree(ranks, Level);
+            SetTree(ranks);
+            PerkRanks = config.EntryRanks(ranks, TreeNodeKind.Perk);
+            SkillRanks = config.EntryRanks(ranks, TreeNodeKind.Skill);
+            SpellRanks = config.EntryRanks(ranks, TreeNodeKind.Spell);
+            WeaponMask = config.WeaponMask(ranks);
+            PerkMask = KeepBits(PerkMask & config.AvailablePerkMask(PerkRanks), ClassConfig.PerkCountForLevel(Level));
             FitSpells(config);
 
             // A slot emptied on purpose stays empty; a locked one is always empty.
-            if (SkillA != NoSkill && !config.IsSkillAvailable(SkillA, Subclass))
+            if (SkillA != NoSkill && !config.IsSkillAvailable(SkillA, SkillRanks))
                 SkillA = FreeSkill(config, SkillB);
 
             if (ClassConfig.SkillSlotCountForLevel(Level) < 2)
                 SkillB = NoSkill;
-            else if (SkillB != NoSkill && (!config.IsSkillAvailable(SkillB, Subclass) || (SkillB == SkillA && !IsSharedSkill(config, SkillA))))
+            else if (SkillB != NoSkill && (!config.IsSkillAvailable(SkillB, SkillRanks) || (SkillB == SkillA && !IsSharedSkill(config, SkillA))))
                 SkillB = FreeSkill(config, SkillA);
         }
 
@@ -697,7 +746,7 @@ namespace Game.Scripts.Dungeon
             {
                 int spell = ClassConfig.GetSlotSpell(SpellLayout, slot);
 
-                if (config.IsSpellAvailable(spell, Subclass) && ClassConfig.FindSlot(layout, spell) < 0)
+                if (config.IsSpellAvailable(spell, SpellRanks) && ClassConfig.FindSlot(layout, spell) < 0)
                     layout = ClassConfig.SetSlotSpell(layout, slot, spell);
             }
 
@@ -705,7 +754,7 @@ namespace Game.Scripts.Dungeon
             {
                 int free = ClassConfig.FindSlot(layout, -1, 0, ClassConfig.SpellWheelSize);
 
-                if (free >= 0 && config.IsSpellAvailable(i, Subclass) && ClassConfig.FindSlot(layout, i) < 0)
+                if (free >= 0 && config.IsSpellAvailable(i, SpellRanks) && ClassConfig.FindSlot(layout, i) < 0)
                     layout = ClassConfig.SetSlotSpell(layout, free, i);
             }
 
@@ -729,7 +778,7 @@ namespace Game.Scripts.Dungeon
         {
             for (int i = 0; i < config.Skills.Length; i++)
             {
-                if (i != taken && config.IsSkillAvailable(i, Subclass))
+                if (i != taken && config.IsSkillAvailable(i, SkillRanks))
                     return (byte)i;
             }
 
@@ -830,8 +879,8 @@ namespace Game.Scripts.Dungeon
 
             return item switch
             {
-                WeaponItemConfig weapon => weapon.Fits(config),
-                ArmorItemConfig armor => armor.Fits(config, config.HasPerkEffect(PerkMask, ClassConfig.PerkCountForLevel(Level), PerkEffect.PlateWear)),
+                WeaponItemConfig weapon => weapon.Fits(config, WeaponMask),
+                ArmorItemConfig armor => armor.Fits(config, config.HasPerkEffect(PerkMask, PerkEffect.PlateWear)),
                 _ => true
             };
         }

@@ -13,27 +13,59 @@ MonoBehaviour:
   m_Name: FireArrow
   m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.AbilityConfig
   _displayName: Fire Arrow
-  _description: 10 fire. 12s cooldown.
-  _kind: 2
-  _isSpell: 1
-  _charges: 99
-  _cooldown: 12
-  _castTime: 0.75
-  _magnitude: 10
-  _duration: 0
+  _description: 'Your next shot within 10s is a fire arrow: a body it hits takes
+    5 magical damage of fire at once and burns for 3s; where it lands it burns and
+    lights the place for 15s.
+
+    <i><color=#a89f8a>"Let''s see who''s breathing
+    there."</color></i>'
+  _kind: 1
+  _isSpell: 0
+  _charges: 1
+  _cooldown: 30
+  _castTime: 0.15
+  _magnitude: 1
+  _duration: 10
   _radius: 0
-  _effect: 7
+  _effect: 61
   _damageType: 1
-  _projectileSpeed: 35
+  _projectileSpeed: 26
   _projectileGravity: 0
   _projectileCount: 1
   _projectileSpread: 0
-  _projectileKind: 2
-  _effectMagnitude: 3
-  _effectDuration: 2
-  _color: {r: 1, g: 0.5, b: 0.2, a: 1}
+  _projectileKind: 1
+  _effectMagnitude: 0
+  _effectDuration: 0
+  _color: {r: 0.55, g: 0.85, b: 0.9, a: 1}
   _glyph: FA
+  _icon: {fileID: 21300000, guid: 6cf3f6f8aa5d02f46a8726bd90131eff, type: 3}
   _healthCost: 0
   _lifeSteal: 0
   _spawnPrefab: {fileID: 0}
-  _staggerDuration: 0.1
+  _staggerDuration: 0
+  _subclass: 1
+  _resourceCost: 0
+  _stackBonus: 0
+  _isOnAlly: 0
+  _coneAngle: 0
+  _push: 0
+  _range: 20
+  _auraTime: 0
+  _isGround: 0
+  _secondEffect: 0
+  _secondMagnitude: 0
+  _secondDuration: 0
+  _isPercentHealth: 0
+  _flags: 0
+  _zone: 0
+  _zoneRadius: 0
+  _zoneDuration: 0
+  _zoneDelay: 0
+  _zoneTick: 0
+  _channel: 0
+  _healthCostPercent: 0
+  _item: {fileID: 0}
+  _castSound: {fileID: 8300000, guid: 68f1132c80b47c544a3e11de168ffbb9, type: 3}
+  _impactSound: {fileID: 0}
+  _vfx: 3
+  _element: {fileID: 0}
