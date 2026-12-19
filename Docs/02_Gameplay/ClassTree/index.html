@@ -109,7 +109,7 @@
   <label>Уровень <input id="level" type="range" min="1" max="50" value="1"><b id="lvn">1</b></label>
   <button id="reset">Сбросить</button>
   <label><input id="names" type="checkbox" checked> подписи</label>
-  <span id="hint">ЛКМ — изучить / следующий ранг · ПКМ — забыть ранг · клик по названию ветки — пройти её до конца</span>
+  <span id="hint">ЛКМ — изучить / следующий ранг · ПКМ — забыть ранг · клик по названию ветки — пройти её до конца · колесо — масштаб, тянуть — сдвиг, двойной клик — сброс вида</span>
 </div>
 <div id="wrap">
   <div id="stage">
@@ -288,10 +288,27 @@ function tip(n, d) {
   tp.style.top = Math.max(10, Math.min(H - tp.offsetHeight - 10, Y(n) - 30)) + 'px';
 }
 
-function fit() {
-  const w = $('wrap');
-  $('stage').style.transform = `scale(${Math.min(w.clientWidth / (W + 16), w.clientHeight / (H + 16), 1.5)})`;
-}
+// View: fit scale × wheel zoom (toward the cursor), dragged by the mouse; double click on empty space resets it.
+const V = { z: 1, x: 0, y: 0 };
+const base = () => { const w = $('wrap'); return Math.min(w.clientWidth / (W + 16), w.clientHeight / (H + 16), 1.5); };
+function fit() { $('stage').style.transform = `translate(${V.x}px,${V.y}px) scale(${base() * V.z})`; }
+$('wrap').addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = $('wrap').getBoundingClientRect(), mx = e.clientX - r.left - r.width / 2, my = e.clientY - r.top - r.height / 2;
+  const z = Math.max(.5, Math.min(5, V.z * Math.exp(-e.deltaY * .0015))), k = z / V.z;
+  V.x = mx - (mx - V.x) * k; V.y = my - (my - V.y) * k; V.z = z; fit();
+}, { passive: false });
+let drag = null;
+$('wrap').addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y, moved: false }; });
+addEventListener('pointermove', e => {
+  if (!drag || !e.buttons) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+  drag.moved = true; V.x = drag.vx + dx; V.y = drag.vy + dy; fit();
+});
+addEventListener('pointerup', () => setTimeout(() => { drag = null; }));
+$('wrap').addEventListener('click', e => { if (drag && drag.moved) e.stopPropagation(); }, true);
+$('wrap').addEventListener('dblclick', e => { if (!e.target.closest('.node, .blabel')) { V.z = 1; V.x = V.y = 0; fit(); } });
 
 $('level').oninput = e => { S.level = +e.target.value; draw(); };
 $('reset').onclick = () => { tree().order = []; draw(); };
