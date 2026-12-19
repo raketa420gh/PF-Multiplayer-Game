@@ -118,7 +118,7 @@
   <div id="stage">
     <svg id="hex" viewBox="0 0 860 860"></svg>
     <div id="cards"></div>
-    <div id="heal" class="box"><h4>Лечение<span>не от атрибутов</span></h4><div id="healrows"></div><p>Только экипировка и перки (DD-044). Bonus Healing — плоское здоровье к каждой лечащей молитве до множителя Magical Healing.</p></div>
+    <div id="heal" class="box"><h4>Лечение<span>не от атрибутов</span></h4><div id="healrows"></div><p>Только экипировка и перки (DD-044). Physical — бинты, сыворотка, костёр, отдых; Magical — зелья и лечащие заклинания.</p></div>
     <div id="kcurve" class="box"><h4>Кривая k(V)<span>3% до 20 · 2% до 30 · 1% дальше</span></h4><svg id="curve" viewBox="0 0 270 118" width="270" height="118"></svg></div>
     <div id="side">
       <div class="panel"><h4>Атрибуты<span id="sum"></span></h4><div id="attrs"></div></div>
@@ -187,14 +187,13 @@ S.push(
   G('Cooldown Recovery', 'Восстановление', '#c7b38f', 0, pct, '<code>1 + бонусы% / 100</code>, только экипировка и перки.', 'Откат навыков и восстановление зарядов у костра.'),
   G('Physical Healing', 'Физическое лечение', '#e0a070', 0, pct, '<code>1 + бонусы%</code>, только экипировка и перки (DD-044).', 'Бинты, сыворотка мозга, костёр, регенерация во время отдыха.', { heal: 1 }),
   G('Magical Healing', 'Магическое лечение', '#d384c4', 0, pct, '<code>1 + бонусы%</code>, только экипировка и перки (DD-044).', 'Зелья лечения, лечащие заклинания (<code>AdventurerComponent.HealScale</code>).', { heal: 1 }),
-  G('Bonus Healing', 'Бонусное лечение', '#99eb80', 0, x => '+' + x, 'Очки, только экипировка и перки.', 'Плоское здоровье к каждой магической лечащей молитве до множителя Magical Healing; лечение во времени — раз в 5 с. Зелья и физическое лечение — нет.', { heal: 1 }),
 );
 // The list groups of the in-game sheet (DungeonUiBuilder.BuildStats).
 const GROUPS = [
   ['Защита', 'Defense', ['Health', 'Armor Rating', 'Physical Reduction', 'Magic Resistance', 'Magical Reduction', 'Projectile Reduction', 'Headshot Reduction']],
   ['Атака', 'Offense', ['Physical Power', 'Physical Damage', 'Magical Power', 'Magical Damage']],
   ['Скорость', 'Speed', ['Move Speed', 'Action Speed', 'Cast Speed', 'Interaction Speed']],
-  ['Лечение', 'Healing', ['Physical Healing', 'Magical Healing', 'Bonus Healing']],
+  ['Лечение', 'Healing', ['Physical Healing', 'Magical Healing']],
   ['Прочее', 'Other', ['Debuff Reduction', 'Spell Memory', 'Cooldown Recovery', 'Buff Duration', 'Magical Interaction', 'Perception', 'Handling']],
 ];
 for (const s of S) if (s.wt) { s.val = v => scale(edge(v[s.src[0]], v[s.src[1]]), s.wt) - 1; s.txt = pct; s.f = s.f || `<code>Scale(√(${A[s.src[0]].ru}·${A[s.src[1]].ru}), ${s.wt})</code>`; }
