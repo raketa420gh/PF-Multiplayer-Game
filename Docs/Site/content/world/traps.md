@@ -205,7 +205,7 @@
 
 ### Рычаг (SecretLever)
 
-Настенный рычаг: железная пластина на высоте руки и рукоять (`DungeonPropBuilder.WallLever`). Удержание F 0,6 с, ускоряется Interaction Speed. Подсказки: «Pull lever», «Lever (pulled)», у узлов «Pull lever · 1 of 3», у лифта «Send the lift» и «The lift is moving». Над рычагом последовательности светятся голубые засечки оссарита: сколько засечек, таков номер шага. У узлов `gear` засечек нет, нажатый узел остаётся нажатым. Компонент `RoomLeverComponent`.
+Настенный рычаг: железная пластина на высоте руки и рукоять (`DungeonPropBuilder.WallLever`). Удержание F 0,6 с, ускоряется Regular Interaction Speed. Подсказки: «Pull lever», «Lever (pulled)», у узлов «Pull lever · 1 of 3», у лифта «Send the lift» и «The lift is moving». Над рычагом последовательности светятся голубые засечки оссарита: сколько засечек, таков номер шага. У узлов `gear` засечек нет, нажатый узел остаётся нажатым. Компонент `RoomLeverComponent`.
 
 ### Нажимная плита (FloorPlate)
 

@@ -48,7 +48,7 @@
   .card .th { margin-top: 5px; padding-top: 4px; border-top: 1px solid #2c2923; font-size: 11px; color: #5f5a4f; }
   .card .th.on { color: var(--gold); }
   .card.edge { width: 206px; padding: 5px 9px 6px; border-left: 3px solid var(--c); background: rgba(13,12,11,.86); }
-  .card.edge .nm { display: flex; align-items: baseline; font-size: 12.5px; color: var(--c); }
+  .card.edge .nm { display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; line-height: 1.2; color: var(--c); }
   .card.edge .ru { font-size: 10.5px; color: var(--dim); white-space: nowrap; }
   .card.edge .v { margin-left: auto; font: 16px Georgia, serif; font-weight: normal; color: #f0e6c8; }
   .card:hover, .card.hl { border-color: #8d8571; }
@@ -170,9 +170,9 @@ const S = [
   { n: 'Action Speed', ru: 'Скорость действий', src: [5], val: v => scale(v[5], .5) - 1, txt: pct, f: '<code>Scale(Dexterity, 0.5)</code> + бонусы', w: 'Темп атак, блока, натяжения лука, питья зелий (вместе с анимацией). На бег не влияет.' },
   { n: 'Debuff Reduction', ru: 'Стойкость', src: [0, 1], wt: .5, f: '<code>0.5 × k(√(Сила·Живучесть))</code> + экипировка и перки. Длительность дебаффа × <code>1 − значение</code>; ниже 10 дебаффы длиннее.', w: 'Вредные эффекты на тебе: Slow, Burn, Poison, Silence, Root, Vulnerable, Weakened, Cursed, Marked, Festering, PhysicalWeakness. У Burn и Poison на ту же долю падает суммарный урон (<code>AdventurerStats.GetDurationScale</code>).' },
   { n: 'Buff Duration', ru: 'Длительность баффов', src: [1, 2], wt: .5, w: 'Баффы на себя и союзников, крики, щиты, невидимость, зачарование оружия; лечение во времени от своих навыков растягивается (то же здоровье за большее время).' },
-  { n: 'Magical Interaction', ru: 'Маг. взаимодействие', src: [2, 3], wt: 1.5, w: 'Алтари (<code>InteractableComponent.IsMagical</code>).' },
+  { n: 'Magical Interaction Speed', ru: 'Магическое взаимодействие', src: [2, 3], wt: 1.5, w: 'Алтари (<code>InteractableComponent.IsMagical</code>).' },
   { n: 'Perception', ru: 'Чутьё', src: [3, 4], wt: 1, w: 'Только скорость обыска: <code>SearchTime(rarity) / Perception</code>. На громкость шагов не влияет.' },
-  { n: 'Interaction Speed', ru: 'Взаимодействие', src: [4, 5], wt: 1.5, w: 'Двери, рычаги, порталы, подбор предметов, отдых у костра.' },
+  { n: 'Regular Interaction Speed', ru: 'Обычное взаимодействие', src: [4, 5], wt: 1.5, w: 'Двери, рычаги, порталы, подбор предметов, отдых у костра.' },
   { n: 'Handling', ru: 'Ловкость рук', src: [5, 0], wt: 1, w: 'Смена оружия, перезарядка, бинты, утилиты.' },
 ];
 // Stats that only gear and perks move: shown with their base value, no attribute behind them.
@@ -192,9 +192,9 @@ S.push(
 const GROUPS = [
   ['Защита', 'Defense', ['Health', 'Armor Rating', 'Physical Reduction', 'Magic Resistance', 'Magical Reduction', 'Projectile Reduction', 'Headshot Reduction']],
   ['Атака', 'Offense', ['Physical Power', 'Physical Damage', 'Magical Power', 'Magical Damage']],
-  ['Скорость', 'Speed', ['Move Speed', 'Action Speed', 'Cast Speed', 'Interaction Speed']],
+  ['Скорость', 'Speed', ['Move Speed', 'Action Speed', 'Cast Speed', 'Regular Interaction Speed', 'Magical Interaction Speed']],
   ['Лечение', 'Healing', ['Physical Healing', 'Magical Healing']],
-  ['Прочее', 'Other', ['Debuff Reduction', 'Spell Memory', 'Cooldown Recovery', 'Buff Duration', 'Magical Interaction', 'Perception', 'Handling']],
+  ['Прочее', 'Other', ['Debuff Reduction', 'Spell Memory', 'Cooldown Recovery', 'Buff Duration', 'Perception', 'Handling']],
 ];
 for (const s of S) if (s.wt) { s.val = v => scale(edge(v[s.src[0]], v[s.src[1]]), s.wt) - 1; s.txt = pct; s.f = s.f || `<code>Scale(√(${A[s.src[0]].ru}·${A[s.src[1]].ru}), ${s.wt})</code>`; }
 const mix = (a, b) => '#' + [1, 3, 5].map(i => Math.round((parseInt(a.substr(i, 2), 16) + parseInt(b.substr(i, 2), 16)) / 2).toString(16).padStart(2, '0')).join('');
@@ -262,7 +262,7 @@ function build() {
     const own = S.filter(s => s.src.length === 1 && s.src[0] === i);
     const c = el('div', 'card attr', `<div class="ctl"><span data-d="-1">−</span><span data-d="1">+</span></div><h3>${a.ru}<small>${a.id}</small><b></b></h3>` +
       own.map(s => `<div class="ln" style="--c:${color(s)}"><i></i>${s.n}<em></em></div>`).join('') + `<div class="th">≥ 25: ${a.th}</div>`);
-    place(c, ang(i), at(i, R + 24), a.c, [-100, -25, -75, 0, -75, -25][i]); // side corners hang away from the diagonal sides' cards
+    place(c, ang(i), at(i, R + (i === 3 ? 44 : 24)), a.c, [-100, -25, -75, 0, -75, -25][i]); // side corners hang away from the diagonal sides' cards
     c.querySelectorAll('.ctl span').forEach(b => b.onclick = e => { e.stopPropagation(); set(i, st.v[i] + +b.dataset.d); });
     c.onwheel = e => { e.preventDefault(); set(i, st.v[i] + (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 5 : 1)); };
     hover(c, { a: i });
@@ -306,7 +306,7 @@ function update() {
   });
   UI.edges.forEach(({ c, s }) => {
     const [a, b] = s.src;
-    q(c, '.ru').textContent = `${s.ru} · √(${v[a]}·${v[b]}) = ${num(edge(v[a], v[b]))}`;
+    q(c, '.ru').textContent = `${s.ru.split(' ')[0]} · √(${v[a]}·${v[b]}) = ${num(edge(v[a], v[b]))}`;
     q(c, '.v').textContent = s.txt(s.val(v));
   });
   $('sum').innerHTML = `сумма <b>${sum}</b>` + (sum !== 50 ? ' (у классов 50)' : '');

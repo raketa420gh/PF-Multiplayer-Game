@@ -6,9 +6,9 @@
                     СИЛА
        Стойкость /      \ Ловкость рук
           ЖИВУЧЕСТЬ        ПРОВОРСТВО
-  Длит. баффов |            | Взаимодействие
+  Длит. баффов |            | Обычное взаимодействие
           ДУХ          ЛОВКОСТЬ
-  Маг. взаимодействие \    / Чутьё
+   Маг. взаимодействие \  / Чутьё
                    ЗНАНИЕ
 ```
 
@@ -63,10 +63,12 @@
 |---|---|---|---|
 | Сила × Живучесть | Debuff Reduction (Стойкость) | `0.5 × k(E)` + экипировка и перки (доля): E 20 → 15%, E 30 → 25%, ниже 10 — дебаффы длиннее | длительность вредных эффектов на себе, у Burn и Poison — и их суммарный урон (`AdventurerStats.GetDurationScale`) |
 | Живучесть × Дух | Buff Duration (Длительность баффов) | `Scale(E, 0.5)` + бонусы экипировки и перков: E 20 → +15%, E 30 → +25% | баффы на себя и союзников, крики, щиты, невидимость, зачарование оружия, лечение во времени от своих навыков |
-| Дух × Знание | Magical Interaction | `Scale(E, 1.5)` | алтари (`InteractableComponent.IsMagical`) |
+| Дух × Знание | Magical Interaction Speed (Магическое взаимодействие) | `Scale(E, 1.5)` | алтари (`InteractableComponent.IsMagical`) |
 | Знание × Ловкость | Perception | `Scale(E, 1.0)`: только скорость обнаружения предметов (`SearchTime(rarity) / Perception`); на громкость шагов не влияет | `AdventurerComponent.SimulateSearch` |
-| Ловкость × Проворство | Interaction Speed | `Scale(E, 1.5)` | двери, рычаги, порталы, подбор предметов, отдых у костра |
+| Ловкость × Проворство | Regular Interaction Speed (Обычное взаимодействие) | `Scale(E, 1.5)` | двери, рычаги, порталы, подбор предметов, отдых у костра |
 | Проворство × Сила | Handling | `Scale(E, 1.0)` | смена оружия, перезарядка, бинты, утилиты |
+
+С 2026-12-19 (пользователь): Interaction Speed → **Regular Interaction Speed**, Magical Interaction → **Magical Interaction Speed**; в листе персонажа обе — в группе Speed (Magical раньше стояла в Other). В коде пока старые имена (`StatSheet.s_names`, группы `DungeonUiBuilder.BuildStats`).
 
 Время удержания F: `HoldTime / AdventurerStats.GetInteractionSpeed(target.IsMagical)`.
 
