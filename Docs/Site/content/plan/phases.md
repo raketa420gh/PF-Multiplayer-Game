@@ -28,29 +28,3 @@ Alpha ≠ плохая игра, Beta ≠ почти готовая игра: с
 
 ## MVP
 Цель — доказать, что базовый рейдовый цикл интересен: `Enter → Explore → Fight → Loot → Risk Decision → Extract/Die → Progress`.
-
-- [ ] 1 подземелье (7×7, DD-025)
-- [ ] Solo
-- [ ] 1 playable character
-- [ ] movement
-- [ ] melee combat
-- [ ] PvE enemies
-- [ ] loot
-- [ ] inventory
-- [ ] extraction
-- [ ] death/loss
-- [ ] persistence
-- [ ] multiplayer
-- [ ] basic matchmaking
-- [ ] basic UI
-
-## Vertical Slice
-Полный небольшой игровой опыт: `Hub → Loadout → Matchmaking → Spawn → Explore → PvE → Loot → PvP → Extraction → Death / Success → Rewards → Inventory → Next Raid`.
-
-- [ ] End-to-end flow works
-- [ ] Multiplayer stable
-- [ ] One compelling POI
-- [ ] PvE encounter
-- [ ] PvP encounter
-- [ ] Extraction tension
-- [ ] Persistent result
