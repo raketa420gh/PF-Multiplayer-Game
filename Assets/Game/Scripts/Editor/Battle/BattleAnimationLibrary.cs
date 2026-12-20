@@ -69,6 +69,9 @@ namespace Game.Scripts.Editor.Battle
         public List<PoseKey> Return = new();
         /// The same slope for the windup pose of a swing that is under way by then; 0 = the weapon settles into it.
         public float Launch;
+        /// Seconds into the swing where its weapon passes the crosshair; 0 = the middle of the active phase. A swing captured
+        /// from footage (FootageMocap.Apply) has it where its capture comes closest to the crosshair ray inside the hit window.
+        public float PeakAt;
 
         public float Duration => Windup + Active + Recovery;
     }
@@ -589,10 +592,12 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// Middle of the active phase, moved onto the 60 Hz grid: the peak pose is then a recorded frame and a baked trace
-        /// sample, not a blend of its neighbours.
+        /// sample, not a blend of its neighbours. A captured swing has its own (AttackDefinition.PeakAt).
         public static float PeakTime(AttackDefinition attack)
         {
-            return Mathf.Round((attack.Windup + attack.Active * 0.5f) * BattleAnimationBuilder.FrameRate) / BattleAnimationBuilder.FrameRate;
+            float peak = attack.PeakAt > 0f ? attack.PeakAt : attack.Windup + attack.Active * 0.5f;
+
+            return Mathf.Round(peak * BattleAnimationBuilder.FrameRate) / BattleAnimationBuilder.FrameRate;
         }
 
         /// The pose at the middle of the active phase. Whatever the authored blade direction, the weapon is turned so that

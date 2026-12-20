@@ -63,8 +63,37 @@ namespace Game.Scripts.Editor.Battle
             public float[][] Legs;
             public Vector3[] Roots;
             public Quaternion[] RootRotations;
+            /// The clip frame (60 Hz) of the peak: inside the hit window, where the blade comes closest to the crosshair ray.
+            public int Peak;
+            /// How far the blade passes the crosshair ray at the peak without the aim trim and with it, metres.
+            public float MissBefore;
+            public float MissAfter;
+            /// The trim the miss asked for, degrees (pitch, yaw), before it is capped at MaxAim.
+            public Vector2 Wanted;
 
             public int Last => Frames - 1;
+            public float HitStart => (Lead + HitFrom) * DungeonWeaponLibrary.FootagePace;
+            public float HitEnd => (Lead + HitTo) * DungeonWeaponLibrary.FootagePace;
+        }
+
+        [Serializable]
+        private sealed class PeakList
+        {
+            public PeakEntry[] items;
+        }
+
+        /// What the bake found of a motion's aim (peaks.json in the capture folder, which Apply reads).
+        [Serializable]
+        private sealed class PeakEntry
+        {
+            public string id;
+            /// The clip frame (60 Hz) of the peak.
+            public int frame;
+            public float missBefore;
+            public float missAfter;
+            public float pitch;
+            public float yaw;
+            public float wanted;
         }
 
         /// One frame of a clip: every muscle of the upper clip, the weapon in the fist, the legs and where the body is.
@@ -87,6 +116,11 @@ namespace Game.Scripts.Editor.Battle
         private const float BlendOutShare = 0.6f;
         /// Footage frames on either side of the cut between two attacks of a series over which one take fades into the other.
         private const float Join = 5f;
+        /// The aim trim: at most this many degrees of the upper body, and no trim at all for a blade that passes this close.
+        /// What the player aims at is what the swing hits (BattleContentBuilder.CheckPeak allows 1 cm).
+        private const float MaxAim = 6f;
+        private const float AimMiss = 0.003f;
+        private const string PeaksFile = "peaks.json";
 
         private static readonly string[] s_rootCurves = { "RootT.x", "RootT.y", "RootT.z", "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w" };
         private static readonly string[] s_socketCurves = { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
@@ -118,17 +152,20 @@ namespace Game.Scripts.Editor.Battle
             float pace = DungeonWeaponLibrary.FootagePace / FrameRate;
             List<AttackDefinition> attacks = new();
             AttackDefinition riposte = null;
+            string peaks = $"{folder}/{PeaksFile}";
+            PeakEntry[] found = File.Exists(peaks) ? JsonUtility.FromJson<PeakList>(File.ReadAllText(peaks)).items : Array.Empty<PeakEntry>();
 
             foreach (Take take in Takes(folder, file))
             {
                 BodyPose Rough(int frame) => RoughPose(file, take.Motion, frame, weapon.Idle);
+                PeakEntry peak = Array.Find(found, entry => entry.id == take.Id);
 
                 AttackDefinition attack = new AttackDefinition
                 {
                     Windup = (take.Lead + take.HitFrom) * pace, Active = (take.HitTo - take.HitFrom) * pace, Recovery = (take.Last - take.HitTo) * pace,
                     Damage = take.IsRiposte ? riposteDamage : damage[Mathf.Min(attacks.Count, damage.Length - 1)], MoveMultiplier = move, Launch = 1f,
                     WindupPose = Rough(take.HitFrom), MidPose = Rough((take.HitFrom + take.HitTo) / 2), EndPose = Rough(take.HitTo),
-                    After = take.Previous != null ? attacks[^1] : null
+                    After = take.Previous != null ? attacks[^1] : null, PeakAt = peak != null ? peak.frame / FrameRate : 0f
                 };
                 attack.ComboStart = attack.Windup + attack.Active * 0.5f;
                 attack.ComboEnd = attack.Windup + attack.Active + attack.Recovery * 0.65f;
@@ -182,11 +219,14 @@ namespace Game.Scripts.Editor.Battle
             Transform shoulder = animator.GetBoneTransform(HumanBodyBones.LeftShoulder);
             HashSet<string> shieldPaths = new(sockets.Where(socket => socket.IsChildOf(shoulder)).Select(socket => AnimationUtility.CalculateTransformPath(socket, animator.transform)));
             Object.DestroyImmediate(model);
+            using TraceProbe trace = new TraceProbe();
 
             try
             {
                 AnimationClip legsIdle = Clip("Idle");
-                Solve(file, takes, legsIdle);
+                // The traces are sampled with the upper clip over the legs layer, which places the body.
+                Solve(file, takes, legsIdle, weapon, trace.Hips(prefix + FighterAnimComponent.IdleSuffix));
+                WritePeaks(folder, takes, weapons, pairs.Prepend(prefix), report);
 
                 foreach (string name in pairs.Prepend(prefix))
                 {
@@ -213,9 +253,9 @@ namespace Game.Scripts.Editor.Battle
                         Sample from = take.Previous != null ? tracks[take.Previous][Mathf.RoundToInt((take.Previous.Lead + take.Previous.HitTo) * DungeonWeaponLibrary.FootagePace)] : start;
                         WriteUpper(upper, track, duration, idle, socketPaths, isPair ? shieldPaths : null);
                         WriteLegs(legs, track, duration);
-                        report.AppendLine(string.Format(CultureInfo.InvariantCulture, "  {0}: {1:F2} s, from {2} {3:F2}, into the rest {4:F2}, {5}",
+                        report.AppendLine(string.Format(CultureInfo.InvariantCulture, "  {0}: {1:F2} s, from {2} {3:F2}, into the rest {4:F2}, {5}, trace miss at the peak {6:F1} cm",
                             upper, duration, take.Previous != null ? take.Previous.Id + "@" + (take.Previous.HitTo + take.Lead).ToString("F1", CultureInfo.InvariantCulture) : take.IsRiposte ? "guard" : "rest",
-                            Mathf.Max(Gap(track[0].Upper, from.Upper), Gap(track[0].Legs, from.Legs)), Mathf.Max(Gap(track[^1].Upper, rest.Upper), Gap(track[^1].Legs, rest.Legs)), Steps(track)));
+                            Mathf.Max(Gap(track[0].Upper, from.Upper), Gap(track[0].Legs, from.Legs)), Mathf.Max(Gap(track[^1].Upper, rest.Upper), Gap(track[^1].Legs, rest.Legs)), Steps(track), trace.Miss(upper, duration, take.Peak, definition) * 100f));
                     }
 
                     Take first = takes.First(take => !take.IsRiposte);
@@ -285,19 +325,21 @@ namespace Game.Scripts.Editor.Battle
             return Enumerable.Range(previous.HitTo, previous.Frames - previous.HitTo).OrderBy(Distance).First();
         }
 
-        /// Every frame of every motion on the model as the game's two layers take it.
-        private static void Solve(MocapFile file, List<Take> takes, AnimationClip legsIdle)
+        /// Every frame of every motion on the model as the game's two layers take it, each motion's upper body trimmed to put
+        /// the weapon on the crosshair at its peak (Aim).
+        private static void Solve(MocapFile file, List<Take> takes, AnimationClip legsIdle, WeaponDefinition weapon, Sample body)
         {
             using BattlePoseRig rig = new BattlePoseRig();
+            using BattlePoseRig probe = new BattlePoseRig();
             Bind bind = Read(rig.Animator);
             BodyPose stance = rig.SampleLegs(legsIdle, 0f);
             // The pelvis of the game's stance (square, at the stance's height), which the upper clip is laid over.
             file.Pelvis = Quaternion.Euler(stance.HipsEuler);
             file.HipsOffset = stance.Hips;
-            Transform socket = rig.Sockets[(int)WeaponSocket.RightHand];
 
             foreach (Take take in takes)
             {
+                take.Motion.Aim = Vector2.zero;
                 Plan plan = PlanHand(file, take.Motion);
                 take.Upper = new float[take.Frames][];
                 take.SocketPositions = new Vector3[take.Frames];
@@ -308,12 +350,7 @@ namespace Game.Scripts.Editor.Battle
 
                 for (int frame = 0; frame < take.Frames; frame++)
                 {
-                    HumanPose upper = Pose(rig, bind, file, take.Motion, frame, plan, out _);
-                    take.Upper[frame] = (float[])upper.muscles.Clone();
-                    take.SocketPositions[frame] = socket.localPosition;
-                    take.SocketRotations[frame] = frame > 0 && Quaternion.Dot(take.SocketRotations[frame - 1], socket.localRotation) < 0f
-                        ? new Quaternion(-socket.localRotation.x, -socket.localRotation.y, -socket.localRotation.z, -socket.localRotation.w) : socket.localRotation;
-
+                    SolveUpper(rig, bind, file, take, frame, plan);
                     rig.Apply(Legs(bind, file, take.Motion, frame, stance, file.Pelvis.Value));
                     HumanPose legs = rig.Capture();
                     Game.Scripts.Battle.JointLimits.ClampBody(legs.muscles, BattleAnimationBuilder.BodyMuscleCount);
@@ -322,7 +359,227 @@ namespace Game.Scripts.Editor.Battle
                     take.RootRotations[frame] = frame > 0 && Quaternion.Dot(take.RootRotations[frame - 1], legs.bodyRotation) < 0f
                         ? new Quaternion(-legs.bodyRotation.x, -legs.bodyRotation.y, -legs.bodyRotation.z, -legs.bodyRotation.w) : legs.bodyRotation;
                 }
+
+                Aim(rig, probe, bind, file, take, plan, weapon, body);
             }
+        }
+
+        /// The upper body of a frame of the take with the motion's aim trim, into the take's tracks.
+        private static void SolveUpper(BattlePoseRig rig, Bind bind, MocapFile file, Take take, int frame, Plan plan)
+        {
+            Transform socket = rig.Sockets[(int)WeaponSocket.RightHand];
+            HumanPose upper = Pose(rig, bind, file, take.Motion, frame, plan, out _);
+            take.Upper[frame] = (float[])upper.muscles.Clone();
+            take.SocketPositions[frame] = socket.localPosition;
+            take.SocketRotations[frame] = frame > 0 && Quaternion.Dot(take.SocketRotations[frame - 1], socket.localRotation) < 0f
+                ? new Quaternion(-socket.localRotation.x, -socket.localRotation.y, -socket.localRotation.z, -socket.localRotation.w) : socket.localRotation;
+        }
+
+        /// The peak of the take and its aim trim. The peak is the clip frame inside the hit window where the blade comes
+        /// closest to the crosshair ray, as BattleContentBuilder.CheckPeak measures it; what miss is left there is taken out
+        /// by turning the whole captured upper body about the pelvis by a small constant pitch and yaw (the path keeps its
+        /// shape; the clip's own blends ease it in from the rest and out into it), at most MaxAim degrees.
+        private static void Aim(BattlePoseRig rig, BattlePoseRig probe, Bind bind, MocapFile file, Take take, Plan plan, WeaponDefinition weapon, Sample body)
+        {
+            int[] window = Enumerable.Range(Mathf.CeilToInt(take.HitStart - 1e-3f), Mathf.Max(1, Mathf.FloorToInt(take.HitEnd - 1e-3f) - Mathf.CeilToInt(take.HitStart - 1e-3f) + 1)).ToArray();
+            float Footage(int clipFrame) => clipFrame / DungeonWeaponLibrary.FootagePace - take.Lead;
+            Vector2 Off(int clipFrame) => Miss(probe, Own(take, Footage(clipFrame)), weapon, body);
+            int Closest() => window.OrderBy(frame => Off(frame).magnitude).First();
+
+            take.Peak = Closest();
+            take.MissBefore = take.MissAfter = Off(take.Peak).magnitude;
+            take.Wanted = Vector2.zero;
+
+            if (take.MissBefore <= AimMiss)
+                return;
+
+            Plan straight = plan;
+            float best = float.MaxValue;
+            Vector2 aim = Vector2.zero;
+            float[][] upper = (float[][])take.Upper.Clone();
+            Vector3[] positions = (Vector3[])take.SocketPositions.Clone();
+            Quaternion[] rotations = (Quaternion[])take.SocketRotations.Clone();
+
+            // The trim each frame of the window asks for: the smallest one is taken.
+            foreach (int frame in window.Where(frame => Off(frame).magnitude < take.MissBefore + 0.15f).ToArray())
+            {
+                float own = Mathf.Clamp(Footage(frame), 0f, take.Last);
+                int from = Mathf.Min((int)own, take.Last), to = Mathf.Min(from + 1, take.Last);
+
+                Vector2 Trial(Vector2 angles)
+                {
+                    take.Motion.Aim = angles;
+                    Plan turned = Turned(straight, angles);
+                    SolveUpper(rig, bind, file, take, from, turned);
+                    SolveUpper(rig, bind, file, take, to, turned);
+
+                    return Off(frame);
+                }
+
+                Vector2 angles = Vector2.zero;
+
+                // Gauss-Newton on the miss, damped: along the blade the miss does not change, the smallest turn is kept.
+                for (int pass = 0; pass < 6; pass++)
+                {
+                    Vector2 miss = Trial(angles);
+
+                    if (miss.magnitude < 0.001f)
+                        break;
+
+                    const float step = 0.5f;
+                    Vector2 pitch = (Trial(angles + new Vector2(step, 0f)) - miss) / step, yaw = (Trial(angles + new Vector2(0f, step)) - miss) / step;
+                    float a = Vector2.Dot(pitch, pitch), b = Vector2.Dot(pitch, yaw), c = Vector2.Dot(yaw, yaw), damping = (a + c) * 1e-3f + 1e-9f;
+                    float ga = -Vector2.Dot(pitch, miss), gb = -Vector2.Dot(yaw, miss), det = (a + damping) * (c + damping) - b * b;
+                    angles = Vector2.ClampMagnitude(angles + new Vector2((c + damping) * ga - b * gb, (a + damping) * gb - b * ga) / det, MaxAim * 3f);
+                }
+
+                // The trials leave their frames turned: back to the capture as it is.
+                foreach (int index in new[] { from, to })
+                {
+                    take.Upper[index] = upper[index];
+                    take.SocketPositions[index] = positions[index];
+                    take.SocketRotations[index] = rotations[index];
+                }
+
+                if (angles.magnitude >= best)
+                    continue;
+
+                best = angles.magnitude;
+                aim = angles;
+            }
+
+            take.Wanted = aim;
+            take.Motion.Aim = Vector2.ClampMagnitude(aim, MaxAim);
+            Plan final = Turned(straight, take.Motion.Aim);
+
+            for (int frame = 0; frame < take.Frames; frame++)
+                SolveUpper(rig, bind, file, take, frame, final);
+
+            take.Peak = Closest();
+            take.MissAfter = Off(take.Peak).magnitude;
+        }
+
+        /// The model as BattleContentBuilder samples the traces: the controller's upper layer over its legs layer, which
+        /// places the body (the upper layer's mask leaves the root out).
+        private sealed class TraceProbe : IDisposable
+        {
+            private readonly GameObject _model;
+            private readonly Animator _animator;
+            private readonly Transform _socket;
+            private readonly HumanPoseHandler _handler;
+
+            public TraceProbe()
+            {
+                _model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(BattleEditorUtility.ModelPath), Vector3.zero, Quaternion.identity);
+                _model.hideFlags = HideFlags.HideAndDontSave;
+                _animator = _model.GetComponent<Animator>();
+                _socket = BattlePoseRig.CreateSockets(_animator)[(int)WeaponSocket.RightHand];
+                _animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(BattleEditorUtility.ControllerPath);
+                _animator.applyRootMotion = false;
+                _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                _animator.Rebind();
+                _handler = new HumanPoseHandler(_animator.avatar, _model.transform);
+            }
+
+            public void Dispose()
+            {
+                _handler.Dispose();
+                Object.DestroyImmediate(_model);
+            }
+
+            /// Where the legs layer puts the pelvis under any swing (Root, RootRotation: the hips bone in the model's space).
+            public Sample Hips(string state)
+            {
+                Play(state, 1f, 0);
+                Transform hips = _animator.GetBoneTransform(HumanBodyBones.Hips);
+
+                return new Sample { Root = hips.position, RootRotation = hips.rotation };
+            }
+
+            /// How far the blade of a written clip passes the crosshair ray at a frame, metres: the check of Miss.
+            public float Miss(string state, float duration, int frame, WeaponDefinition weapon)
+            {
+                Play(state, duration, frame);
+
+                return Off(_socket.TransformPoint(0f, 0f, weapon.BladeBase), _socket.TransformPoint(0f, 0f, weapon.BladeTip)).magnitude;
+            }
+
+            private void Play(string state, float duration, int frame)
+            {
+                // The controller holds on to what the clips were when it was bound: the bake has written them since.
+                _animator.Rebind();
+                _animator.SetFloat(FighterAnimComponent.ActionSpeedParam, 1f);
+                _animator.Play(state, 1, Mathf.Clamp(frame / FrameRate / duration, 0f, 0.999f));
+                _animator.Update(0f);
+            }
+        }
+
+        /// From the eye to the nearest point of the blade in this socket, across the crosshair ray (BattleContentBuilder.CheckPeak).
+        private static Vector2 Off(Vector2 start, Vector2 tip)
+        {
+            Vector2 eye = BattleAnimationLibrary.Eye;
+            Vector2 blade = tip - start;
+            float along = Mathf.Clamp01(Vector2.Dot(eye - start, blade) / Mathf.Max(blade.sqrMagnitude, 1e-6f));
+
+            return start + blade * along - eye;
+        }
+
+        /// The hand's plan with the knuckles turned as the aim trim turns the upper body.
+        private static Plan Turned(Plan plan, Vector2 aim)
+        {
+            Quaternion turn = Quaternion.Euler(aim.x, aim.y, 0f);
+
+            return new Plan { Knuckles = Array.ConvertAll(plan.Knuckles, knuckles => turn * knuckles), Leans = plan.Leans };
+        }
+
+        /// Where the blade passes the crosshair ray in this sample of the upper clip, as the game's trace sees it (the body
+        /// where the legs layer has the pelvis, the weapon in its socket): from the eye to the nearest point of the blade,
+        /// across the ray. A humanoid pose places the body by its middle, which the muscles move: the pelvis is put back after.
+        private static Vector2 Miss(BattlePoseRig probe, Sample sample, WeaponDefinition weapon, Sample pelvis)
+        {
+            probe.GetHands(new HumanPose { bodyPosition = pelvis.Root, bodyRotation = Quaternion.identity, muscles = sample.Upper });
+            Transform socket = probe.Sockets[(int)WeaponSocket.RightHand];
+            Transform hips = probe.Animator.GetBoneTransform(HumanBodyBones.Hips);
+            socket.SetLocalPositionAndRotation(sample.Socket, sample.Grip);
+            Quaternion turn = pelvis.RootRotation * Quaternion.Inverse(hips.rotation);
+            Vector3 Place(float along) => pelvis.Root + turn * (socket.TransformPoint(0f, 0f, along) - hips.position);
+
+            return Off(Place(weapon.BladeBase), Place(weapon.BladeTip));
+        }
+
+        /// peaks.json for Apply (the peak of every motion: AttackDefinition.PeakAt), the same on the definitions at hand, and
+        /// the numbers into the report.
+        private static void WritePeaks(string folder, List<Take> takes, WeaponDefinition[] weapons, IEnumerable<string> names, StringBuilder report)
+        {
+            PeakEntry[] entries = takes.Select(take => new PeakEntry
+            {
+                id = take.Id, frame = take.Peak, missBefore = Round(take.MissBefore, 4), missAfter = Round(take.MissAfter, 4),
+                pitch = Round(take.Motion.Aim.x, 2), yaw = Round(take.Motion.Aim.y, 2), wanted = Round(take.Wanted.magnitude, 2)
+            }).ToArray();
+            File.WriteAllText($"{folder}/{PeaksFile}", JsonUtility.ToJson(new PeakList { items = entries }, true) + "\n");
+
+            foreach (WeaponDefinition definition in names.Select(name => Array.Find(weapons, item => item.Prefix == name)).Where(item => item != null))
+            {
+                for (int i = 0, attack = 0; i < takes.Count; i++)
+                {
+                    AttackDefinition swing = takes[i].IsRiposte ? definition.Riposte : attack < definition.Attacks.Length ? definition.Attacks[attack++] : null;
+
+                    if (swing != null)
+                        swing.PeakAt = takes[i].Peak / FrameRate;
+                }
+            }
+
+            foreach (Take take in takes)
+            {
+                report.AppendLine(string.Format(CultureInfo.InvariantCulture, "  {0}: peak clip frame {1} (footage {2:F1}, window {3:F1}-{4:F1}), miss {5:F1} -> {6:F1} cm, trim pitch {7:F1} yaw {8:F1} deg{9}",
+                    take.Id, take.Peak, take.Peak / DungeonWeaponLibrary.FootagePace - take.Lead, take.HitStart, take.HitEnd, take.MissBefore * 100f, take.MissAfter * 100f,
+                    take.Motion.Aim.x, take.Motion.Aim.y, take.Wanted.magnitude > MaxAim ? $" (wanted {take.Wanted.magnitude:F1}, capped at {MaxAim:F0})" : ""));
+            }
+        }
+
+        private static float Round(float value, int digits)
+        {
+            return (float)Math.Round(value, digits);
         }
 
         /// The legs of a frame for the legs layer: the game's stance, with the feet moved and turned by as much as the footage's

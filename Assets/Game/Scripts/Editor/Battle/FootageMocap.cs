@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using Game.Scripts.Battle;
 using UnityEditor;
@@ -45,6 +46,17 @@ namespace Game.Scripts.Editor.Battle
             public int frames;
             /// Frames x joints x (x, y, z): the model's space, metres.
             public float[] data;
+            /// Degrees (pitch, yaw) the whole upper body of the motion is turned about the pelvis to put the weapon on the
+            /// crosshair at the peak (FootageClips: the aim trim); the legs stay.
+            [NonSerialized]
+            public Vector2 Aim;
+            /// The elbow swing of the frame last posed (Swing), which the next frame starts its search from.
+            [NonSerialized]
+            public Vector2 Swing;
+            [NonSerialized]
+            public int SwingFrame = -2;
+            [NonSerialized]
+            public Vector2 Twist;
         }
 
         private sealed class Bind
@@ -96,8 +108,19 @@ namespace Game.Scripts.Editor.Battle
         /// elbow (the user, 2026-12-20, mace attack 1 frame 42 in first person): the fist rolls round the haft instead.
         private const float ForearmTwistCost = 4f;
         private const float RestLean = 15f;
+        /// Elbow swings tried (Swing), degrees, and how far past the arm's range is let be.
+        private const float SwingStep = 5f;
+        private const float MaxSwing = 120f;
+        private const float SwingSlack = 0.02f;
+        /// A step of the upper arm's twist muscle between two frames past which Swing looks for an elbow that keeps it.
+        private const float MaxTwistStep = 0.3f;
 
         private static readonly float[] s_leans = { 0f, 12f, 24f, 36f, 48f, 60f };
+        /// The muscles of an arm whose range an elbow swing keeps (Swing): right, left.
+        private static readonly int[][] s_armMuscles = Array.ConvertAll(new[] { "Right", "Left" }, side => Array.ConvertAll(
+            new[] { " Arm Twist In-Out", " Arm Down-Up", " Arm Front-Back", " Forearm Twist In-Out", " Hand Down-Up", " Hand In-Out" }, name => Array.IndexOf(HumanTrait.MuscleName, side + name)));
+        /// The joints of the pelvis and the legs: an aim trim does not turn them.
+        private static readonly string[] s_legJoints = { "pel", "rhip", "lhip", "rkn", "lkn", "ran", "lan", "rtoe", "ltoe" };
         private static readonly string[] s_handMuscles = { "Right Forearm Twist In-Out", "Right Hand Down-Up", "Right Hand In-Out", "Right Arm Twist In-Out" };
 
         /// Renders frames of the motions from the cameras of the footage: shots "a1:0,10,43|rip:27" ("a1:*" = every frame),
@@ -221,7 +244,7 @@ namespace Game.Scripts.Editor.Battle
                 for (int frame = 0; frame < motion.frames; frame++)
                 {
                     BodyPose pose = Body(rig, bind, file, motion, frame, plan.Leans[frame], out Vector3 grip);
-                    Arms(rig, bind, file, motion, frame, pose, grip, plan.Knuckles[frame]);
+                    Arms(rig, bind, file, motion, frame, pose, grip, plan.Knuckles[frame], Swing(rig, bind, file, motion, frame, pose, grip, plan.Knuckles[frame]));
                     HumanPose raw = rig.Capture();
                     float[] muscles = (float[])raw.muscles.Clone();
                     Pose(rig, bind, file, motion, frame, plan, out grip);
@@ -426,12 +449,14 @@ namespace Game.Scripts.Editor.Battle
             Vector3 shift = Vector3.zero;
             HumanPose human = default;
             grip = Vector3.zero;
+            Vector2 swing = Vector2.zero;
 
             // A wrist held back by its limit takes the fist off the haft: the arm reaches again by as much as it missed.
             for (int pass = 0; pass < GripPasses; pass++)
             {
                 BodyPose pose = Body(rig, bind, file, motion, frame, plan.Leans[frame], out grip);
-                Arms(rig, bind, file, motion, frame, pose, grip + shift, plan.Knuckles[frame]);
+                swing = pass == 0 ? Swing(rig, bind, file, motion, frame, pose, grip, plan.Knuckles[frame]) : swing;
+                Arms(rig, bind, file, motion, frame, pose, grip + shift, plan.Knuckles[frame], swing);
                 human = rig.Capture();
                 Game.Scripts.Battle.JointLimits.ClampBody(human.muscles, BattleAnimationBuilder.BodyMuscleCount);
 
@@ -515,7 +540,7 @@ namespace Game.Scripts.Editor.Battle
 
         /// Both arms of a frame on a rig that has its body: the main hand on the haft with its knuckles this way, the free
         /// hand in line with its forearm.
-        private static void Arms(BattlePoseRig rig, Bind bind, MocapFile file, MocapMotion motion, int frame, in BodyPose pose, Vector3 grip, Vector3 knuckles)
+        private static void Arms(BattlePoseRig rig, Bind bind, MocapFile file, MocapMotion motion, int frame, in BodyPose pose, Vector3 grip, Vector3 knuckles, Vector2 swing = default)
         {
             Vector3 Joint(string name) => Point(file, motion, frame, name);
 
@@ -526,8 +551,77 @@ namespace Game.Scripts.Editor.Battle
             Vector3 shoulder = rig.GetShoulderPosition(true);
             Vector3 offShoulder = rig.GetShoulderPosition(false);
 
-            SolveArm(animator, bind, 1, grip - hand * socket.localPosition, shoulder + (Joint("rel") - Joint("rsh")) * scale, hand);
-            SolveArm(animator, bind, 0, offShoulder + (Joint("lwr") - Joint("lsh")) * scale, offShoulder + (Joint("lel") - Joint("lsh")) * scale, null);
+            Vector3 wrist = grip - hand * socket.localPosition, offWrist = offShoulder + (Joint("lwr") - Joint("lsh")) * scale;
+            // The elbow swung about the line from the shoulder to the wrist (Swing): the hand stays where it is.
+            Vector3 Elbow(Vector3 from, Vector3 to, Vector3 elbow, float angle) => from + Quaternion.AngleAxis(angle, to - from) * (elbow - from);
+
+            SolveArm(animator, bind, 1, wrist, Elbow(shoulder, wrist, shoulder + (Joint("rel") - Joint("rsh")) * scale, swing.x), hand);
+            SolveArm(animator, bind, 0, offWrist, Elbow(offShoulder, offWrist, offShoulder + (Joint("lel") - Joint("lsh")) * scale, swing.y), null);
+        }
+
+        /// How far each elbow (right, left) is swung about the line from its shoulder to its wrist, degrees, so that the arm's
+        /// joints stay inside their range: an elbow marked where the arm would have to roll past its limit (the footage is
+        /// read to a few centimetres, a fast swing to half a frame) would have the clamp take the fist off the haft or snap the
+        /// free arm over. The smallest swing that keeps the arm in range is taken; none while it is in range.
+        private static Vector2 Swing(BattlePoseRig rig, Bind bind, MocapFile file, MocapMotion motion, int frame, BodyPose pose, Vector3 grip, Vector3 knuckles)
+        {
+            if (frame == motion.SwingFrame)
+                return motion.Swing;
+
+            // Per side: how far the arm's muscles go past their range, and the upper arm's twist.
+            (float over, float twist)[] Try(Vector2 swing)
+            {
+                Arms(rig, bind, file, motion, frame, pose, grip, knuckles, swing);
+                float[] muscles = rig.Capture().muscles;
+                (float over, float twist)[] tried = new (float, float)[2];
+
+                for (int side = 0; side < 2; side++)
+                {
+                    tried[side].twist = muscles[s_armMuscles[side][0]];
+
+                    foreach (int muscle in s_armMuscles[side])
+                        tried[side].over += Mathf.Max(0f, Mathf.Abs(muscles[muscle]) - 1f);
+                }
+
+                return tried;
+            }
+
+            (float over, float twist)[] straight = Try(Vector2.zero);
+            Vector2 result = Vector2.zero, twists = new Vector2(straight[0].twist, straight[1].twist);
+            // Frame after frame the elbow keeps the side it was swung to and the upper arm its twist: a swing that flips over,
+            // or a twist that crosses its range's end, would snap the arm round.
+            bool isNext = frame == motion.SwingFrame + 1;
+            Vector2 from = isNext ? motion.Swing : Vector2.zero;
+            int steps = Mathf.RoundToInt(MaxSwing / SwingStep);
+
+            for (int side = 0; side < 2; side++)
+            {
+                float jump = isNext ? Mathf.Abs(straight[side].twist - motion.Twist[side]) : 0f;
+
+                if (straight[side].over <= SwingSlack && from[side] == 0f && jump < MaxTwistStep)
+                    continue;
+
+                float best = float.MaxValue;
+
+                foreach (float angle in Enumerable.Range(-steps, 2 * steps + 1).Select(step => step * SwingStep))
+                {
+                    (float over, float twist) tried = Try(side == 0 ? new Vector2(angle, 0f) : new Vector2(0f, angle))[side];
+                    float cost = tried.over * 10f + (isNext ? Mathf.Abs(tried.twist - motion.Twist[side]) : 0f) + Mathf.Abs(angle - from[side]) * 0.002f;
+
+                    if (cost >= best)
+                        continue;
+
+                    best = cost;
+                    result[side] = angle;
+                    twists[side] = tried.twist;
+                }
+            }
+
+            motion.SwingFrame = frame;
+            motion.Swing = result;
+            motion.Twist = twists;
+
+            return result;
         }
 
         /// The arm from its shoulder joint to this wrist with the elbow on the side of the hint, bent about the elbow's own
@@ -591,8 +685,14 @@ namespace Game.Scripts.Editor.Battle
         private static Vector3 Point(MocapFile file, MocapMotion motion, int frame, string name)
         {
             int index = (Mathf.Clamp(frame, 0, motion.frames - 1) * file.joints.Length + Array.IndexOf(file.joints, name)) * 3;
+            Vector3 point = new Vector3(motion.data[index], motion.data[index + 1], motion.data[index + 2]);
 
-            return new Vector3(motion.data[index], motion.data[index + 1], motion.data[index + 2]);
+            if (motion.Aim == Vector2.zero || Array.IndexOf(s_legJoints, name) >= 0)
+                return point;
+
+            Vector3 pelvis = Point(file, motion, frame, "pel");
+
+            return pelvis + Quaternion.Euler(motion.Aim.x, motion.Aim.y, 0f) * (point - pelvis);
         }
 
         /// The turn from the model's own axes to ones with this right side and this way up.
