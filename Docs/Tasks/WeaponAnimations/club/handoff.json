@@ -36,7 +36,7 @@
   "Removed lagging-view weapon/arm marks on strike frames (brief: leave the lagging view out): a1 front wb 42/44, a1 top wt 50, top wb 46/48, a2 top wt 34/38, a2 top rwr 46, a3 top wt 38, a3 top wb 48, rip top wt 17/28, rip top rsh 17, rip top rwr 30, rip top lwr 21/28/82, a1 top lwr 44.",
   "Re-marked a1 side rsh at 44 on the humerus head (655,548); it was on the ribcage.",
   "Removed a1 top lel at 68: it put the left elbow in front of the shoulder-wrist line (hyperextended) and made the elbow flip 15 cm in one frame at 74; now <= 5 cm/frame.",
-  "Every change is listed one by one in the commit (keys files); the pre-solve marks are backed up in Docs/Screenshots/2026-12-20_WeaponMarks/club/backup_before_solve (gitignored)."
+  "Every change (old -> new mark) is listed in Docs/Screenshots/2026-12-20_WeaponMarks/club/solve_edits.log; the markers' original files are backed up in Docs/Screenshots/2026-12-20_WeaponMarks/club/backup_before_solve (both gitignored)."
  ],
  "open_issues": [
   "Residual p90 is above the mace target on a1 (13.0 vs ~10.5) and slightly on a2/rip (11.2/11.9); medians 4.4-5.2. The main part is the knees: side-view knee marks sit 25-47 crop px below where the leg model (thigh 0.46 + shin 0.43) can put them (a1 right knee worst, side rkn 29 src px from key 46 on). Both front and side marks want the hip higher and the knee lower than the model leg allows (triangulated thigh 0.50-0.53); the mace has the same bias (its side rkn median 18 px). Without knees: 4.4/11.4, 3.9/9.6, 4.2/10.1, 4.9/10.7.",
