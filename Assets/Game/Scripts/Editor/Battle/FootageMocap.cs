@@ -37,6 +37,15 @@ namespace Game.Scripts.Editor.Battle
             public Quaternion? Pelvis;
             [NonSerialized]
             public Vector3 HipsOffset;
+            /// The weapon has an edge (weapon.json "edged"): the hand turns about the haft so that it leads the cut.
+            [NonSerialized]
+            public bool IsEdged;
+        }
+
+        [Serializable]
+        private sealed class EdgeFile
+        {
+            public bool edged;
         }
 
         [Serializable]
@@ -57,6 +66,9 @@ namespace Game.Scripts.Editor.Battle
             public int SwingFrame = -2;
             [NonSerialized]
             public Vector2 Twist;
+            /// The footage frames the hitbox is on (motions.json): the first and the one after the last; null when not known.
+            [NonSerialized]
+            public int[] Hit;
         }
 
         private sealed class Bind
@@ -114,6 +126,15 @@ namespace Game.Scripts.Editor.Battle
         private const float SwingSlack = 0.02f;
         /// A step of the upper arm's twist muscle between two frames past which Swing looks for an elbow that keeps it.
         private const float MaxTwistStep = 0.3f;
+        /// Where along the blade from the fist the strike point of an edge check sits, and how fast (of the fastest frame)
+        /// the blade must go for its edge to count (BattleContentBuilder.CheckSwing).
+        private const float StrikeShare = 0.75f;
+        private const float EdgeUnderWay = 0.4f;
+        /// What a knuckle line (the edge) square to where the blade cuts costs against the forearm and the wrist (PlanHand), and
+        /// how far the strike point has to go over two frames for the edge to be priced: a slow windup may turn the hand as it likes.
+        private const float EdgeCost = 200f;
+        private const float EdgeTravel = 0.05f;
+        private const int EdgeMargin = 2;
 
         private static readonly float[] s_leans = { 0f, 12f, 24f, 36f, 48f, 60f };
         /// The muscles of an arm whose range an elbow swing keeps (Swing): right, left.
@@ -129,7 +150,7 @@ namespace Game.Scripts.Editor.Battle
         /// middle of the skull, looking that far down and aside). Files {folder}/{motion}_{view}_{frame}.png.
         public static string Render(string path, string folder, string shots, string views, int size)
         {
-            MocapFile file = JsonUtility.FromJson<MocapFile>(File.ReadAllText(path));
+            MocapFile file = Load(path);
             Directory.CreateDirectory(folder);
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{BattleEditorUtility.PrefabsFolder}/{file.prefab}.prefab");
             GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -224,7 +245,7 @@ namespace Game.Scripts.Editor.Battle
         /// place after, jumps from frame to frame.
         public static string Measure(string path, string folder)
         {
-            MocapFile file = JsonUtility.FromJson<MocapFile>(File.ReadAllText(path));
+            MocapFile file = Load(path);
             Directory.CreateDirectory(folder);
             StringBuilder summary = new StringBuilder();
             int[] hand = Array.ConvertAll(s_handMuscles, name => Array.IndexOf(HumanTrait.MuscleName, name));
@@ -240,6 +261,8 @@ namespace Game.Scripts.Editor.Battle
                 float[] worst = new float[3];
                 int[] at = new int[3];
                 string[] names = new string[3];
+                Vector3[] strikes = new Vector3[motion.frames];
+                Quaternion[] turns = new Quaternion[motion.frames];
 
                 for (int frame = 0; frame < motion.frames; frame++)
                 {
@@ -248,6 +271,9 @@ namespace Game.Scripts.Editor.Battle
                     HumanPose raw = rig.Capture();
                     float[] muscles = (float[])raw.muscles.Clone();
                     Pose(rig, bind, file, motion, frame, plan, out grip);
+                    Transform socket = rig.Sockets[(int)WeaponSocket.RightHand];
+                    strikes[frame] = socket.TransformPoint(0f, 0f, (file.length - file.grip) * StrikeShare);
+                    turns[frame] = socket.rotation;
                     Vector3 Position(HumanBodyBones bone) => animator.GetBoneTransform(bone).position;
                     float Bend(HumanBodyBones a, HumanBodyBones b, HumanBodyBones c) => 180f - Vector3.Angle(Position(a) - Position(b), Position(c) - Position(b));
                     int muscle = 0;
@@ -288,12 +314,52 @@ namespace Game.Scripts.Editor.Battle
                         values[1], Mathf.Atan2(trunk.z, trunk.y) * Mathf.Rad2Deg, values[0], HumanTrait.MuscleName[muscle].Replace(' ', '_'), step, HumanTrait.MuscleName[stepMuscle].Replace(' ', '_'), ElbowTwist(animator, bind)));
                 }
 
+                float[] edges = EdgeLeans(strikes, turns);
+                int edgeAt = Array.IndexOf(edges, edges.Max());
                 File.WriteAllText($"{folder}/measure_{motion.id}.txt", table.ToString());
-                summary.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}: muscle {1:F2} ({2}) @{3} | grip off {4:F3} m @{5} | muscle step {6:F2} ({7}) @{8}",
-                    motion.id, worst[0], names[0], at[0], worst[1], at[1], worst[2], names[2], at[2]));
+                File.WriteAllText($"{folder}/edge_{motion.id}.txt", string.Join("\n", edges.Select((edge, frame) => string.Format(CultureInfo.InvariantCulture, "{0} {1:F0}", frame, edge))));
+                summary.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}: muscle {1:F2} ({2}) @{3} | grip off {4:F3} m @{5} | muscle step {6:F2} ({7}) @{8} | edge off the cut {9:F0} deg @{10}",
+                    motion.id, worst[0], names[0], at[0], worst[1], at[1], worst[2], names[2], at[2], edges[edgeAt], edgeAt));
             }
 
             return summary.ToString();
+        }
+
+        /// The capture with the weapon's own file beside it: whether the weapon has an edge.
+        private static MocapFile Load(string path)
+        {
+            MocapFile file = JsonUtility.FromJson<MocapFile>(File.ReadAllText(path));
+            string weapon = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path) ?? "", "weapon.json");
+            string list = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path) ?? "", "motions.json");
+            file.IsEdged = File.Exists(weapon) && JsonUtility.FromJson<EdgeFile>(File.ReadAllText(weapon)).edged;
+            MotionEntry[] entries = File.Exists(list) ? JsonUtility.FromJson<MotionList>("{\"items\":" + File.ReadAllText(list) + "}").items : Array.Empty<MotionEntry>();
+
+            foreach (MocapMotion motion in file.motions)
+                motion.Hit = Array.Find(entries, entry => entry.id == motion.id)?.hit;
+
+            return file;
+        }
+
+        /// Degrees the edge of a blade (the socket's up, the side the knuckles face) is off where the cut carries it, on every
+        /// frame on which it travels fast and across itself, as BattleContentBuilder.CheckSwing counts it; 0 on the rest.
+        private static float[] EdgeLeans(Vector3[] strikes, Quaternion[] turns)
+        {
+            float[] leans = new float[strikes.Length];
+            float fastest = 0f;
+
+            for (int i = 1; i < strikes.Length - 1; i++)
+                fastest = Mathf.Max(fastest, (strikes[i + 1] - strikes[i - 1]).magnitude);
+
+            for (int i = 1; i < strikes.Length - 1; i++)
+            {
+                Vector3 travel = strikes[i + 1] - strikes[i - 1];
+                Vector3 across = Vector3.ProjectOnPlane(travel, turns[i] * Vector3.forward);
+
+                if (travel.magnitude > fastest * EdgeUnderWay && across.magnitude > travel.magnitude * 0.5f)
+                    leans[i] = Vector3.Angle(turns[i] * Vector3.up, across);
+            }
+
+            return leans;
         }
 
         /// Degrees the right forearm is turned about itself against the upper arm, off how the two lie in the bind pose: the
@@ -319,6 +385,7 @@ namespace Game.Scripts.Editor.Battle
             float[][] costs = new float[motion.frames][];
             Vector3[] hafts = new Vector3[motion.frames];
             Vector3[] zeros = new Vector3[motion.frames];
+            Vector3[] cuts = file.IsEdged ? Cuts(file, motion) : null;
 
             for (int frame = 0; frame < motion.frames; frame++)
             {
@@ -344,7 +411,8 @@ namespace Game.Scripts.Editor.Battle
                         float side = human.muscles[hand[2]];
                         float over = Mathf.Max(0f, Mathf.Abs(twist) - 0.8f) + Mathf.Max(0f, Mathf.Abs(up) - 0.7f) + Mathf.Max(0f, Mathf.Abs(side) - 0.8f);
                         float rest = (lean - RestLean) / 30f;
-                        costs[frame][l * RollSamples + i] = twist * twist * ForearmTwistCost + up * up * 1.5f + side * side * 0.7f + over * over * 40f + rest * rest * 0.6f;
+                        float edge = cuts != null ? (cuts[frame].magnitude - Vector3.Dot(knuckles, cuts[frame])) * EdgeCost : 0f;
+                        costs[frame][l * RollSamples + i] = twist * twist * ForearmTwistCost + up * up * 1.5f + side * side * 0.7f + over * over * 40f + rest * rest * 0.6f + edge;
                     }
                 }
             }
@@ -378,6 +446,39 @@ namespace Game.Scripts.Editor.Battle
                 plan.Knuckles[frame] = Quaternion.AngleAxis(rolls[frame], hafts[frame]) * zeros[frame];
 
             return plan;
+        }
+
+        /// Where the blade of an edged weapon cuts on each frame while its hitbox is on (and EdgeMargin frames either side): the
+        /// strike point's way across the blade, as long as the weight of the edge check (EdgeLeans); zero where the blade is
+        /// slow or goes along itself (a thrust), and outside the hit.
+        private static Vector3[] Cuts(MocapFile file, MocapMotion motion)
+        {
+            Vector3 Strike(int frame)
+            {
+                Vector3 butt = Point(file, motion, frame, "wb");
+
+                return butt + (Point(file, motion, frame, "wt") - butt).normalized * (file.grip + (file.length - file.grip) * StrikeShare);
+            }
+
+            Vector3[] cuts = new Vector3[motion.frames];
+            float fastest = 0f;
+
+            int from = Mathf.Max(motion.Hit != null ? motion.Hit[0] - EdgeMargin : 1, 1), to = Mathf.Min(motion.Hit != null ? motion.Hit[1] + EdgeMargin : motion.frames, motion.frames - 1);
+
+            for (int i = from; i < to; i++)
+                fastest = Mathf.Max(fastest, (Strike(i + 1) - Strike(i - 1)).magnitude);
+
+            for (int i = from; i < to; i++)
+            {
+                Vector3 travel = Strike(i + 1) - Strike(i - 1);
+                Vector3 across = Vector3.ProjectOnPlane(travel, Point(file, motion, i, "wt") - Point(file, motion, i, "wb"));
+                float weight = Mathf.Clamp01((travel.magnitude / fastest - EdgeUnderWay * 0.5f) / (EdgeUnderWay * 0.5f)) * Mathf.Clamp01((travel.magnitude - EdgeTravel * 0.5f) / (EdgeTravel * 0.5f));
+
+                if (across.magnitude > travel.magnitude * 0.5f)
+                    cuts[i] = across.normalized * weight;
+            }
+
+            return cuts;
         }
 
         /// The cheapest way through the states of every frame: each state's own cost plus what stepping between states costs.

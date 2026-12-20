@@ -120,7 +120,6 @@ namespace Game.Scripts.Editor.Battle
             BakeLeftHanded(controller, weapons, false);
             BakeEdits();
             // Authored outside the pose library: written last, on the idle's finished grip (the content build samples its traces).
-            ArmingSwordAttacks.Bake(false);
             ZweihanderMotions.Bake();
             ClubMotions.Bake();
             FlangedMaceMotions.Bake();

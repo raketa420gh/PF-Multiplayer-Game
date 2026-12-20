@@ -121,6 +121,9 @@ namespace Game.Scripts.Editor.Battle
         private const float MaxAim = 6f;
         private const float AimMiss = 0.003f;
         private const string PeaksFile = "peaks.json";
+        /// A muscle step between two frames past which a run of up to MaxSpike frames counts as lost by the solve (Despike).
+        private const float SpikeStep = 0.6f;
+        private const int MaxSpike = 3;
 
         private static readonly string[] s_rootCurves = { "RootT.x", "RootT.y", "RootT.z", "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w" };
         private static readonly string[] s_socketCurves = { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
@@ -148,7 +151,7 @@ namespace Game.Scripts.Editor.Battle
         public static void Apply(WeaponDefinition weapon, int[] damage, int riposteDamage, float move)
         {
             string folder = Folder(weapon.Prefix) ?? throw new ArgumentException($"No capture with \"game\": \"{weapon.Prefix}\" in {CaptureRoot}");
-            MocapFile file = JsonUtility.FromJson<MocapFile>(File.ReadAllText($"{folder}/mocap.json"));
+            MocapFile file = Load($"{folder}/mocap.json");
             float pace = DungeonWeaponLibrary.FootagePace / FrameRate;
             List<AttackDefinition> attacks = new();
             AttackDefinition riposte = null;
@@ -204,7 +207,7 @@ namespace Game.Scripts.Editor.Battle
         /// the pose it is played from and into, and its largest muscle step from frame to frame.
         public static string Bake(string folder, WeaponDefinition[] weapons)
         {
-            MocapFile file = JsonUtility.FromJson<MocapFile>(File.ReadAllText($"{folder}/mocap.json"));
+            MocapFile file = Load($"{folder}/mocap.json");
             string prefix = JsonUtility.FromJson<WeaponFile>(File.ReadAllText($"{folder}/weapon.json")).game;
             WeaponDefinition weapon = Array.Find(weapons, definition => definition.Prefix == prefix) ?? throw new ArgumentException($"No weapon '{prefix}'");
             string[] pairs = Array.Find(DungeonWeaponLibrary.ShieldPairs, pair => pair.weapon == prefix).withShield ?? Array.Empty<string>();
@@ -361,6 +364,33 @@ namespace Game.Scripts.Editor.Battle
                 }
 
                 Aim(rig, probe, bind, file, take, plan, weapon, body);
+                Despike(take);
+            }
+        }
+
+        /// Frames the arm solve lost: a run of up to MaxSpike frames that steps away from both its neighbours by more than
+        /// SpikeStep and back (an upper arm's twist past its range's end wraps round, the clamp snaps the elbow over) while the
+        /// neighbours themselves agree. They are put back between the neighbours.
+        private static void Despike(Take take)
+        {
+            for (int span = 1; span <= MaxSpike; span++)
+            {
+                for (int first = 1; first + span < take.Frames; first++)
+                {
+                    int before = first - 1, after = first + span;
+                    float bridge = Gap(take.Upper[before], take.Upper[after]);
+
+                    if (Gap(take.Upper[before], take.Upper[first]) < SpikeStep || Gap(take.Upper[after - 1], take.Upper[after]) < SpikeStep || bridge > SpikeStep * (span + 1) * 0.5f)
+                        continue;
+
+                    for (int frame = first; frame < after; frame++)
+                    {
+                        float t = (frame - before) / (float)(span + 1);
+                        take.Upper[frame] = Lerp(take.Upper[before], take.Upper[after], t);
+                        take.SocketPositions[frame] = Vector3.Lerp(take.SocketPositions[before], take.SocketPositions[after], t);
+                        take.SocketRotations[frame] = Quaternion.Slerp(take.SocketRotations[before], take.SocketRotations[after], t);
+                    }
+                }
             }
         }
 
@@ -888,19 +918,22 @@ namespace Game.Scripts.Editor.Battle
             return gap;
         }
 
-        /// The largest step of a body muscle from one frame of the track to the next, in the upper clip and in the legs, and where.
+        /// The largest step of a body muscle from one frame of the track to the next, in the upper clip and in the legs, where and which.
         private static string Steps(Sample[] track)
         {
-            (float step, int at) upper = default, legs = default;
+            (float step, int at, int muscle) upper = default, legs = default;
 
             for (int i = 1; i < track.Length; i++)
             {
-                float up = Gap(track[i].Upper, track[i - 1].Upper), down = Gap(track[i].Legs, track[i - 1].Legs);
-                upper = up > upper.step ? (up, i) : upper;
-                legs = down > legs.step ? (down, i) : legs;
+                for (int m = 0; m < BattleAnimationBuilder.BodyMuscleCount; m++)
+                {
+                    float up = Mathf.Abs(track[i].Upper[m] - track[i - 1].Upper[m]), down = Mathf.Abs(track[i].Legs[m] - track[i - 1].Legs[m]);
+                    upper = up > upper.step ? (up, i, m) : upper;
+                    legs = down > legs.step ? (down, i, m) : legs;
+                }
             }
 
-            return string.Format(CultureInfo.InvariantCulture, "step upper {0:F2} @{1}, legs {2:F2} @{3}", upper.step, upper.at, legs.step, legs.at);
+            return string.Format(CultureInfo.InvariantCulture, "step upper {0:F2} @{1} ({2}), legs {3:F2} @{4} ({5})", upper.step, upper.at, HumanTrait.MuscleName[upper.muscle], legs.step, legs.at, HumanTrait.MuscleName[legs.muscle]);
         }
     }
 }
