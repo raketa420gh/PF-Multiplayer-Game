@@ -51,7 +51,7 @@ second hand on the haft in `FootageMocap.Arms`, parallel lane). Commit after eac
 - [ ] Shield pairs (Falchion): swings = the weapon's clips + the shield arm (Bake writes `FalchionShield_*`, `FalchionEcu_*`), block = the shield's.
 
 ## 5. Sounds (`Editor/Battle/CombatSoundBuilder.cs`, `data.json` → `sounds`)
-- [ ] New sets only (Spear, Halberd): copy the takes listed in `own_takes_copy` into `Assets/Game/Audio/Battle/Weapons/<set>/` (plain file copies of `warmaul/handle|drop|pickup|drag|place|equip|unequip_NN.wav`), then `s_sets` **append** (`spear` = id 16, `halberd` = id 17 — order is the network id), `s_parents`, `s_handleShares`.
+- [ ] New sets only (Spear, Halberd): copy the takes listed in `own_takes_copy` into `Assets/Game/Audio/Battle/Weapons/<set>/` (plain file copies of `warmaul/handle|drop|pickup|drag|place|equip|unequip_NN.wav`), then `s_sets` **append** (`spear` = id 15, `halberd` = id 16 — ids count from 0, `warmaul` = 14; order is the network id), `s_parents`, `s_handleShares`.
 - [ ] `s_weapons`: every catalog entry → its set (Falchion + both pairs → `viking`; `Quarterstaff` → `staff`).
 - [ ] `Tools/Game/Battle/Build Combat Sounds` (or the full build), then **`Tools/Game/Battle/Apply Combat Sounds To Scenes`** — a new set reaches the game only through it. It opens every build scene: reopen the user's scene after; saving DungeonScene rewrites two `repeatInterval` lines — put them back.
 

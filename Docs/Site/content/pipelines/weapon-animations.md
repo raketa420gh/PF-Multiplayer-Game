@@ -353,6 +353,7 @@
 | `tools/v2.py`, `tools/fp.py`, `tools/tp.py` | Видео 2: кропы и проверка отметок; камера первого лица; камера вида спереди |
 | `tools/video.py`, `tools/make.py`, `tools/compare.py` | Видео и листы сверки |
 | `tools/BRIEF.md`, `FEET_BRIEF.md`, `FP_BRIEF.md`, `TP_BRIEF.md` | Инструкции разметчикам (субагентам): суставы, стопы, первое лицо и вид спереди видео 2 |
+| `tools/marking_workflow.js` | Workflow-скрипт Claude Code для съёма оружий пачкой: по оружию подготовка (ключи, задания) → разметчики по файлам → решение, `handoff.json`, коммит. `args`: `{inFlight: 2, weapons: [{game, footage, folder, grip, note}]}`; до 10 разметчиков разом, ~90 агентов и ~20 млн токенов на 5 оружий |
 | `<оружие>/weapon.json` | Модель, длина, место хвата, глубина ладони, раскрытие пальцев, нейтраль наклона |
 | `<оружие>/keys_*.json`, `keys_*_feet.json`, `v2_fp_*.json`, `v2_tp_*.json` | Разметка |
 | `<оружие>/mocap.json`, `fp_cam.json`, `tp_cam.json`, `motions.json` | Собранное движение, камеры видео 2, список движений страницы |
