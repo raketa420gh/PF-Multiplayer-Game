@@ -58,8 +58,11 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private int _grid = 7;
 
-        [SerializeField, Tooltip("Distance between neighbouring cell centres: the room plus one shared wall")]
-        private float _pitch = 34.2f;
+        [SerializeField, Tooltip("Distance between neighbouring cell centres: the module plus the gap the side between two cells fills")]
+        private float _pitch = 36f;
+
+        [SerializeField, Tooltip("Thickness of a side: the whole gap between two modules, the connector corridors run through it")]
+        private float _sideThickness = 2.4f;
 
         [SerializeField]
         private RoomKind[] _kinds;
@@ -73,7 +76,7 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Tooltip("Dungeon Test lays these rooms of the pool, by prefab name, in rows of three east from the middle cell, the next row north of it; none = a random room of the pool. The key room's name puts it into the middle cell, the rows start east of it")]
         private string[] _testRooms = { "ColossusWorks", "Ziggurat", "FourChambers", "Forge" };
 
-        [SerializeField, Tooltip("Side between two cells by its open doorways (bit 0 at local -X, bit 1 at +X); length runs along local X")]
+        [SerializeField, Tooltip("Side between two cells by its open doorways (bit 0 at local -X, bit 1 at +X); length runs along local X. An open doorway is a corridor through it, the door halfway along")]
         private GameObject[] _sides = new GameObject[4];
 
         [SerializeField, Tooltip("Stands on every grid corner")]
@@ -85,8 +88,8 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Range(0f, 1f), Tooltip("Chance of the second doorway of a passage, and of a wall of the maze to open anyway, giving loops")]
         private float _loops = 0.25f;
 
-        [SerializeField]
-        private float _doorWidth = 3f;
+        [SerializeField, Tooltip("Width of a connector corridor, as the map leaves it out of the side's ink")]
+        private float _doorWidth = 1.8f;
 
         [SerializeField, Tooltip("The two doorways of a side sit this far either side of its middle")]
         private float _doorOffset = 8.4f;
@@ -109,7 +112,9 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Tooltip("A body's height: doorways are only a little higher, walkways raise the floor under some of them")]
         private float _agentHeight = 1.8f;
 
+        private const int Walkable = 0;
         private const int NotWalkable = 1;
+        private const string ConnectorFloor = "Floor";
         private const int BothDoorways = 3;
         private const int TestColumns = 3;
         private const string KeyRoomSide = "Wall Doorways";
@@ -184,9 +189,6 @@ namespace Game.Scripts.Dungeon
                 PlaceSides(plan, cell);
             }
 
-            for (int cell = 0; cell < placed.Length; cell++)
-                ShareUpperWalls(plan, placed, cell);
-
             if (_hall != null)
             {
                 _rooms.Add(_hall);
@@ -228,11 +230,14 @@ namespace Game.Scripts.Dungeon
             foreach (NavMeshModifier modifier in GetComponentsInChildren<NavMeshModifier>())
                 markups.Add(new NavMeshBuildMarkup { root = modifier.transform, overrideArea = modifier.overrideArea, area = modifier.area, ignoreFromBuild = modifier.ignoreFromBuild });
 
-            // Tops of walls, solid rock and ceilings are no floor: nothing may stand or open a portal up there.
+            // Tops of walls, solid rock and ceilings are no floor: nothing may stand or open a portal up there. The floors of the connector
+            // corridors inside the sides are.
             foreach (Transform child in GetComponentsInChildren<Transform>())
             {
                 if (child.name.StartsWith("Wall") || child.name.StartsWith("Ceiling") || child.name.StartsWith("Catacomb"))
                     markups.Add(new NavMeshBuildMarkup { root = child, overrideArea = true, area = NotWalkable });
+                else if (child.name == ConnectorFloor && child.parent != null && (child.parent.name.StartsWith("Catacomb") || child.parent.name == KeyRoomSide))
+                    markups.Add(new NavMeshBuildMarkup { root = child, overrideArea = true, area = Walkable });
             }
 
             NavMeshBuilder.CollectSources(transform, 1, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
@@ -551,29 +556,6 @@ namespace Game.Scripts.Dungeon
                 Side(center + Vector3.back * half, 0f, 0);
         }
 
-        /// Both sides of a border raise their wall in one place, which would flicker: the lower cell keeps its upper wall, and
-        /// the key room's walls, that go on up there, replace any.
-        private void ShareUpperWalls(Plan plan, CatacombRoomComponent[] placed, int cell)
-        {
-            if (placed[cell] == null)
-                return;
-
-            Transform room = placed[cell].transform;
-
-            foreach (Transform part in room)
-            {
-                if (part.name != UpperWall)
-                    continue;
-
-                Vector3 outward = part.position - room.position;
-                outward.y = 0f;
-                int other = GetCell(room.position + outward.normalized * _pitch);
-
-                if (other != cell && (IsKey(plan, other) || other < cell && placed[other] != null && placed[other].transform.Find(UpperWall) != null))
-                    part.gameObject.SetActive(false);
-            }
-        }
-
         /// The key room's own doorway sides that face rock give way to blind sides.
         private void WallKeyRoom(Plan plan)
         {
@@ -685,6 +667,7 @@ namespace Game.Scripts.Dungeon
         {
             int n = _cellPixels;
             int gap = Mathf.RoundToInt(_doorWidth / _pitch * n * 0.5f);
+            int band = Mathf.Max(2, Mathf.RoundToInt(_sideThickness / _pitch * n * 0.5f));
             int offset = Mathf.RoundToInt(_doorOffset / _pitch * n);
             int across = (isEast ? left : bottom) + n;
 
@@ -696,7 +679,7 @@ namespace Game.Scripts.Dungeon
                 if (isDoorway || along < 0 || along >= size)
                     continue;
 
-                for (int c = Mathf.Max(0, across - 2); c <= Mathf.Min(size - 1, across + 1); c++)
+                for (int c = Mathf.Max(0, across - band); c <= Mathf.Min(size - 1, across + band - 1); c++)
                     target[isEast ? along * size + c : c * size + along] = _ink;
             }
         }

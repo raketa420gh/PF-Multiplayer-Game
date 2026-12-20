@@ -151,12 +151,14 @@ namespace Game.Scripts.Editor.Dungeon
             {
                 if (child.name.StartsWith("Wall") || child.name.StartsWith("Ceiling") || child.name.StartsWith("Catacomb"))
                     markups.Add(new NavMeshBuildMarkup { root = child, overrideArea = true, area = NotWalkable });
+                else if (child.name == "Floor" && child.parent != null && (child.parent.name.StartsWith("Catacomb") || child.parent.name == "Wall Doorways"))
+                    markups.Add(new NavMeshBuildMarkup { root = child, overrideArea = true, area = 0 });
             }
 
             NavMeshBuilder.CollectSources(root, 1, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
 
             // As high and deep as the generator bakes, and long enough for the key room.
-            Bounds bounds = new Bounds(s_site + new Vector3(0f, 17.5f, DungeonMapBuilder.Pitch * 0.5f), new Vector3(36f, 57f, 36f + DungeonMapBuilder.Pitch));
+            Bounds bounds = new Bounds(s_site + new Vector3(0f, 17.5f, DungeonMapBuilder.Pitch * 0.5f), new Vector3(DungeonMapBuilder.Pitch + 4f, 57f, DungeonMapBuilder.Pitch * 2f + 4f));
 
             return NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
         }

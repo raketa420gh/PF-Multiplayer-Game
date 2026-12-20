@@ -86,7 +86,7 @@ MeshRenderer:
   m_SmallMeshCulling: 1
   m_ForceMeshLod: -1
   m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
+  m_RenderingLayerMask: 2
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 13f8ad15b564c4b44a9db2572e0a65c2, type: 2}
@@ -209,7 +209,7 @@ Light:
   m_CullingMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_RenderingLayerMask: 3
+  m_RenderingLayerMask: 1
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
@@ -245,7 +245,7 @@ MonoBehaviour:
   m_SoftShadowQuality: 0
   m_RenderingLayersMask:
     serializedVersion: 0
-    m_Bits: 3
+    m_Bits: 1
   m_ShadowRenderingLayersMask:
     serializedVersion: 0
     m_Bits: 1
@@ -360,23 +360,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.RoomLightmapComponent
   _maps:
-  - {fileID: 2800000, guid: a641bcbfa6054f74a81701cb2271b3cc, type: 3}
+  - {fileID: 2800000, guid: 60b203c1cb04a1c4cac268135ecf9c9c, type: 3}
   _entries:
   - Renderer: {fileID: 3425684607994433750}
     Map: 0
-    ScaleOffset: {x: 0.5229399, y: 0.52501714, z: -0.0010661716, w: -0.0010742857}
+    ScaleOffset: {x: 0.5229399, y: 0.52501714, z: 0.0047932034, w: 0.28994134}
   - Renderer: {fileID: 8561416126158626089}
     Map: 0
-    ScaleOffset: {x: 0.5229399, y: 0.52501714, z: 0.0047932034, w: 0.28994134}
+    ScaleOffset: {x: 0.5229399, y: 0.52501714, z: -0.0010661716, w: -0.0010742857}
   - Renderer: {fileID: 203125366208435319}
     Map: 0
     ScaleOffset: {x: 0.09274601, y: 0.094544426, z: 0.5240518, w: 0.0064666234}
   - Renderer: {fileID: 689019176111604548}
     Map: 0
-    ScaleOffset: {x: 0.10188979, y: 0.101397924, z: 0.41268793, w: 0.62948674}
+    ScaleOffset: {x: 0.10188979, y: 0.101397924, z: 0.2779223, w: 0.62948674}
   - Renderer: {fileID: 7488836694399051833}
     Map: 0
-    ScaleOffset: {x: 0.10188979, y: 0.101397924, z: 0.2779223, w: 0.62948674}
+    ScaleOffset: {x: 0.10188979, y: 0.101397924, z: 0.41268793, w: 0.62948674}
   - Renderer: {fileID: 8113882116932273294}
     Map: 0
     ScaleOffset: {x: 0.03784247, y: 0.038330358, z: 0.62778187, w: 0.06527996}
@@ -388,13 +388,13 @@ MonoBehaviour:
     ScaleOffset: {x: 0.025772396, y: 0.0237786, z: 0.6356415, w: 0.6493212}
   - Renderer: {fileID: 4096963614749618964}
     Map: 0
-    ScaleOffset: {x: 0.10014322, y: 0.10212248, z: 0.28183538, w: 0.55721825}
+    ScaleOffset: {x: 0.10014322, y: 0.10212248, z: 0.059179127, w: 0.5826089}
   - Renderer: {fileID: 5263737910485393223}
     Map: 0
     ScaleOffset: {x: 0.10014322, y: 0.10212248, z: 0.41074163, w: 0.55721825}
   - Renderer: {fileID: 8338570144943833354}
     Map: 0
-    ScaleOffset: {x: 0.10014322, y: 0.10212248, z: 0.059179127, w: 0.5826089}
+    ScaleOffset: {x: 0.10014322, y: 0.10212248, z: 0.28183538, w: 0.55721825}
   - Renderer: {fileID: 717024811562736860}
     Map: 0
     ScaleOffset: {x: 0.08277191, y: 0.082902685, z: 0.17838761, w: 0.582684}
@@ -406,7 +406,7 @@ MonoBehaviour:
     ScaleOffset: {x: 0.025865503, y: 0.023863146, z: 0.38564116, w: 0.58682084}
   - Renderer: {fileID: 6082690660017153408}
     Map: 0
-    ScaleOffset: {x: 0.04418821, y: 0.043489385, z: 0.6218977, w: 0.0066660573}
+    ScaleOffset: {x: 0.04418821, y: 0.043489385, z: 0.6199446, w: 0.10822856}
   - Renderer: {fileID: 5483530546047376204}
     Map: 0
     ScaleOffset: {x: 0.06202489, y: 0.0627378, z: 0.5495624, w: 0.53979397}
@@ -460,7 +460,7 @@ MonoBehaviour:
     ScaleOffset: {x: 0.05198296, y: 0.051092204, z: 0.60624224, w: 0.34452698}
   - Renderer: {fileID: 6346575724296485798}
     Map: 0
-    ScaleOffset: {x: 0.04418821, y: 0.043489385, z: 0.6199446, w: 0.10822856}
+    ScaleOffset: {x: 0.04418821, y: 0.043489385, z: 0.6218977, w: 0.0066660573}
   - Renderer: {fileID: 2180052412133314463}
     Map: 0
     ScaleOffset: {x: 0.0705235, y: 0.070182234, z: 0.52999794, w: 0.24288991}
@@ -473,25 +473,25 @@ MonoBehaviour:
   - Renderer: {fileID: 806982072148689993}
     Map: 0
     ScaleOffset: {x: 0.046068557, y: 0.047287326, z: 0.616031, w: 0.18243247}
-  - Renderer: {fileID: 0}
+  - Renderer: {fileID: 6585559883483874271}
     Map: 0
     ScaleOffset: {x: 0.015961403, y: 0.01583503, z: 0.28216422, w: 0.2665397}
-  - Renderer: {fileID: 0}
+  - Renderer: {fileID: 8082919877766888836}
     Map: 0
     ScaleOffset: {x: 0.010352102, y: 0.007967473, z: 0.3974205, w: 0.5653986}
-  - Renderer: {fileID: 0}
+  - Renderer: {fileID: 5287201748433876356}
     Map: 0
     ScaleOffset: {x: 0.010352102, y: 0.007967473, z: 0.5380455, w: 0.34274232}
-  - Renderer: {fileID: 0}
+  - Renderer: {fileID: 3914542014796238345}
     Map: 0
     ScaleOffset: {x: 0.010352102, y: 0.007967473, z: 0.17476425, w: 0.6825861}
-  - Renderer: {fileID: 0}
+  - Renderer: {fileID: 164292212925135406}
     Map: 0
     ScaleOffset: {x: 0.016387792, y: 0.015736494, z: 0.19817817, w: 0.670837}
-  - Renderer: {fileID: 0}
+  - Renderer: {fileID: 1945147734205027136}
     Map: 0
     ScaleOffset: {x: 0.016387792, y: 0.015736494, z: 0.5263032, w: 0.20794635}
-  - Renderer: {fileID: 0}
+  - Renderer: {fileID: 8501768268150830152}
     Map: 0
     ScaleOffset: {x: 0.016387792, y: 0.015736494, z: 0.6434907, w: 0.23138385}
 --- !u!1 &2085126078050609996
@@ -558,7 +558,7 @@ MeshRenderer:
   m_SmallMeshCulling: 1
   m_ForceMeshLod: -1
   m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
+  m_RenderingLayerMask: 2
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 23f5c52ab71d4fc448e2ed0de354a991, type: 2}
@@ -685,7 +685,7 @@ MeshRenderer:
   m_SmallMeshCulling: 1
   m_ForceMeshLod: -1
   m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
+  m_RenderingLayerMask: 2
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 13f8ad15b564c4b44a9db2572e0a65c2, type: 2}
@@ -844,7 +844,7 @@ MeshRenderer:
   m_SmallMeshCulling: 1
   m_ForceMeshLod: -1
   m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
+  m_RenderingLayerMask: 2
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 23f5c52ab71d4fc448e2ed0de354a991, type: 2}
@@ -949,7 +949,7 @@ MeshRenderer:
   m_SmallMeshCulling: 1
   m_ForceMeshLod: -1
   m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
+  m_RenderingLayerMask: 2
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 23f5c52ab71d4fc448e2ed0de354a991, type: 2}
@@ -1076,7 +1076,7 @@ MeshRenderer:
   m_SmallMeshCulling: 1
   m_ForceMeshLod: -1
   m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
+  m_RenderingLayerMask: 2
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 13f8ad15b564c4b44a9db2572e0a65c2, type: 2}
@@ -1347,7 +1347,7 @@ MeshRenderer:
   m_SmallMeshCulling: 1
   m_ForceMeshLod: -1
   m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
+  m_RenderingLayerMask: 2
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 13f8ad15b564c4b44a9db2572e0a65c2, type: 2}

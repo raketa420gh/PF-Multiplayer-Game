@@ -17,8 +17,14 @@ namespace Game.Scripts.Editor.Dungeon
         /// Side of the hall's own map.
         public const float WorldSize = RoomSize + 2f;
         public const float Height = 6f;
-        /// Distance between neighbouring cells of the catacombs: a room and the wall two rooms share.
-        public const float Pitch = RoomSize + DungeonPropBuilder.WallThickness;
+        /// A module's own square: the room and half a wall on each side (its floor and rock reach this far).
+        public const float CellSize = RoomSize + DungeonPropBuilder.WallThickness;
+        /// Space between two modules, filled by the side and the connector corridors through it.
+        public const float Gap = 1.8f;
+        /// The side between two cells: a wall through the whole gap.
+        public const float SideThickness = DungeonPropBuilder.WallThickness + Gap;
+        /// Distance between neighbouring cells of the catacombs: a module and the gap.
+        public const float Pitch = CellSize + Gap;
         public const int CatacombGrid = 7;
         public const float CatacombSize = Pitch * CatacombGrid;
         /// Depth of the catacombs below the scene origin.
@@ -97,7 +103,8 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_sides", rooms.Sides);
             BattleEditorUtility.Set(so, "_post", rooms.Post);
             BattleEditorUtility.Set(so, "_door", DungeonSceneBuilder.LoadNetworkObject("CatacombDoor"));
-            BattleEditorUtility.Set(so, "_doorWidth", CatacombRoomBuilder.DoorWidth);
+            BattleEditorUtility.Set(so, "_doorWidth", CatacombRoomBuilder.TunnelWidth);
+            BattleEditorUtility.Set(so, "_sideThickness", SideThickness);
             BattleEditorUtility.Set(so, "_doorOffset", CatacombRoomBuilder.DoorOffset);
             BattleEditorUtility.Set(so, "_cellPixels", CatacombRoomBuilder.MapPixels);
             BattleEditorUtility.Set(so, "_agentRadius", AgentRadius);

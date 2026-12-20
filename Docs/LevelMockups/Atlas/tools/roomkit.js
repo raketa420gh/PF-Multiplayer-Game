@@ -6,7 +6,7 @@ const INNER = 16.8, EDGE = 17.1, DOOR_OFFSET = 8.4, OPENING = 2, DOOR_W = 1.1, D
 /// Клетка модуля (комната 33,6 + по полстены 0,3 с каждой стороны) и зазор между клетками: шаг сетки = клетка + зазор.
 /// Сторона между клетками (CatacombSide в Unity) — толстая стена SIDE_TH во весь зазор, в ней на месте открытого проёма коридор-перемычка
 /// TUNNEL_W × TUNNEL_H насквозь, дверь в раме посередине его длины. Числа те же, что в DungeonMapBuilder / CatacombRoomBuilder.
-const CELL = 34.2, GAP = 1.8, PITCH = CELL + GAP, SIDE_TH = TH + GAP, TUNNEL_W = 1.6, TUNNEL_H = 2.8, FRAME_D = 0.4, SIDE_H = 6, SIDE_Y = MIN_Y - TH, POST_GAP = 0.01;
+const CELL = 34.2, GAP = 1.8, PITCH = CELL + GAP, SIDE_TH = TH + GAP, TUNNEL_W = 1.8, TUNNEL_H = 2.8, FRAME_D = 0.4, SIDE_H = 6, SIDE_Y = MIN_Y - TH, POST_GAP = 0.01;
 const r3 = v => Math.round(v * 1000) / 1000;
 
 /// Части стороны клетки с открытыми проёмами doorways (бит 0 — проём на −X, бит 1 — на +X), как их пишет экспорт Unity: низ по центру,

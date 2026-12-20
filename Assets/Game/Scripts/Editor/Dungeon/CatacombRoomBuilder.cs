@@ -26,12 +26,21 @@ namespace Game.Scripts.Editor.Dungeon
         public const float DoorHeight = 2.4f;
         /// The two doorways of a side sit this far either side of its middle: in the middles of its halves.
         public const float DoorOffset = DungeonMapBuilder.RoomSize * 0.25f;
+        /// The connector corridor through the side: 1.6 m (the narrowest passage the NavMesh keeps), as high as the door's frame.
+        public const float TunnelWidth = 1.8f;
+        public const float TunnelHeight = DoorHeight + ArchHeight;
 
         private const float Pitch = DungeonMapBuilder.Pitch;
+        private const float CellSize = DungeonMapBuilder.CellSize;
+        private const float SideThickness = DungeonMapBuilder.SideThickness;
+        /// Sides reach down to the floor of the deepest storey's slab, so no storey sees the gap between the modules.
+        private const float SideBottom = -10.6f;
+        private const float FrameDepth = 0.4f;
+        /// The kit's framed doorway (Wall Doorway) in a 0.6 m wall.
+        private const float JambWidth = 0.4f;
         private const float Height = DungeonMapBuilder.Height;
         private const float Thickness = DungeonPropBuilder.WallThickness;
         private const float Half = DungeonMapBuilder.RoomSize * 0.5f;
-        private const float JambWidth = 0.4f;
         private const float PostGap = 0.01f;
         private const float ArchHeight = 0.4f;
         private const float TorchHeight = 2.6f;
@@ -389,7 +398,7 @@ namespace Game.Scripts.Editor.Dungeon
             Site room = new Site { Layout = layout, Root = new GameObject(layout.Name).transform };
             room.Root.position = Workshop;
             Floor(room);
-            KitBlock("Ceiling", room.Root, Vector3.up * Height, new Vector3(Pitch, Thickness, Pitch));
+            KitBlock("Ceiling", room.Root, Vector3.up * Height, new Vector3(CellSize, Thickness, CellSize));
 
             foreach (Item item in layout.Items)
                 Place(room, item, FloorAt(layout, item.X, item.Z));
@@ -496,7 +505,7 @@ namespace Game.Scripts.Editor.Dungeon
         private static void Floor(Site room)
         {
             List<Item> pits = room.Layout.Items.Where(item => item.Shape == Shape.Pit).ToList();
-            float edge = Pitch * 0.5f;
+            float edge = CellSize * 0.5f;
             float[] xs = Cuts(pits.SelectMany(pit => new[] { pit.X - pit.W * 0.5f, pit.X + pit.W * 0.5f }), edge);
             float[] zs = Cuts(pits.SelectMany(pit => new[] { pit.Z - pit.D * 0.5f, pit.Z + pit.D * 0.5f }), edge);
 
@@ -824,11 +833,12 @@ namespace Game.Scripts.Editor.Dungeon
 
         // ---------- the pieces between rooms ----------
 
-        /// The side between two cells, length along local X, with a framed doorway in the middle of each half that is open.
+        /// The side between two cells, length along local X, thickness across: a wall through the whole gap between the modules, down
+        /// to the deepest storey. Each open doorway is a connector corridor through it, the door's frame halfway along.
         private static GameObject Side(int doorways)
         {
             GameObject root = new GameObject($"CatacombSide{doorways}");
-            float end = (Pitch - Thickness) * 0.5f;
+            float end = (Pitch - SideThickness) * 0.5f;
             float from = -end;
 
             for (int i = 0; i < 2; i++)
@@ -837,9 +847,9 @@ namespace Game.Scripts.Editor.Dungeon
                     continue;
 
                 float middle = (i * 2 - 1) * DoorOffset;
-                Wall(root.transform, from, middle - (DoorWidth + JambWidth) * 0.5f);
-                Doorway(root.transform, middle);
-                from = middle + (DoorWidth + JambWidth) * 0.5f;
+                Wall(root.transform, from, middle - TunnelWidth * 0.5f);
+                Connector(root.transform, middle);
+                from = middle + TunnelWidth * 0.5f;
             }
 
             Wall(root.transform, from, end);
@@ -849,10 +859,25 @@ namespace Game.Scripts.Editor.Dungeon
 
         private static void Wall(Transform root, float from, float to)
         {
-            DungeonStructureBuilder.Block(root, "Wall", new Vector3((from + to) * 0.5f, Height * 0.5f, 0f), new Vector3(to - from, Height, Thickness), CatacombSurfaceBuilder.Wall);
+            DungeonStructureBuilder.Block(root, "Wall", new Vector3((from + to) * 0.5f, (SideBottom + Height) * 0.5f, 0f), new Vector3(to - from, Height - SideBottom, SideThickness), CatacombSurfaceBuilder.Wall);
         }
 
-        /// Walls end inside the jambs and the lintel inside the arch: no two faces of the frame share a plane.
+        /// The corridor's floor fills only the gap, from one room's floor edge to the other's; rock under it, a lintel over it and the
+        /// door's frame across its middle. Touching faces of the pieces always face each other: no two share a plane facing one way.
+        private static void Connector(Transform root, float middle)
+        {
+            float jamb = (TunnelWidth - DoorWidth) * 0.5f;
+            DungeonStructureBuilder.Block(root, "Wall Footing", new Vector3(middle, (SideBottom - Thickness) * 0.5f, 0f), new Vector3(TunnelWidth, -Thickness - SideBottom, SideThickness), CatacombSurfaceBuilder.Wall);
+            DungeonStructureBuilder.Block(root, "Floor", new Vector3(middle, -Thickness * 0.5f, 0f), new Vector3(TunnelWidth, Thickness, DungeonMapBuilder.Gap), CatacombSurfaceBuilder.Floor);
+            DungeonStructureBuilder.Block(root, "Lintel", new Vector3(middle, (TunnelHeight + Height) * 0.5f, 0f), new Vector3(TunnelWidth, Height - TunnelHeight, SideThickness), CatacombSurfaceBuilder.Wall);
+
+            foreach (float sign in new[] { -1f, 1f })
+                DungeonStructureBuilder.Block(root, "Wall Jamb", new Vector3(middle + sign * (DoorWidth + jamb) * 0.5f, DoorHeight * 0.5f, 0f), new Vector3(jamb, DoorHeight, FrameDepth), CatacombSurfaceBuilder.Block);
+
+            DungeonStructureBuilder.Block(root, "Arch", new Vector3(middle, (DoorHeight + TunnelHeight) * 0.5f, 0f), new Vector3(TunnelWidth, ArchHeight, FrameDepth), CatacombSurfaceBuilder.Block);
+        }
+
+        /// The kit's doorway frame in a 0.6 m wall: walls end inside the jambs and the lintel inside the arch, no two faces share a plane.
         private static void Doorway(Transform root, float middle)
         {
             foreach (float sign in new[] { -1f, 1f })
@@ -863,11 +888,23 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonStructureBuilder.Block(root, "Arch", new Vector3(middle, bottom, 0f), new Vector3(DoorWidth + JambWidth * 2f, ArchHeight, Thickness + 0.3f), CatacombSurfaceBuilder.Block);
         }
 
+        /// The side and post prefabs anew from the code, in place (their GUIDs stay): the builders keep existing ones.
+        [MenuItem("Tools/Game/Dungeon/Catacombs/Rebuild Cell Sides")]
+        public static void RebuildSides()
+        {
+            for (int doorways = 0; doorways < 4; doorways++)
+                Save(Side(doorways), $"CatacombSide{doorways}");
+
+            Save(Post(), "CatacombPost");
+            Debug.Log("Cell sides rebuilt");
+        }
+
         private static GameObject Post()
         {
             GameObject root = new GameObject("CatacombPost");
             // A touch lower than the walls and the hall's first storey floor, so its top shares no plane with them.
-            DungeonStructureBuilder.Block(root.transform, "Wall Post", Vector3.up * (Height - PostGap) * 0.5f, new Vector3(Thickness + 0.2f, Height - PostGap, Thickness + 0.2f), CatacombSurfaceBuilder.Wall);
+            float top = Height - PostGap;
+            DungeonStructureBuilder.Block(root.transform, "Wall Post", Vector3.up * (SideBottom + top) * 0.5f, new Vector3(SideThickness + 0.2f, top - SideBottom, SideThickness + 0.2f), CatacombSurfaceBuilder.Wall);
 
             return root;
         }

@@ -23,7 +23,7 @@ namespace Game.Scripts.Editor.Dungeon
         private const float Neighbour = 8f;
         private const float Storey = 2.5f;
         private const float Doorway = 8.4f;
-        private const float Side = DungeonMapBuilder.Pitch * 0.5f;
+        private const float Side = DungeonMapBuilder.CellSize * 0.5f;
         private const float LampHold = 0.6f;
 
         private sealed class Place

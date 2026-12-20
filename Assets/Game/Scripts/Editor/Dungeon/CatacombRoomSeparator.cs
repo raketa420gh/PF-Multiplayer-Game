@@ -16,7 +16,7 @@ namespace Game.Scripts.Editor.Dungeon
         private const int MaxPasses = 8;
         private const int ProbeRows = 5;
         /// A wall that runs past both corners of its cell would end in the plane of the neighbouring room's wall.
-        private const float CornerToCorner = DungeonMapBuilder.Pitch + DungeonPropBuilder.WallThickness;
+        private const float CornerToCorner = DungeonMapBuilder.CellSize + DungeonPropBuilder.WallThickness;
 
         private sealed class Box
         {
