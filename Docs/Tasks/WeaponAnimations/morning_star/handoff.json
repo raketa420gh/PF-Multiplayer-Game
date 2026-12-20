@@ -1,0 +1,239 @@
+{
+ "weapon": "Morning Star",
+ "prefab": "MorningStar",
+ "footage": "All Hitboxes and Attacks Datamined_ Dark and Darker.mp4 (video 1, three views) + video 2 block 21280-22874 (first person + front)",
+ "folder": "Docs/Tasks/WeaponAnimations/morning_star",
+ "grip": "One-handed, right hand only. Right fist on the wooden haft near its lower end, butt stub ~0.13 m under the fist. Left hand never touches the weapon (hangs by the left hip in idle, swings free in attacks). Idle: weapon upright at the right shoulder, ball above head height.",
+ "weapon_geometry": {
+  "length": 0.85,
+  "grip": 0.13,
+  "wb": "butt end of the haft under the fist",
+  "wt": "tip of the axial spike on top of the ball",
+  "source": "median wb-wt of the markers 0.825-0.858 (median of medians 0.850) -> length 0.85; grip 0.13 kept from prep (markers read fist-to-wt 0.72-0.80, i.e. the stub may be shorter, 0.05-0.13). The game mesh MorningStar.prefab is 0.7235 m tall (game grip 0.10, ball centre 0.55): FootageMocap takes the footage length."
+ },
+ "motions": [
+  {
+   "id": "a1",
+   "name": "Attack 1 - overhead chop from the idle",
+   "frames": 105,
+   "hit": [
+    40,
+    51
+   ],
+   "keys": 16,
+   "marks": 645,
+   "residual_px": {
+    "median": 4.63,
+    "p90": 10.44,
+    "front": [
+     3.8,
+     9.4
+    ],
+    "side": [
+     4.7,
+     11.9
+    ],
+    "top": [
+     5.7,
+     11.4
+    ]
+   },
+   "files": [
+    "keys_a1.json",
+    "keys_a1_b.json",
+    "keys_a1_feet.json"
+   ]
+  },
+  {
+   "id": "a2",
+   "name": "Attack 2 - backhand diagonal sweep from the left shoulder to the right",
+   "frames": 101,
+   "hit": [
+    47,
+    58
+   ],
+   "keys": 16,
+   "marks": 648,
+   "residual_px": {
+    "median": 4.58,
+    "p90": 10.96,
+    "front": [
+     4.3,
+     10.9
+    ],
+    "side": [
+     3.9,
+     8.3
+    ],
+    "top": [
+     5.6,
+     12.7
+    ]
+   },
+   "files": [
+    "keys_a2.json",
+    "keys_a2_b.json",
+    "keys_a2_feet.json"
+   ]
+  },
+  {
+   "id": "a3",
+   "name": "Attack 3 - second overhead chop from the end pose of attack 2",
+   "frames": 102,
+   "hit": [
+    44,
+    55
+   ],
+   "keys": 16,
+   "marks": 662,
+   "residual_px": {
+    "median": 4.38,
+    "p90": 10.38,
+    "front": [
+     3.7,
+     9.6
+    ],
+    "side": [
+     4.3,
+     11.3
+    ],
+    "top": [
+     5.2,
+     10.2
+    ]
+   },
+   "files": [
+    "keys_a3.json",
+    "keys_a3_b.json",
+    "keys_a3_feet.json"
+   ]
+  },
+  {
+   "id": "rip",
+   "name": "Riposte - overhead chop out of the block pose",
+   "frames": 87,
+   "hit": [
+    27,
+    39
+   ],
+   "keys": 15,
+   "marks": 590,
+   "residual_px": {
+    "median": 4.23,
+    "p90": 9.28,
+    "front": [
+     3.5,
+     9.2
+    ],
+    "side": [
+     4.5,
+     9.0
+    ],
+    "top": [
+     5.7,
+     9.6
+    ]
+   },
+   "files": [
+    "keys_rip.json",
+    "keys_rip_b.json",
+    "keys_rip_feet.json"
+   ]
+  }
+ ],
+ "hit_note": "hit windows are end-exclusive, identical in all three video-1 views (hitbox onset aligned per view).",
+ "commands": {
+  "cwd": "Docs/Tasks/WeaponAnimations/tools, F=../morning_star",
+  "build": "py build.py $F/mocap.json $F/weapon.json a1=105:$F/keys_a1.json+$F/keys_a1_b.json+$F/keys_a1_feet.json a2=101:$F/keys_a2.json+$F/keys_a2_b.json+$F/keys_a2_feet.json a3=102:$F/keys_a3.json+$F/keys_a3_b.json+$F/keys_a3_feet.json rip=87:$F/keys_rip.json+$F/keys_rip_b.json+$F/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit $F/fp_cam.json $F/mocap.json $F/v2_fp_a1.json $F/v2_fp_a2.json $F/v2_fp_a3.json  (run; its free camera came out eye +0.11 m, pitch 9.8, fov 79.75 at the bound, median 42.3 / p90 171 px. NOT kept: fp_cam.json holds the Flanged Mace's first-person camera (same game camera, same skeleton) with only the start frames fitted to these marks: median 35.5 / p90 142 px)",
+  "tp_fit": "py tp.py fit $F/tp_cam.json $F/mocap.json a1:22130,a2:22219,a3:22300 $F/v2_tp_1.json $F/v2_tp_2.json  (a1 bound 22130, not prep's 22152: v2_tp_1 has the idle key 22140 before it)"
+ },
+ "video2": {
+  "fp": {
+   "frame0": {
+    "a1": 21322.5,
+    "a2": 21391.75,
+    "a3": 21473.75
+   },
+   "residual_px": {
+    "median": 35.5,
+    "p90": 141.7,
+    "a1": 26.2,
+    "a2": 33.8,
+    "a3": 53.3
+   },
+   "view": "fp_75.97_0.001_0.018_0.015_-1.59_1.35",
+   "mace_reference": "18-20 px median"
+  },
+  "tp": {
+   "frame0": {
+    "a1": 22149.49,
+    "a2": 22221.31,
+    "a3": 22302.6
+   },
+   "pace": 1.0171,
+   "fov": 58.7,
+   "residual_px": {
+    "median": 4.9,
+    "p90": 14.8
+   },
+   "view": "c_-0.085_1.572_4.096_0.030_1.469_-0.008_58.7",
+   "mace_reference": "4.6 px median"
+  },
+  "riposte": "not in video 2 (left-click combo only)",
+  "card_ms": {
+   "windup": 754,
+   "attack1": 146,
+   "combo1": 1005,
+   "attack2": 167,
+   "combo2": 1162,
+   "attack3": 167,
+   "recover": 867,
+   "zones": "green 100% / orange 70% (video 1 card says 100/80)",
+   "note": "video 2 card does not match video 1 timing (video 1 wind-up 40 frames = 667 ms, hitbox 11 frames not 9); third-person pace still fits 1.017"
+  }
+ },
+ "off_hand": "one-handed: the left hand never holds the weapon, no off-hand contact frames",
+ "sanity": {
+  "bones": "all limb bones constant in mocap.json (upper arm 0.335, forearm 0.300, thigh 0.460, shin 0.430-0.458 where the knee is placed between hip and ankle); wb-wt 0.850 every frame",
+  "feet": "left (front) foot planted in a1/a2 (0 travel); a2 right foot steps on the ball 44-51 (~20 cm forward/out, seen in the footage), heel up 0.05; a3 right foot slides back ~21 cm over 0-20 and left forward ~8 cm (returning from the a2 end pose); rip left foot slides/turns forward ~8 cm over 0-12",
+  "speeds": "max body joint speed 5.4-7.0 m/s (right wrist in the strike), weapon tip peak 20.5 / 25 / 21 / 25 m/s (a1/a2/a3/rip); no joint jumps between neighbouring frames",
+  "chain": "end a1 -> start a2: median 0.115 m, weapon 1.2 m apart; end a2 -> start a3: median 0.084 m, weapon 0.84 m (same order as the mace: 0.119/1.05 and 0.076/1.04) - the passes are cut separately in video 1",
+  "trunk_pitch_deg": {
+   "a1": [
+    -5.8,
+    11.2
+   ],
+   "a2": [
+    -4.2,
+    7.8
+   ],
+   "a3": [
+    -9.0,
+    10.4
+   ],
+   "rip": [
+    -1.9,
+    10.9
+   ]
+  }
+ },
+ "remarked_by_lead": [
+  "keys_a1.json keys 0-42 side pel/rhip/lhip moved 10-25 crop px down onto the femur tops (marker had split a front/side disagreement; front + femur tops agree): a1 median 4.96 -> 4.63, p90 11.32 -> 10.44",
+  "keys_a2.json side pel/rhip/lhip at 44/47/49 and front pel/rhip/lhip at 49 moved onto the femur tops (were 20-40 crop px off, a jump at the boundary with keys_a2_b.json)",
+  "keys_a2_b.json key 51: front wt [308,435] and wb [240,585] added, side/top wt removed. Side/top lead the front by ~1.5 frames there and key 49 was solved in front phase, which made a 31 m/s tip spike with a stop in one frame; now 25 -> 21 -> 12 -> 7 m/s"
+ ],
+ "open_issues": [
+  "a2 p90 10.96 px is a little over the mace's ~10.5; what remains is explained below.",
+  "Shoulder width: the markers' shoulders triangulate at 0.39-0.42 m, fit.BONES has rsh-lsh 0.445 (sigma 0.015), so the solver turns the left shoulder back: top-view lsh residuals 20-40 px (a1 keys 0/104, a2 keys 30/38/100). The mace has the same in its idle (0.41). Not changed: it is a shared tool constant.",
+  "Knees: the model puts the knees ~10-20 crop px above the marks in front and side (rkn) and inward in side (lkn), the same as on the mace (side rkn -29 there).",
+  "a2 key 20 top wt 31 px: front and top disagree on the ball far left at shoulder height (camera calibration at the edge).",
+  "Phase: on the fastest strike keys (a1 40-48, a2 47-51, a3 40-52, rip 31-35) the three passes are out of phase by 0.5-1.5 frames; the markers left out or averaged the leading/lagging view; a2 51 front wb still 20 px.",
+  "Left arm (top lwr 15-21 px in a1/a2) is the weakest part: front + top only.",
+  "First person: 35.5 px median vs the mace's ~20. The worst parts are the a3 wind-up (keys 15-44: the footage haft stands vertical at the right edge, the capture's haft crosses the top of the view) and the a2 wind-up (26-42: the footage arm reaches further left). The strike and recovery frames match. With a free camera per attack: a1 19.7, a2 22.0, a3 36.9. The video 2 card timing differs from video 1, but the third-person pace fits at 1.017, so it is not a pace error. The first-person clip is a check only.",
+  "Grip 0.13 not confirmed: the markers read fist-to-wt 0.72-0.80 (0.85 - 0.13 = 0.72), so the stub may be shorter. The Unity lane should check the fist on the haft against the footage.",
+  "Feet: a1 right heel lift is flattened to ~0.02 by build.py plateaus (the feet worker read 0.07 -> 0.10 at 44-82); a3 key 72 right ankle is front-only on the floor (worker: true place ~(0.30,0.10,-0.23)); rip right foot 0-29 is front-only (depth guessed).",
+  "weapon.json has no \"game\" field (the mace's has \"game\": \"FlangedMace\"): add it if the Unity lane needs it."
+ ],
+ "tool_changes": "none (helper scripts stayed in the session scratchpad)"
+}
