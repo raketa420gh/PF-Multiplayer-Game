@@ -1,0 +1,57 @@
+{
+ "weapon": "Arming Sword",
+ "footage_name": "Arming Sword",
+ "folder": "Docs/Tasks/WeaponAnimations/arming_sword",
+ "prefab": "Sword",
+ "game_prefix_note": "weapon.json has no \"game\" field yet. FootageClips picks a folder up by that field, so setting it is the Unity lane's switch.",
+ "grip": "One-handed, right hand only. The right fist sits just under the crossguard, with its centre 0.13 m above the pommel end (weapon.json grip). The left hand is a loose free fist by the left hip and swings with the body in every motion.",
+ "weapon_length": 0.98,
+ "weapon_length_source": "Pooled median of 60 two-view wb-wt triangulations over all keys (IQR 0.968-1.000). Per motion: a1 0.981, a2 1.003, a3 0.970, rip 0.971. Prep's estimate was 0.97. The game mesh is 0.93 m overall, with the tip 0.79 m from the fist; in the footage the tip is 0.85 m from the fist.",
+ "wb": "Pommel end, 0.13 m behind the fist centre. It is mostly hidden under the fist, so it is placed on the line from wt through the fist at the weapon's length (the brief's rule). On hitbox-on keys it is the pommel end of the red/green hitbox capsule.",
+ "wt": "Blade point. On hitbox-on keys where the steel is hidden it is the capsule's far end, or 0.97-0.98 m from wb along the visible blade line. Where the point is hidden in one view (head, table, off-crop), it comes from the other two views.",
+ "motions": [
+  {"id": "a1", "name": "Attack 1: overhead diagonal cut from over the right shoulder to the front-left (Slash)", "frames": 106, "hit": [25, 38], "keys": 16, "marks": 651, "residual_median_px": 4.24, "residual_p90_px": 10.74, "residual_no_knees_px": [4.0, 10.0], "per_view_median_p90": {"front": [3.5, 9.9], "side": [5.4, 11.6], "top": [4.7, 10.9]}, "starts": {"front": 571, "side": 678, "top": 791}},
+  {"id": "a2", "name": "Attack 2: return diagonal (Slash); the blade goes from behind-left up over the head and down to the front-right-low", "frames": 94, "hit": [23, 32], "keys": 16, "marks": 637, "residual_median_px": 5.08, "residual_p90_px": 11.5, "residual_no_knees_px": [4.7, 10.7], "per_view_median_p90": {"front": [4.1, 10.0], "side": [5.3, 13.1], "top": [6.2, 10.9]}, "starts": {"front": 1174, "side": 1271, "top": 1367}},
+  {"id": "a3", "name": "Attack 3: straight thrust (Pierce)", "frames": 115, "hit": [35, 45], "keys": 16, "marks": 627, "residual_median_px": 3.88, "residual_p90_px": 10.24, "residual_no_knees_px": [3.6, 9.4], "per_view_median_p90": {"front": [3.6, 9.1], "side": [4.0, 11.4], "top": [4.2, 10.4]}, "starts": {"front": 1734, "side": 1850, "top": 1966}},
+  {"id": "rip", "name": "Riposte: counter-cut after a block, overhead diagonal; the right heel lifts and swivels, and the right foot steps forward 23 cm at 72-88", "frames": 89, "hit": [24, 37], "keys": 16, "marks": 617, "residual_median_px": 5.42, "residual_p90_px": 12.9, "residual_no_knees_px": [5.2, 12.6], "per_view_median_p90": {"front": [4.9, 10.6], "side": [6.5, 16.3], "top": [5.7, 12.3]}, "starts": {"front": 2366, "side": 2456, "top": 2543}}
+ ],
+ "hit_note": "hit = [first, last+1] frames of the motion with the hitbox on (end-exclusive, as in the mace's motions.json). The windows are referenced to the side pass. Key 0 of a3 has no front view; rip starts at key 1 and has no top view before key 6.",
+ "commands": {
+  "cwd": "Docs/Tasks/WeaponAnimations/tools",
+  "build": "py build.py ../arming_sword/mocap.json ../arming_sword/weapon.json a1=106:../arming_sword/keys_a1.json+../arming_sword/keys_a1_b.json+../arming_sword/keys_a1_feet.json a2=94:../arming_sword/keys_a2.json+../arming_sword/keys_a2_b.json+../arming_sword/keys_a2_feet.json a3=115:../arming_sword/keys_a3.json+../arming_sword/keys_a3_b.json+../arming_sword/keys_a3_feet.json rip=89:../arming_sword/keys_rip.json+../arming_sword/keys_rip_b.json+../arming_sword/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit ../arming_sword/fp_cam.json ../arming_sword/mocap.json ../arming_sword/v2_fp_a1.json ../arming_sword/v2_fp_a2.json ../arming_sword/v2_fp_a3.json",
+  "tp_fit": "py tp.py fit ../arming_sword/tp_cam.json ../arming_sword/mocap.json a1:4080,a2:4136,a3:4190 ../arming_sword/v2_tp_1.json ../arming_sword/v2_tp_2.json"
+ },
+ "video2": {
+  "fp": {"frame0": {"a1": 3330.42, "a2": 3389.8, "a3": 3438.03}, "residual_weighted_px": {"median": 23.5, "p90": 100.8, "n": 169}, "camera": "fp_80.00_-0.085_0.023_-0.089_-0.59_6.47"},
+  "tp": {"frame0": {"a1": 4087.05, "a2": 4135.34, "a3": 4192.14}, "pace": 1.1187, "residual_weighted_px": {"median": 6.1, "p90": 18.0, "n": 648}, "residual_raw_px": {"median": 11.5, "p90": 28.5, "n": 324}, "camera": "c_0.013_1.938_3.016_-0.012_1.475_-0.007_58.7"},
+  "notes": "The tp bound for a1 is 4080, not prep's 4088: tp-1's first key is frame 4084, and tp.py needs every key at or after its attack's bound. Prep's bounds were tried against two alternatives (a2:4141, a3:4180), and they fit best. Mace reference: tp 4.6/12.3 weighted (9.0/21.0 raw), fp about 20."
+ },
+ "card_timings_ms": {"windup": 399, "attack1": 205, "combo1": 634, "attack2": 157, "combo2": 976, "attack3": 154, "recover": 1213, "combo": "Slash/Slash/Pierce 100%/105%/110%", "impact_zones": "100%/90%/70%", "reach_hitbox": "Height 54.38, Width 11.2", "movement_speed": -20, "impact_power": 3, "action_movement_speed": "Attack -25%", "slowdown_on_hit": "-15%, 1.0 s", "note": "At 60 fps the footage hit windows agree with the card: a1 starts at frame 25 = 417 ms (windup 399) and lasts 13 frames = 217 ms (attack 205); a2 lasts 9 frames = 150 ms (157); a3 lasts 10 frames = 167 ms (154)."},
+ "combo": "Attacks 2 and 3 start from the combo point of the previous attack, not from its last frame. a2 frame 0 is closest to a1 frame 60 (mean joint distance 0.096 m); a3 frame 0 is closest to a2 frame 55 (0.055 m). a3 ends 0.056 m from a1's start pose. The mace gives 60 / 65.",
+ "sanity": {
+  "bones": "Limb bones are constant by construction: upper arm 0.335, forearm 0.30, thigh 0.46, shin 0.43-0.45, foot 0.165. The only bones that vary are the trunk ones (neck-shoulder 0.19-0.25, neck-pelvis 0.55-0.63), as on the mace. The sword is 0.980 in every frame, and the wrist is 0.075 from the fist centre in every frame.",
+  "feet": "The left foot is planted in every motion (ankle path 0.00 m); its toes turn about the heel by 4-13 cm (a2/rip turn in, a1/a3 turn out). Right foot: a1 slides back 10 cm at 0-8 and comes forward 7 cm at 64-105, heel up 6 cm in the strike. a2: heel up, then a pivot toes-out in the strike, then a 0.10-0.15 m step forward at 66-80. a3: planted, toe pivot only (ankle path 0.04 m). rip: heel up 5 cm with a toe swivel at 12-24, then a step forward at 72-88 (ankle path 0.22 m, toe 0.36 m). No air frames. No foot goes under the floor (ankle min y 0.09, toe min y 0.01).",
+  "trunk_pitch_deg": {"a1": [-3.5, 5.4], "a2": [-3.7, 7.1], "a3": [-7.4, 8.7], "rip": [0.1, 9.8]},
+  "max_step_m_per_frame": "Sword point peaks: a1 0.46, a2 0.86 (frame 28), a3 0.16, rip 0.78 (frame 27). The mace peaks at 0.30-0.38. On a2 and rip the blade turns about 180 deg over 4 frames, from pointing back over the head to pointing forward, which is what the marks show. Right wrist up to 0.26 m/frame; trunk 0.02 or less. No teleports outside the strikes."
+ },
+ "remarks_by_solve_lead": [
+  "Moved to the whole-motion solve after a visual check: a2 side lhip at 0/6/12 (the marks were on the femur shaft, about 35 px below the femur head); a2 side rwr at 27 (the mark was mid-forearm); a2 side pel/rhip/lhip at 34 (the torso faces the side camera there, and the hips had been read as if seen side-on).",
+  "Re-marked rip top lwr at 26: (958,370) -> (950,438), onto the left-hand bones.",
+  "Dropped weapon-point marks that were lagging, ghosted or derived: rip top wt at 17 and 21 (a 0.71 m blade and a ghost), and rip side wt at 37 (it had been placed under the table on the top view's ray, so it was not an independent mark).",
+  "Dropped top-view shoulders that the markers had read on the shoulder top or clavicle, 13-39 px off (the club lead found the same thing): top lsh at a1 14/19/40, a2 0/6/12, a3 33/92/114 and rip 28/30/34; top rsh at a3 39, rip 28 and a2 27.",
+  "weapon.json length changed from 0.97 to 0.98.",
+  "Every change is listed in Docs/Screenshots/2026-12-20_WeaponMarks/arming_sword/solve/solve_edits.log. The markers' original files are backed up in .../solve/backup0 (gitignored)."
+ ],
+ "open_issues": [
+  "Residuals are over the mace targets on a2 (5.08 / 11.5) and rip (5.42 / 12.9). a1 (4.24 / 10.74) and a3 (3.88 / 10.24) are on or near them. The excess is not a few bad marks: it is spread over the strike keys. On rip 26-32 the side view's whole-body median is 12-13 px and its mean offset is a consistent -8 to -15 px in x, so the side pass leads the front and top by about one frame through the strike. On a2 17-31 the top and side medians are 6-9 px. This is the phase effect the brief accepts. Outside the strikes the keys are at 3-5 px.",
+  "Knees: the side knee marks sit 12-34 px below where the model leg (thigh 0.46 + shin 0.43) can put them (a2 lkn 52-93, a3 lkn 20). The markers report the thigh reads 0.48-0.51 m. The mace and the club have the same bias. Residuals without the knees are in residual_no_knees_px.",
+  "The hips in the side view are guesses from the femur tops, and the side pelvis marks sit 10-25 px above the solved pelvis on a2 17-27 and rip 30-88.",
+  "The sword point at a2 25-29 and rip 24-30 moves 0.5-0.86 m per frame. That is twice the mace, because the blade sweeps from behind the head to the front in 4 frames. The a2 front wt at 27 is an off-crop estimate (front (905,-50)), and at a2 34 wt has no mark (hidden in every view), so the solve interpolates it.",
+  "rip 17 and 37 and a1 40: the free triangulation gives a 0.70-0.87 m blade on the post-strike keys. The direction is usable and the solve keeps 0.98.",
+  "Feet: the right heel is raised in the strikes of a1, a2 and rip, and in the a3 lunge. It is solved from front+top as heel-up with the toes on the floor; no air frames. The right foot is front-only in many keys (hidden by the table in side and by the arm or blade in top).",
+  "fp camera: fov ran to the 80 deg upper bound and the eye sits 9 cm behind and 9 cm to the left of the head joint (the mace: 76 deg, near the head). Holding the mace's camera fixed gives 37 px median, so the free fit is kept. The first-person marks are weak: the fist is very close and only a cloth sleeve shows, and in a1 11-17 there is no blade axis. a2 26/28 project the blade behind the eye (the 300 px penalty). Use the fp view only as a rough check.",
+  "tp: the residual is worse than the mace (6.1 vs 4.6 weighted). The worst marks are the point on blurred or foreshortened frames that tp-1 flagged (4118, 4160 long streaks; 4166, 4178, 4228-4250) and the idle point at 4280/4292 (about 65 px). The pelvis/hips are off 17-29 px on a3 4228-4292, because the third-person character is built differently. Pace 1.12 against the mace's 0.97."
+ ],
+ "tool_changes": "None. My scratch helpers (whole-motion residual list, zoom sheets, mark editor) stayed in the session scratchpad."
+}
