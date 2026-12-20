@@ -18220,6 +18220,8 @@ MonoBehaviour:
     Weight: 1
   - Prefab: {fileID: 6572232194202905343, guid: 5c448f30464f12c4ab86668703a79462, type: 3}
     Weight: 1
+  - Prefab: {fileID: 1881573847146836994, guid: 07e9fa5dba89cc343a1f57a9b7724028, type: 3}
+    Weight: 1
   - Prefab: {fileID: 8501420131636246628, guid: 3aaa815350d8576428c0eed289ae8867, type: 3}
     Weight: 1
   - Prefab: {fileID: 7982513439719926373, guid: 7567c2e609bec5b429ceb8b60cf95e6c, type: 3}
@@ -18235,6 +18237,8 @@ MonoBehaviour:
   _testRooms:
   - ColossusWorks
   - Ziggurat
+  - FourChambers
+  - Forge
   _sides:
   - {fileID: 5608717435454816592, guid: 61f0ced6332da6443bf97ee1e1ee074f, type: 3}
   - {fileID: 8358091028007020733, guid: eab7c0eabc2fdaa4cb3d4bb584801dbe, type: 3}
@@ -23971,7 +23975,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
       cycleCount: 1
-      repeatInterval: 0.0001
+      repeatInterval: 0.01
       probability: 1
   SizeModule:
     enabled: 0
@@ -52964,7 +52968,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
       cycleCount: 1
-      repeatInterval: 0.0001
+      repeatInterval: 0.01
       probability: 1
   SizeModule:
     enabled: 0

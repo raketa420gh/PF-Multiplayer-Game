@@ -112,10 +112,12 @@ exports.build = r => {
   r.torch(-1.8, 13.6, 270); r.torch(16.4, 14, 270);
   r.brazier(-8.4, 8.4, TOP);
 
-  r.monster('Sword', -9, -10, { ry: 90 }); r.monster('Warrior', 3, -10, { ry: 0 });
-  r.monster('Archer', -3, -2.8, { y: TOP, ry: 180 });
-  r.monster('Sword', 13, 13.5, { ry: 270 });
-  r.monster('Mage', -2, 4, { y: ASH, ry: 0 });
-  r.monster('Skull', 12.6, 6, { y: ASH, ry: 180 });
+  // Мобы. Зал наковален: два мечника между рядами, сверху его простреливает арбалетчик с южной кромки галереи; к нему ведут оба
+  // марша, подход к западному стережёт череп. Закром на галерее и северо-западная мастерская: по мечнику. Зольник: маг перед
+  // золотым сундуком, в ходе из мастерской щитоносец запирает чёрный ход.
+  r.monster('Sword', -8.6, -9.9, { ry: 90 }); r.monster('Sword', 8, -9.9, { ry: 270 });
+  r.monster('Crossbow', -2, -2.7, { y: TOP, ry: 180 }); r.monster('Skull', -7.6, 3, { ry: 180 });
+  r.monster('Sword', -3.2, 12.8, { y: TOP, ry: 90 }); r.monster('Sword', -4.8, 13.2, { ry: 270 });
+  r.monster('Mage', -5.2, 4.4, { y: ASH, ry: 90 }); r.monster('Warrior', 12.6, 8, { y: ASH, ry: 0 });
   r.start(-14.8, 9, 90);
 };

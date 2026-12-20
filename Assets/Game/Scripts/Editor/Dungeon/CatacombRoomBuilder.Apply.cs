@@ -89,7 +89,7 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonContentBuilder.BuildCatacombDoor();
             Marker($"Trap {InteriorDoor}", CatacombMarkerKind.Trap, "CatacombDoor");
 
-            foreach (string stone in new[] { "Саркофаг", "Весовая платформа", "Великие весы" })
+            foreach (string stone in new[] { "Саркофаг", "Весовая платформа", "Великие весы", "Ребро", "Тумба" })
                 s_stone.Add(stone);
 
             foreach (string lamp in CatacombRoomLighting.Switchable)
@@ -232,6 +232,9 @@ namespace Game.Scripts.Editor.Dungeon
                         Place(room, prop, point.y);
                     else
                         BuildProp(root, prop, point.y);
+
+                    if (item.q is { Length: 4 })
+                        root.GetChild(root.childCount - 1).localRotation = new Quaternion(item.q[0], item.q[1], item.q[2], item.q[3]);
 
                     // Lower than a step: walked over, and not to cut the NavMesh in a narrow passage.
                     if (item.Size.y <= StepHeight)

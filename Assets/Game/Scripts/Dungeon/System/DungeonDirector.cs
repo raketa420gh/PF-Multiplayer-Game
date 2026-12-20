@@ -550,9 +550,10 @@ namespace Game.Scripts.Dungeon
                     }));
                 }
 
+                // Dungeon Test: every monster the test rooms are laid out with, so a run plays the same each time.
                 foreach (MonsterPlacement placement in room.Monsters)
                 {
-                    if (random.NextDouble() <= _monsterSpawnChance)
+                    if (_match.IsTest || random.NextDouble() <= _monsterSpawnChance)
                         SpawnMonster(placement.Prefab != null ? placement.Prefab : Pick(_monsters, random, m => m.Weight).Prefab, placement.Point, level);
                 }
             }
@@ -714,6 +715,11 @@ namespace Game.Scripts.Dungeon
 
             _spawnSpots.Clear();
             AddSpawnSpots(_safeHouses.ToArray());
+
+            // Dungeon Test: everyone starts in the first room, nobody comes down from a floor above.
+            if (_match.IsTest)
+                return;
+
             AddSpawnSpots(floor.PlayerSpawns);
             AddSpawnSpots(floor.Arrivals);
         }
@@ -748,7 +754,7 @@ namespace Game.Scripts.Dungeon
 
         private void SpawnMonster(NetworkObject prefab, Transform point, byte level)
         {
-            if (!_config.IsMonstersEnabled || _match.IsTest || IsNearSpawn(point.position))
+            if (!_config.IsMonstersEnabled && !_match.IsTest || IsNearSpawn(point.position))
                 return;
 
             _spawned.Add(_runner.Spawn(prefab, point.position, point.rotation, PlayerRef.None, (_, obj) => obj.GetComponent<MonsterComponent>().Setup(level)));

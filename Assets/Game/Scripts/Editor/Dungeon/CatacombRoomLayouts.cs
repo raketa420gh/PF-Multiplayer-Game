@@ -13,12 +13,12 @@ namespace Game.Scripts.Editor.Dungeon
 
         private static readonly double[] s_corners = { -12.5, 12.5 };
 
-        /// Rooms that exist only as atlas mockups: no items here, the prefab is built from the mockup. 43 ordinary rooms fill a 7x7
+        /// Rooms that exist only as atlas mockups: no items here, the prefab is built from the mockup. 44 ordinary rooms fill a 7x7
         /// floor without a repeat.
         private static readonly string[] s_mockupRooms =
         {
             "Forge", "Haulage Spiral", "Stope Workings", "Pump Works", "Mint", "Grave Furrows", "Fungus Terraces", "Bone Archive", "Anatomy Theatre", "Survey Hall",
-            "Armory", "Tribunal", "Checkpoint", "Barbican", "Arena", "Miners Row", "Aqueduct", "Bell Tower", "Sleepers Warren", "Colossus Works"
+            "Armory", "Tribunal", "Checkpoint", "Barbican", "Arena", "Miners Row", "Aqueduct", "Bell Tower", "Sleepers Warren", "Colossus Works", "Ziggurat"
         };
 
         private static IEnumerable<Layout> Layouts()

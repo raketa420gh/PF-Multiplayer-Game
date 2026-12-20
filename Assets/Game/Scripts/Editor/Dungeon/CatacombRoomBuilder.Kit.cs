@@ -133,6 +133,20 @@ namespace Game.Scripts.Editor.Dungeon
 
                 return root;
             });
+
+            // A marker saved before its prefab was built or renamed keeps its asset: it is pointed at the prefab named now.
+            if (prefab == null || AssetDatabase.LoadAssetAtPath<GameObject>(DungeonContentBuilder.Prefab(prefab)) == null)
+                return;
+
+            SerializedObject marker = new SerializedObject(s_kit[name].GetComponent<CatacombMarkerComponent>());
+            Object spawned = DungeonSceneBuilder.LoadNetworkObject(prefab);
+
+            if (marker.FindProperty("_prefab").objectReferenceValue == spawned)
+                return;
+
+            marker.FindProperty("_prefab").objectReferenceValue = spawned;
+            marker.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SavePrefabAsset(s_kit[name]);
         }
 
         private static void Dress(Component piece, Material material)

@@ -21,7 +21,7 @@ namespace Game.Scripts.Dungeon
             public Texture Picture;
             [Tooltip("Scene the Start button travels to")]
             public string Scene;
-            [Tooltip("Dungeon Test: one random room without monsters, monsters called in from the F2 panel")]
+            [Tooltip("Dungeon Test: the few test rooms with their own monsters, more called in from the F2 panel")]
             public bool IsTest;
         }
 

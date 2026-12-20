@@ -14,6 +14,8 @@ namespace Game.Scripts.Editor.Dungeon
         public float[] p;
         public float[] s;
         public float ry;
+        /// A tilted prop: its rotation as a Unity quaternion (x, y, z, w) in place of the yaw.
+        public float[] q;
         public bool round;
         public string color;
         public float i;

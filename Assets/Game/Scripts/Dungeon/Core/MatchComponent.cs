@@ -36,7 +36,7 @@ namespace Game.Scripts.Dungeon
         [Networked]
         public int Seed { get; private set; }
 
-        /// Dungeon Test: the floor is one random room without monsters; adventurers call monsters in themselves.
+        /// Dungeon Test: the floor is the few test rooms with the monsters they are laid out with; adventurers can call more in themselves.
         [Networked]
         public NetworkBool IsTest { get; private set; }
 
