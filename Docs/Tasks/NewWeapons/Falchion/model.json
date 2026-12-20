@@ -1,0 +1,32 @@
+{
+ "weapon": "Falchion",
+ "method": "NewWeaponMeshes.Falchion",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildFalchion()",
+ "length": 1.0,
+ "two_handed": false,
+ "pommel_end_z": -0.125,
+ "guard_z": 0.085,
+ "tip_z": 0.875,
+ "grip": [
+  -0.075,
+  0.076
+ ],
+ "grip_diameter": 0.034,
+ "head": {
+  "blade_length": 0.79,
+  "width_at_guard": 0.05,
+  "max_width": 0.072,
+  "widest_at_fraction": 0.68,
+  "guard_width": 0.19,
+  "pommel_wheel_diameter": 0.048
+ },
+ "nearest_in_game": "ArmingSword (one-handed sword, Sword class; add a ShieldPairs line)",
+ "measured": "video 1 attack 1 idle side views of the Falchion (28062) and the Arming Sword (678) in the same pose: 376 vs 361 px -> 1.04 x our 0.93 m arming sword = 0.97 m; proportions from video 2 HUD icon (1:24.5) and showcase 27818; length 1.0 m = between that 1.02 (ratio x DaD's 0.98 m arming sword from arming_sword/handoff.json) and 0.97 (marking lane prep)",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = right fist (pivot), +Z along the weapon toward the head/point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "unconfirmed": "grip/off-hand places are rough (one still frame, the side camera disagrees with the top one by 15-40 px at the weapon); take grip and length from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands: Butt = -grip, Tip = length - grip in NewWeaponMeshes"
+}

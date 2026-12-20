@@ -1,0 +1,30 @@
+{
+ "weapon": "Spear",
+ "method": "NewWeaponMeshes.Spear",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildSpear()",
+ "length": 2.4,
+ "two_handed": true,
+ "butt_z": -0.17,
+ "tip_z": 2.23,
+ "grip_from_butt": 0.17,
+ "off_hand_from_butt": 0.8,
+ "off_hand_z": 0.63,
+ "shaft_diameter": 0.03,
+ "head": {
+  "blade_point_to_lugs": 0.41,
+  "blade_max_width": 0.06,
+  "blade_widest_from_lugs": 0.13,
+  "lugs_span": 0.116,
+  "socket_below_lugs": 0.15,
+  "langets": 0.11
+ },
+ "nearest_in_game": "Staff (two-handed long haft; WeaponClass.Spear exists for the class rules)",
+ "measured": "video 1 attack 1: top view of the thrust (key 43, frames side 65815 / top 65923) with heights from the side view -> hitbox butt-tip 2.34-2.41 m; side view in-plane 2.32 m; showcase 65400 for head proportions (green zone 0.235 of the length, point->lugs 0.17); hands from side view keys 0 and 43",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = right fist (pivot), +Z along the weapon toward the head/point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "unconfirmed": "grip/off-hand places are rough (one still frame, the side camera disagrees with the top one by 15-40 px at the weapon); take grip and length from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands: Butt = -grip, Tip = length - grip in NewWeaponMeshes"
+}

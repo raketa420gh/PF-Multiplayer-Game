@@ -1,0 +1,23 @@
+{
+ "weapon": "Quarterstaff",
+ "method": "NewWeaponMeshes.Quarterstaff",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildQuarterstaff()",
+ "length": 1.8,
+ "two_handed": true,
+ "back_z": -0.35,
+ "front_z": 1.45,
+ "grip_from_back_end": 0.35,
+ "off_hand_from_back_end": 0.95,
+ "off_hand_z": 0.6,
+ "shaft_diameter": 0.042,
+ "head": null,
+ "nearest_in_game": "Staff (two-handed staff class); no Quarterstaff in the code now",
+ "measured": "video 1 attack 1 idle (side 54066 / top 54174): two-view triangulation 1.795 m (residuals 5/13 px), top view with side heights 1.80-1.83, body ruler (neck-pelvis 0.54) at frame 54132 1.83 m; hands from side key 0",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = right fist (pivot), +Z along the weapon toward the head/point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "unconfirmed": "grip/off-hand places are rough (one still frame, the side camera disagrees with the top one by 15-40 px at the weapon); take grip and length from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands: Butt = -grip, Tip = length - grip in NewWeaponMeshes"
+}

@@ -1,0 +1,39 @@
+        // === Paste into DungeonWeaponPrefabBuilder (Assets/Game/Scripts/Editor/Dungeon), e.g. after BuildWarMaul. ===
+        // NewWeaponMeshes.cs.txt goes next to it as NewWeaponMeshes.cs. Prefabs land in BattleEditorUtility.PrefabsFolder,
+        // meshes in WeaponMesh.Folder (<Name>.asset), materials are the shared WeaponMaterials.
+
+        /// Dark and Darker's spear, 2.40 m (generated, NewWeaponMeshes.Spear): the right fist 17 cm over the butt.
+        public static GameObject BuildSpear()
+        {
+            return BuildGenerated("Spear", NewWeaponMeshes.Spear);
+        }
+
+        /// Dark and Darker's halberd, 1.98 m (generated, NewWeaponMeshes.Halberd): the right fist 25 cm over the butt, the axe's
+        /// edge leading (+Y).
+        public static GameObject BuildHalberd()
+        {
+            return BuildGenerated("Halberd", NewWeaponMeshes.Halberd);
+        }
+
+        /// Dark and Darker's falchion, 1.0 m (generated, NewWeaponMeshes.Falchion): the guard 8.5 cm ahead of the fist, the edge leading.
+        public static GameObject BuildFalchion()
+        {
+            return BuildGenerated("Falchion", NewWeaponMeshes.Falchion);
+        }
+
+        /// Dark and Darker's quarterstaff, 1.80 m (generated, NewWeaponMeshes.Quarterstaff): the right fist 35 cm from the back end.
+        public static GameObject BuildQuarterstaff()
+        {
+            return BuildGenerated("Quarterstaff", NewWeaponMeshes.Quarterstaff);
+        }
+
+        private static GameObject BuildGenerated(string name, System.Action<WeaponMesh> build)
+        {
+            GameObject root = new GameObject(name);
+            WeaponMesh mesh = new WeaponMesh();
+            build(mesh);
+            mesh.Attach(root.transform, name);
+            root.AddComponent<WeaponVisual>();
+
+            return Save(root);
+        }

@@ -1,0 +1,44 @@
+{
+ "weapon": "Halberd",
+ "method": "NewWeaponMeshes.Halberd",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildHalberd()",
+ "length": 1.98,
+ "two_handed": true,
+ "butt_z": -0.25,
+ "tip_z": 1.73,
+ "grip_from_butt": 0.25,
+ "off_hand_from_butt": 1.0,
+ "off_hand_z": 0.75,
+ "shaft_diameter": 0.032,
+ "head": {
+  "top_spike": 0.28,
+  "blade_on_shaft": 0.075,
+  "edge_length": 0.145,
+  "edge_reach": [
+   0.12,
+   0.18
+  ],
+  "fluke_reach": 0.11,
+  "socket_from_tip": [
+   0.26,
+   0.525
+  ],
+  "langets_from_tip": [
+   0.525,
+   1.025
+  ],
+  "blade_z": [
+   1.375,
+   1.45
+  ]
+ },
+ "nearest_in_game": "BattleAxe (two-handed axe) for swings; Staff for the haft carry",
+ "measured": "video 1 attack 1 idle (side 36186 / top 36312): top view with side heights -> 1.96-2.01 m (two-view triangulation 1.95 m, residuals 24-42 px); head proportions from video 2 HUD icon (10:41.5) and showcase 35442/35866; hands from side key 0",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = right fist (pivot), +Z along the weapon toward the head/point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "unconfirmed": "grip/off-hand places are rough (one still frame, the side camera disagrees with the top one by 15-40 px at the weapon); take grip and length from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands: Butt = -grip, Tip = length - grip in NewWeaponMeshes"
+}
