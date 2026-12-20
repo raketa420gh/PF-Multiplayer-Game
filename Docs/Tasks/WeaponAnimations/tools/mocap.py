@@ -1,7 +1,7 @@
 """Footage mocap: joints marked on gridded crops of the calibrated views -> 3D joints.
 Marks are in CROP IMAGE PIXELS (what you see in the crop written by `crop`), per view.
   py mocap.py crop  out.jpg <view>:<absFrame> [...]          gridded crop(s), grid labels = crop pixels
-  py mocap.py check out.jpg keys.json <key> <view>           your 2D marks of one view drawn over its crop
+  py mocap.py check out.jpg keys.json <key> <view> [x0 y0 x1 y1 zoom]   your 2D marks of one view drawn over its crop (or over a box of crop pixels, also outside it)
   py mocap.py fit   keys.json                                3D joints, residuals (source px), bone lengths
   py mocap.py overlay out.jpg keys.json <key> [views]        triangulated skeleton reprojected onto the views
 """
@@ -85,7 +85,9 @@ if __name__ == "__main__":
         cv2.imwrite(sys.argv[2], stack([crop(v.split(":")[0], int(v.split(":")[1])) for v in sys.argv[3:]]), [1, 88])
     if cmd == "check":
         d = json.load(open(sys.argv[3])); k, v = sys.argv[4], sys.argv[5]
-        cv2.imwrite(sys.argv[2], crop(v, d["start"][v] + int(float(k)), pts=d["keys"][k].get(v, {})), [1, 88])
+        if len(sys.argv) > 10:  # optional x0 y0 x1 y1 zoom in crop pixels (may lie outside the crop): a weapon that leaves it, as `feet.py crop`
+            import feet; cv2.imwrite(sys.argv[2], feet.zoom(v, d["start"][v] + int(float(k)), [float(a) for a in sys.argv[6:11]], d["keys"][k].get(v, {})), [1, 88])
+        else: cv2.imwrite(sys.argv[2], crop(v, d["start"][v] + int(float(k)), pts=d["keys"][k].get(v, {})), [1, 88])
     if cmd == "fit":
         d, out = solve(sys.argv[2]); L = {}
         for k, (P, res) in out.items():
