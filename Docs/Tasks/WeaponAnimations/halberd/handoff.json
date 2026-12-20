@@ -1,0 +1,78 @@
+{
+ "weapon": "Halberd",
+ "footage_name": "Halberd",
+ "folder": "Docs/Tasks/WeaponAnimations/halberd",
+ "prefab": "Halberd",
+ "chain": {"a2": 79, "a3": 73},
+ "chain_note": "a2 frame 0 = a1 frame 79 (skeleton: body median 5.3 cm, tip 12 cm); a3 frame 0 = a2 frame 73 (body 3.5 cm, tip 15 cm). Video 2 first person: a2 starts 80.2 frames after a1, a3 71.4 after a2; third person (pace 1.045): 77.5 / 77.4. Card: a1 hit end 67 + combo 1148 ms (68.9 f) - a2 hit start 48 = 88; a2 hit end 55 + combo 1400 ms (84 f) - a3 hit start 68 = 71. Remove `chain` to let FootageMocap pick on its own.",
+ "grip": "Two-handed, both hands slide on the shaft (weapon.json \"hand\": \"none\", \"offhand\" l and r on every frame). a1, a2, rip: right hand = rear hand at the butt, left hand up the shaft. a3 is a hand change: it starts that way, the left hand slides down to the right one while the halberd is held level overhead (frames 0-34), the hands pass each other at 34-41, from 42 to 111 the LEFT hand is the rear hand nearer the butt and the right one is the front hand up the shaft (chop down to the character's left, mirror of a1), at 108-115 they pass back, at 132 the stance grip again. Fist middle from wb (mocap.json hands.at): a1 r 0.14-0.44, l 0.99-1.17; a2 r 0.10-0.25, l 0.83-1.11; a3 r 0.21-0.56, l 0.21-1.04; rip r 0.01-0.39, l 0.84-1.20 m.",
+ "weapon_length": 2.5,
+ "weapon_length_source": "No game mesh (the deleted old in-game Halberd was 2.05 m). Marks: wb-wt medians of the 8 joint workers 2.43-2.64 m (keys with the spike tip seen in 2-3 views: a1 2.53-2.57, a2 2.43 (key 38, 3 views), a3 2.51, rip 2.60 at key 111). Solve scan over 2.4 / 2.5 / 2.6 (median px a1 5.84/5.59/5.78, a2 6.51/6.28/6.98, a3 5.49/5.11/5.42, rip 5.30/5.24/5.21): 2.5 best. Prep's 2.1 was too short (the DaD halberd has a ~0.6 m spike past the axe blade). DaD card: weapon hitbox Height 119.68 / Width 15.84 (Unreal units).",
+ "weapon_grip": 0.22,
+ "weapon_grip_source": "Not used by the solve (hand none). Prep's stance place of the right fist from the butt; fp.py uses it for the first-person 'fist' mark. Real places: see grip.",
+ "accel": "weapon.json \"accel\": 2 (as the Spear / War Maul): median px with accel 1 -> 2: a1 5.78 -> 5.59, a2 6.98 -> 6.28 (before the lead's re-marks), a3 5.42 -> 5.11, rip 5.21 -> 5.24.",
+ "wb": "butt end of the shaft (the red end of the hitbox capsule on hitbox frames, else the visible shaft end or placed on the shaft line 0.22 m past the right fist).",
+ "wt": "tip of the top spike (past the axe blade); on hitbox frames the end of the green capsule (may run a few cm past the mesh). Where the tip leaves every crop it is placed on the shaft line at ~2.5 m (worker reports).",
+ "edged_note": "The head is an axe blade + spike: the Unity lane should set \"edged\" per the wiki (blade leads the cut) when it adds \"game\".",
+ "motions": [
+  {"id": "a1", "name": "Attack 1: overhead vertical chop (Slash)", "frames": 129, "hit": [61, 67], "keys": 16, "marks": 594, "residual_median_px": 5.30, "residual_p90_px": 12.30, "per_view_median_p90": "front 4.6/11.7, side 5.9/13.2, top 6.0/12.2", "starts": {"front": 36048, "side": 36181, "top": 36311}},
+  {"id": "a2", "name": "Attack 2: thrust forward at shoulder height (Pierce; not a rising swing), combo from the end of a1", "frames": 116, "hit": [48, 55], "keys": 16, "marks": 565, "residual_median_px": 5.55, "residual_p90_px": 13.49, "per_view_median_p90": "front 5.2/12.5, side 5.8/14.8, top 5.8/14.0", "starts": {"front": 36763, "side": 36881, "top": 36998}},
+  {"id": "a3", "name": "Attack 3: diagonal overhead chop down to the character's left with a hand change (Slash), combo from the end of a2", "frames": 133, "hit": [68, 75], "keys": 16, "marks": 598, "residual_median_px": 4.85, "residual_p90_px": 13.26, "per_view_median_p90": "front 4.4/15.0, side 5.3/13.2, top 4.8/12.0", "starts": {"front": 37383, "side": 37518, "top": 37652}},
+  {"id": "rip", "name": "Riposte (video 1 'Riposte #1'): from the stance, lift level at shoulder height, wide horizontal sweep from the character's left to its right", "frames": 112, "hit": [41, 54], "keys": 16, "marks": 588, "residual_median_px": 4.64, "residual_p90_px": 12.12, "per_view_median_p90": "front 3.6/9.3, side 6.1/14.3, top 5.9/13.1", "starts": {"front": 38071, "side": 38185, "top": 38298}}
+ ],
+ "hit_note": "hit = [first, last+1] frames with the hitbox on (end-exclusive, as motions.json), front view. Inclusive: a1 61-66, a2 48-54, a3 68-74, rip 41-53. Side/top passes run ~1 frame ahead of front on the strike frames.",
+ "commands": {
+  "cwd": "Docs/Tasks/WeaponAnimations/tools",
+  "build": "py build.py ../halberd/mocap.json ../halberd/weapon.json a1=129:../halberd/keys_a1.json+../halberd/keys_a1_b.json+../halberd/keys_a1_feet.json a2=116:../halberd/keys_a2.json+../halberd/keys_a2_b.json+../halberd/keys_a2_feet.json a3=133:../halberd/keys_a3.json+../halberd/keys_a3_b.json+../halberd/keys_a3_feet.json rip=112:../halberd/keys_rip.json+../halberd/keys_rip_b.json+../halberd/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit ../halberd/fp_cam.json ../halberd/mocap.json ../halberd/v2_fp_a1.json ../halberd/v2_fp_a2.json ../halberd/v2_fp_a3.json",
+  "tp_fit": "py tp.py fit ../halberd/tp_cam.json ../halberd/mocap.json a1:39351,a2:39420,a3:39493 ../halberd/v2_tp_1.json ../halberd/v2_tp_2.json",
+  "note": "Set OPENBLAS_NUM_THREADS=1 when several solves run at once."
+ },
+ "video2": {
+  "block": "card 38131-38430 -> first person Left Click 1.0x 38431-~38729 (0.5x to 39355) -> front view 1.0x 39356-~39625 (0.5x to ~40156). Left click shows a1 -> a2 -> a3. The following Right Click series (FP ~40196-40916, front to 41619) is the card's Secondary attack, not the riposte: not captured. No riposte in video 2.",
+  "fp_start": {"a1": 38429.56, "a2": 38509.71, "a3": 38581.09},
+  "fp_view": "fp_75.00_-0.013_0.034_-0.044_-1.23_-2.70",
+  "fp_residual_px": {"median": 18.9, "p90": 93.4, "n": 132},
+  "fp_note": "Weighted fp.py figure (mace ~20, Spear 24.4). With hand none fp.py fits the spike tip, the shaft line and the 'fist' (at grip 0.22) only. a1 keys 0/4/8/10 are in v2_fp_a1.json excluded_keys: the halberd stands upright in video 2 there while video 1 a1 frames 0-10 already lower it (100-370 px off, they pushed fov to its 80 deg bound and median to 40 px). v2_fp_a3 72/75 'fist' renamed 'rfist_up' (right fist ~0.54 m up the haft after the hand change, not at 0.22). Worst left: a3 keys 58-78 shaft lines 95-180 px (near-camera shaft after the hand change; the FP marker doubted the rod at 58-62), a1 38/42 h1 82-95.",
+  "tp_start": {"a1": 39350.06, "a2": 39424.23, "a3": 39498.23},
+  "tp_pace": 1.0453,
+  "tp_view": "c_-0.004_1.899_5.047_0.025_1.295_-0.005_58.7",
+  "tp_residual_px": {"median": 4.3, "p90": 12.8, "n": 704},
+  "tp_note": "Weighted tp.py figure (mace 4.6). Prep bounds kept. v2_tp_1 39420/39440 arm labels swapped by the lead (same misreading as keys_a2 0-48), wb 39420 and wb/wt 39440 moved to its 'dropped' field: 4.5/14.5 -> 4.3/12.8. Worst left: 39440 hands 37-56 px, 39600 wt 62, 39370 rwr 57, 39358 wb 45. 39420 lies before the fitted a2 start (a2 frame -4, clamped to 0)."
+ },
+ "card_ms": {
+  "windup": 974, "attack1": 96, "combo1": 1148, "attack2": 116, "combo2": 1400, "attack3": 113, "recovery": 1020,
+  "secondary": {"windup": 973, "attack1": 155, "combo": 1705, "attack2": 167, "recovery": 967},
+  "damage": "Slash/Pierce/Slash 100%/110%/120%, secondary Slash/Slash 110%/110%",
+  "impact_power": 5, "block_power": 3, "movement_speed": -50, "action_movement_speed": "Attack -35%", "slowdown_on_hit": "-30%, 1.0 s", "impact_zones": "100%/60%/40%",
+  "reach_hitbox": "Height 119.68, Width 15.84", "class": "Fighter, Warlock", "slot": "Two Handed Main-Hand", "unique": "Cinder"
+ },
+ "card_vs_video1": "a1 hit starts at frame 61 = 1017 ms (card windup 974 ms = 58.4 f, ~2.6 frames). Hit lengths in video 1 (front): 6 / 7 / 7 / 13 frames = 100 / 117 / 117 / 217 ms; card attack 96 / 116 / 113 ms.",
+ "feet": "a1: both feet planted (left ankle 0.00 m travel, right 0.06: the right toes turn back ~5 cm at 61-108, the feet worker saw it front-only). a2: right foot planted at z -0.44 then slides forward 8 cm at 80-115; left foot slides forward 16 cm with the thrust (43-54, max 2.8 m/s) and back at 64-98. a3: left foot slides back ~10 cm at 0-20 then planted, toes turn out ~25 deg at 68-74; right foot pivots on the ball 28-56 (heel out 15 cm), returns at 110-132. rip: left foot short step forward-inward 24-36 (10 cm), right toes slide back ~10 cm at 31-44 and forward at 90-111. No foot under the floor in mocap.json (build clamps; the solve puts the left toe 1-4 cm under it in every motion, a front/top calibration offset near the image bottom that every feet worker flagged).",
+ "trunk_pitch_deg": {"a1": [-0.1, -7.0, 6.9, 0.8], "a2": [-10.0, -11.7, 9.1, 0.7], "a3": [-0.3, -2.8, 7.6, -2.8], "rip": [-6.7, -7.7, 10.1, -1.9], "order": "first, min, max, last (forward +)"},
+ "off_hand": {
+  "where": "Both hands on the shaft line in every frame of every motion (mocap.json hands.l/r on = 1 everywhere, wrist 7.5 cm off the axis by construction). The key solve before build.onhaft had the fist off the haft median 0.7-2.1 cm, max 4.3-7.2 cm (a1 l 1.7/7.1 r 1.4/5.2; a2 l 1.7/7.0 r 0.8/7.2; a3 l 1.0/4.3 r 0.7/5.1; rip l 2.1/6.6 r 1.3/6.4). Positions along the haft: see grip.",
+  "lets_go_frames": {"a1": "none", "a2": "none", "a3": "none (hands slide past each other at 34-41 and 108-115)", "rip": "none seen; the rip-b worker saw the right wrist 0.15-0.3 m above the shaft line at key 70 (forearm clear, hand-on-shaft not): kept on the haft"},
+  "how_solved": "weapon.json hand none + offhand l/r on all frames: fit.py holds both wrists a wrist's distance from the shaft line in every key, build.py (onhaft) puts each fist on the haft where the marks have it along the axis (SLIDE 3 frames). FootageMocap needs two fists sliding on the haft and passing each other in a3 (DESIGN.md in tools/unity_patches)."
+ },
+ "open_issues": [
+  "Residual targets (median <= 4.5, p90 <= 10.5) not met: a1 5.30/12.30, a2 5.55/13.49, a3 4.85/13.26, rip 4.64/12.12 (Spear ended 4.6-5.1 / 10.4-13.5). No mark is over 26 px. What is left is systematic: (1) the hips: every joint worker read the thighs 0.49-0.53 m long against the golden 0.46, the solve keeps the leg length and the feet on the floor, so pel/rhip/lhip marks sit 15-28 px above the solve (a3 front 68-132, a2 front 64-98) - the hip joint is hidden in side and guessed from the femur tops; (2) knees in side (the usual habit); (3) the top camera reading far points (spike tip 1.5-2.5 m out) 30-90 px off front+side - most top wt marks of rip went to 'dropped'; (4) half a frame of phase between the passes on the strike frames.",
+  "keys_a2.json keys 0-48 (worker a2-joints-a): arm labels rsh/rel/rwr <-> lsh/lel/lwr swapped by the lead in all views. In the side view the chest faces the camera (sternum visible), so the image-left arm is the right one; the marked shoulder line was turned 87-127 deg against the pelvis and 166 deg off a1 frame 76 that a2 frame 0 repeats, and the right hand sat 0.9 m up the shaft at 0-48 and at the butt from 50 on. After the swap the right hand is at the butt through a2, as in a1 and the end of a2 (before the swap the a2 side marks had p90 31.7 px, max 129).",
+  "a3 hand change (frames 34-41 and 108-115 the fists are within 0.1 m along the haft, 42-111 the left fist is the one nearer the butt): read the same way by both a3 joint workers and the FP worker; the Unity two-fist placement must let the fists pass (they sit on different sides of the shaft in the capture).",
+  "a1 frames 26-29: the left elbow swings from in front of the chest (z +0.07) to behind the shoulder (z -0.36), 0.23 m/frame, as the left hand goes behind the head to grip the shaft (key 34's front left elbow is a worker estimate from bone lengths). FootageMocap re-solves the elbow; watch it there.",
+  "Feet: the left toe triangulates 1-4 cm under the floor in all motions (front/top disagreement, flagged by all four feet workers; build clamps it). The right foot is front-only in most keys (hidden under the body in top, behind the table in side): its depth comes from the floor rule. a3 68-90 the right heel looks raised in front (a3-b worker) but no 'air' was marked: the ankle stays on the floor.",
+  "Weapon length 2.5 m is from the footage; no game Halberd prefab yet. Re-check when the mesh exists (FootageMocap scales by the prefab).",
+  "First person (video 2) is the roughest check: 18.9/93.4 px with a1's idle keys excluded (see fp_note); the a3 shaft after the hand change fits worst.",
+  "Riposte: only video 1 'Riposte #1' is captured. 'Riposte #2' (38713-39024) starts from a mid-recovery pose of #1 (a follow-up), not captured. No riposte in video 2.",
+  "Video 1 frame 0 of every attack is the scene cut; a2 and a3 begin in the end pose of the previous attack (feet back), not in idle."
+ ],
+ "remarked_by_lead": [
+  "keys_a2 0-48: arm labels swapped (see open_issues), key field lead_note.",
+  "keys_a2 30-48: knees re-marked (38-48 were copies of key 30): side lkn 38 (742,1035), 43 (778,1043), 46 (788,1045), 48 (800,1040); side rkn 30-48 on the visible right shin bottom at y 1095 (x 395/398/408/425/452); front lkn 38-48 on the knee knob (422-434, 975-990).",
+  "keys_a2 20-48: side rhip/lhip widened from the pelvis mark as keys_a2_b 50 does (pelvis turned ~50 deg: the 0.25 m hips are ~105 crop px wide in side, were ~63).",
+  "Dropped (moved to the key's 'dropped' field of the file it came from, 118 marks): in 3 rounds (> 25, > 20, > 20 px) the worst view of each joint off the solve, only where the joint kept another view: a1 24, a2 47, a3 13, rip 34 (rip: mostly top wt/wb far from the crop). The full list is in the files ('dropped' per key).",
+  "v2_tp_1 39420/39440 arm labels swapped, 39420 wb and 39440 wb/wt dropped; v2_fp_a1 keys 0-10 moved to excluded_keys; v2_fp_a3 72/75 fist renamed rfist_up (see video2 notes).",
+  "weapon.json: length 2.1 -> 2.5, hand none, accel 2, offhand l and r on every frame of every motion."
+ ],
+ "tool_changes": []
+}
