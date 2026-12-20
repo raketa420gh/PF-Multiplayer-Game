@@ -3,13 +3,14 @@ Marks are in the pixels of the standard crop of the view (the same as mocap.py),
   py feet.py crop out.jpg <view> <absFrame> [x0 y0 x1 y1 zoom]   zoomed part of the standard crop, grid labels = standard crop pixels
   py feet.py check out.jpg main.json feet.json <key> <view>      the foot marks of a key (both files) over the zoomed crop
   py feet.py fit main.json feet.json                             feet triangulated from all marks: residuals, places key by key
+main.json may be several files joined by + (a motion split between workers by frame range).
 """
 import cv2, sys, json, numpy as np, mocap
 FEET = ["ran", "lan", "rtoe", "ltoe"]
 PART = {"side": (100, 560, 760, 1220, 2.0), "top": (100, 150, 950, 1000, 1.5), "front": (0, 660, 928, 1360, 1.5)}
 def merged(paths):  # marks of several files, joint by joint; later files win
     out = None
-    for p in paths:
+    for p in [q for p in paths for q in p.split("+")]:  # main.json may be split by frame range: a.json+b.json
         d = json.load(open(p))
         if out is None: out = d; continue
         for k, views in d["keys"].items():
