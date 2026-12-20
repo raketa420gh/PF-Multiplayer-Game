@@ -30,7 +30,7 @@ def huber(r, d=1.0):  # as r while small, as sqrt(2 d |r|) when large: a wrong m
     return np.sign(r) * d * np.sqrt(2 * (np.sqrt(1 + (r / d) ** 2) - 1))
 
 class Motion:
-    def __init__(self, paths, weapon=(0.87, 0.13), hand="r"):  # hand: "r" / "l" = the hand that holds the weapon (weapon.json "hand"); "none" = no fixed grip (a staff the hands hold, let go and slide on): only a key's "hold" list ties wrists to the shaft line
+    def __init__(self, paths, weapon=(0.87, 0.13), hand="r", offhand=None):  # hand: "r" / "l" = the hand that holds the weapon (weapon.json "hand"); "none" = no fixed grip (a staff the hands hold, let go and slide on): only a key's "hold" list ties wrists to the shaft line. offhand: weapon.json "offhand" (build.onhaft): its keys inside a hand's on-frames hold that wrist as a "hold" list does
         sw = {"r": "l", "l": "r"}; self.wr = JI[hand + "wr"] if hand in sw else None; self.accel = ACCEL if hand != "l" else {(sw[j[0]] + j[1:] if j in ("rel", "rwr", "lel", "lwr") else j): a for j, a in ACCEL.items()}
         self.d = feet.merged(paths); self.keys = sorted(self.d["keys"], key=float); self.t = np.array([float(k) for k in self.keys])
         self.K = len(self.keys); self.length, self.grip = weapon
@@ -44,6 +44,9 @@ class Motion:
                 for j, q in views.get(v, {}).items():
                     if j in JI: self.marks[v][0].append(ki * N + JI[j]); self.marks[v][1].append(mocap.src(v, q)); self.marks[v][2].append((0.63 if v == "top" else 1.0) * WEIGHT.get(j, 1.0))
                     elif j in ("rshin", "lshin"): self.shins.append((v, ki * N + JI[j[0] + "kn"], ki * N + JI[j[0] + "an"], mocap.src(v, q)))
+        for s_, spans in (offhand or {}).items():
+            for ki, t in enumerate(self.t):
+                if any(a <= t <= b for a, b in spans.get(self.d["motion"], [])) and (ki, JI[s_ + "wr"]) not in self.hold: self.hold.append((ki, JI[s_ + "wr"]))
         self.marks = {v: (np.array(a, int), np.array(b, float).reshape(-1, 2), np.array(c, float)) for v, (a, b, c) in self.marks.items()}
         self.x0 = self.start()
 
