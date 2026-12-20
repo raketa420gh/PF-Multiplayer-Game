@@ -1,0 +1,165 @@
+{
+ "weapon": "Staff (game prefab Staff; video 1 'Wizard Staff', video 2 'Magic Staff')",
+ "footage_name": "Wizard Staff (video 1) / Magic Staff (video 2)",
+ "folder": "Docs/Tasks/WeaponAnimations/staff",
+ "prefab": "Staff",
+ "grip": "Attacks 1 and 2: ONE-HANDED, right hand only, the fist ~0.49 m below the top of the head; the left hand never touches the staff (left wrist 0.25-1.07 m off the staff line in the capture; it rests by the left hip late in a2). Riposte: TWO-HANDED from the block-recovery pose: right hand near the head end (wrist 0.44-0.56 m below wt), left hand lower on the shaft (wrist 0.97-1.15 m below wt, i.e. 0.54-0.72 m above the butt) from frame 0 to ~48; the left hand lets go at ~49-52 and hangs by the left thigh from ~56; the right hand alone brings the staff upright to idle. Video 2 shows only a1->a2, both one-handed right.",
+ "weapon_length": 1.69,
+ "weapon_length_source": "Footage, not the game mesh: the six joints workers' median wb-wt 1.644/1.664/1.684/1.699/1.701/1.733 m (prep's rough 1.72). Solve scan length x grip (1.66-1.72 x 1.15-1.23) is flat within 0.2 px median / 0.3 px p90, so the length is the marks' median. The game mesh is 1.61 m (prep, catalog) - the game staff is ~8 cm shorter.",
+ "weapon_grip": 1.2,
+ "weapon_grip_source": "Butt end (wb) -> middle of the right fist along the shaft, metres. Marks: right wrist 0.48-0.61 m below wt (clear keys 0.49-0.56, all three motions alike, so one grip serves all motions); fist ~4 cm above the wrist along the shaft as on the mace -> fist ~0.49 m below wt -> 1.69 - 0.49 = 1.20. Scan: 1.15 / 1.19 / 1.23 give 4.86 / 4.94 / 4.97 px median over all motions (flat).",
+ "wb": "butt end of the shaft (the end away from the head). Often out of the crop, behind the table/rope or hidden by the hip: then unmarked or placed on the shaft line in one view; on hitbox frames the wood sticks out ~8 cm past the end of the hitbox capsule and the markers marked the wood.",
+ "wt": "top of the head (the crook/cage tip on the shaft axis, ~0.10 m above the orb). On hitbox frames often the tip of the green hitbox capsule (covers the head).",
+ "motions": [
+  {
+   "id": "a1",
+   "name": "Attack 1: one-handed right; wind-up raises the staff behind the head to the character's left, then a forward/downward swing that ends in a level hold (head forward ~0.9 m at ~1.6 m high, butt back past the right hip), back upright to idle",
+   "frames": 97,
+   "hit": [
+    34,
+    41
+   ],
+   "keys": 15,
+   "marks": 586,
+   "residual_median_px": 4.77,
+   "residual_p90_px": 12.9,
+   "per_view_median_p90": "front 4.4/12.6, side 4.8/11.9, top 5.4/14.6",
+   "starts": {
+    "front": 81352,
+    "side": 81451,
+    "top": 81551
+   }
+  },
+  {
+   "id": "a2",
+   "name": "Attack 2: one-handed right, combo from a1's hold: the staff swings back/up (head behind at 48), overhead smash forward/down (54-63), hold with the staff pointing forward-up from a chest-high fist (61-92), low diagonal at 106, upright on the right by 120",
+   "frames": 121,
+   "hit": [
+    54,
+    64
+   ],
+   "keys": 16,
+   "marks": 633,
+   "residual_median_px": 4.65,
+   "residual_p90_px": 10.16,
+   "per_view_median_p90": "front 4.2/8.4, side 5.3/11.6, top 5.1/10.8",
+   "starts": {
+    "front": 81855,
+    "side": 81982,
+    "top": 82107
+   }
+  },
+  {
+   "id": "rip",
+   "name": "Riposte: two-handed from the block-recovery pose, a big ~90 deg turn of the whole body to the right with a horizontal-ish thrust/sweep of the shaft held across the body (staff pitch -14..+2 deg at 24-48), left hand lets go ~50, right hand brings the staff upright",
+   "frames": 80,
+   "hit": [
+    22,
+    35
+   ],
+   "keys": 15,
+   "marks": 571,
+   "residual_median_px": 5.06,
+   "residual_p90_px": 11.95,
+   "per_view_median_p90": "front 4.6/9.4, side 5.8/14.3, top 5.6/15.6",
+   "starts": {
+    "front": 82478,
+    "side": 82560,
+    "top": 82642
+   }
+  }
+ ],
+ "hit_note": "hit = [first, last+1] frames with the hitbox on (end-exclusive, as motions.json). Inclusive: a1 34-40, a2 54-63, rip 22-34.",
+ "combo_starts": "a2 frame 0 is the a1 hold pose: closest a1 frame is 49 (median joint 5.0 cm, wt 19 cm, rwr 5 cm); a1's last frame is 11.8 cm / wt 53 cm away. Video 2: first person (1.0x) a2 starts 59.6 frames after a1 -> the game chains a2 at a1 frame ~60 (combo cancel); third person (a1 58401.93, a2 58451.67, pace 1.0448) -> a1 frame ~52. No `chain` is written: the auto search (closest a1 frame after its hit) lands on ~49.",
+ "commands": {
+  "cwd": "Docs/Tasks/WeaponAnimations/tools",
+  "build": "py build.py ../staff/mocap.json ../staff/weapon.json a1=97:../staff/keys_a1.json+../staff/keys_a1_b.json+../staff/keys_a1_feet.json a2=121:../staff/keys_a2.json+../staff/keys_a2_b.json+../staff/keys_a2_feet.json rip=80:../staff/keys_rip.json+../staff/keys_rip_b.json+../staff/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit ../staff/fp_cam.json ../staff/mocap.json ../staff/v2_fp_a1.json ../staff/v2_fp_a2.json",
+  "tp_fit": "py tp.py fit ../staff/tp_cam.json ../staff/mocap.json a1:58404,a2:58446 ../staff/v2_tp_1.json ../staff/v2_tp_2.json"
+ },
+ "video2": {
+  "block": "card -> first person 1.0x 57774-~57970 -> 0.5x replay 58001-58386 -> front view 1.0x 58388-58561 -> 0.5x 58562-58907. Only the LMB combo a1 -> a2; no riposte (not captured).",
+  "fp_start": {
+   "a1": 57786.93,
+   "a2": 57846.5
+  },
+  "fp_view": "fp_80.00_-0.082_0.169_-0.100_9.61_5.50",
+  "fp_residual_px": {
+   "median": 29.9,
+   "p90": 93.0,
+   "n": 235
+  },
+  "fp_note": "Weighted fp.py figure (mace 20). The camera runs into its bounds (eye dz -0.10, fov 80): variants without the blurred keys (21.5 px) or without wt (22.0 px) give the same starts within 1 frame (a1 57787-57788, a2 57846.5-57847.6) but an equally loose camera (fov 78.7-80). The worst marks: a2 54/56/58 (blurred strike, h1/h2 120-370 px), a1 36 / a2 40 wt (foreshortened cage pointing away, ~300 px), idle wt (video-2 staff stands ~200 px taller above the fist than the capture at fov 80). Treat FP as a visual reference; the starts are solid.",
+  "tp_start": {
+   "a1": 58401.93,
+   "a2": 58451.67
+  },
+  "tp_pace": 1.0448,
+  "tp_view": "c_-0.291_2.007_3.491_0.021_1.500_-0.010_58.7",
+  "tp_residual_px": {
+   "median": 7.0,
+   "p90": 21.4,
+   "n": 648
+  },
+  "tp_note": "Weighted tp.py figure (mace 4.6). Not a frame-offset problem: a start scan with the camera fixed has its minimum at the fitted starts (a1 58402, a2 58452; weapon/arm median 21 px there, 60-120 px 6 frames off). Body-only fit gives 6.8, with a wider target-height bound 6.2-6.6 - not a bound problem either. What is left: legs (video-2 hip marks ~20 px below the capture's, ankle marks ~28 px above: the feet are in the floor flame, the video-2 player stands lower), the left hand (video-2 player rests it on a sword hilt at the left hip, video 1 holds it differently) and the staff ends (strongly foreshortened toward the camera: wb is the end of a short visible stub, 50-190 px, e.g. 58462/58418-58434). Directions of the staff agree, lengths in the image do not."
+ },
+ "card_ms": {
+  "windup": 545,
+  "attack1": 82,
+  "combo": 1553,
+  "attack2": 76,
+  "recovery": 958,
+  "hitbox": "height 81.86, width 6.35",
+  "impact_power": 4,
+  "combo_type": "Blunt/Blunt 100%/110%"
+ },
+ "card_vs_video1": "a1 hit starts at motion frame 34 = 567 ms vs card windup 545 ms (~1.3 frames). Hitbox lengths in video 1: a1 7 frames = 117 ms, a2 10 = 167 ms, rip 13 = 217 ms vs card 82 / 76 ms.",
+ "feet": "a1 and a2: both feet planted the whole motion (build.py ankle travel 0.00 / 0.00 m; the right knee bends back in the a1 sweep, the right shin tilts forward over the foot in the a2 smash). rip: left foot slides in (0-16), forward ~8 cm (20-24), planted 24-46, steps back ~11 cm (46-56), planted to the end; right foot pivots on the ball, toes turning out ~90 deg (0-46), turns back and steps forward (56-79). build.py ankle travel R 0.12 / L 0.32 m, heel lift R 0.02 / L 0.01. The right foot in rip is seen in front only (depth on the floor rule).",
+ "trunk_pitch_deg": {
+  "a1": [
+   -1.3,
+   -2.8,
+   3.7,
+   1.9
+  ],
+  "a2": [
+   3.1,
+   -3.2,
+   8.7,
+   2.4
+  ],
+  "rip": [
+   -8.4,
+   -8.4,
+   5.2,
+   -2.3
+  ],
+  "order": "first, min, max, last (forward +)"
+ },
+ "off_hand": {
+  "where": "Riposte only: left wrist 0.97-1.15 m below wt along the shaft (0.54-0.72 m above wb), 0-8 cm off the shaft line (the wrist joint; the right wrist sits ~7.5 cm off by construction) in frames 0-30 and 37-48; the right wrist 0.44-0.56 m below wt.",
+  "lets_go_frames": {
+   "a1": "all (one-handed)",
+   "a2": "all (one-handed)",
+   "rip": "49-79 (13 cm at 50, 21 at 52, 31 at 56, hangs by the left thigh 66-79); 31-36 are 10-12 cm off (strike, between keys 30/33/38 - mark noise, on the shaft in the footage)"
+  },
+  "how_solved": "fit.py / build.py tie only the right wrist to the staff; the left wrist comes from its own marks. The Unity lane should put the left fist on the shaft in rip 0-48 (t from the per-frame left wrist, ~0.6 m above wb) and leave it free from ~49 on, and in all of a1/a2."
+ },
+ "open_issues": [
+  "Residuals above the mace targets (median <= 4.5, p90 <= 10.5): medians 4.77 / 4.65 / 5.06, p90 12.9 / 10.2 / 12.0 px (zweihander 4.1-5.3 / 11.6-12.5). What is left is broad: shoulders in the top view (top lsh marked 7-22 crop px left of the solve in every motion, a2 0/28 top rsh 22 px, rip 24/26 top rsh dropped), side hips (side pel/rhip marked 12-22 crop px above the solve - the steady front/side vertical split the a1 marker noted; looks like calibration), front knees in a1 (17 px; front and side knees both sit lower than the 0.46+0.43 m leg allows, the shin reads ~0.40 m), the left elbow depth when the arm is foreshortened (a1 8/39/41, rip 16-24), and weapon ends on the strike frames (a1 33/35/37 and a2 54/58 top runs 1-2 frames ahead, a2 54 side wb in blur: left as marked/dropped by the markers).",
+  "rip 20-30: the body turns ~90 deg to the right; the side camera sees the chest/back, hips and shoulders overlap and were read as in profile (dropped, see remarked_by_lead). rip 30 lsh (front 27 px, top 24 px) still disagrees with the solve: the shoulder width holds it.",
+  "Video 2 first person: camera at its bounds (eye dz -0.10, fov 80), 29.9 px median; starts are stable across variants. Third person 7.0 px (see tp_note).",
+  "Weapon length 1.69 m (footage) vs the game mesh 1.61 m; the grip 1.20 (fist 0.49 below the top) - the game mesh has the crystal 0.33 m from the fist, so the game staff's head sits ~16 cm lower relative to the fist than the footage's wt. Hitbox/peak checks in the game use the game mesh.",
+  "Left hand not constrained to the shaft in the solve (see off_hand).",
+  "Single-view joints solved from neighbours/length: wb on a1 keys 0/24/30/33/35, a2 28/40/48/52; a2 52 rsh/lsh/lel/lwr front-only; rip right foot front-only; rip 33/38/46 rel hidden in every view (placed between shoulder and wrist by build.py).",
+  "Card attack lengths (82 / 76 ms) are much shorter than the video-1 hitbox windows (117 / 167 ms)."
+ ],
+ "remarked_by_lead": [
+  "Side knees, the marking habit seen on the mace/zweihander/viking: a1 every side rkn shifted (-7,-26) crop px, every side lkn (-11,-8); rip every side rkn (-4,-18), side lkn (-17,-5) (the median solve-minus-mark offsets; a2 knees left as marked). Checked on the a1 16 side crop: the marks sit on the bulb at the bottom of the femur.",
+  "Dropped: a1 78 side wt (estimated past the orb, 41 px; the head leaves the crop), a1 8 top lel (the left forearm points at the camera, 34 px; marker flagged it); rip side hips/shoulders read in profile during the 90 deg turn: 16 side pel/lhip, 20/22 side lhip, 22/24 side rsh (on the spine), 24 side rhip, 26 side rhip/pel (29-50 px); rip 16 front lel (39 px, the elbow depth weak - marker flagged it), rip 22/24 top lel (27-34 px), rip 24/26 top rsh (29-33 px, the marker's own note: top rsh kept landing 20-40 px off). Every dropped mark has a note_lead entry in its key.",
+  "weapon.json: length 1.72 -> 1.69, grip 1.18 -> 1.20 (see weapon_length_source / weapon_grip_source)."
+ ],
+ "tool_changes": [
+  "None."
+ ]
+}
