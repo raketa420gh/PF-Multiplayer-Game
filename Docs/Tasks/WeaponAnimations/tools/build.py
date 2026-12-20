@@ -2,7 +2,7 @@
   py build.py out.json <weapon.json> id=frames:keys1.json+keys2.json ...
 The keys of a motion are solved together (fit.py), then every frame is made between them: feet stand still while they
 stand, the trunk moves smoothly, limbs keep their length (the elbow and the knee are placed between the ends of the limb),
-the weapon rides in the fist. weapon.json: {"prefab", "length", "grip", "palmDepth", "open", "lean"}.
+the weapon rides in the fist. weapon.json: {"prefab", "length", "grip", "palmDepth", "open", "lean"}, optional "accel".
 """
 import json, sys, numpy as np, mocap, fit
 from scipy.interpolate import PchipInterpolator, Akima1DInterpolator
@@ -29,7 +29,10 @@ def smooth_dirs(v, sigma):
     v = gaussian_filter1d(v, sigma, axis=0, mode="nearest"); return v / np.linalg.norm(v, axis=1, keepdims=True)
 
 def motion(paths, n, weapon):
-    m = fit.Motion(paths, (weapon["length"], weapon["grip"])); X = m.solve(); m.report(); t = m.t; T = np.clip(np.arange(n), t[0], t[-1]); D = {}
+    k, acc = weapon.get("accel", 1), fit.ACCEL  # optional: how much faster than the mace the weapon arm, the weapon and the upper trunk may change speed (a dagger's snap thrust)
+    if k != 1: fit.ACCEL = {j: a * (k if j in ("rel", "rwr", "wb", "wt", "rsh", "lsh", "neck", "head") else 1) for j, a in acc.items()}
+    m = fit.Motion(paths, (weapon["length"], weapon["grip"]))
+    X = m.solve(); fit.ACCEL = acc; m.report(); t = m.t; T = np.clip(np.arange(n), t[0], t[-1]); D = {}
     for j in mocap.JOINTS:
         p = X[:, JI[j]]
         if j in fit.FEET: D[j] = PchipInterpolator(t, plateaus(p))(T)
