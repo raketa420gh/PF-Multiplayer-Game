@@ -1,0 +1,263 @@
+{
+ "weapon": "Spear",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/spear",
+ "rule": "Game numbers derived as for War Maul / Arming Sword: base = middle of the DaD card's Common damage row (white, 3rd from the top); series = base x the card's combo %; riposte = base x video 1's riposte %; move penalty = -card Movement Speed; attack move multiplier = 1 + card 'Action Movement Speed: Attack'; block move = 1 + card 'Defensemode' where given; Prop Power (s_propPower) = card Impact Power; Impact/Stability (s_force, our 1..10 scale) and staggers by the nearest relative. NOTE: the Flanged Mace took the 2nd (grey) row 31-33 of its card as Common; War Maul (54-58 -> 56) and Arming Sword (27 of 27-29) took the white row, DaD's Common - used here.",
+ "card": {
+  "source": "video 2 (Every Melee Weapon Attack Pattern) 11:33.7-11:38.7, frame at 11:36.2 -> card_v2.jpg",
+  "class": [
+   "Fighter"
+  ],
+  "slot": "Two Handed Main-Hand",
+  "damage": {
+   "rows_top_to_bottom": [
+    "29-31 dim",
+    "32-35 grey",
+    "35-38 white",
+    "38-41 green",
+    "41-44 blue",
+    "44-47 purple",
+    "47-50 orange",
+    "50-53 gold"
+   ],
+   "common_row_white": "35-38"
+  },
+  "movement_speed": -40,
+  "impact_power": 4,
+  "block_power": 3,
+  "combo": "Pierce/Pierce/Pierce 100%/110%/120%",
+  "attack_speed_ms": {
+   "windup": 706,
+   "attack1": 98,
+   "combo1": 1026,
+   "attack2": 98,
+   "combo2": 1191,
+   "attack3": 67,
+   "recover": 821
+  },
+  "impact_zones": "100%/60%",
+  "weapon_hitbox_cm": {
+   "height": 112.44,
+   "width": 6.33
+  },
+  "action_movement_speed": {
+   "attack": "-35%",
+   "blockreaction": "-35%",
+   "defensemode": "-35%"
+  },
+  "slowdown_on_hit": "-25% for 1.0 s",
+  "unique": "None"
+ },
+ "video1": {
+  "zones_overlay": "100/70",
+  "attacks": [
+   [
+    "Attack 1",
+    "100%",
+    108
+   ],
+   [
+    "Attack 2",
+    "100%",
+    138
+   ],
+   [
+    "Attack 3",
+    "110%",
+    102
+   ],
+   [
+    "Riposte",
+    "150%",
+    96
+   ]
+  ],
+  "note": "video 1's overlay says 100/100/110, the card 100/110/120 (another patch): card for the series, video 1 for the riposte. Card windup 706 ms vs video 1 hitbox from frame 43 = 716 ms - same motion."
+ },
+ "game": {
+  "damage_series": [
+   37,
+   41,
+   44
+  ],
+  "damage_riposte": 56,
+  "damage_why": "Common 35-38 -> 36.5 -> 37; x1.0/1.1/1.2 = 37/40.7/44.4; riposte 37 x 1.5 = 55.5 -> 56",
+  "move_penalty": 40,
+  "attack_move_multiplier": 0.65,
+  "block_move": 0.65,
+  "stagger": {
+   "a3": 0.3,
+   "riposte": 0.4,
+   "why": "Zweihander's third blow (a thrust) 0.3; riposte as Arming Sword / Morning Star 0.4"
+  },
+  "force_impact_stability": [
+   5,
+   4
+  ],
+  "force_why": "a light two-handed thrust, between Arming Sword (4,3) and Zweihander (7,5); Stability 4 = Magic Staff / Battle Axe (two hands on a haft)",
+  "prop_power": 4,
+  "reach": 2.8,
+  "reach_why": "fist-to-tip + ~0.57 like every weapon (Zweihander 1.43 -> 2.0, War Maul 0.96 -> 1.55, Flanged Mace 0.74 -> 1.3): 2.23 + 0.57",
+  "deflect_duration": 0.9,
+  "block_impact": 0.3,
+  "block_recovery": 0.45,
+  "block_numbers_relative": "Zweihander / War Maul (two-handed)",
+  "kind": "WeaponKind.TwoHanded",
+  "is_round": true,
+  "weapon_class": "WeaponClass.Spear",
+  "spec": {
+   "Strike": 2.05,
+   "BladeBase": 1.1,
+   "BladeTip": 2.23,
+   "OffHand": -0.63,
+   "PalmDepth": 0.085,
+   "MaxLean": 42,
+   "why": "mesh: butt -0.17, point 2.23, leaf 1.82-2.23 (Strike = middle of the leaf); trace from 1.1 = DaD hitbox 1.12 m back from the point; the left fist 63 cm AHEAD of the right one (the right fist holds the butt in the footage) -> negative OffHand, see the pitfall in UNITY_STEPS.md; MaxLean as Zweihander"
+  },
+  "catalog_entries": [
+   "Spear"
+  ],
+  "shield_pairs": null,
+  "timings_from_capture": {
+   "a1": {
+    "frames": 107,
+    "hit": [
+     43,
+     50
+    ],
+    "clip_windup_active_recovery_s": "0.537 / 0.088 / 0.700",
+    "in_game_s_at_action_speed_1": "1.02 / 0.17 / 1.33"
+   },
+   "a2": {
+    "frames": 140,
+    "hit": [
+     43,
+     51
+    ],
+    "clip_windup_active_recovery_s": "0.537 + chain lead / 0.100 / 1.100",
+    "in_game_s_at_action_speed_1": "1.02 + chain lead / 0.19 / 2.10"
+   },
+   "a3": {
+    "frames": 102,
+    "hit": [
+     48,
+     56
+    ],
+    "clip_windup_active_recovery_s": "0.600 + chain lead / 0.100 / 0.562",
+    "in_game_s_at_action_speed_1": "1.14 + chain lead / 0.19 / 1.07"
+   },
+   "rip": {
+    "frames": 95,
+    "hit": [
+     29,
+     42
+    ],
+    "clip_windup_active_recovery_s": "0.363 / 0.163 / 0.650",
+    "in_game_s_at_action_speed_1": "0.69 / 0.31 / 1.24"
+   },
+   "note": "FootageMocap.Apply: Windup = (lead + hit0) x 0.0125, Active = (hit1 - hit0) x 0.0125, Recovery = rest (clip seconds, 0.75 s of clip per s of video); in game / (0.525 x Action Speed). a2+ add the chain lead (handoff.json chain or found by the bake). Recompute after any motions.json change."
+  }
+ },
+ "item": {
+  "name": "Spear",
+  "prefix": "DungeonWeaponLibrary.Spear",
+  "weapon_class": "WeaponClass.Spear",
+  "width": 1,
+  "height": 5,
+  "move_penalty": 40,
+  "glyph": "Sp",
+  "color": "s_steel",
+  "value": 45,
+  "two_handed": true,
+  "classes": null,
+  "description": "A long ash spear with a leaf-shaped head. Three quick thrusts that keep the enemy at the length of the shaft.",
+  "why": "1x5: the bag's full height (2.4 m, the longest weapon); value between Flanged Mace 40 and Zweihander 70; classes null = by weapon class like every unrestricted weapon"
+ },
+ "class_access": {
+  "by": "WeaponClass.Spear (ClassConfig.WeaponMask)",
+  "today": "Huntsman tree node Arms(\"spear\", 9, 2, \"hdagger\", 3, \"Spears\", \"Mastery of spears.\", null, Mask(WeaponClass.Spear)) - set its icon item to \"Spear\" and the text to \"Mastery of spears: Spear, Halberd.\"; Knave/Alchemist AllowedWeapons list Spear too, both classes are out of the game; Mercenary only through Anything Sharp",
+  "dad": "Fighter only - our Mercenary has no spear node; not added (the user's call)"
+ },
+ "merchant": "Weaponsmith sells every WeaponItemConfig not in DungeonContentBuilder.s_shelved: nothing to add, just do not shelve it",
+ "loot": "not added to loot tables (Zweihander, Club, Flanged Mace, War Maul are merchant-only too)",
+ "carry": {
+  "place": "back",
+  "why": "CarriedGear: every weapon 0.6 m or longer hangs on the back, centred on the back seat, the end nearer the grip (the butt) up over the shoulder, leaning 24 deg; data baked by DungeonContentBuilder.SetCarry in Build Content",
+  "check": "2.4 m centred on the back: the point hangs ~10 cm over the floor - look in third person (run, crouch) that it stays out of the floor"
+ },
+ "sounds": {
+  "set": "spear - NEW, appended to CombatSoundBuilder.s_sets (id 16, after warmaul); s_parents[\"spear\"] = \"dagger\"; s_handleShares[\"spear\"] = 0.5; s_weapons[\"Spear\"] = \"spear\"",
+  "why": "A spear only thrusts (card Pierce/Pierce/Pierce): the dagger set (rondel, DaD-alike, 12 takes in every category) has thrust whooshes and stab hits on flesh/head/surfaces; an axe/maul/sword set would sound like a chop. A knife's handling (drop/pickup/drag/place/equip) is wrong for a 2.4 m pole, so the spear takes the War Maul's haft handling and haft hits as its own takes.",
+  "own_takes_copy_into": "Assets/Game/Audio/Battle/Weapons/spear/",
+  "own_takes_copy": [
+   [
+    "warmaul/handle_01..12.wav",
+    "handle_01..12.wav"
+   ],
+   [
+    "warmaul/drop_*",
+    "drop_*"
+   ],
+   [
+    "warmaul/pickup_*",
+    "pickup_*"
+   ],
+   [
+    "warmaul/drag_*",
+    "drag_*"
+   ],
+   [
+    "warmaul/place_*",
+    "place_*"
+   ],
+   [
+    "warmaul/equip_*",
+    "equip_*"
+   ],
+   [
+    "warmaul/unequip_*",
+    "unequip_*"
+   ]
+  ],
+  "borrowed_from_dagger": "swing, flesh, head, clash, shield, stone, wood, woodhard, grass, snow; bone/plate through dagger's fallbacks (arming)",
+  "handle_share_why": "trace 1.1-2.23 from the fist, the iron starts ~1.67: (1.67-1.1)/(2.23-1.1) = 0.5",
+  "licence": "no new recordings: the copies are the project's own War Maul takes (layered CC0 recordings via dad-sound-alike recipes warmaul_*.json, sources in D:/DaD_Sounds/_sources); nobody has listened to the War Maul takes yet",
+  "own_dad_alike_later": "for DaD's own spear sounds: dad-sound-alike skill on the DaD spear events (not extracted yet) -> recipes spear_*.json, replace the copies"
+ },
+ "motions_plan": {
+  "attacks": "a1-a3 + rip from the capture (weapon.json \"game\": \"Spear\" once the page is approved) via FootageMocap.Apply / Bake; needs the second hand on the haft in FootageMocap.Arms (parallel lane, not done)",
+  "motions_file": "SpearMotions.cs from WarMaulMotions.cs (two-handed, keyed idle/block/blockLower in footage frames, 'lh' on the haft), no attack/riposte keys",
+  "idle": {
+   "base": "WarMaulMotions idle (two fists on the haft, the first-person rest)",
+   "footage_tp_frame0": "video 1 Spear attack 1 frame 0 (front 65661 / side 65771 / top 65879): the haft across the body, the right fist at the right hip on the butt, the left fist before the chest 63 cm up the haft, the point high up-forward-left. Triangulated (marking lane keys_a1.json key 0, metres, +Z ahead, +X right): right wrist (0.27, 0.97, 0.10), left wrist (-0.18, 1.39, 0.41), butt (0.34, 0.85, 0.09), point (-0.82, 2.41, 1.08); feet 51 cm apart, the left 31 cm ahead",
+   "footage_fp": "video 2 frame 41935 (fp_rest.jpg): the haft from the bottom-left corner up to the top-left, the point near the top-left corner; the left fist just in view at the bottom-left, the right one below the view",
+   "differs": "the weapon crosses the body to the LEFT (the maul's head is top-right); the left fist leads on the haft; first-person keys follow fp_rest.jpg, not the TP pose (rule of War Maul / Flanged Mace)"
+  },
+  "block": {
+   "base": "WarMaulMotions block (haft upright before the face)",
+   "footage": "video 1 Spear riposte frame 0 (front 67452 / side 67548 / top 67647) = the guard the riposte sets off from: the haft almost upright before the right half of the face, right wrist at the sternum (0.11, 1.26, 0.21), left wrist over the head (-0.11, 1.96, 0.18), butt by the right knee (0.16, 0.77, 0.22), point up",
+   "differs": "the left fist goes ABOVE the head (the maul keeps both before the chest)"
+  },
+  "block_lower": "the block keys reversed (as WarMaul blockLower)",
+  "block_impact": "generated: BlockHit = the guard 3 cm lower (DungeonWeaponLibrary.FromFootage) - nothing to author",
+  "deflect": "written by FootageMocap.Bake from attack 1 - nothing to author",
+  "legs": "_AttackLegs* from the capture (Bake); rest legs = shared idle (Stance null) as every capture weapon",
+  "take_out_put_away": "two-handed: add Spear to DungeonWeaponLibrary.s_drawnOverShoulder (generic over-the-shoulder draw retimed to 0.5 s, shown at 0.18 s - as Staff / Battle Axe), no 'equip' motion in SpearMotions. Check in TP: at the reach key the haft hangs down behind the back and a 2.4 m spear's point goes ~45 cm into the floor - if seen, author an 'equip' motion like WarMaulMotions' with shown = 0.4 x frames (= 0.2 s after the retime)",
+  "carry": "back, see carry"
+ },
+ "model": {
+  "mesh": "Docs/Tasks/NewWeapons/NewWeaponMeshes.cs.txt (Spear) + DungeonWeaponPrefabBuilder.snippet.cs.txt (BuildSpear)",
+  "conflict": "mesh 2.40 m, right fist 0.17 over the butt; capture weapon.json length 2.25, grip 0.15. Reconcile before the bake: handoff.json if the marking lane writes one (Butt = -grip, Tip = length - grip in NewWeaponMeshes), else keep the mesh (calibrated top/side views + showcase) and set weapon.json to it"
+ },
+ "icon": {
+  "route": "rendered by Build Content from the weapon prefab (DungeonIconBuilder.Render -> Assets/Game/Textures/Icons/Spear.png, 128 px a cell): nothing to paint or generate",
+  "preview": "icon_preview.png = the same framing rendered in Blender from the staged mesh (flat materials, no textures)"
+ },
+ "files": [
+  "card_v2.jpg",
+  "footage_rest_guard.jpg (top row: attack 1 frame 0, bottom row: riposte frame 0; front | side | top)",
+  "fp_rest.jpg",
+  "icon_preview.png",
+  "compare.jpg",
+  "model.json"
+ ]
+}

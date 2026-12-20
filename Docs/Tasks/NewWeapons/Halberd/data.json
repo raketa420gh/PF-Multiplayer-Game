@@ -1,0 +1,276 @@
+{
+ "weapon": "Halberd",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/halberd",
+ "rule": "Game numbers derived as for War Maul / Arming Sword: base = middle of the DaD card's Common damage row (white, 3rd from the top); series = base x the card's combo %; riposte = base x video 1's riposte %; move penalty = -card Movement Speed; attack move multiplier = 1 + card 'Action Movement Speed: Attack'; block move = 1 + card 'Defensemode' where given; Prop Power (s_propPower) = card Impact Power; Impact/Stability (s_force, our 1..10 scale) and staggers by the nearest relative. NOTE: the Flanged Mace took the 2nd (grey) row 31-33 of its card as Common; War Maul (54-58 -> 56) and Arming Sword (27 of 27-29) took the white row, DaD's Common - used here.",
+ "card": {
+  "source": "video 2 10:35.6-10:40.6, frame at 10:38.1 -> card_v2.jpg",
+  "class": [
+   "Fighter",
+   "Warlock"
+  ],
+  "slot": "Two Handed Main-Hand",
+  "damage": {
+   "rows_top_to_bottom": [
+    "40-43 dim",
+    "44-47 grey",
+    "47-50 white",
+    "50-53 green",
+    "53-56 blue",
+    "56-60 purple",
+    "60-64 orange",
+    "64-69 gold"
+   ],
+   "common_row_white": "47-50"
+  },
+  "movement_speed": -50,
+  "impact_power": 5,
+  "block_power": 3,
+  "combo": "Slash/Pierce/Slash 100%/110%/120%; Secondary: Slash/Slash 110%/110%",
+  "attack_speed_ms": {
+   "windup": 974,
+   "attack1": 96,
+   "combo1": 1148,
+   "attack2": 116,
+   "combo2": 1400,
+   "attack3": 113,
+   "recover": 1020,
+   "secondary": {
+    "windup": 973,
+    "attack1": 155,
+    "combo": 1705,
+    "attack2": 167,
+    "recover": 967
+   }
+  },
+  "impact_zones": "100%/60%/40%",
+  "weapon_hitbox_cm": {
+   "height": 119.68,
+   "width": 15.84
+  },
+  "action_movement_speed": {
+   "attack": "-35%"
+  },
+  "slowdown_on_hit": "-30% for 1.0 s",
+  "unique": "Cinder"
+ },
+ "video1": {
+  "zones_overlay": "100/70",
+  "attacks": [
+   [
+    "Attack 1",
+    "100%",
+    138
+   ],
+   [
+    "Attack 2",
+    "100%",
+    114
+   ],
+   [
+    "Attack 3",
+    "110%",
+    132
+   ],
+   [
+    "Riposte 1",
+    "125%",
+    114
+   ],
+   [
+    "Riposte 2",
+    "125%",
+    102
+   ]
+  ],
+  "note": "DaD's halberd answers the right button with two secondary slashes (as the War Maul); video 1 calls them Riposte 1/2. The capture's 'rip' (112 frames, from 38071) is Riposte 1. Card windup 974 ms vs video 1 hitbox from frame 61 = 1016 ms."
+ },
+ "game": {
+  "damage_series": [
+   49,
+   54,
+   59
+  ],
+  "damage_riposte": 61,
+  "damage_why": "Common 47-50 -> 48.5 -> 49; x1.0/1.1/1.2 = 49/53.9/58.8; riposte = Riposte 1 at video 1's 125% = 61.25 -> 61 (x1.5 would be 74)",
+  "move_penalty": 50,
+  "attack_move_multiplier": 0.65,
+  "block_move": 0.5,
+  "stagger": {
+   "a1": 0.3,
+   "a2": 0.3,
+   "a3": 0.45,
+   "riposte": 0.45,
+   "why": "Battle Axe (0.3/0.3/0.45, riposte 0.45): the other two-handed axe blade"
+  },
+  "force_impact_stability": [
+   7,
+   4
+  ],
+  "force_why": "a two-handed axe blade = Battle Axe (7,4); card Impact 5",
+  "prop_power": 5,
+  "reach": 2.3,
+  "reach_why": "tip 1.73 + 0.57",
+  "deflect_duration": 0.9,
+  "block_impact": 0.3,
+  "block_recovery": 0.45,
+  "block_numbers_relative": "Zweihander / War Maul",
+  "kind": "WeaponKind.TwoHanded",
+  "is_round": false,
+  "weapon_class": "WeaponClass.Spear",
+  "weapon_class_why": "WeaponClass has no Polearm; the halberd is a polearm with a thrust in its series -> the Spear group (Huntsman's spear node, Spear Training). Axe would tie it to the shelved Battle Axe that no playable class can use either.",
+  "spec": {
+   "Strike": 1.42,
+   "BladeBase": 0.53,
+   "BladeTip": 1.73,
+   "OffHand": -0.75,
+   "PalmDepth": 0.085,
+   "MaxLean": 42,
+   "why": "mesh: butt -0.25, top spike 1.73, axe on the shaft 1.375-1.45 reaching 12-18 cm (Strike = the edge); trace from 1.73 - DaD hitbox 1.20 = 0.53; the left fist 75 cm ahead of the right (negative OffHand, see the pitfall)"
+  },
+  "catalog_entries": [
+   "Halberd"
+  ],
+  "shield_pairs": null,
+  "timings_from_capture": {
+   "a1": {
+    "frames": 129,
+    "hit": [
+     61,
+     67
+    ],
+    "clip_windup_active_recovery_s": "0.763 / 0.075 / 0.763",
+    "in_game_s_at_action_speed_1": "1.45 / 0.14 / 1.45"
+   },
+   "a2": {
+    "frames": 116,
+    "hit": [
+     48,
+     55
+    ],
+    "clip_windup_active_recovery_s": "0.600 + chain lead / 0.088 / 0.750",
+    "in_game_s_at_action_speed_1": "1.14 + chain lead / 0.17 / 1.43"
+   },
+   "a3": {
+    "frames": 133,
+    "hit": [
+     68,
+     75
+    ],
+    "clip_windup_active_recovery_s": "0.850 + chain lead / 0.088 / 0.713",
+    "in_game_s_at_action_speed_1": "1.62 + chain lead / 0.17 / 1.36"
+   },
+   "rip": {
+    "frames": 112,
+    "hit": [
+     41,
+     54
+    ],
+    "clip_windup_active_recovery_s": "0.513 / 0.163 / 0.713",
+    "in_game_s_at_action_speed_1": "0.98 / 0.31 / 1.36"
+   },
+   "note": "FootageMocap.Apply: Windup = (lead + hit0) x 0.0125, Active = (hit1 - hit0) x 0.0125, Recovery = rest (clip seconds, 0.75 s of clip per s of video); in game / (0.525 x Action Speed). a2+ add the chain lead (handoff.json chain or found by the bake). Recompute after any motions.json change."
+  }
+ },
+ "item": {
+  "name": "Halberd",
+  "prefix": "DungeonWeaponLibrary.Halberd",
+  "weapon_class": "WeaponClass.Spear",
+  "width": 2,
+  "height": 5,
+  "move_penalty": 50,
+  "glyph": "Hb",
+  "color": "s_steel",
+  "value": 70,
+  "two_handed": true,
+  "classes": null,
+  "description": "An axe, a hook and a spike on a long haft. Wide cuts and a thrust; a slow, heavy answer from the guard.",
+  "why": "2x5 like Zweihander / War Maul (the axe head is wide); value = Zweihander 70"
+ },
+ "class_access": {
+  "by": "WeaponClass.Spear",
+  "today": "Huntsman spear node (text -> 'Mastery of spears: Spear, Halberd.'); Mercenary only through Anything Sharp",
+  "dad": "Fighter, Warlock - a Mercenary 'Polearms' node (Mask(WeaponClass.Spear)) would match DaD; not added (the user's call)"
+ },
+ "merchant": "automatic (the Weaponsmith sells every weapon item not in s_shelved)",
+ "loot": "not in loot tables (as Zweihander / War Maul)",
+ "carry": {
+  "place": "back",
+  "why": "longer than 0.6 m; the butt (nearer the grip) up over the shoulder, the head down by the calf",
+  "check": "1.98 m centred on the back: the head hangs ~25 cm over the floor; the axe blade must stay out of the legs while running"
+ },
+ "sounds": {
+  "set": "halberd - NEW, appended to s_sets (id 17); s_parents[\"halberd\"] = \"zweihander\"; s_handleShares[\"halberd\"] = 0.55; s_weapons[\"Halberd\"] = \"halberd\"",
+  "why": "A long steel blade swung in two hands that cuts (Slash/Pierce/Slash): the zweihander set (DaD-alike, complete: swing, swing1-4, riposte, blockraise, cutting flesh/head, clash, every surface) fits the swings and hits; a sword's handling (scabbard equip, a sword dropped) does not fit a pole, so the handling and the haft hits are the War Maul's own takes, copied in.",
+  "own_takes_copy_into": "Assets/Game/Audio/Battle/Weapons/halberd/",
+  "own_takes_copy": [
+   [
+    "warmaul/handle_01..12.wav",
+    "handle_01..12.wav"
+   ],
+   [
+    "warmaul/drop_*",
+    "drop_*"
+   ],
+   [
+    "warmaul/pickup_*",
+    "pickup_*"
+   ],
+   [
+    "warmaul/drag_*",
+    "drag_*"
+   ],
+   [
+    "warmaul/place_*",
+    "place_*"
+   ],
+   [
+    "warmaul/equip_*",
+    "equip_*"
+   ],
+   [
+    "warmaul/unequip_*",
+    "unequip_*"
+   ]
+  ],
+  "borrowed_from_zweihander": "swing, swing1-4, riposte, blockraise, flesh, head, clash, stone, wood, woodhard, grass, snow; bone/plate/shield through zweihander's fallbacks",
+  "handle_share_why": "trace 0.53-1.73, the iron starts ~1.2: (1.2-0.53)/(1.73-0.53) = 0.56",
+  "licence": "no new recordings: the project's own zweihander + warmaul takes (layered CC0, dad-sound-alike recipes)"
+ },
+ "motions_plan": {
+  "attacks": "a1-a3 + rip (Riposte 1) from the capture (\"game\": \"Halberd\"); needs the second hand on the haft (parallel lane)",
+  "motions_file": "HalberdMotions.cs from WarMaulMotions.cs",
+  "idle": {
+   "base": "WarMaulMotions idle",
+   "footage_tp_frame0": "video 1 Halberd attack 1 frame 0 (front 36048 / side 36181 / top 36311): as the spear - the haft across the body, the right fist on the butt at the right hip, the left fist before the chest, the head high up-forward-left",
+   "footage_fp": "video 2 frame 38431 (fp_rest.jpg): the right fist at the bottom centre-right, the haft rising to the upper-left, the head a little left of and above the crosshair (~0.3 W, 0.35 H)",
+   "differs": "the head to the upper LEFT of the view (the maul's to the right); the edge (+Y) toward the target"
+  },
+  "block": {
+   "base": "WarMaulMotions block",
+   "footage": "video 1 Halberd riposte frame 0 (front 38071 / side 38185 / top 38298): high guard - the haft diagonal before the body, the right fist low at the right hip/chest, the left fist up over the left of the head, the head up; seen from the top the haft lies across the body",
+   "differs": "diagonal across (the spear's is upright); the left fist above the head"
+  },
+  "block_lower": "the block reversed",
+  "block_impact": "generated",
+  "deflect": "FootageMocap.Bake",
+  "legs": "capture + shared idle",
+  "take_out_put_away": "s_drawnOverShoulder (generic over-shoulder draw retimed to 0.5 s): 1.73 ahead of the fist, at the reach key the head stays ~5 cm over the floor; if it clips, an 'equip' motion as War Maul's (shown = 0.4 x frames)",
+  "carry": "back"
+ },
+ "model": {
+  "mesh": "NewWeaponMeshes.Halberd + BuildHalberd",
+  "conflict": "mesh 1.98 m, fist 0.25 over the butt; capture weapon.json 2.10 m, grip 0.22: reconcile (handoff.json, else the mesh -> weapon.json)"
+ },
+ "icon": {
+  "route": "Build Content renders it from the prefab (Icons/Halberd.png, 256x640)",
+  "preview": "icon_preview.png"
+ },
+ "files": [
+  "card_v2.jpg",
+  "footage_rest_guard.jpg",
+  "fp_rest.jpg",
+  "icon_preview.png",
+  "compare.jpg",
+  "model.json"
+ ]
+}

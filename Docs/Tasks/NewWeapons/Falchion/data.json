@@ -1,0 +1,232 @@
+{
+ "weapon": "Falchion",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/falchion",
+ "rule": "Game numbers derived as for War Maul / Arming Sword: base = middle of the DaD card's Common damage row (white, 3rd from the top); series = base x the card's combo %; riposte = base x video 1's riposte %; move penalty = -card Movement Speed; attack move multiplier = 1 + card 'Action Movement Speed: Attack'; block move = 1 + card 'Defensemode' where given; Prop Power (s_propPower) = card Impact Power; Impact/Stability (s_force, our 1..10 scale) and staggers by the nearest relative. NOTE: the Flanged Mace took the 2nd (grey) row 31-33 of its card as Common; War Maul (54-58 -> 56) and Arming Sword (27 of 27-29) took the white row, DaD's Common - used here.",
+ "card": {
+  "source": "video 2 1:18.6-1:23.6, frame at 1:21.0 -> card_v2.jpg",
+  "class": [
+   "Fighter",
+   "Bard",
+   "Warlock"
+  ],
+  "slot": "One Handed Main-Hand",
+  "damage": {
+   "rows_top_to_bottom": [
+    "28-30 dim",
+    "31-33 grey",
+    "33-35 white",
+    "35-37 green",
+    "37-39 blue",
+    "39-42 purple",
+    "42-45 orange",
+    "45-48 gold"
+   ],
+   "common_row_white": "33-35"
+  },
+  "movement_speed": -25,
+  "impact_power": 4,
+  "combo": "Slash/Slash/Slash 100%/105%/110%",
+  "attack_speed_ms": {
+   "windup": 683,
+   "attack1": 133,
+   "combo1": 1017,
+   "attack2": 127,
+   "combo2": 1171,
+   "attack3": 119,
+   "recover": 1115
+  },
+  "impact_zones": "100%/90%/80%",
+  "weapon_reach_hitbox_cm": {
+   "height": 50.67,
+   "width": 10.31
+  },
+  "action_movement_speed": {
+   "attack": "-30%"
+  },
+  "slowdown_on_hit": "-20% for 1.0 s",
+  "unique": "Kuma's Fang"
+ },
+ "video1": {
+  "zones_overlay": "100/90",
+  "attacks": [
+   [
+    "Attack 1",
+    "100%",
+    108
+   ],
+   [
+    "Attack 2",
+    "105%",
+    108
+   ],
+   [
+    "Attack 3",
+    "110%",
+    114
+   ],
+   [
+    "Riposte",
+    "150%",
+    96
+   ]
+  ],
+  "note": "card and video 1 agree on 100/105/110. Card windup 683 ms vs video 1 hitbox from frame 39 = 650 ms."
+ },
+ "game": {
+  "damage_series": [
+   34,
+   36,
+   37
+  ],
+  "damage_riposte": 51,
+  "damage_why": "Common 33-35 -> 34; x1.0/1.05/1.1 = 34/35.7/37.4; riposte 34 x 1.5 = 51",
+  "move_penalty": 25,
+  "attack_move_multiplier": 0.7,
+  "block_move": 0.6,
+  "stagger": {
+   "a3": 0.2,
+   "riposte": 0.4,
+   "why": "Arming Sword (A3 0.2, riposte 0.4)"
+  },
+  "force_impact_stability": [
+   5,
+   3
+  ],
+  "force_why": "card Impact 4 (Arming Sword's card says 3); ours: the broad heavy blade = Viking Sword (5,3)",
+  "prop_power": 4,
+  "reach": 1.45,
+  "reach_why": "tip 0.875 + 0.57 (Arming Sword 1.4)",
+  "deflect_duration": 0.6,
+  "block_impact": 0.28,
+  "block_recovery": 0.4,
+  "block_numbers_relative": "Flanged Mace / Club (one-handed capture weapons)",
+  "kind": "WeaponKind.OneHanded",
+  "is_round": false,
+  "weapon_class": "WeaponClass.Sword",
+  "spec": {
+   "Strike": 0.62,
+   "BladeBase": 0.105,
+   "BladeTip": 0.875,
+   "OffHand": 0.14,
+   "PalmDepth": 0.085,
+   "MaxLean": 55,
+   "LeanEase": 0.6,
+   "MaxSlide": 0.05,
+   "why": "mesh: pommel -0.125, guard 0.085, point 0.875; BladeBase = guard + 2 cm (Zweihander's rule); Strike ~ ArmingStrike 0.627; OffHand 0.14 / MaxLean / LeanEase / MaxSlide as Flanged Mace (left arm keyable, off the hilt)"
+  },
+  "catalog_entries": [
+   "Falchion",
+   "FalchionShield",
+   "FalchionEcu"
+  ],
+  "shield_pairs": "(Falchion, CreateFalchion, new[] { FalchionShield, FalchionEcu }) in DungeonWeaponLibrary.ShieldPairs, before the Fists line; the pairs' attachments are added from the weapon's automatically (BattleContentBuilder.BuildWeapons)",
+  "timings_from_capture": {
+   "a1": {
+    "frames": 110,
+    "hit": [
+     39,
+     49
+    ],
+    "clip_windup_active_recovery_s": "0.488 / 0.125 / 0.750",
+    "in_game_s_at_action_speed_1": "0.93 / 0.24 / 1.43"
+   },
+   "a2": {
+    "frames": 100,
+    "hit": [
+     33,
+     41
+    ],
+    "clip_windup_active_recovery_s": "0.413 + chain lead / 0.100 / 0.725",
+    "in_game_s_at_action_speed_1": "0.79 + chain lead / 0.19 / 1.38"
+   },
+   "a3": {
+    "frames": 115,
+    "hit": [
+     44,
+     51
+    ],
+    "clip_windup_active_recovery_s": "0.550 + chain lead / 0.088 / 0.788",
+    "in_game_s_at_action_speed_1": "1.05 + chain lead / 0.17 / 1.50"
+   },
+   "rip": {
+    "frames": 97,
+    "hit": [
+     26,
+     34
+    ],
+    "clip_windup_active_recovery_s": "0.325 / 0.100 / 0.775",
+    "in_game_s_at_action_speed_1": "0.62 / 0.19 / 1.48"
+   },
+   "note": "FootageMocap.Apply: Windup = (lead + hit0) x 0.0125, Active = (hit1 - hit0) x 0.0125, Recovery = rest (clip seconds, 0.75 s of clip per s of video); in game / (0.525 x Action Speed). a2+ add the chain lead (handoff.json chain or found by the bake). Recompute after any motions.json change."
+  }
+ },
+ "item": {
+  "name": "Falchion",
+  "prefix": "DungeonWeaponLibrary.Falchion",
+  "weapon_class": "WeaponClass.Sword",
+  "width": 1,
+  "height": 3,
+  "move_penalty": 25,
+  "glyph": "Fc",
+  "color": "s_steel",
+  "value": 35,
+  "two_handed": false,
+  "classes": null,
+  "description": "A broad single-edged blade that widens toward the point. Heavy cuts in a row; pairs with a shield.",
+  "why": "1x3 like every one-handed sword; value between Arming Sword 25 and Viking Sword 40; classes null as Arming Sword"
+ },
+ "class_access": {
+  "by": "WeaponClass.Sword",
+  "today": "Mercenary 'sword' node - update its text to 'Mastery of swords: Arming Sword, Viking Sword, Falchion, Zweihander.'",
+  "dad": "Fighter, Bard, Warlock - the Mercenary covers the Fighter"
+ },
+ "merchant": "automatic",
+ "loot": "not in loot tables (could join Arming / Viking Sword in the chests later)",
+ "carry": {
+  "place": "back",
+  "why": "1.0 m >= 0.6 m: on the back over the shoulder like the Arming Sword (only weapons under 0.6 m lie across the belt)",
+  "check": "seat like the Arming Sword"
+ },
+ "sounds": {
+  "set": "viking (existing, no new set); s_weapons: Falchion, FalchionShield, FalchionEcu -> \"viking\"",
+  "why": "a broad, heavy one-handed blade that only cuts: the viking set (broad-bladed one-handed sword, user-picked takes, own clash and shield takes) is the nearest; the arming set borrows exactly those two from viking anyway",
+  "licence": "existing takes (the user's picks of the CC0 library, 2026-10-09)"
+ },
+ "motions_plan": {
+  "attacks": "a1-a3 + rip from the capture (\"game\": \"Falchion\"); one-handed, works with today's FootageMocap (no second hand) - the first of the four that can go in",
+  "motions_file": "FalchionMotions.cs from FlangedMaceMotions.cs (one-handed capture weapon: idle / block / blockLower keys only)",
+  "idle": {
+   "base": "the Arming Sword rest (blade upright before the right shoulder) written in FlangedMaceMotions' key form",
+   "footage_tp_frame0": "video 1 Falchion attack 1 frame 0 (front 27951 / side 28062 / top 28181): the blade upright, the fist before the right of the chest, the elbow bent, the point straight up",
+   "footage_fp": "video 2 frame 5022 (fp_rest.jpg): the blade upright at the right of the view (~0.7 W), the hilt below the view, the point past the top edge",
+   "differs": "the falchion's blade is 7 cm wide at its broadest: keep it off the crosshair"
+  },
+  "block": {
+   "base": "Arming Sword block",
+   "footage": "video 1 Falchion riposte frame 0 (front 29716 / side 29815 / top 29914): roof guard - the fist up beside the right of the head, the blade level across over the head pointing left, the left hand open before the chest",
+   "differs": "the blade level over the head (the Flanged Mace's block holds it before the face)"
+  },
+  "block_lower": "the block reversed",
+  "block_impact": "generated",
+  "deflect": "FootageMocap.Bake",
+  "legs": "capture + shared idle",
+  "take_out_put_away": "one-handed: DungeonWeaponLibrary.LiftFromBelow does it for every OneHanded weapon (0.5 s, shown at HoldShown 0.2 s, rises from below the view) - author no equip (an 'equip' motion would be overwritten)",
+  "shield_pairs": "FalchionShield / FalchionEcu: the swings = the falchion's own clips + the shield arm (FootageMocap.Bake writes the pairs too); the block = the shield's"
+ },
+ "model": {
+  "mesh": "NewWeaponMeshes.Falchion + BuildFalchion",
+  "conflict": "mesh 1.0 m, fist 0.125 from the pommel end; capture weapon.json 0.97 m, grip 0.12: 3 cm - set weapon.json to the mesh (1.0 / 0.125) before the bake"
+ },
+ "icon": {
+  "route": "Build Content renders it (Icons/Falchion.png, 128x384)",
+  "preview": "icon_preview.png"
+ },
+ "files": [
+  "card_v2.jpg",
+  "footage_rest_guard.jpg",
+  "fp_rest.jpg",
+  "icon_preview.png",
+  "compare.jpg",
+  "model.json"
+ ]
+}
