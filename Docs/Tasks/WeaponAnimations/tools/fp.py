@@ -5,7 +5,7 @@ Marks (v2.py, FP_BRIEF.md) are full-frame pixels: wt, wc/h1/h2 (points of the sh
 import cv2, sys, json, numpy as np, v2
 from scipy.optimize import least_squares
 W, H = 1920, 1080
-SIGMA = {"wt": 1.0, "line": 1.0, "fist": 2.5, "rwr": 3.0, "rel": 4.0}  # in units of 10 px
+SIGMA = {"wt": 1.0, "line": 1.0, "fist": 2.5, "rwr": 3.0, "rel": 4.0, "lwr": 3.0, "lel": 4.0}  # in units of 10 px; only the weapon hand's wrist/elbow count (mocap.json "hand")
 def load(path):
     d = json.load(open(path)); J = d["joints"]
     return d, {m["id"]: np.array(m["data"], float).reshape(m["frames"], len(J), 3) for m in d["motions"]}, {j: i for i, j in enumerate(J)}
@@ -20,7 +20,7 @@ def project(cam, head, P):  # cam = [dx, dy, dz, pitch, yaw, fov]
 def shaft(cam, q, JI, grip, n=24):  # points of the weapon's axis that are in front of the eyes
     pts = q[JI["wb"]] + np.linspace(0, 1, n)[:, None] * (q[JI["wt"]] - q[JI["wb"]]); xy, z = project(cam, q[JI["head"]], pts)
     return xy[z > 0.08]
-def residuals(x, sets, data, JI, grip):
+def residuals(x, sets, data, JI, grip, hand="r"):
     cam, out = x[:6], []
     for i, d in enumerate(sets):
         a = data[d["motion"]]
@@ -31,7 +31,7 @@ def residuals(x, sets, data, JI, grip):
                 if name in ("wc", "h1", "h2"):
                     if len(line) < 2: out.append(30.0); continue  # the shaft is seen, so a capture that has it behind the eyes is far off
                     a0, b0 = line[0], line[-1]; n = np.array([-(b0 - a0)[1], (b0 - a0)[0]]); out.append((m - a0) @ n / (np.linalg.norm(n) + 1e-6) / 10 / SIGMA["line"])
-                elif name in ("wt", "fist", "rwr", "rel"):
+                elif name in ("wt", "fist", hand + "wr", hand + "el"):
                     P = q[JI["wb"]] + (q[JI["wt"]] - q[JI["wb"]]) * grip if name == "fist" else q[JI[name]]
                     xy, z = project(cam, head, P)
                     out.extend((xy - m) / 10 / SIGMA[name] if z > 0.08 else (30.0, 30.0))
@@ -42,9 +42,9 @@ def fit(cam_path, mocap_path, mark_paths):
     for shift in (-6, -3, 0, 3, 6):
         x0 = np.array([0, 0.07, 0.1, 10, 0, 58.7] + [t + shift for t in t0], float)
         lo = [-0.15, -0.1, -0.1, -15, -15, 45] + [t - 14 for t in t0]; hi = [0.15, 0.25, 0.3, 35, 15, 80] + [t + 14 for t in t0]
-        r = least_squares(residuals, x0, bounds=(lo, hi), loss="soft_l1", f_scale=1.5, args=(sets, data, JI, grip), diff_step=1e-3)
+        r = least_squares(residuals, x0, bounds=(lo, hi), loss="soft_l1", f_scale=1.5, args=(sets, data, JI, grip, file.get("hand", "r")), diff_step=1e-3)
         if best is None or r.cost < best.cost: best = r
-    x = best.x; res = np.abs(residuals(x, sets, data, JI, grip)) * 10
+    x = best.x; res = np.abs(residuals(x, sets, data, JI, grip, file.get("hand", "r"))) * 10
     out = {"eye": [round(v, 4) for v in x[:3]], "pitch": round(x[3], 2), "yaw": round(x[4], 2), "fov": round(x[5], 2), "start": {d["motion"]: round(x[6 + i], 2) for i, d in enumerate(sets)},
            "view": "fp_%.2f_%.3f_%.3f_%.3f_%.2f_%.2f" % (x[5], x[0], x[1], x[2], x[3], x[4])}
     json.dump(out, open(cam_path, "w"), indent=1); print(out); print("residual px (weighted): median %.1f, 90%% %.1f, n %d" % (np.median(res), np.percentile(res, 90), len(res)))

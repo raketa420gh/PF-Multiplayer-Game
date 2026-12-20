@@ -30,7 +30,8 @@ def huber(r, d=1.0):  # as r while small, as sqrt(2 d |r|) when large: a wrong m
     return np.sign(r) * d * np.sqrt(2 * (np.sqrt(1 + (r / d) ** 2) - 1))
 
 class Motion:
-    def __init__(self, paths, weapon=(0.87, 0.13)):
+    def __init__(self, paths, weapon=(0.87, 0.13), hand="r"):  # hand: "r" / "l" = the hand that holds the weapon (weapon.json "hand")
+        sw = {"r": "l", "l": "r"}; self.wr = JI[hand + "wr"]; self.accel = ACCEL if hand == "r" else {(sw[j[0]] + j[1:] if j in ("rel", "rwr", "lel", "lwr") else j): a for j, a in ACCEL.items()}
         self.d = feet.merged(paths); self.keys = sorted(self.d["keys"], key=float); self.t = np.array([float(k) for k in self.keys])
         self.K = len(self.keys); self.length, self.grip = weapon
         self.marks = {v: ([], [], []) for v in mocap.CAMS}; self.shins = []; self.air = np.zeros((self.K, N), bool)
@@ -89,7 +90,7 @@ class Motion:
         haft = X[base + JI["wt"]] - X[base + JI["wb"]]; length = np.linalg.norm(haft, axis=1)
         add((length - self.length) / 0.005, base + JI["wb"], base + JI["wt"])
         fist = X[base + JI["wb"]] + haft / length[:, None] * self.grip
-        add((np.linalg.norm(X[base + JI["rwr"]] - fist, axis=1) - WRIST) / 0.015, base + JI["rwr"], base + JI["wb"], base + JI["wt"])
+        add((np.linalg.norm(X[base + self.wr] - fist, axis=1) - WRIST) / 0.015, base + self.wr, base + JI["wb"], base + JI["wt"])
         # the floor: nothing under it, and a foot that is not in the air stands on it
         for j in FEET:
             y = X[base + JI[j], 1]; rest = ANKLE if j.endswith("an") else TOE; air = self.air[:, JI[j]]
@@ -104,7 +105,7 @@ class Motion:
             h1 = (self.t[1:-1] - self.t[:-2])[:, None]; h2 = (self.t[2:] - self.t[1:-1])[:, None]
             for j in J:
                 p = X[base + JI[j]]; a = 2 * ((p[2:] - p[1:-1]) / h2 - (p[1:-1] - p[:-2]) / h1) / (h1 + h2)
-                add((a / ACCEL[j]).reshape(-1), np.repeat(base[2:] + JI[j], 3), np.repeat(base[1:-1] + JI[j], 3), np.repeat(base[:-2] + JI[j], 3))
+                add((a / self.accel[j]).reshape(-1), np.repeat(base[2:] + JI[j], 3), np.repeat(base[1:-1] + JI[j], 3), np.repeat(base[:-2] + JI[j], 3))
         return np.concatenate(out)
 
     def solve(self):

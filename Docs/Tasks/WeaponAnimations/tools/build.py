@@ -29,16 +29,17 @@ def smooth_dirs(v, sigma):
     v = gaussian_filter1d(v, sigma, axis=0, mode="nearest"); return v / np.linalg.norm(v, axis=1, keepdims=True)
 
 def motion(paths, n, weapon):
+    h = weapon.get("hand", "r"); slow = SLOW if h == "r" else {{"lel": "rel", "lwr": "rwr"}.get(j, j): s for j, s in SLOW.items()}  # the off arm is smoothed, not the weapon arm
     k, acc = weapon.get("accel", 1), fit.ACCEL  # optional: how much faster than the mace the weapon arm, the weapon and the upper trunk may change speed (a dagger's snap thrust)
     if k != 1: fit.ACCEL = {j: a * (k if j in ("rel", "rwr", "wb", "wt", "rsh", "lsh", "neck", "head") else 1) for j, a in acc.items()}
-    m = fit.Motion(paths, (weapon["length"], weapon["grip"]))
+    m = fit.Motion(paths, (weapon["length"], weapon["grip"]), h)
     X = m.solve(); fit.ACCEL = acc; m.report(); t = m.t; T = np.clip(np.arange(n), t[0], t[-1]); D = {}
     for j in mocap.JOINTS:
         p = X[:, JI[j]]
         if j in fit.FEET: D[j] = PchipInterpolator(t, plateaus(p))(T)
         else:
             D[j] = Akima1DInterpolator(t, p)(T) if len(t) > 4 else PchipInterpolator(t, p)(T)
-            if j in SLOW: D[j] = gaussian_filter1d(D[j], SLOW[j], axis=0, mode="nearest")
+            if j in slow: D[j] = gaussian_filter1d(D[j], slow[j], axis=0, mode="nearest")
     L = {k: v[0] for k, v in fit.BONES.items()}
     # the pelvis is rigid; a foot is rigid and never under the floor
     across = D["rhip"] - D["lhip"]; across /= np.linalg.norm(across, axis=1, keepdims=True)
@@ -58,7 +59,7 @@ def motion(paths, n, weapon):
         D[s + "wr"] = sh + reach / far * np.minimum(far, arm * 0.995); D[s + "el"] = between(sh, D[s + "wr"], D[s + "el"], L[(s + "sh", s + "el")], L[(s + "el", s + "wr")])
     # the weapon rides in the fist: the fist stays by the wrist, the haft keeps its length
     haft = D["wt"] - D["wb"]; haft /= np.linalg.norm(haft, axis=1, keepdims=True); fist = D["wb"] + haft * weapon["grip"]
-    off = fist - D["rwr"]; fist = D["rwr"] + off / np.linalg.norm(off, axis=1, keepdims=True) * fit.WRIST
+    off = fist - D[h + "wr"]; fist = D[h + "wr"] + off / np.linalg.norm(off, axis=1, keepdims=True) * fit.WRIST
     D["wb"] = fist - haft * weapon["grip"]; D["wt"] = D["wb"] + haft * weapon["length"]
     slide = {s: np.linalg.norm(np.diff(D[s + "an"], axis=0), axis=1) for s in "rl"}
     print(f"  frames {n}: ankle travel R {slide['r'].sum():.2f} m (max {slide['r'].max() * 60:.2f} m/s), L {slide['l'].sum():.2f} m (max {slide['l'].max() * 60:.2f} m/s); heel lift R {D['ran'][:, 1].max() - fit.ANKLE:.2f}, L {D['lan'][:, 1].max() - fit.ANKLE:.2f}")
