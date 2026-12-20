@@ -124,7 +124,6 @@ namespace Game.Scripts.Editor.Battle
             ZweihanderMotions.Bake();
             ClubMotions.Bake();
             FlangedMaceMotions.Bake();
-            MorningStarAttacks.Bake();
             StaffAttacks.Bake();
             MisericordeAttacks.Bake();
             PoniardAttacks.Bake();
