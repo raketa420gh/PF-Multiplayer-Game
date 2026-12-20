@@ -31,6 +31,7 @@ HTML-инструменты и данные, которые лежат в `Docs/
 | [Club — макет атак](../Tasks/Club_Animations/mockup/index.html) | Макет атак дубины; кадры — `Tasks/Club_Animations/club_refs` |
 | [Zweihander — макет атак](../Tasks/Zweihander_Animations/mockup/index.html) | Макет атак цвайхендера; кадры — `Tasks/Zweihander_Animations/zweihander_refs` |
 | [Bone Spider — анимации](../Tasks/BoneSpider_Animations/index.html) | Раскадровки (strips) анимаций костяного паука |
+| [Оружие и анимации — сверка с референсом](../Tasks/WeaponAnimations/index.html) | Плеер «референс DaD / наш персонаж» с трёх камер, «до / после», покадрово; разметка и инструменты съёма — `Tasks/WeaponAnimations/tools`; задача — [Оружие и анимации: с нуля по видео](#/pipelines/weapon-animations) |
 
 ## Арт и референсы
 

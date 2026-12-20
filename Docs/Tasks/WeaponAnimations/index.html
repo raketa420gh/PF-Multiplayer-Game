@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Оружие и анимации — сверка с референсом</title>
+<style>
+  body { margin: 0; background: #16181c; color: #d8dbe0; font: 14px/1.45 "Segoe UI", sans-serif; }
+  header { padding: 12px 20px; border-bottom: 1px solid #2a2e35; display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+  h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header span { color: #8a909a; }
+  main { padding: 14px 20px 40px; max-width: 1240px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+  button { background: #23272e; color: #d8dbe0; border: 1px solid #343a44; border-radius: 4px; padding: 5px 12px; font: inherit; cursor: pointer; }
+  button:hover { border-color: #5a6270; }
+  button.on { background: #c9a24a; color: #16181c; border-color: #c9a24a; }
+  video { display: block; max-width: 100%; background: #000; border: 1px solid #2a2e35; }
+  .bar { display: flex; gap: 8px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+  input[type=range] { flex: 1; min-width: 260px; accent-color: #c9a24a; }
+  .frame { font: 600 15px Consolas, monospace; min-width: 150px; }
+  .hit { color: #6fdc6f; }
+  .legend { color: #8a909a; margin: 6px 0 14px; }
+  .legend b { color: #d8dbe0; }
+  .note { background: #1d2026; border: 1px solid #2a2e35; border-radius: 4px; padding: 10px 14px; margin-top: 14px; }
+  .note h2 { font-size: 14px; margin: 0 0 6px; }
+  .note ul { margin: 0; padding-left: 18px; }
+  kbd { background: #2a2e35; border-radius: 3px; padding: 0 5px; font: 12px Consolas, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Оружие и анимации — сверка с референсом</h1>
+  <span>верхний ряд — Dark and Darker (фронт · бок · верх), нижний — наш персонаж с тех же камер</span>
+</header>
+<main>
+  <div class="tabs" id="weapons"></div>
+  <div class="tabs" id="motions"></div>
+  <div class="tabs">
+    <button id="new" class="on">После — съём с видео</button>
+    <button id="old">До — анимация в игре сейчас</button>
+  </div>
+  <video id="video" muted loop playsinline></video>
+  <div class="bar">
+    <button id="play">▶ / ❚❚</button>
+    <button id="prev">◀ кадр</button>
+    <button id="next">кадр ▶</button>
+    <input id="seek" type="range" min="0" max="100" value="0">
+    <span class="frame" id="frame"></span>
+    <span id="speeds"></span>
+  </div>
+  <div class="legend"><kbd>Пробел</kbd> пуск/пауза · <kbd>←</kbd> <kbd>→</kbd> по кадру · <kbd>B</kbd> до/после · <kbd>1</kbd>–<kbd>4</kbd> скорость. Номер кадра и метка <b>HIT</b> (хитбокс включён) — в правом верхнем углу видео.</div>
+  <div class="note" id="note"></div>
+</main>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id), video = $('video'), SPEEDS = [1, 0.5, 0.25, 0.1];
+let weapon = WEAPONS[0], motion = weapon.motions[0], variant = 'new';
+const tab = (box, items, current, pick) => { box.innerHTML = ''; items.forEach(item => { const b = document.createElement('button'); b.textContent = item.title; b.className = item === current ? 'on' : ''; b.onclick = () => pick(item); box.append(b); }); };
+function load(keep) {
+  const time = keep ? video.currentTime : 0, paused = video.paused;
+  video.src = `${weapon.id}/${motion.id}_${variant}.webm`;
+  video.onloadedmetadata = () => { video.currentTime = time; video.playbackRate = rate; if (!paused || !keep) video.play(); };
+  tab($('weapons'), WEAPONS, weapon, item => { weapon = item; motion = item.motions[0]; load(); });
+  tab($('motions'), weapon.motions, motion, item => { motion = item; load(); });
+  $('new').className = variant === 'new' ? 'on' : ''; $('old').className = variant === 'old' ? 'on' : '';
+  $('seek').max = motion.frames - 1;
+  $('note').innerHTML = `<h2>${weapon.title} · ${motion.title} — ${weapon.status}</h2><ul>${[...motion.notes || [], ...weapon.notes || []].map(n => `<li>${n}</li>`).join('')}</ul>`;
+}
+let rate = 0.5;
+SPEEDS.forEach(s => { const b = document.createElement('button'); b.textContent = s + 'x'; b.onclick = () => setRate(s); $('speeds').append(b, ' '); });
+function setRate(s) { rate = video.playbackRate = s; [...$('speeds').children].forEach(b => b.className = b.textContent === s + 'x' ? 'on' : ''); }
+const frame = () => Math.min(motion.frames - 1, Math.round(video.currentTime * 60));
+const step = d => { video.pause(); video.currentTime = Math.max(0, Math.min(motion.frames - 1, frame() + d)) / 60 + 0.001; };
+function tick() {
+  const f = frame(), hit = motion.hit && f >= motion.hit[0] && f < motion.hit[1];
+  $('frame').innerHTML = `кадр ${f} / ${motion.frames - 1}` + (hit ? ' <span class="hit">HIT</span>' : '');
+  if (document.activeElement !== $('seek')) $('seek').value = f;
+  requestAnimationFrame(tick);
+}
+$('play').onclick = () => video.paused ? video.play() : video.pause();
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('seek').oninput = e => { video.pause(); video.currentTime = e.target.value / 60 + 0.001; };
+$('new').onclick = () => { variant = 'new'; load(true); }; $('old').onclick = () => { variant = 'old'; load(true); };
+document.onkeydown = e => {
+  if (e.code === 'Space') { e.preventDefault(); $('play').onclick(); }
+  if (e.code === 'ArrowLeft') step(-1);
+  if (e.code === 'ArrowRight') step(1);
+  if (e.code === 'KeyB') { variant = variant === 'new' ? 'old' : 'new'; load(true); }
+  if (/^Digit[1-4]$/.test(e.code)) setRate(SPEEDS[e.code.slice(5) - 1]);
+};
+setRate(rate); load(); tick();
+</script>
+</body>
+</html>
