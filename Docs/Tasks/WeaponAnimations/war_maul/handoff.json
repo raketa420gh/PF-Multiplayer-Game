@@ -1,0 +1,217 @@
+{
+ "weapon": "War Maul",
+ "footage_name": "War Maul",
+ "folder": "Docs/Tasks/WeaponAnimations/war_maul",
+ "prefab": "WarMaul",
+ "chain": {
+  "a2": 83,
+  "a3": 87
+ },
+ "chain_note": "a2 frame 0 = a1 frame 83 (body median 4.5 cm, hammer head 20 cm; confirmed by video 2 first person: a2 starts 82.3 frames after a1 at 1.0x, and the third-person clip gives 79 at its pace). a3 frame 0 = a2 frame 87 (body 3.6 cm, head 20 cm; skeleton only, a3 is not in video 2). Remove `chain` to let FootageMocap pick on its own.",
+ "grip": "Two-handed on the haft. Stance (start of a1, ends of all motions): head up over the right shoulder, the RIGHT hand is the upper hand, high on the haft (wrist ~0.55-0.65 m from the butt in the front/top marks), the LEFT hand by the butt (wrist 0.10-0.20 m). In the swings the right hand slides down to ~0.30-0.35 m (wrist), left stays at 0.10-0.30. Riposte: starts from the end of DaD Riposte #1 with the hands re-gripped: right hand near the butt (0.3-0.4), left hand high, just under the head (wrist 0.75-0.97 m); the left hand slides down to ~0.32 for the smash (frame ~50), back up to ~0.6-0.75 at 60-72, then down to the butt (0.11) as the motion returns to the stance (88-97).",
+ "weapon_length": 1.36,
+ "weapon_length_source": "Game prefab WarMaul (ObjectMetrics: size y 1.3594). Markers' wb-wt medians 1.33 / 1.35 / 1.33 / 1.32 m (a1/a2/a3/rip, butt often read at the end of the red hitbox, slightly short); a solve with length 1.32 is equal within 0.05 px median, so the mesh length is kept.",
+ "weapon_grip": 0.35,
+ "weapon_grip_source": "Butt -> middle of the right fist, metres, chosen by a solve scan (median px a1/a2/a3/rip): 0.30 -> 4.15/4.48/4.84/5.52, 0.35 -> 4.17/4.55/4.87/5.33, 0.40 -> 4.24/4.75/4.98/5.25, 0.43 (prep, stance value) -> 4.25/4.87/5.01/5.21 (accel 2). The right wrist sits 0.28-0.37 m up the haft through every swing and hit window, so 0.35 holds the weapon where the strikes have it; the stance hand position (0.55-0.65) cannot be held by one fixed grip, see open_issues.",
+ "accel": "weapon.json \"accel\": 2 (build.py/fit.py option): the weapon arm, the weapon and the upper trunk may change speed twice as fast as the mace's. Needed by the riposte smash (trunk turns ~90 deg in a few frames at 50-53: with 1 the shoulders lag the marks by 30-55 px). Gain: rip 5.62 -> 5.38 px median, a3 4.95 -> 4.87, a1/a2 equal.",
+ "wb": "butt end of the haft (bottom of the red hitbox capsule where it shows, else the visible end of the haft; where hidden by the fists it is placed on the haft line at 1.36 m from wt).",
+ "wt": "top of the hammer head on the haft axis (the far face of the head where seen, else the head centre/cap; on hitbox frames inside the green head box).",
+ "motions": [
+  {
+   "id": "a1",
+   "name": "Attack 1: level blow from the right round to the left (from the stance)",
+   "frames": 144,
+   "hit": [
+    62,
+    80
+   ],
+   "keys": 16,
+   "marks": 626,
+   "residual_median_px": 4.17,
+   "residual_p90_px": 11.56,
+   "per_view_median_p90": "front 3.2/9.4, side 5.0/11.8, top 5.6/15.0",
+   "starts": {
+    "front": 77194,
+    "side": 77340,
+    "top": 77486
+   }
+  },
+  {
+   "id": "a2",
+   "name": "Attack 2: backhand from behind-left round to the right, rising (combo from the end of a1)",
+   "frames": 142,
+   "hit": [
+    50,
+    70
+   ],
+   "keys": 16,
+   "marks": 637,
+   "residual_median_px": 4.53,
+   "residual_p90_px": 13.2,
+   "per_view_median_p90": "front 3.7/11.3, side 5.0/13.6, top 6.6/15.3",
+   "starts": {
+    "front": 78014,
+    "side": 78158,
+    "top": 78306
+   }
+  },
+  {
+   "id": "a3",
+   "name": "Attack 3: the level right-to-left blow again (combo from the end of a2)",
+   "frames": 129,
+   "hit": [
+    49,
+    71
+   ],
+   "keys": 16,
+   "marks": 605,
+   "residual_median_px": 4.87,
+   "residual_p90_px": 11.84,
+   "per_view_median_p90": "front 4.2/11.3, side 5.6/12.6, top 5.7/13.8",
+   "starts": {
+    "front": 78832,
+    "side": 78961,
+    "top": 79091
+   }
+  },
+  {
+   "id": "rip",
+   "name": "Riposte = DaD 'Riposte #2' (right-click chain): overhead smash into the floor, ends in the stance; starts from the end pose of Riposte #1",
+   "frames": 98,
+   "hit": [
+    44,
+    55
+   ],
+   "keys": 15,
+   "marks": 585,
+   "residual_median_px": 5.4,
+   "residual_p90_px": 12.77,
+   "per_view_median_p90": "front 5.3/11.6, side 5.9/13.3, top 4.7/12.8",
+   "starts": {
+    "front": 80072,
+    "side": 80171,
+    "top": 80270
+   }
+  }
+ ],
+ "residual_without_stance_slide": "Without the right-wrist/weapon marks of the stance keys where the hand has slid up the haft (a1 0/124/143, a2 122/141, a3 108/128, rip 0/10/80/88/97): a1 4.09/10.66, a2 4.46/12.46, a3 4.82/11.70, rip 5.28/11.40 px (median/p90).",
+ "hit_note": "hit = [first, last+1] frames with the hitbox on (end-exclusive, as motions.json). Inclusive: a1 62-79, a2 50-69, a3 49-70, rip 44-54.",
+ "commands": {
+  "cwd": "Docs/Tasks/WeaponAnimations/tools",
+  "build": "py build.py ../war_maul/mocap.json ../war_maul/weapon.json a1=144:../war_maul/keys_a1.json+../war_maul/keys_a1_b.json+../war_maul/keys_a1_feet.json a2=142:../war_maul/keys_a2.json+../war_maul/keys_a2_b.json+../war_maul/keys_a2_feet.json a3=129:../war_maul/keys_a3.json+../war_maul/keys_a3_b.json+../war_maul/keys_a3_feet.json rip=98:../war_maul/keys_rip.json+../war_maul/keys_rip_b.json+../war_maul/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit ../war_maul/fp_cam.json ../war_maul/mocap.json ../war_maul/v2_fp_a1.json ../war_maul/v2_fp_a2.json   (then start.rip added by a 0.5-frame scan of v2_fp_rip.json against this camera: 28457.5; fitting the camera with the rip marks included pulled the eye to its bounds and fov to 66.5, a1+a2 then 30.6 px)",
+  "tp_fit": "py tp.py fit ../war_maul/tp_cam.json ../war_maul/mocap.json a1:27815,a2:27894,rip:29060 ../war_maul/v2_tp_1.json ../war_maul/v2_tp_2.json ../war_maul/v2_tp_3.json"
+ },
+ "video2": {
+  "block": "card at 26767 -> FP Left Click 1.0x 27067-27315 (0.5x 27316-27814) -> front Left Click 1.0x 27814-27994 (0.5x 27995-28353) -> FP Right Click 1.0x 28354-28570 (0.5x until 28962) -> front Right Click 1.0x 28962-29170 (0.5x until 29556). Left click shows a1 -> a2 then the stance, NO a3. Right click = Riposte #1 (butt thrust) then #2 (= our rip).",
+  "fp_start": {
+   "a1": 27072.93,
+   "a2": 27155.2,
+   "rip": 28457.5
+  },
+  "fp_view": "fp_72.92_-0.084_0.005_-0.033_-4.77_8.08",
+  "fp_residual_px": {
+   "a1_a2": {
+    "median": 26.8,
+    "p90": 91.9,
+    "n": 169
+   },
+   "rip": {
+    "median": 60.2,
+    "p90": 154.4,
+    "n": 57
+   }
+  },
+  "fp_note": "Weighted fp.py figure (mace ~20). a1/a2 stance keys (a1 0-12, a2 132-140) carry 60-110 px fist errors: the right hand is high on the haft there (hand slide), the capture holds it at 0.35. rip: the clip shows the right hand OPEN over the haft at 0-20 (re-grip after Riposte #1) and the smash below the view; the capture's rip start pose (hands gripped) does not match it well: treat FP rip as a visual reference only.",
+  "tp_start": {
+   "a1": 27812.11,
+   "a2": 27894.0,
+   "rip": 29058.94
+  },
+  "tp_pace": 0.9671,
+  "tp_view": "c_-0.225_1.911_3.995_-0.044_1.299_-0.007_58.7",
+  "tp_residual_px": {
+   "median": 5.3,
+   "p90": 17.3,
+   "n": 880
+  },
+  "tp_note": "One camera for both clips (weighted tp.py figure; mace 4.6). Fitted per clip the residual is 4.4/13.9 (left click: pace 1.010, c_-0.317_1.813_3.969_-0.046_1.280_-0.010_58.7, a1 27813.55, a2 27897.45) and 4.8/16.8 (right click: pace 0.913, c_-0.308_2.015_4.047_-0.045_1.329_-0.006_58.7, rip 29056.11): the right-click clip runs ~10 % slower and its camera sits ~0.2 m higher. The page tools take one tp camera and one pace, so the joint fit is kept. Worst third-person marks: the hammer head on blurred strike frames (60-170 px, middle of the blur), the stance right wrist, and tp-3 29140/29155 (end of the riposte, ~19 px median)."
+ },
+ "card_ms": {
+  "windup": 1033,
+  "attack1": 300,
+  "combo1": 1433,
+  "attack2": 333,
+  "combo2": 1300,
+  "attack3": 367,
+  "recovery": 1000,
+  "secondary": {
+   "windup": 811,
+   "attack1": 155,
+   "combo": 1633,
+   "attack2": 167,
+   "recovery": 1067
+  },
+  "damage": "Blunt/Blunt/Blunt 100%/115%/115%; secondary Blunt/Blunt 90%/120%",
+  "impact_power": 6,
+  "reach_hitbox": "Height 61.98, Width 15.94"
+ },
+ "card_vs_video1": "Exact: a1 hit starts at frame 62 = 1033 ms (card windup 1033); hit lengths a1 18 / a2 20 / a3 22 frames = 300 / 333 / 367 ms = the card's attack times; rip hit 10 frames = 167 ms = secondary attack 2. The secondary (right click) on the card = Riposte #1 (155 ms) + #2 (167 ms). Video 1 labels them 125 % / 175 %, the card 90 % / 120 %.",
+ "feet": "a1: left (front) foot planted; right (rear) steps back ~12 cm at 0-12, toe-pivot heel lift 72-106 (marks ~5 cm, built 1.6 cm), steps forward again 124-143 (ankle travel R 0.21 m). a2: left planted; right heel pivots inward ~5 cm at 52-68, steps forward ~0.2 m 104-141 (R 0.22 m). a3: left planted (ball swivel ~3 cm at 92-128); right heel up 48-92 (built 4 cm), slides forward ~15 cm 92-108 (R 0.16 m). rip: right planted to 80, heel swivel 80-88, steps forward ~0.13 m 88-97 (R 0.16 m); left heel swings out ~4 cm at 47-50, steps back ~0.08 m 88-97 (L 0.11 m). No foot in the air.",
+ "trunk_pitch_deg": {
+  "a1": [
+   -1.4,
+   -1.4,
+   12.9,
+   -1.3
+  ],
+  "a2": [
+   1.8,
+   -9.6,
+   10.0,
+   -7.1
+  ],
+  "a3": [
+   7.9,
+   -4.7,
+   13.6,
+   -4.7
+  ],
+  "rip": [
+   -2.8,
+   -10.8,
+   17.2,
+   -1.6
+  ],
+  "order": "first, min, max, last (forward +)"
+ },
+ "off_hand": {
+  "where": "Left wrist on the haft line: median 5.8 / 6.5 / 4.8 / 4.5 cm off (a1/a2/a3/rip; the wrist joint, not the fist). Up the haft from the butt: a1 0.10-0.26, a2 0.13-0.33, a3 0.10-0.20 m; rip 0.75-0.97 at 0-47, 0.32 at the smash (~50), 0.6-0.75 at 57-72, 0.42 at 80, 0.11 at 88-97.",
+  "lets_go_frames": {
+   "a1": "none in the footage; 14-43, 86-95, 121-137 are 8-10 cm off (wrist marks, the left arm partly hidden behind the crossing arms)",
+   "a2": "none in the footage; 0-27, 33-45, 51-77 are 13-16 cm off (marks: left forearm read short 0.14-0.21 m at 20-42, front/top split of the arms at 68-74)",
+   "a3": "none; 0-21 and 104-119 up to 9 cm",
+   "rip": "43-49: up to 27 cm (the left hand slides from ~0.77 down to ~0.32 m for the smash; key 47's left-arm marks were inconsistent and dropped, so the wrist is interpolated off the haft); 66-80: up to 13 cm (sliding back up; key 72 left elbow dropped). The footage shows the left hand on the haft throughout."
+  },
+  "how_solved": "fit.py / build.py tie only the right wrist to the weapon (fixed grip 0.35); the left wrist comes from its own marks. FootageMocap should put the left fist on the haft at the per-frame t of the left wrist (or ~0.15 m above the butt in a1-a3) in every frame: the maul is never held one-handed in these motions."
+ },
+ "open_issues": [
+  "Residual targets (median <= 4.5, p90 <= 10.5): a1 4.17/11.56 met on the median; a2 4.53/13.20, a3 4.87/11.84, rip 5.40/12.77 above. What is left: (1) the right hand sliding up the haft in the stance keys (see next item, ~0.1-0.9 px of p90); (2) the usual knee/hip habits: side rkn +11 px down (a3), side lkn +7..+9 px, front lkn -7 px, side lhip +10 px (a2: front and side want the hips ~20 px apart), as on the mace/zweihander; knees are re-placed by build.py; (3) shoulders under the skull/arms in top view (top lsh 13 px median in a1) and the left shoulder's protraction when the left arm crosses the chest (a1 24-60) that the rigid 0.445 m shoulder line cannot follow; (4) weapon ends on the fastest strike frames (a1 60 front/top wb 33-38 px; a2 56/60 side/top wb ~20) - passes half a frame out of phase, left as marked.",
+  "Hand slide (two-handed): the right wrist sits 0.28-0.37 m up the haft through the swings but ~0.55-0.65 m in the stance keys (a1 0/124/143, a2 122/141, a3 108/128, rip 0/10/80/88/97), where front+top marks of rwr and wt disagree with the fixed-grip solve by 25-56 px. With grip 0.35 the stance frames have the hammer ~0.2-0.3 m off along its axis and/or the hand off the marks. In the game the stance ends are blended into the game idle, so the strikes are what matters; a per-frame grip (mocap.json + FootageMocap) would be needed to show the slide.",
+  "a2 frames ~108-118: the trunk turns ~80 deg between keys 104 and 122 (18 frames); the interpolated shoulders cut the chord, shoulder width drops to 0.33 m at 114 (rsh-lsh range 0.14 m over a2). A key at ~113 would fix it; FootageMocap uses directions, lengths are its own.",
+  "a3 frame 41-42: the right elbow jumps 24 cm in one frame (build.py elbow side flip: key 38 has it under the shoulder-wrist line, key 44 above, as marked in front/top). rip neck-pel 0.52-0.61 m (smash frames 50-57, trunk bent and turned).",
+  "Riposte starts from the end of DaD Riposte #1 (arms forward, butt forward, head behind, left hand high under the head), not from the block or the stance: the Unity entry blend from the game pose must cover it. Riposte #1 itself (butt thrust, re-grip) is not captured; if wanted: front 79604 / side 79691 / top 79777, 84 frames, hit 34-43.",
+  "The War Maul has no block in DaD (right click = Riposte #1 -> #2 chain). The game's riposte slot is the overhead smash; how the game triggers it is the Unity lane's choice.",
+  "Video 2 first person: a1/a2 26.8 px median (mace ~20), rip 60 px (re-grip, smash below the view): visual reference only. Third person: one camera for both clips 5.3/17.3; the right-click clip runs ~10 % slower (see video2.tp_note).",
+  "Off-hand: not constrained in the solve; see off_hand.lets_go_frames (rip 43-49 up to 27 cm off the haft by interpolation, the hand is on the haft in the footage)."
+ ],
+ "remarked_by_lead": [
+  "Reported by the feet workers: keys_a1_b side lan at 68-143 deleted (the lowest visible shin point behind the table, not the ankle; lshin carries it); keys_a2_b side rkn 122 (595,1048) -> (545,1060) (was on the background, checked on the crop).",
+  "Dropped marks more than ~20 px off a solve that fits the joint's other view(s), most named by the markers as estimated/hidden: a1 side rsh 24/36/46 (shoulder hidden behind haft and hands, 38-52 px), top lsh 12/46/54/143, top wt 54, top wb 64/92, top rel 92; a2 top lsh 0/10/20/32/42, top lwr 42, front wb 48/52 (hidden, placed), top lel 60/74, top rel 122, side wb 86, top rsh/rel/lwr/wb 74 (top was the outlier, side agrees with front - marker's note); a3 front lsh 44 (59 px), top wt 30/48, top wb/lsh 48, front lel/rsh 92; rip top lsh 34/47, side lel/rsh/lwr 47, front lel/lwr 47 (left arm at 47 inconsistent between all views), side lel/lsh 50, front lsh 53/57, top rsh/wt 57, side+top lel 72 (weak reading; made the elbow flip 28 cm/frame in build).",
+  "Checked and left: rip side rkn 40-47 (the solve agrees with the mark), rip top rel 88 (sits by the right foot in top but fits front), a2 68 front/top arm split (side hidden, undecidable), side hips (habit, see open_issues).",
+  "weapon.json: grip 0.43 -> 0.35 and accel 2 (see weapon_grip_source, accel); length 1.36 kept."
+ ],
+ "tool_changes": [
+  "None."
+ ]
+}
