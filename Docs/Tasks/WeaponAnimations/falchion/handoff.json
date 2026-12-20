@@ -1,0 +1,216 @@
+{
+ "weapon": "Falchion",
+ "footage_name": "Falchion (video 1 'All Hitboxes and Attacks Datamined', video 2 'Every Melee Weapon Attack Pattern')",
+ "folder": "Docs/Tasks/WeaponAnimations/falchion",
+ "grip": "One-handed, right hand only. Fist right under the short crossguard, round pommel just below the fist. Left hand empty in every motion (swings by the left hip, comes toward the belly in recoveries, swings behind the back in the a1/a2/a3 strikes and from rip frame 31).",
+ "motions": [
+  {
+   "id": "a1",
+   "name": "Attack 1 (cut from the right over the shoulder to the left, from idle)",
+   "frames": 110,
+   "hit": [
+    39,
+    49
+   ],
+   "hit_note": "video 1 hitbox frames, end-exclusive (inclusive 39-48)",
+   "keys": 16,
+   "marks": 642,
+   "residual_px": {
+    "median": 4.32,
+    "p90": 10.21
+   }
+  },
+  {
+   "id": "a2",
+   "name": "Attack 2 (backhand horizontal cut from left to right, from the end pose of a1)",
+   "frames": 100,
+   "hit": [
+    33,
+    41
+   ],
+   "hit_note": "video 1 hitbox frames, end-exclusive (inclusive 33-40)",
+   "keys": 16,
+   "marks": 646,
+   "residual_px": {
+    "median": 4.1,
+    "p90": 10.77
+   }
+  },
+  {
+   "id": "a3",
+   "name": "Attack 3 (overhead vertical downward cut, from the end pose of a2)",
+   "frames": 115,
+   "hit": [
+    44,
+    51
+   ],
+   "hit_note": "video 1 hitbox frames, end-exclusive (inclusive 44-50)",
+   "keys": 16,
+   "marks": 665,
+   "residual_px": {
+    "median": 3.97,
+    "p90": 9.98
+   }
+  },
+  {
+   "id": "rip",
+   "name": "Riposte (downward cut from the high block pose)",
+   "frames": 97,
+   "hit": [
+    26,
+    34
+   ],
+   "hit_note": "video 1 hitbox frames, end-exclusive (inclusive 26-33)",
+   "keys": 16,
+   "marks": 631,
+   "residual_px": {
+    "median": 4.29,
+    "p90": 11.11
+   }
+  }
+ ],
+ "video1_start": {
+  "a1": {
+   "front": 27951,
+   "side": 28062,
+   "top": 28181
+  },
+  "a2": {
+   "front": 28542,
+   "side": 28645,
+   "top": 28746
+  },
+  "a3": {
+   "front": 29060,
+   "side": 29180,
+   "top": 29296
+  },
+  "rip": {
+   "front": 29716,
+   "side": 29815,
+   "top": 29914
+  }
+ },
+ "commands": {
+  "build": "py build.py ../falchion/mocap.json ../falchion/weapon.json a1=110:../falchion/keys_a1.json+../falchion/keys_a1_b.json+../falchion/keys_a1_feet.json a2=100:../falchion/keys_a2.json+../falchion/keys_a2_b.json+../falchion/keys_a2_feet.json a3=115:../falchion/keys_a3.json+../falchion/keys_a3_b.json+../falchion/keys_a3_feet.json rip=97:../falchion/keys_rip.json+../falchion/keys_rip_b.json+../falchion/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit ../falchion/fp_cam.json ../falchion/mocap.json ../falchion/v2_fp_a1.json ../falchion/v2_fp_a2.json ../falchion/v2_fp_a3.json",
+  "tp_fit": "py tp.py fit ../falchion/tp_cam.json ../falchion/mocap.json a1:5879,a2:5961,a3:6029 ../falchion/v2_tp_1.json ../falchion/v2_tp_2.json",
+  "cwd": "Docs/Tasks/WeaponAnimations/tools"
+ },
+ "video2": {
+  "block": {
+   "card": [
+    4716,
+    5015
+   ],
+   "first_person_1x": [
+    5016,
+    5297
+   ],
+   "first_person_0.5x": [
+    5298,
+    5871
+   ],
+   "front_1x": [
+    5872,
+    6125
+   ],
+   "front_0.5x_ends": 6622,
+   "content": "left-click combo a1 -> a2 -> a3 only, no riposte"
+  },
+  "first_person": {
+   "frame0": {
+    "a1": 5026.91,
+    "a2": 5102.7,
+    "a3": 5169.41
+   },
+   "view": "fp_78.23_-0.003_0.034_0.018_1.10_1.41",
+   "residual_px": {
+    "median": 13.7,
+    "p90": 70.4,
+    "n": 145
+   }
+  },
+  "front": {
+   "frame0": {
+    "a1": 5877.1,
+    "a2": 5956.86,
+    "a3": 6021.73
+   },
+   "pace": 0.9884,
+   "view": "c_-0.168_1.878_3.961_-0.024_1.487_-0.009_58.7",
+   "residual_px": {
+    "median": 4.5,
+    "p90": 12.8,
+    "n": 638
+   }
+  },
+  "card_ms": {
+   "windup": 683,
+   "attack1": 133,
+   "combo1": 1017,
+   "attack2": 127,
+   "combo2": 1171,
+   "attack3": 119,
+   "recover": 1115
+  },
+  "card_other": {
+   "damage": "28-30 .. 45-48 by rarity",
+   "movement_speed": -25,
+   "impact_power": 4,
+   "combo": "Slash/Slash/Slash 100%/105%/110%",
+   "impact_zones": "100%/90%/80%",
+   "reach_hitbox": "height 50.67, width 10.31",
+   "action_movement_speed": "attack -30%",
+   "slowdown_on_hit": "-20% for 1.0 s",
+   "classes": "Fighter, Bard, Warlock"
+  }
+ },
+ "weapon_length": {
+  "length": 0.99,
+  "grip": 0.12,
+  "what": "wb = the pommel end (butt) below the fist, wt = the blade's point; length = wb-wt in metres, grip = pommel end to fist centre. 0.99 m from the marks: free per-key triangulation median 0.976-0.981 m (tips often placed by rule at 0.97 where the hitbox wireframe hides the steel), seen tips 0.98-1.01 m; 0.99 gave the lowest residual. No game mesh exists (procedural SwordStyle.Falchion), weapon.json has no 'game' field yet."
+ },
+ "chain_estimate": {
+  "a2": 70,
+  "a3": 66,
+  "note": "frame of the previous attack whose skeleton is nearest the next motion's frame 0 (mean joint gap 4.8 / 7.1 cm, blade tip 0.52 m away). Informational: not named 'chain', so FootageClips still finds its own."
+ },
+ "off_hand": "one-handed: no off-hand on the weapon",
+ "sanity": {
+  "weapon_length_constant": "0.990 m every frame",
+  "bones_constant": "arm and leg bones constant (knee-ankle up to 1.7 cm drift in a3)",
+  "wrist_to_fist": "0.075 m every frame",
+  "feet": {
+   "a1": "both feet planted (ankles 0 cm travel), toes pivot 3-4 cm",
+   "a2": "left (front) foot slides forward ~11 cm and back (seen in front and top), right foot planted",
+   "a3": "left foot steps back ~9 cm at frames 0-20, right planted",
+   "rip": "right (rear) foot creeps forward ~13 cm on raised heel/toes, left planted"
+  },
+  "trunk_pitch_deg": {
+   "a1": "-2.3..-9.6..+5.8",
+   "a2": "-1.5..+1.5",
+   "a3": "-10.4..+8.6",
+   "rip": "+0.7..+8.6"
+  },
+  "fastest_steps_m_per_frame": "blade tip 0.40/0.59/0.61/0.60 at the strike (a1/a2/a3/rip), wrist <= 0.15; no teleports"
+ },
+ "open_issues": [
+  "Side-view knees (rkn/lkn) disagree with front+top by 15-24 px on many keys (worst a2 37-42 lkn, rip 25-27 rkn): the solver keeps leg lengths and trusts knees at half weight, as on the mace. These and the top-view left shoulder are what keep a2/rip p90 at 10.8/11.1 px over the 10.5 target.",
+  "Top-view lsh: marks sit on the shoulder knob, the solve puts it up to ~25 px further back in a2 31-37, rip 0-29: the marked shoulder girdle is narrower (rsh-lsh 0.36-0.42 m) than the skeleton model 0.445 m, the rigid girdle rotates instead. Off-hand side only.",
+  "Left (off) arm uncertain: keys a3 30/38 and rip 18-29 lost their top lel/lwr marks (front and top contradicted; rip 18-27 were copies of key 12). Front re-marked for rip 18-27. The left forearm direction there is the solver's.",
+  "Fast strike frames: three passes out of phase by up to half a frame; rip 25 side wt dropped (42 px), a1 34 top wt still 25 px. Several tips at strike keys were placed by rule on the hitbox axis, not seen.",
+  "First person: median 13.7 px but p90 70 px: idle/early keys a1 0-12 and a3 6, a3 105 (recovery, possibly already the next action in video 2) miss by 50-200 px; the FP camera rides the head without its turn. FP marks do not enter the solve.",
+  "Video 2 frame 0 values fitted: FP a1/a2/a3 5026.9/5102.7/5169.4 (prep estimates 5022/5101/5167), front 5877.1/5956.9/6021.7, pace 0.988.",
+  "Card windup 683 ms vs video 1 hit start 39 frames (650 ms at 60 fps), attack 133 ms vs 10 frames (167 ms): within 2 frames."
+ ],
+ "remarked_by_solve_lead": [
+  "front pel of every key = midpoint of the front hip marks (BRIEF: pel is between the hip joints)",
+  "front rhip/lhip moved out to the femur heads where marked inside the pelvis bowl (all a2 keys, a3 0-114, rip 31-96, a1 43-66; checked on crops)",
+  "rip: side lan 0-29 dropped (bottom of the shin above the table, per rip-feet); side rsh/rhip/pel/neck 25-27 and lhip 29 re-marked (copied leg/torso marks); front lel/lwr 18-27 re-marked; top lel/lwr 18-29 dropped; front wt 6 moved onto the blade at length; front lel 29; side wt 25 dropped; top lsh 96 dropped",
+  "a1: side lel 43, front neck 45 re-marked; top lsh 109 dropped",
+  "a2: side lkn 78/99 re-marked (copied from 37)",
+  "a3: front lel 20/38/42 re-marked (were mid-humerus); top lel/lwr 30/38 dropped"
+ ],
+ "tool_changes": "none"
+}
