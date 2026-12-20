@@ -702,8 +702,8 @@ namespace Game.Scripts.Editor.Battle
                 if (motion.After >= 0 && motion.AfterFrame < 0)
                     motion.AfterFrame = motions[motion.After].Frames;
 
-                // A motion whose keys, the keys it is chained from and the idle are as they were last time is not solved again.
-                motion.Text = $"{s_spec.Prefix}|{(s_hasIdleMotion ? motions[0].Text : string.Empty)}|{(motion.After >= 0 ? motions[motion.After].Text : string.Empty)}|{motion.Text}|{s_spec.Strike},{s_spec.OffHand},{motion.Frames},{motion.Windup},{motion.ActiveEnd},{motion.Peak},{motion.AfterFrame}";
+                // A motion whose keys, the keys it is chained from, the idle and the fist's hold are as they were last time is not solved again.
+                motion.Text = $"{s_spec.Prefix}|{rig.GripPosition:F4}{rig.GripRotation:F4}|{(s_hasIdleMotion ? motions[0].Text : string.Empty)}|{(motion.After >= 0 ? motions[motion.After].Text : string.Empty)}|{motion.Text}|{s_spec.Strike},{s_spec.OffHand},{motion.Frames},{motion.Windup},{motion.ActiveEnd},{motion.Peak},{motion.AfterFrame}";
 
                 if (s_solved.TryGetValue(motion.Text, out SwordMotion solved))
                 {

@@ -122,7 +122,7 @@ namespace Game.Scripts.Dungeon
             {
                 Image band = Line(new Vector2(_content.rect.center.x, Place(config, 0, tier).y), new Vector2(_content.rect.width, row - 4f), Color.clear);
                 _bands.Add(band);
-                TMP_Text level = Label($"Lv {config.TierLevels[tier]}", new Vector2(_content.rect.xMin - 34f, Place(config, 0, tier).y), 15f);
+                TMP_Text level = Label($"Lv {config.TierLevels[tier]}", new Vector2(_content.rect.xMin - 78f, Place(config, 0, tier).y), 15f);
                 level.alignment = TextAlignmentOptions.Right;
             }
 
@@ -147,7 +147,7 @@ namespace Game.Scripts.Dungeon
                 AbilityIconView view = Instantiate(_nodePrefabs[Mathf.Clamp(ShapeOf(node), 0, _nodePrefabs.Length - 1)], _content);
                 view.gameObject.SetActive(true);
                 RectTransform rect = (RectTransform)view.transform;
-                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.anchorMin = rect.anchorMax = _content.pivot;
                 rect.anchoredPosition = Place(config, node.X, node.Tier);
                 rect.localScale = Vector3.one * NodeScale;
                 view.Set(i, IconOf(config, node), GlyphOf(NameOf(config, node)), config.Color, null);
@@ -243,7 +243,7 @@ namespace Game.Scripts.Dungeon
             Image line = Instantiate(_linePrefab, _content);
             line.gameObject.SetActive(true);
             line.raycastTarget = false;
-            line.rectTransform.anchorMin = line.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            line.rectTransform.anchorMin = line.rectTransform.anchorMax = _content.pivot;
             line.rectTransform.anchoredPosition = center;
             line.rectTransform.sizeDelta = size;
             line.color = color;
@@ -257,7 +257,7 @@ namespace Game.Scripts.Dungeon
             TMP_Text label = Instantiate(_labelPrefab, _content);
             label.gameObject.SetActive(true);
             label.raycastTarget = false;
-            label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            label.rectTransform.anchorMin = label.rectTransform.anchorMax = _content.pivot;
             label.rectTransform.anchoredPosition = position;
             label.rectTransform.sizeDelta = new Vector2(140f, 24f);
             label.fontSize = size;

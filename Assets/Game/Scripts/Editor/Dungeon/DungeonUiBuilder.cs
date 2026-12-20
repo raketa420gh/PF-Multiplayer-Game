@@ -1738,7 +1738,8 @@ namespace Game.Scripts.Editor.Dungeon
             RectTransform perks = Section("Perks", 104f, 4, new Vector2(18f, 14f));
             RectTransform skillRoot = Section("Skills", 104f, 4, new Vector2(18f, 14f));
             // The spell keys hang under their squares, so the rows leave room for them.
-            RectTransform spellRoot = Section("Spells", 92f, 5, new Vector2(2f, 20f));            TMP_Text hint = CreateText("Hint", pool.rectTransform, top, new Vector2(0f, -918f), new Vector2(470f, 40f), 12f, TextAlignmentOptions.Center);
+            RectTransform spellRoot = Section("Spells", 92f, 5, new Vector2(2f, 20f));
+            TMP_Text hint = CreateText("Hint", pool.rectTransform, top, new Vector2(0f, -918f), new Vector2(470f, 40f), 12f, TextAlignmentOptions.Center);
             hint.text = "Drag a perk, a skill or a spell onto a slot  ·  click a perk to equip or remove it  ·  LMB / RMB on a skill binds it to Q / E, RMB on a Q / E slot empties it, LMB / RMB on a spell puts it into wheel I / II";
             hint.color = s_textDim;
             SpellsView spells = BuildSpells(page, spellRoot);
@@ -1791,7 +1792,7 @@ namespace Game.Scripts.Editor.Dungeon
             header.color = s_text;
             Button reset = CreateButton("Reset", root, top, new Vector2(330f, -1050f), new Vector2(140f, 32f), "Reset tree");
             reset.GetComponentInChildren<TMP_Text>().fontSize = 15f;
-            TMP_Text hint = CreateText("Hint", root, top, new Vector2(-90f, -1050f), new Vector2(560f, 24f), 12f, TextAlignmentOptions.Center);
+            TMP_Text hint = CreateText("Hint", root, top, new Vector2(-70f, -1050f), new Vector2(640f, 24f), 12f, TextAlignmentOptions.Center);
             hint.text = "LMB on a lit node learns its next rank for a point  ·  RMB takes the last rank back  ·  a point comes every level";
             hint.color = s_textDim;
 
