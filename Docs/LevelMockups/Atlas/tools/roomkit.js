@@ -2,7 +2,41 @@
 // Координаты Unity: x восток, z север, метры от центра клетки, y вверх; pivot снизу по центру; ry по часовой.
 // Ярус (level) — это скала всей клетки, из которой вырезаны пустоты (carve); скала становится блоками Wall, пол кладётся
 // только под пустотами (иначе NavMesh получает острова внутри стен).
-const INNER = 16.8, EDGE = 17.1, DOOR_OFFSET = 8.4, OPENING = 2, DOOR_W = 1.1, DOOR_H = 2.4, TH = 0.6, MIN_Y = -10, MAX_Y = 24, PITCH = 34.2;
+const INNER = 16.8, EDGE = 17.1, DOOR_OFFSET = 8.4, OPENING = 2, DOOR_W = 1.1, DOOR_H = 2.4, TH = 0.6, MIN_Y = -10, MAX_Y = 24;
+/// Клетка модуля (комната 33,6 + по полстены 0,3 с каждой стороны) и зазор между клетками: шаг сетки = клетка + зазор.
+/// Сторона между клетками (CatacombSide в Unity) — толстая стена SIDE_TH во весь зазор, в ней на месте открытого проёма коридор-перемычка
+/// TUNNEL_W × TUNNEL_H насквозь, дверь в раме посередине его длины. Числа те же, что в DungeonMapBuilder / CatacombRoomBuilder.
+const CELL = 34.2, GAP = 1.8, PITCH = CELL + GAP, SIDE_TH = TH + GAP, TUNNEL_W = 1.6, TUNNEL_H = 2.8, FRAME_D = 0.4, SIDE_H = 6, SIDE_Y = MIN_Y - TH, POST_GAP = 0.01;
+const r3 = v => Math.round(v * 1000) / 1000;
+
+/// Части стороны клетки с открытыми проёмами doorways (бит 0 — проём на −X, бит 1 — на +X), как их пишет экспорт Unity: низ по центру,
+/// длина по локальной X, толщина по Z. Глухая стена уходит до низа ярусов (−10,6), чтобы снизу не было видно зазора.
+function sideParts(doorways) {
+  const out = [], counters = {}, end = (PITCH - SIDE_TH) / 2;
+  const add = (cat, name, x, y, z, w, h, d) => {
+    const key = cat[0].toUpperCase() + cat[1];
+    counters[key] = (counters[key] || 0) + 1;
+    out.push({ id: `${key}${counters[key]}`, cat, name, p: [r3(x), r3(y), r3(z)], ry: 0, s: [r3(w), r3(h), r3(d)] });
+  };
+  const wall = (a, b) => add('wall', 'Wall', (a + b) / 2, SIDE_Y, 0, b - a, SIDE_H - SIDE_Y, SIDE_TH);
+  let from = -end;
+  for (let i = 0; i < 2; i++) {
+    if (!(doorways & (1 << i))) continue;
+    const m = (i * 2 - 1) * DOOR_OFFSET, jamb = (TUNNEL_W - DOOR_W) / 2;
+    wall(from, m - TUNNEL_W / 2);
+    add('shell', 'Wall Footing', m, SIDE_Y, 0, TUNNEL_W, -TH - SIDE_Y, SIDE_TH);
+    add('floor', 'Floor', m, -TH, 0, TUNNEL_W, TH, GAP);
+    add('shell', 'Lintel', m, TUNNEL_H, 0, TUNNEL_W, SIDE_H - TUNNEL_H, SIDE_TH);
+    for (const s of [-1, 1]) add('shell', 'Wall Jamb', m + s * (DOOR_W + jamb) / 2, 0, 0, jamb, DOOR_H, FRAME_D);
+    add('shell', 'Arch', m, DOOR_H, 0, TUNNEL_W, TUNNEL_H - DOOR_H, FRAME_D);
+    from = m + TUNNEL_W / 2;
+  }
+  wall(from, end);
+  return out;
+}
+
+/// Столб на углу четырёх клеток: квадрат толщины стороны с запасом 0,1, чуть ниже стен.
+const postParts = () => [{ id: 'Sh1', cat: 'shell', name: 'Wall Post', p: [0, SIDE_Y, 0], ry: 0, s: [r3(SIDE_TH + 0.2), r3(SIDE_H - POST_GAP - SIDE_Y), r3(SIDE_TH + 0.2)] }];
 /// Проёмы клетки: [x, z, ось стены ('x' — стена вдоль X)]. Длинный зал (1 × 2 клетки вдоль +Z) несёт по два проёма на каждой из шести сторон.
 const doorways = (corner, long) => {
   const out = [];
@@ -48,11 +82,12 @@ class Level {
 
 class Room {
   /// opts.mats: материалы скалы яруса и его пола, { rock, floor }. opts.maxY — своя высота зала вместо MAX_Y, opts.jump — в комнате есть
-  /// путь прыжками по платформам (проверка связывает их, см. validate.js). opts.long — зал 1 × 2 клетки: z от −17,1 до 51,3, стороны
-  /// с проёмами (shell) и верх стен входят в сам макет.
+  /// путь прыжками по платформам (проверка связывает их, см. validate.js). opts.long — зал 1 × 2 клетки: z от −17,1 до PITCH + 17,1 (53,1), стороны
+  /// с проёмами (shell) и верх стен входят в сам макет. opts.stretch — у длинного зала линия z (между проёмами первой клетки и второй),
+  /// за которой всё сдвигается на зазор GAP: зал рисуется в старой раскладке (вторая клетка в 34,2 м от первой), а собирается под шаг PITCH.
   constructor(name, opts = {}) {
     this.name = name; this.corner = !!opts.corner; this.items = []; this.levels = []; this.counters = {}; this.text = null;
-    this.expected = opts.expect || {}; this.m = undefined; this.mats = opts.mats || {}; this.maxY = opts.maxY || MAX_Y; this.jump = !!opts.jump; this.long = !!opts.long;
+    this.expected = opts.expect || {}; this.m = undefined; this.mats = opts.mats || {}; this.maxY = opts.maxY || MAX_Y; this.jump = !!opts.jump; this.long = !!opts.long; this.stretch = opts.stretch;
   }
   /// Материал (вид в атласе, поле m) для всего, что добавит fn: rock, stone, brick, cobble, planks, wood, moss, dirt, iron, cloth…
   mat(m, fn) { const prev = this.m; this.m = m; fn(); this.m = prev; return this; }
@@ -163,6 +198,7 @@ class Room {
 
   /// Сборка: скала, полы, потолок, стены верхней части клетки.
   finish() {
+    if (this.long) this.stretchZ();
     const levels = this.levels.sort((a, b) => a.y - b.y), far = this.long ? PITCH : 0, ways = doorways(this.corner, this.long);
     if (!levels.some(l => l.y === 0)) throw new Error(`${this.name}: no level at y=0`);
     levels.forEach((l, i) => {
@@ -178,7 +214,7 @@ class Room {
       for (const r of subtract(floorArea, l.holes, [...l.carved, ...thresholds])) this.add('floor', 'Floor', [(r.x1 + r.x2) / 2, l.y - TH, (r.z1 + r.z2) / 2], [r.x2 - r.x1, TH, r.z2 - r.z1], { m: this.mats.floor });
     });
     const topLevel = levels[levels.length - 1], top = topLevel.y + topLevel.h;
-    if (!this.cracks) this.add('ceiling', 'Ceiling', [0, top, far / 2], [PITCH, TH, PITCH + far], { m: this.mats.rock });
+    if (!this.cracks) this.add('ceiling', 'Ceiling', [0, top, far / 2], [CELL, TH, CELL + far], { m: this.mats.rock });
     else {
       const slab = (a, y, h) => this.add('ceiling', 'Ceiling', [(a.x1 + a.x2) / 2, y, (a.z1 + a.z2) / 2], [a.x2 - a.x1, h, a.z2 - a.z1], { m: this.mats.rock });
       subtract(rect(-EDGE, -EDGE, EDGE, far + EDGE), this.cracks).forEach(a => slab(a, top, TH));
@@ -194,15 +230,31 @@ class Room {
     return this;
   }
 
-  /// Стороны длинного зала, как их ставит генератор ключевой комнате (CatacombSide3): стена 6 м с двумя проёмами 1,1 × 2,4, косяки, перемычка.
+  /// Стороны длинного зала, как их ставит генератор ключевой комнате (CatacombSide3 на середине зазора): толстая стена с двумя коридорами-перемычками.
   sides() {
-    for (const [x, z, ry] of [[0, -EDGE, 180], [EDGE, 0, 90], [-EDGE, 0, 270], [0, PITCH + EDGE, 0], [EDGE, PITCH, 90], [-EDGE, PITCH, 270]]) {
-      const yaw = ry * Math.PI / 180, c = Math.cos(yaw), sn = Math.sin(yaw), put = (u, y, s) => this.add('shell', 'Wall Doorways', [x + u * c, y, z - u * sn], s, { ry, m: this.mats.rock });
-      put(0, 0, [15.3, 6, TH]);
-      for (const s of [-1, 1]) {
-        put(s * 12.975, 0, [7.65, 6, TH]); put(s * (DOOR_OFFSET + 0.75), 0, [0.4, DOOR_H, 0.9]); put(s * (DOOR_OFFSET - 0.75), 0, [0.4, DOOR_H, 0.9]);
-        put(s * DOOR_OFFSET, 2.6, [1.5, 3.4, TH]); put(s * DOOR_OFFSET, DOOR_H, [1.9, 0.4, 0.9]);
-      }
+    const h = PITCH / 2;
+    for (const [x, z, ry] of [[0, -h, 180], [h, 0, 90], [-h, 0, 270], [0, PITCH + h, 0], [h, PITCH, 90], [-h, PITCH, 270]]) {
+      const yaw = ry * Math.PI / 180, c = Math.cos(yaw), sn = Math.sin(yaw);
+      for (const o of sideParts(3)) this.add('shell', 'Wall Doorways', [x + o.p[0] * c + o.p[2] * sn, o.p[1], z - o.p[0] * sn + o.p[2] * c], o.s, { ry, m: this.mats.rock });
+    }
+  }
+
+  /// Длинный зал под шаг PITCH: всё севернее линии stretch уезжает на GAP, длинное (полы, скала, стены от 3 м), что её пересекает, растягивается.
+  /// Мелочь на линии едет по своему центру; марш на линии — ошибка (линию надо сдвинуть).
+  stretchZ() {
+    const s = this.stretch, dz = PITCH - CELL;
+    if (s === undefined) throw new Error(`${this.name}: long room needs options.stretch`);
+    const move = r => { if (r.z1 > s) r.z1 += dz; if (r.z2 > s) r.z2 += dz; };
+    this.levels.forEach(l => { l.carved.forEach(move); l.holes.forEach(move); });
+    (this.cracks || []).forEach(move);
+    const long = new Set(['wall', 'floor', 'platform', 'water', 'column']);
+    for (const o of this.items) {
+      if (Array.isArray(o.at) && o.at[2] > s) o.at[2] = round(o.at[2] + dz);
+      const turned = !o.q && (o.ry || 0) % 180 !== 0, depth = o.s ? (turned ? o.s[0] : o.s[2]) : 0, a = o.p[2] - depth / 2, b = o.p[2] + depth / 2;
+      if (a >= s || b <= s) { if (a >= s) o.p[2] = round(o.p[2] + dz); continue; }
+      if (o.cat === 'stairs') throw new Error(`${this.name}: ${o.id} stairs cross the stretch line ${s}`);
+      if (long.has(o.cat) && !o.q && depth >= 3) { o.p[2] = round(o.p[2] + dz / 2); o.s[turned ? 0 : 2] = round(depth + dz); }
+      else if (o.p[2] > s) o.p[2] = round(o.p[2] + dz);
     }
   }
 
@@ -226,4 +278,4 @@ class Room {
   toFile() { return `// "edited":true\nATLAS.room("${this.name}",[\n${this.items.filter(o => o.cat !== 'decor').map(o => JSON.stringify(o)).join(',\n')}\n]);\n`; }
 }
 
-module.exports = { Room, subtract, rect, doorways, INNER, EDGE, DOOR_OFFSET, OPENING, DOOR_W, DOOR_H, TH, MIN_Y, MAX_Y, PITCH };
+module.exports = { Room, subtract, rect, doorways, sideParts, postParts, INNER, EDGE, DOOR_OFFSET, OPENING, DOOR_W, DOOR_H, TH, MIN_Y, MAX_Y, CELL, GAP, PITCH };
