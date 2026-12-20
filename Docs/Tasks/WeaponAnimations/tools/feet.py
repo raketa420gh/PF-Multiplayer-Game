@@ -14,7 +14,7 @@ def merged(paths):  # marks of several files, joint by joint; later files win
         if out is None: out = d; continue
         for k, views in d["keys"].items():
             for v, marks in views.items():
-                if v == "air": out["keys"].setdefault(k, {})[v] = marks
+                if v == "air" or not isinstance(marks, dict): out["keys"].setdefault(k, {})[v] = marks
                 else: out["keys"].setdefault(k, {}).setdefault(v, {}).update(marks)
     return out
 def zoom(view, n, box=None, pts=None):
