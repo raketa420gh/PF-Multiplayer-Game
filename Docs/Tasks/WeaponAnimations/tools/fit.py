@@ -2,7 +2,7 @@
 their length, whose feet stand on the floor and stay where they stand, and which moves smoothly. A joint triangulated on
 its own (mocap.py fit) takes all the noise of its marks; here a hidden or mis-read joint is held by its neighbours.
   py fit.py keys.json [more.json ...]      report: mark residuals per view, bone lengths, feet key by key
-Marks of several files are merged joint by joint (later files win). Views: the cameras of mocap.CAMS, `air` = feet off the floor.
+Marks of several files are merged joint by joint (later files win). Views: the cameras of mocap.CAMS, `air` = feet off the floor, `moves` = feet that stepped since the previous key.
 """
 import json, sys, numpy as np, mocap, feet
 from scipy.optimize import least_squares
@@ -30,14 +30,16 @@ def huber(r, d=1.0):  # as r while small, as sqrt(2 d |r|) when large: a wrong m
     return np.sign(r) * d * np.sqrt(2 * (np.sqrt(1 + (r / d) ** 2) - 1))
 
 class Motion:
-    def __init__(self, paths, weapon=(0.87, 0.13), hand="r"):  # hand: "r" / "l" = the hand that holds the weapon (weapon.json "hand")
-        sw = {"r": "l", "l": "r"}; self.wr = JI[hand + "wr"]; self.accel = ACCEL if hand == "r" else {(sw[j[0]] + j[1:] if j in ("rel", "rwr", "lel", "lwr") else j): a for j, a in ACCEL.items()}
+    def __init__(self, paths, weapon=(0.87, 0.13), hand="r"):  # hand: "r" / "l" = the hand that holds the weapon (weapon.json "hand"); "none" = no fixed grip (a staff the hands hold, let go and slide on): only a key's "hold" list ties wrists to the shaft line
+        sw = {"r": "l", "l": "r"}; self.wr = JI[hand + "wr"] if hand in sw else None; self.accel = ACCEL if hand != "l" else {(sw[j[0]] + j[1:] if j in ("rel", "rwr", "lel", "lwr") else j): a for j, a in ACCEL.items()}
         self.d = feet.merged(paths); self.keys = sorted(self.d["keys"], key=float); self.t = np.array([float(k) for k in self.keys])
         self.K = len(self.keys); self.length, self.grip = weapon
-        self.marks = {v: ([], [], []) for v in mocap.CAMS}; self.shins = []; self.air = np.zeros((self.K, N), bool)
+        self.marks = {v: ([], [], []) for v in mocap.CAMS}; self.shins = []; self.air = np.zeros((self.K, N), bool); self.moves = np.zeros((self.K, N), bool); self.hold = []
         for ki, k in enumerate(self.keys):
             views = self.d["keys"][k]
             for j in views.get("air", []): self.air[ki, JI[j]] = True
+            for j in views.get("moves", []): self.moves[ki, JI[j]] = True  # optional: a foot that stepped since the previous key (on the floor in both): its stay-put cost to that key is dropped
+            for s_ in views.get("hold", []): self.hold.append((ki, JI[s_ + "wr"]))  # optional: hands ("r", "l") on the shaft in this key
             for v in mocap.CAMS:
                 for j, q in views.get(v, {}).items():
                     if j in JI: self.marks[v][0].append(ki * N + JI[j]); self.marks[v][1].append(mocap.src(v, q)); self.marks[v][2].append((0.63 if v == "top" else 1.0) * WEIGHT.get(j, 1.0))
@@ -89,8 +91,12 @@ class Motion:
         # the weapon keeps its length, and the wrist stays by the fist
         haft = X[base + JI["wt"]] - X[base + JI["wb"]]; length = np.linalg.norm(haft, axis=1)
         add((length - self.length) / 0.005, base + JI["wb"], base + JI["wt"])
-        fist = X[base + JI["wb"]] + haft / length[:, None] * self.grip
-        add((np.linalg.norm(X[base + self.wr] - fist, axis=1) - WRIST) / 0.015, base + self.wr, base + JI["wb"], base + JI["wt"])
+        if self.wr is not None:
+            fist = X[base + JI["wb"]] + haft / length[:, None] * self.grip
+            add((np.linalg.norm(X[base + self.wr] - fist, axis=1) - WRIST) / 0.015, base + self.wr, base + JI["wb"], base + JI["wt"])
+        if self.hold:  # a wrist of a hand on the shaft stays a wrist's distance from the shaft's line, anywhere along it
+            ki, w = (np.array(a) for a in zip(*self.hold)); b, t = ki * N + JI["wb"], ki * N + JI["wt"]; u = haft[ki] / length[ki][:, None]; d = X[ki * N + w] - X[b]
+            add((np.linalg.norm(d - u * (d * u).sum(1, keepdims=True), axis=1) - WRIST) / 0.015, ki * N + w, b, t)
         # the floor: nothing under it, and a foot that is not in the air stands on it
         for j in FEET:
             y = X[base + JI[j], 1]; rest = ANKLE if j.endswith("an") else TOE; air = self.air[:, JI[j]]
@@ -98,7 +104,7 @@ class Motion:
             add(np.where(air, 0, huber((y - rest) / (0.03 if j.endswith("an") else 0.012))), base + JI[j])
         # a foot stays where it stands: moves between keys cost by their size, so noise is not a move and a slide is
         for j in FEET:
-            p = X[base + JI[j]]; still = ~(self.air[1:, JI[j]] | self.air[:-1, JI[j]])
+            p = X[base + JI[j]]; still = ~(self.air[1:, JI[j]] | self.air[:-1, JI[j]] | self.moves[1:, JI[j]])
             add(np.where(still[:, None], huber((p[1:] - p[:-1]) / 0.008), 0).reshape(-1), np.repeat(base[1:] + JI[j], 3), np.repeat(base[:-1] + JI[j], 3))
         # the body does not change its speed at once
         if self.K > 2:

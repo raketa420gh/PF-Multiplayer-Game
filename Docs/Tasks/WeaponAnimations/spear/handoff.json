@@ -1,0 +1,83 @@
+{
+ "weapon": "Spear",
+ "footage_name": "Spear",
+ "folder": "Docs/Tasks/WeaponAnimations/spear",
+ "prefab": "Spear",
+ "chain": {
+  "a2": 71,
+  "a3": 74
+ },
+ "chain_note": "a2 frame 0 = a1 frame 71 (body median 5.2 cm, spear tip 16 cm); a3 frame 0 = a2 frame 74 (body 5.5 cm, tip 47 cm: same pose, the 2.35 m spear ~11 deg apart). Card check: a1 hit end 50 + combo 1026 ms (61.6 f) - a2 hit start 43 = 69; a2 hit end 51 + combo 1191 ms (71.5 f) - a3 hit start 48 = 74.5. Video 2 first person: a2 starts 67.5 frames after a1, a3 69.8 after a2. Remove `chain` to let FootageMocap pick on its own.",
+ "grip": "Two-handed, right hand at the butt, left hand up the shaft, in every motion; no hand swap anywhere (the prep's a2 'hands swapped' reading was a mirrored arm labelling of keys 46-100, fixed by the lead). Right wrist 0.03-0.27 m from the butt (a1, a2), 0.03-0.53 (a3: 0.36 at the key-10 wind-up), rip 0.48-0.56 at 0-33 then slides back to 0.04-0.10 from 38 on. Left wrist 0.55-0.98 m (a1-a3), rip 0.64-0.88 (1.21 at frame 0). weapon.json \"hand\": \"none\": the solve ties both wrists to the shaft line by the per-key \"hold\" lists, no fixed grip; build.py keeps the haft's middle and length.",
+ "weapon_length": 2.35,
+ "weapon_length_source": "No game mesh yet. Triangulated wb-wt of the marks, median per motion 2.33 / 2.35 / 2.34 / 2.39 m (a1/a2/a3/rip, keys with both ends in >= 2 views). Prep had 2.25 from one hitbox triangulation; 2.35 fits equal or better (a1 median 5.59 -> 5.67 at accel 1 is within noise, the rest better). The DaD card says weapon hitbox Height 112.44 / Width 6.33 (Unreal units, the hit capsule, not the whole spear).",
+ "weapon_grip": 0.15,
+ "weapon_grip_source": "Unused by the solve (hand none); prep's idle place of the right fist from the butt. Real right-wrist places: see grip.",
+ "accel": "weapon.json \"accel\": 2 (as the War Maul): the thrusts snap. Gain over 1: a1 5.59 -> 5.47, a2 6.60 -> 6.18, a3 5.21 -> 4.70, rip 5.93 -> 5.43 px median (before the lead's re-marks); 3 or 5 gave <= 0.05 px more.",
+ "wb": "butt end of the shaft: the metal butt cap where seen (it shows past the red hitbox capsule end), else on the shaft line.",
+ "wt": "spear point (tip of the leaf blade; on hitbox frames the green capsule tip, 2-3 cm inside). The head has side lugs (winged spear) just below the blade.",
+ "motions": [
+  {"id": "a1", "name": "Attack 1: straight thrust at chest height", "frames": 107, "hit": [43, 50], "keys": 16, "marks": 571, "residual_median_px": 5.10, "residual_p90_px": 12.79, "per_view_median_p90": "front 3.8/11.0, side 5.6/13.7, top 6.7/14.2", "starts": {"front": 65661, "side": 65771, "top": 65879}},
+  {"id": "a2", "name": "Attack 2: overhead thrust (combo from a1)", "frames": 140, "hit": [43, 51], "keys": 16, "marks": 588, "residual_median_px": 5.10, "residual_p90_px": 13.16, "per_view_median_p90": "front 4.2/11.4, side 5.5/13.8, top 6.3/13.7", "starts": {"front": 66231, "side": 66372, "top": 66514}},
+  {"id": "a3", "name": "Attack 3: overhead downward-forward chop (combo from a2)", "frames": 102, "hit": [48, 56], "keys": 16, "marks": 633, "residual_median_px": 4.59, "residual_p90_px": 10.40, "per_view_median_p90": "front 4.1/8.9, side 5.0/11.9, top 4.4/10.4", "starts": {"front": 66901, "side": 67004, "top": 67108}},
+  {"id": "rip", "name": "Riposte: horizontal sweep from the left ending in a forward thrust", "frames": 95, "hit": [29, 42], "keys": 16, "marks": 614, "residual_median_px": 5.00, "residual_p90_px": 13.46, "per_view_median_p90": "front 4.7/14.1, side 5.1/13.3, top 5.4/12.5", "starts": {"front": 67452, "side": 67548, "top": 67647}}
+ ],
+ "hit_note": "hit = [first, last+1] frames with the hitbox on (end-exclusive, as motions.json). Inclusive: a1 43-49, a2 43-50, a3 48-55, rip 29-41 (front view has a dip at 38).",
+ "commands": {
+  "cwd": "Docs/Tasks/WeaponAnimations/tools",
+  "build": "py build.py ../spear/mocap.json ../spear/weapon.json a1=107:../spear/keys_a1.json+../spear/keys_a1_b.json+../spear/keys_a1_feet.json a2=140:../spear/keys_a2.json+../spear/keys_a2_b.json+../spear/keys_a2_feet.json a3=102:../spear/keys_a3.json+../spear/keys_a3_b.json+../spear/keys_a3_feet.json rip=95:../spear/keys_rip.json+../spear/keys_rip_b.json+../spear/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit ../spear/fp_cam.json ../spear/mocap.json ../spear/v2_fp_a1.json ../spear/v2_fp_a2.json ../spear/v2_fp_a3.json",
+  "tp_fit": "py tp.py fit ../spear/tp_cam.json ../spear/mocap.json a1:42770,a2:42850,a3:42915 ../spear/v2_tp_1.json ../spear/v2_tp_2.json   (a1 bound 42770, not the prep's 42784: tp-1 has an idle key at 42775 and tp.py needs every key at or after its motion's bound)",
+  "note": "Set OPENBLAS_NUM_THREADS=1 when several solves run at once (parallel agents ran the machine out of memory)."
+ },
+ "video2": {
+  "block": "card at 41619 -> FP Left Click 1.0x 41919-~42187 (0.5x to 42768) -> front Left Click 1.0x 42769-~43030 (0.5x after) -> FP Right Click 43456, front Right Click 43663: block held only, no riposte in video 2. Left click shows a1 -> a2 -> a3.",
+  "fp_start": {"a1": 41936.29, "a2": 42003.78, "a3": 42073.55},
+  "fp_view": "fp_71.18_-0.108_0.086_0.055_-0.88_3.00",
+  "fp_residual_px": {"median": 24.4, "p90": 85.2, "n": 239},
+  "fp_note": "Weighted fp.py figure (mace ~20, War Maul 26.8). With hand none fp.py fits the spear point and shaft line only (no fist/wrist marks). Worst: the long shaft lines at blurred keys (a1 15-62 are marked blurred). The fp a2 hand at 46-62 is relabelled lwr (see open_issues).",
+  "tp_start": {"a1": 42780.85, "a2": 42840.04, "a3": 42915.0},
+  "tp_pace": 1.008,
+  "tp_view": "c_0.039_1.836_5.776_0.068_1.336_-0.008_58.7",
+  "tp_residual_px": {"median": 3.2, "p90": 9.2, "n": 572},
+  "tp_note": "Weighted tp.py figure (mace 4.6). The camera sits farther than the mace's (z 5.78 vs 3.59 at the same fixed fov 58.7). TP a2 start gives a2 at a1 frame ~60 (FP 67.5, skeleton 71, card ~69); a3 start 42915.0 sits exactly on its bound guess and tp-2 key 42915 (a3 frame -2) has wt 109 px off: the a2 -> a3 seam in the clip is not pinned by the marks. Worst marks before the lead's fixes: a2 thrust 42855-42901 arm labels / weapon ends (fixed, see remarked_by_lead)."
+ },
+ "card_ms": {
+  "windup": 706, "attack1": 98, "combo1": 1026, "attack2": 98, "combo2": 1191, "attack3": 67, "recovery": 821,
+  "damage": "Pierce/Pierce/Pierce 100%/110%/120%",
+  "impact_power": 4, "block_power": 3,
+  "reach_hitbox": "Height 112.44, Width 6.33",
+  "action_movement_speed": "Attack -35%, Blockreaction -35%, Defensemode -35%",
+  "movement_speed": -40, "slowdown_on_hit": "-25%, 1.0 s", "impact_zones": "100%/60%", "class": "Fighter", "slot": "Two Handed Main-Hand"
+ },
+ "card_vs_video1": "a1 hit starts at frame 43 = 717 ms (card windup 706, ~0.7 frame). Hit lengths in video 1: a1 7 / a2 8 / a3 8 / rip 13 frames = 117 / 133 / 133 / 217 ms; card attack times 98 / 98 / 67 ms (the video-1 windows are the union of front and side passes, which disagree by 1 frame, so they run 1-2 frames long). Combo times fit the chain frames (chain_note).",
+ "feet": "Left (front) foot planted in every motion (a1-a3 not one cm of travel; rip: slides ~9 cm forward-inward at 12-24 and back at 60-77, toes turn in at 33-38). Right (rear) foot: a1 steps back ~0.3 m at 0-8 (idle z -0.21 -> -0.47) and forward again at 90-106 (-> -0.20); a2 starts back (-0.57, a1 stance), heel swivel 34-39, steps forward 100-139 (-> -0.21); a3 starts back (-0.59), slides forward ~0.15 m 0-30, heel up ~5 cm 10-48, steps forward ~85-97 (-> -0.17); rip planted at -0.40, heel lift 18-31, pivot on the ball 33-38, steps forward 77-94 (-> -0.24). The steps are slides on the floor in mocap.json (no foot key inside a step, heel lift <= 5 cm): max ankle speed 3.2 m/s (a1 0-8, a3 85-101). No foot under the floor.",
+ "trunk_pitch_deg": {"a1": [-2.1, -8.5, 11.0, -5.4], "a2": [5.3, -4.2, 12.7, -4.2], "a3": [8.9, -4.6, 14.2, 0.0], "rip": [-3.5, -5.3, 4.9, -5.3], "order": "first, min, max, last (forward +)"},
+ "off_hand": {
+  "where": "Both wrists on the shaft line in every frame: wrist-to-axis median 5.9-7.6 cm, max 12.6 cm (rip frame 10; the fist ring is 7.5 cm, fit.WRIST, so the hand is at most ~5 cm off the haft). Up the shaft from the butt: left 0.55-0.88 (a1), 0.65-0.98 (a2), 0.62-0.92 (a3), 0.64-1.21 (rip, 1.21 only at frame 0, 0.64-0.88 after); right see grip.",
+  "lets_go_frames": {"a1": "none", "a2": "none", "a3": "none", "rip": "right hand OPEN under/against the shaft at keys 12-18 (catching it during the sweep, fingers spread; not in that key's hold list) and closed again from 24; the left hand never lets go"},
+  "how_solved": "fit.py/build.py with hand none: no fixed grip; each key's hold list keeps both wrists a wrist's distance (7.5 cm) from the shaft line anywhere along it, the haft keeps its middle and length. FootageMocap needs two fists sliding on the shaft: place each fist on the haft at the per-frame along-axis position of its wrist (right ~0.05-0.25 m from the butt, left ~0.6-0.9 m, rip right 0.5 m at 0-33). It does not support this yet (prep note)."
+ },
+ "open_issues": [
+  "Residual targets (median <= 4.5, p90 <= 10.5): a3 4.59/10.40 met on p90, median 0.1 over; a1 5.10/12.79, a2 5.10/13.16, rip 5.00/13.46 above. What is left is spread noise, not single bad marks (no mark over 32 px; worst marks are 20-29 px on strike frames, passes half a frame out of phase: a3 48/49 side lwr 47/33, a1 45 top lel 26, rip 38 top lwr 29). Two systematic parts: (1) the spear marks put the shoulders 0.38-0.40 m apart (golden skeleton 0.445) and the forearms 0.33 long (0.30) in all four motions - both arms forward on a long shaft protract the shoulders; a solve with shoulders 0.39 and forearms 0.32 gains only 0.05-0.25 px, so the shared golden skeleton is kept; (2) the usual knee habits (side lkn -8..-13 px x, side rkn -10..-12 px) and the top camera reading far points (spear point 1.5-2.3 m out) 10-40 px off front+side (several markers left top wt out).",
+  "a2 keys 46-100 (keys_a2_b.json): the marker labelled the forward arm as the right one (hands swapped at the strike). The marked shoulder line was 180 deg off the pelvis (twist ~140 deg, and it flipped in the 2 frames from key 44), so the lead swapped the sh/el/wr labels: right hand stays at the butt behind the head, left hand forward. The swap is confirmed by video 2 third person (42870 arm marks 78/48 px -> 5/3 px after the same relabel). The FP marker read the visible hand at a2 46-62 as the right one by its look; the capture has the LEFT hand there (relabelled in v2_fp_a2.json; fp.py ignores wrist marks for hand none). If the Unity look of the a2 strike shows the wrong hand forward, this is the place.",
+  "Feet: the right foot's steps (a1 0-8 and 90-106, a2 100-139, a3 85-97, rip 77-94) have no key inside them, so they are planted-to-planted slides with no lift; the right foot is front-only in most keys (depth from the floor rule). The Unity lane may want a foot lift in those frames.",
+  "Trunk turns ~90 deg to the right in the thrusts (a1 16-90, a2 16-100, rip 41-77: chest to the side camera); FootageMocap uses directions, fine.",
+  "Joint speeds: wt 0.74 m/frame at a3 49 and 0.67 at rip 36 - the 2.35 m spear rotating ~90 deg in 3-4 frames (chop, sweep), as in the footage; elbows <= 0.14 m/frame. No teleports.",
+  "No game Spear prefab yet: length 2.35 is from the footage; FootageMocap scales by the prefab - re-check when the mesh exists.",
+  "Riposte is not in video 2 (right click = block only); no fp/tp check of rip.",
+  "Video 1 frame 0 of every attack is the scene cut; a2 and a3 begin in the end pose of the previous attack (feet back), not in idle."
+ ],
+ "remarked_by_lead": [
+  "keys_a2_b 46/48/51/60/80/100: arm labels rsh/rel/rwr <-> lsh/lel/lwr swapped in all views (see open_issues); a2 6.60 -> 5.73 px median at once.",
+  "keys_a2_b top ran 46/48/51/60 dropped (the ball of the foot, not the ankle; the a2 feet worker asked for it).",
+  "Feet: \"moves\": [\"ran\", \"rtoe\"] added to keys_a1_feet 8 and 106, keys_a2_feet 120 and 139, keys_a3_feet 101, keys_rip_feet 94 (the right foot steps between those keys; before, the stay-put cost kept it back: a1 frame 0 ankle at z -0.39 instead of the idle -0.21, front rtoe 41-49 px).",
+  "Dropped (moved to the key's \"dropped\" field in the file it came from) every mark > 25 px, then > 20 px, off a solve where the joint kept another view, at most the worst view per joint and round: a1 front rsh 16, side lel 45, top lwr 45/47, side rwr 49/53, top lsh 106, side rkn 106/0/24, top wt 0/8, top rsh 24, side wt 43/47, front lel 45/47, side pel 0, side lwr 8, side rhip 0, top lwr 8; a2 top lsh 8, top wt 16/34/120/139, side lwr 42/44, front lsh 100/120, side lsh 100 (constructed), side lkn 139/8/16/42/44/48/51/46/39, side rhip 44/46, side lhip 44, side head 46, top rwr 48; a3 side wb 10, top wt 10, front wt 38, top lel 48/46, front lwr 48/49, side lwr 54/52, top lsh 57/30/54/64/80, side rkn 101, top wb 10, side rhip 48, front rwr 49, front rel 80, side rsh 49; rip side lkn 0, top lsh 18/12, side lhip 27/29/31/24, side pel 31/29/27, front wt 35, front lwr 12, side rsh 29, front lkn 31, side lwr 38.",
+  "v2_tp_1 42855/42870 and v2_tp_2 42885: arm labels swapped (torso turned right: the arm nearest the front camera is the left); v2_tp_2 42895/42901: weapon ends swapped (the end by the skull top is the butt; the marker had flagged it low confidence). Each noted in lead_notes.",
+  "weapon.json: length 2.25 -> 2.35, accel 2 added."
+ ],
+ "tool_changes": [
+  "fit.py: optional per-key \"moves\": [joints] (a foot that stepped since the previous key, on the floor in both): drops only that foot's stay-put cost to the previous key; floor contact stays. Additive, files without it solve as before.",
+  "fit.py/build.py hand \"none\" + per-key \"hold\" (added by another agent, uncommitted at the time) is required by this weapon and committed with it."
+ ]
+}
