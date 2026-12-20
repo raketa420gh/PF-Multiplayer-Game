@@ -13,7 +13,7 @@ namespace Game.Scripts.Editor.Battle
     /// Whole-body motions measured off footage: the skeleton of every frame, solved from the marks on the calibrated camera
     /// views of the reference videos (wiki page pipelines/weapon-animations), goes onto the model as hips, spine, head, feet,
     /// knees, elbows and hands. Nothing of a pose is authored here.
-    internal static class FootageMocap
+    internal static partial class FootageMocap
     {
         [Serializable]
         private sealed class MocapFile
@@ -30,6 +30,12 @@ namespace Game.Scripts.Editor.Battle
             public float lean;
             public string[] joints;
             public MocapMotion[] motions;
+            /// Set for the game's clips: the pelvis is turned this way off the model's axes and stands that far off its bind
+            /// place, whatever the footage's does (the legs layer has it so), and the spine takes the rest of the chest's turn.
+            [NonSerialized]
+            public Quaternion? Pelvis;
+            [NonSerialized]
+            public Vector3 HipsOffset;
         }
 
         [Serializable]
@@ -458,7 +464,7 @@ namespace Game.Scripts.Editor.Battle
             Vector3 across = Joint("rhip") - Joint("lhip");
             // The line from the pelvis to the neck of the footage character is not the model's: file.lean sets them level.
             Vector3 trunk = Quaternion.AngleAxis(file.lean, new Vector3(across.x, 0f, across.z).normalized) * (Joint("neck") - Joint("pel")).normalized;
-            Quaternion hips = Frame(across, Vector3.Slerp(Vector3.up, trunk, HipsShare));
+            Quaternion hips = file.Pelvis ?? Frame(across, Vector3.Slerp(Vector3.up, trunk, HipsShare));
             Quaternion chest = Frame(Vector3.Scale(Joint("rsh") - Joint("lsh"), new Vector3(1f, ShrugShare, 1f)), Vector3.SlerpUnclamped(Vector3.up, trunk, ChestShare));
             Quaternion look = Quaternion.FromToRotation(bind.Skull - bind.Neck, Joint("head") - Joint("neck")) *
                               Quaternion.Euler(0f, Mathf.DeltaAngle(0f, Yaw(chest * Vector3.forward)) * HeadFollow, 0f);
@@ -466,7 +472,7 @@ namespace Game.Scripts.Editor.Battle
 
             BodyPose pose = new BodyPose
             {
-                Hips = Joint("pel") + hips * (bind.Hips - bind.Thighs) - bind.Hips,
+                Hips = file.Pelvis.HasValue ? file.HipsOffset : Joint("pel") + hips * (bind.Hips - bind.Thighs) - bind.Hips,
                 HipsEuler = hips.eulerAngles,
                 Spine = Split(chest * Quaternion.Inverse(hips), 3),
                 Head = Split(look * Quaternion.Inverse(chest), 2),

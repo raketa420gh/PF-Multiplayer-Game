@@ -131,6 +131,9 @@ namespace Game.Scripts.Editor.Battle
             WarMaulMotions.Bake();
             SkeletonSwordMotions.Bake();
             BakeShieldSwings(weapons);
+            // Weapons captured whole-body from the footage (Docs/Tasks/WeaponAnimations/<weapon>/weapon.json "game"): their swings,
+            // footwork and deflect, the shield pairs' too, over whatever was made of them above.
+            FootageMocap.BakeAll(weapons);
             StoreMarkers(weapons);
 
             EditorUtility.SetDirty(controller);
@@ -253,7 +256,7 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// 'clip' becomes 'swing' with the shield arm it had: the left arm's muscles and the sockets on it.
-        private static void CarryShield(AnimationClip swing, AnimationClip clip, HashSet<string> shieldPaths)
+        internal static void CarryShield(AnimationClip swing, AnimationClip clip, HashSet<string> shieldPaths)
         {
             bool IsShieldArm(EditorCurveBinding binding) => binding.type == typeof(Animator) ? s_shieldArm.Any(binding.propertyName.StartsWith) : shieldPaths.Contains(binding.path);
 

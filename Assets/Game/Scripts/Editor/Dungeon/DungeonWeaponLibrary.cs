@@ -383,12 +383,13 @@ namespace Game.Scripts.Editor.Dungeon
             return club;
         }
 
-        /// The flanged mace of Dark and Darker, every motion solved from the footage (FlangedMaceMotions), swung by the right hand
-        /// alone; the third blow of the series staggers.
+        /// The flanged mace of Dark and Darker, swung by the right hand alone: the rest, taking out and block keyed (FlangedMaceMotions),
+        /// the series and the riposte captured whole-body from the footage (FootageMocap); the third blow of the series staggers.
         private static WeaponDefinition CreateFlangedMace()
         {
-            WeaponDefinition mace = FromFootage(FlangedMaceMotions.Read(), FlangedMaceMotions.Spec, new[] { 32, 34, 35 }, 48, 0.7f);
+            WeaponDefinition mace = FromFootage(FlangedMaceMotions.Read(), FlangedMaceMotions.Spec, null, 0, 0f);
             mace.Prefix = FlangedMace;
+            FootageMocap.Apply(mace, new[] { 32, 34, 35 }, 48, 0.7f);
             mace.DisplayName = "Flanged Mace";
             mace.Kind = WeaponKind.OneHanded;
             mace.IsRound = true;
@@ -444,7 +445,8 @@ namespace Game.Scripts.Editor.Dungeon
                 Idle = idle,
                 Attacks = attacks,
                 Riposte = answer,
-                DeflectPose = attacks[0].WindupPose
+                // A weapon whose swings are captured (FootageMocap.Apply) has none keyed here.
+                DeflectPose = attacks.Length > 0 ? attacks[0].WindupPose : idle
             };
 
             if (Get("equip") is SwordMotion equip)
