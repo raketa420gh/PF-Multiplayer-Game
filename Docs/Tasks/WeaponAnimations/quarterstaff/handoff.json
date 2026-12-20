@@ -1,0 +1,251 @@
+{
+ "weapon": "Quarterstaff (new weapon, not in the game yet; future prefab name \"Quarterstaff\")",
+ "footage_name": "Quarterstaff",
+ "folder": "Docs/Tasks/WeaponAnimations/quarterstaff",
+ "prefab": "Quarterstaff",
+ "chain": {
+  "a2": 69,
+  "a3": 69,
+  "a4": 71
+ },
+ "chain_note": "Frame of the previous attack after its hit closest to frame 0 of the next (body median + 0.3 x staff ends): a1 69 -> a2 0 body 5.3 cm, wb/wt 10/11 cm; a2 69 -> a3 0 body 5.1 cm, ends 6/3 cm; a3 71 -> a4 0 body 3.4 cm, ends 9/6 cm. Body-only minimum would pick 74/73/82 with the staff 24-46 cm off. Card check (hit end + combo - next hit start): a1 50+63.3-43 = 70, a2 53+61.4-36 = 78, a3 47+65.5-42 = 70.5. Every attack's last frame is the rest pose (body 1-5 cm from a1 frame 0); rip starts from the block pose (17.8 cm from rest).",
+ "grip": "Two-handed staff, no fixed fist: weapon.json \"hand\": \"none\"; each key's \"hold\" list ties a wrist to the shaft line (7.5 cm, anywhere along it), weapon.json \"offhand\" (both \"r\" and \"l\") gives the frames each hand is on the haft, and mocap.json motions[].hands.{r,l} = {on: weight per frame, at: fist middle in metres from wb}. The hands slide along the haft a lot (a2 right 0.31-0.95 m, left 0.93-1.71 m). Rest pose (a1 0, every attack's end): right fist ~0.27 m from wb by the right hip, left hand ~0.92 m (mid-staff) at the chest. Only real release: a1 frames ~15-39, the right hand leaves the haft (the left alone holds the staff over the left shoulder) and takes it again at ~40-42. The markers saw both hands on the haft in all other keys except a1 48-50 (left lets go for ~4 frames at the strike; the solve keeps it on, see open_issues) and a4 49 (left arm hidden, kept on). The prep's 'right hand only' readings for a1 50-62 and a2 0-30 were not confirmed by the video-1 markers (side/top show both hands).",
+ "weapon_length": 1.83,
+ "weapon_length_source": "No game mesh. Median of the triangulated wb-wt over all 80 keys = 1.830 m (mean 1.834; per-key 1.71-1.94). Prep's rough 1.80. DaD card hitbox Height 86.59 / Width 3.91 (Unreal units, the hit capsule, not the staff).",
+ "weapon_grip": 0.3,
+ "weapon_grip_source": "Unused by the solve (hand none); build.py keeps the haft's middle and length. Nominal right fist place from wb at rest (0.24-0.31 m in a1).",
+ "wb": "The staff end that is low by the right fist at rest (a1 frame 0) - a physical end, followed through every motion by continuity; a2 starts with it low behind the right hip, at the a2->a3 seam it is forward/low on the character's left, a4 ends with it high at the left (the staff is flipped end for end against a1 0 at the a4/a2/a3 ends: right fist ~0.27 m from wt there). The ends look identical (plain wooden staff).",
+ "wt": "The other end of the staff (high behind/over the left shoulder at a1 rest).",
+ "motions": [
+  {
+   "id": "a1",
+   "name": "Attack 1 (100%): rest diagonal -> staff laid over the left shoulder (left hand), rising diagonal upswing at the front-left, ends low at the right",
+   "frames": 108,
+   "hit": [
+    45,
+    51
+   ],
+   "keys": 16,
+   "marks": 631,
+   "marks_before_drops": 648,
+   "residual_median_px": 5.61,
+   "residual_p90_px": 13.32,
+   "per_view_median_p90": "front 5.2/12.5, side 5.9/13.4, top 5.7/13.7",
+   "starts": {
+    "front": 53955,
+    "side": 54064,
+    "top": 54174
+   }
+  },
+  {
+   "id": "a2",
+   "name": "Attack 2 (105%): from a1's low-right pose, staff raised and swept chest-high from the character's right to its left (43-53)",
+   "frames": 103,
+   "hit": [
+    43,
+    54
+   ],
+   "keys": 16,
+   "marks": 588,
+   "marks_before_drops": 613,
+   "residual_median_px": 5.77,
+   "residual_p90_px": 13.12,
+   "per_view_median_p90": "front 5.5/11.9, side 5.9/13.5, top 6.0/14.7",
+   "starts": {
+    "front": 54492,
+    "side": 54601,
+    "top": 54705
+   }
+  },
+  {
+   "id": "a3",
+   "name": "Attack 3 (110%): from a2's end, staff horizontal at the left, sweep to the right rising into a diagonal, ends low on the right",
+   "frames": 103,
+   "hit": [
+    36,
+    48
+   ],
+   "keys": 16,
+   "marks": 615,
+   "marks_before_drops": 644,
+   "residual_median_px": 5.39,
+   "residual_p90_px": 12.81,
+   "per_view_median_p90": "front 4.7/11.5, side 6.4/14.5, top 5.9/13.8",
+   "starts": {
+    "front": 55100,
+    "side": 55204,
+    "top": 55309
+   }
+  },
+  {
+   "id": "a4",
+   "name": "Attack 4 (115%): staff up over the right shoulder, diagonal overhead chop from the upper right down to the left (42-50)",
+   "frames": 110,
+   "hit": [
+    42,
+    51
+   ],
+   "keys": 16,
+   "marks": 597,
+   "marks_before_drops": 620,
+   "residual_median_px": 5.33,
+   "residual_p90_px": 13.41,
+   "per_view_median_p90": "front 5.0/13.9, side 6.5/13.5, top 5.2/12.5",
+   "starts": {
+    "front": 55679,
+    "side": 55791,
+    "top": 55902
+   }
+  },
+  {
+   "id": "rip",
+   "name": "Riposte (150%): from the block pose, staff over the head, near-vertical downward strike at the front-left (28-39)",
+   "frames": 91,
+   "hit": [
+    28,
+    40
+   ],
+   "keys": 16,
+   "marks": 554,
+   "marks_before_drops": 601,
+   "residual_median_px": 5.48,
+   "residual_p90_px": 13.13,
+   "per_view_median_p90": "front 5.0/11.4, side 6.4/14.6, top 5.2/14.3",
+   "starts": {
+    "front": 56257,
+    "side": 56349,
+    "top": 56443
+   }
+  }
+ ],
+ "hit_note": "hit = [first, last+1] frames with the hitbox on (end-exclusive, as motions.json); inclusive a1 45-50, a2 43-53, a3 36-47, a4 42-50, rip 28-39 (majority of the three views; the front pass runs ~1 frame ahead in a1-a3).",
+ "commands": {
+  "cwd": "Docs/Tasks/WeaponAnimations/tools",
+  "build": "py build.py ../quarterstaff/mocap.json ../quarterstaff/weapon.json a1=108:../quarterstaff/keys_a1.json+../quarterstaff/keys_a1_b.json+../quarterstaff/keys_a1_feet.json a2=103:../quarterstaff/keys_a2.json+../quarterstaff/keys_a2_b.json+../quarterstaff/keys_a2_feet.json a3=103:../quarterstaff/keys_a3.json+../quarterstaff/keys_a3_b.json+../quarterstaff/keys_a3_feet.json a4=110:../quarterstaff/keys_a4.json+../quarterstaff/keys_a4_b.json+../quarterstaff/keys_a4_feet.json rip=91:../quarterstaff/keys_rip.json+../quarterstaff/keys_rip_b.json+../quarterstaff/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit ../quarterstaff/fp_cam.json ../quarterstaff/mocap.json ../quarterstaff/v2_fp_a1.json ../quarterstaff/v2_fp_a2.json ../quarterstaff/v2_fp_a3.json ../quarterstaff/v2_fp_a4.json",
+  "tp_fit": "py tp.py fit ../quarterstaff/tp_cam.json ../quarterstaff/mocap.json a1:24197,a2:24259,a3:24334,a4:24396 ../quarterstaff/v2_tp_1.json ../quarterstaff/v2_tp_2.json",
+  "note": "Set OPENBLAS_NUM_THREADS=1 when several solves run at once."
+ },
+ "video2": {
+  "block": "Map time 6:21.3 = frame 22878 = start of the stats card (22875-23175) -> FP Left Click 1.0x 23175-~23498 (0.5x replay to ~24190) -> front Left Click 1.0x 24191-~24500 (0.5x after); right click from ~25110 not captured. Left click shows a1 -> a2 -> a3 -> a4; no riposte in video 2.",
+  "fp_start": {
+   "a1": 23192.97,
+   "a2": 23258.64,
+   "a3": 23331.55,
+   "a4": 23394.44
+  },
+  "fp_view": "fp_64.49_0.019_0.160_-0.084_10.39_-1.54",
+  "fp_residual_px": {
+   "median": 76.6,
+   "p90": 288.6,
+   "n": 200,
+   "per_motion_alone": {
+    "a1": 56.9,
+    "a2": 62.5,
+    "a3": 123.0,
+    "a4": 37.0
+   }
+  },
+  "fp_note": "Weighted fp.py figure; much worse than the mace (~20) and the spear (24.4). With hand none only the shaft line and the end marks count. The 1.83 m staff passes within centimetres of the eyes (a1 12-40, a2 38-47, a3 34-38, a4 40-46: both ends off screen, the shaft fills the frame), so a few cm of capture error is hundreds of px; the head-riding camera does not turn with DaD's head, and the trunk twists ~90 deg in a2-a4. Even fitted per motion it stays 37-123 px. Use the FP view only as a rough look; the FP camera is not a measure here. The visible end in FP a2 43-62, a3 12-28, a4 44-53 is the capture's wb (relabelled wt -> wb by the lead, fp.py now counts wb marks).",
+  "tp_start": {
+   "a1": 24194.98,
+   "a2": 24257.78,
+   "a3": 24333.49,
+   "a4": 24397.37
+  },
+  "tp_pace": 0.9919,
+  "tp_view": "c_-0.259_1.776_4.221_-0.159_1.459_-0.007_58.7",
+  "tp_residual_px": {
+   "median": 5.3,
+   "p90": 18.7,
+   "n": 872
+  },
+  "tp_note": "Weighted tp.py figure (mace 4.6, spear 3.2). Before the lead's end relabels: 5.4 / 23.6. Worst remaining: staff ends on the fastest strike frames (24241-24245 a1 47-51, 24309 a2 51: the staff points at the camera, half a frame of phase is 100+ px at the far end), arms at a4 0-35 (24398-24433, rel/rwr 50-110 px: the tp-2 marker read the left arm as off the staff there, the capture has both hands on) and a2 17 (24275)."
+ },
+ "card_ms": {
+  "windup": 737,
+  "attack1": 96,
+  "combo1": 1055,
+  "attack2": 116,
+  "combo2": 1023,
+  "attack3": 133,
+  "combo3": 1091,
+  "attack4": 133,
+  "recovery": 1033,
+  "damage": "Blunt x4, 100%/110%/110%/110%",
+  "impact_power": 4,
+  "block_power": 3,
+  "reach_hitbox": "Height 86.59, Width 3.91"
+ },
+ "card_vs_video1": "a1 hit starts at frame 45 = 750 ms (card windup 737, < 1 frame). Hit lengths in video 1: a1 6 / a2 11 / a3 12 / a4 9 / rip 12 frames = 100 / 183 / 200 / 150 / 200 ms; card attack times 96 / 116 / 133 / 133 ms (video-1 windows are the union over the three passes, which are up to a frame out of phase).",
+ "feet": "Left (front) foot planted in a1-a4 (ankle travel 0.00-0.01 m; toes pivot outward ~10 cm on the heel during the strikes and back by the end). Right (rear) foot planted, swivels on the floor: a1 0.08 m ankle travel (heel turn at 0-16), a2 0.16 m with the heel up to 6 cm at 34-80, a3 0.07 m, a4 0.18 m heel up to 4 cm at 34-90; rip: right heel lifts 7 cm at 22-70 and the foot drags forward, the left foot slides ~16 cm forward along the floor at 18-30 (no air anywhere). Known: the left toe marks triangulate 4-7 cm under the floor in every motion (a camera bias near the image bottom, the halberd has the same); build.py clamps toes to the floor. Right ankle depth is front-only in most keys (top view hidden) - the side-view shin marks give it.",
+ "trunk_pitch_deg": {
+  "a1": [
+   -2.3,
+   -5.4,
+   10.7,
+   -1.6
+  ],
+  "a2": [
+   0.4,
+   -6.6,
+   6.2,
+   -6.6
+  ],
+  "a3": [
+   0.7,
+   -7.7,
+   1.8,
+   0.2
+  ],
+  "a4": [
+   2.1,
+   -0.4,
+   7.4,
+   2.5
+  ],
+  "rip": [
+   -3.2,
+   -3.2,
+   13.9,
+   -1.0
+  ],
+  "order": "first, min, max, last (forward +)"
+ },
+ "off_hand": {
+  "where": "Fist middle from wb along the haft (mocap.json hands.*.at): a1 right 0.24-0.31 / left 0.87-0.97; a2 right 0.31-0.95 / left 0.93-1.71; a3 right 0.23-0.88 / left 0.87-1.42; a4 right 0.28-0.96 / left 0.93-1.63; rip right 0.34-0.86 / left 0.81-1.49 m. The solved keys keep both wrists within 0-6 cm of the 7.5 cm fist ring around the haft in every key (worst a1 50 left 6 cm, a4 49 4/4 cm, rip 46 right 4 cm); in mocap.json the on-frames are on the ring exactly.",
+  "lets_go_frames": {
+   "a1": "right hand off the haft 18-36 (weight < 0.5; offhand span off 15-39); left: span off 48-51 but the 5-frame ramp keeps its weight >= 0.5",
+   "a2": "none",
+   "a3": "none",
+   "a4": "left span off 49-50 (weight stays >= 0.5)",
+   "rip": "none"
+  },
+  "how_solved": "fit.py/build.py hand none + per-key hold + weapon.json offhand for both hands (spans derived from the hold lists: on from a held key to halfway to the next unheld key). FootageMocap must place each fist on the haft at hands.*.at and slide the weapon in the hands (DESIGN.md item 8: hand none is not designed in Unity yet)."
+ },
+ "open_issues": [
+  "Residual targets (median <= 4.5, p90 <= 10.5) are not met: medians 5.3-5.8, p90 12.8-13.4 px (spear 4.6-5.1 / 10.4-13.5). Left is spread noise, no mark over 32 px: the shoulders are marked 4-5 cm narrower than the golden skeleton (bias front rsh -7 / lsh +8 px; a solve with 0.40 m shoulders and 0.20 m hips gains only 0.1-0.15 px, so the shared skeleton is kept), the usual knee habit (side lkn -10 px x), side hips hidden (placed from the femur tops) and the three passes half a frame apart on the strike frames.",
+  "141 marks dropped by the lead (moved to the key's \"dropped\" field in their file): every mark > 25 px off the solve where the joint kept another view (3 rounds; single-view arm/trunk marks > 37.5 px too), then > 20 px (2 rounds); at most the worst view per joint and key per round. Biggest: a1 48/50 left arm (the hand's 4-frame release, see below), a4 49 right arm in front (front pass ahead on the strike) and the left arm in top (the left-foot trap), a3 side hips 24-42 (40-59 px), rip top lsh 30/32, rip front rkn 90.",
+  "a1 48-50: the left hand leaves the haft for ~4 frames at the strike (markers: 0.3 m off in side/top). The solve's smoothness prior on the left wrist cannot follow a 0.3 m out-and-back in 4 frames; those marks were dropped and the capture keeps the left hand on the haft through the strike.",
+  "wb/wt: keys_a2_b, keys_a3_b, keys_a4_b had picked the other end as wb than the first-half files (a 180-deg flip at the file seam); the lead swapped their wb/wt labels so one physical end is wb through all five motions and across the combo seams. Video 2 marks relabelled the same way (tp_1 24241/24295/24303/24316/24328, tp_2 24433-24495; fp a2 43-62, a3 12-28, a4 44-53 -> wb).",
+  "keys_a3 0: the estimated side lsh dropped (with it the left wrist solved 5 cm from the shoulder and the built elbow flipped at a3 frames 0-2; now 14 cm, no flip). a2 61-65 / a3 0-3: the left hand sits at the left shoulder (sh-wr 0.13-0.14 m), a tightly folded left arm - check the elbow solve in Unity there.",
+  "a2: right arm 13 frames past its reach (max 3.3 cm) where the right fist is pulled to the haft.",
+  "First person of video 2 does not fit (76.6 px median, see video2.fp_note); third person 5.3 px median is the independent check.",
+  "Riposte is not in video 2.",
+  "No game mesh: the length 1.83 m comes from the footage; FootageMocap scales by the prefab - re-check when the Quarterstaff model exists. Both ends look the same, so either end of the mesh may be wb.",
+  "Unity: hand none with two sliding fists is not implemented (unity_patches/DESIGN.md item 8)."
+ ],
+ "remarked_by_lead": [
+  "hold lists [\"rwr\",\"lwr\"] -> [\"r\",\"l\"] in keys_a2_b and keys_a3 (fit.py reads hand letters).",
+  "wb/wt swapped in keys_a2_b, keys_a3_b, keys_a4_b (lead_note in each key).",
+  "keys_rip_b 37 front rkn (342,1015) -> (365,985) and keys_rip 0 side rkn (462,1078) -> (440,1118), as the rip feet pass asked.",
+  "keys_a3 0 side lsh dropped (see open_issues).",
+  "Auto-drop of outlier marks > 25 then > 20 px (141 marks, listed in each key's \"dropped\").",
+  "Video 2: staff end labels as in open_issues (lead_notes in the v2 files).",
+  "weapon.json: length 1.80 -> 1.83, offhand spans for both hands added."
+ ],
+ "tool_changes": [
+  "fp.py: a \"wb\" mark (the other staff end, when that end is in view) counts like \"wt\" (SIGMA 1.0). Additive: no committed fp marks file has wb.",
+  "fit.py/build.py hand \"none\" + per-key \"hold\" + weapon.json \"offhand\" for both hands: used as committed by the prep / earlier agents, unchanged."
+ ]
+}

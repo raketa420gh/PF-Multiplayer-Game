@@ -5,7 +5,7 @@ Marks (v2.py, FP_BRIEF.md) are full-frame pixels: wt, wc/h1/h2 (points of the sh
 import cv2, sys, json, numpy as np, v2
 from scipy.optimize import least_squares
 W, H = 1920, 1080
-SIGMA = {"wt": 1.0, "line": 1.0, "fist": 2.5, "rwr": 3.0, "rel": 4.0, "lwr": 3.0, "lel": 4.0}  # in units of 10 px; only the weapon hand's wrist/elbow count (mocap.json "hand")
+SIGMA = {"wt": 1.0, "wb": 1.0, "line": 1.0, "fist": 2.5, "rwr": 3.0, "rel": 4.0, "lwr": 3.0, "lel": 4.0}  # in units of 10 px; only the weapon hand's wrist/elbow count (mocap.json "hand")
 def load(path):
     d = json.load(open(path)); J = d["joints"]
     return d, {m["id"]: np.array(m["data"], float).reshape(m["frames"], len(J), 3) for m in d["motions"]}, {j: i for i, j in enumerate(J)}
@@ -31,7 +31,7 @@ def residuals(x, sets, data, JI, grip, hand="r"):
                 if name in ("wc", "h1", "h2"):
                     if len(line) < 2: out.append(30.0); continue  # the shaft is seen, so a capture that has it behind the eyes is far off
                     a0, b0 = line[0], line[-1]; n = np.array([-(b0 - a0)[1], (b0 - a0)[0]]); out.append((m - a0) @ n / (np.linalg.norm(n) + 1e-6) / 10 / SIGMA["line"])
-                elif name in ("wt", "fist", hand + "wr", hand + "el"):
+                elif name in ("wt", "wb", "fist", hand + "wr", hand + "el"):  # wb: the other end of a staff (hand "none"), when that is the end in view
                     P = q[JI["wb"]] + (q[JI["wt"]] - q[JI["wb"]]) * grip if name == "fist" else q[JI[name]]
                     xy, z = project(cam, head, P)
                     out.extend((xy - m) / 10 / SIGMA[name] if z > 0.08 else (30.0, 30.0))
