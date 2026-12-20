@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Text;
 using Game.Scripts.Battle;
 using UnityEditor;
 using UnityEngine;
@@ -9,8 +10,8 @@ using Object = UnityEngine.Object;
 
 namespace Game.Scripts.Editor.Battle
 {
-    /// Whole-body motions measured off footage: the joints of every frame, triangulated from the calibrated camera views
-    /// of the reference videos (wiki page pipelines/weapon-animations), go onto the model as hips, spine, head, feet,
+    /// Whole-body motions measured off footage: the skeleton of every frame, solved from the marks on the calibrated camera
+    /// views of the reference videos (wiki page pipelines/weapon-animations), goes onto the model as hips, spine, head, feet,
     /// knees, elbows and hands. Nothing of a pose is authored here.
     internal static class FootageMocap
     {
@@ -22,6 +23,11 @@ namespace Game.Scripts.Editor.Battle
             public float grip;
             /// The length of the weapon in the footage, butt to tip: its model here may be another length.
             public float length;
+            /// How deep in the palm the haft sits, metres from the wrist (WeaponDefinition.PalmDepth), and how far the fingers stay open around it.
+            public float palmDepth;
+            public float open;
+            /// Degrees the footage character's line from the pelvis to the neck is turned forward to stand as the model's.
+            public float lean;
             public string[] joints;
             public MocapMotion[] motions;
         }
@@ -39,21 +45,54 @@ namespace Game.Scripts.Editor.Battle
         {
             public Vector3 Hips;
             public Vector3 Thighs;
+            public Vector3 Neck;
             public Vector3 Skull;
+            public float UpperArm;
+            public float Forearm;
             public Vector3[] Feet;
             public float[] FootYaws;
+            /// World rotations of the upper arm, the forearm and the hand in the bind pose: left, right.
+            public Quaternion[][] Arms;
+            /// Local rotations of the collar bones in the bind pose: left, right.
+            public Quaternion[] Collars;
+        }
+
+        /// How the main hand sits on the haft through a motion: where its knuckles face around the haft, and how far the
+        /// haft is laid over in the fist. The haft is round, so the footage does not say; the wrist and the forearm do.
+        private sealed class Plan
+        {
+            public Vector3[] Knuckles;
+            public float[] Leans;
         }
 
         private const int Layer = 31;
-        /// The ankle of a planted foot and how far its toe tip points under the level, as the footage marks have them.
+        /// The ankle of a planted foot and how far its toe tip points under the level, as the solved skeleton has them (fit.py).
         private const float AnkleHeight = 0.09f;
-        private const float PlantedPitch = -19f;
-        private const float PalmOffset = 0.14f;
+        private const float PlantedPitch = -29f;
         private const float FreeHandOpen = 0.55f;
+        /// The fist is put back on the haft while it is further off than this, at most this many times.
+        private const float GripMiss = 0.003f;
+        private const int GripPasses = 3;
+        /// How much of the trunk's lean the pelvis takes, and how far the chest goes past it: the spine bends on the way up.
+        private const float HipsShare = 0.35f;
+        private const float ChestShare = 1.25f;
+        /// A raised arm lifts its shoulder joint: only this part of the shoulder line's tilt is the chest rolling.
+        private const float ShrugShare = 0.5f;
+        /// How much of the chest's turn the head takes: the face stays on the target.
+        private const float HeadFollow = 0.25f;
+        /// The rig turns a collar toward the hand further than the collar's muscles go: this much of the turn is kept.
+        private const float CollarShare = 0.5f;
+        private const int RollSamples = 36;
+        private const float RollInertia = 2f;
+        private const float RestLean = 15f;
+
+        private static readonly float[] s_leans = { 0f, 12f, 24f, 36f, 48f, 60f };
+        private static readonly string[] s_handMuscles = { "Right Forearm Twist In-Out", "Right Hand Down-Up", "Right Hand In-Out", "Right Arm Twist In-Out" };
 
         /// Renders frames of the motions from the cameras of the footage: shots "a1:0,10,43|rip:27" ("a1:*" = every frame),
         /// views "front=c_0_1.63_3.46_0_1.09_0_54.2,side=c_...,fp=fp_58.7" (c = position, look-at, fov; fp = the player's eyes,
-        /// fov, in a call without other views). Files {folder}/{motion}_{view}_{frame}.png.
+        /// fov, in a call without other views; "fp_58.7_dx_dy_dz_pitch_yaw" = the eyes of the footage instead: that far from the
+        /// middle of the skull, looking that far down and aside). Files {folder}/{motion}_{view}_{frame}.png.
         public static string Render(string path, string folder, string shots, string views, int size)
         {
             MocapFile file = JsonUtility.FromJson<MocapFile>(File.ReadAllText(path));
@@ -85,6 +124,7 @@ namespace Game.Scripts.Editor.Battle
                 {
                     MocapMotion motion = Array.Find(file.motions, item => item.id == shot.Split(':')[0]);
                     string list = shot.Split(':')[1];
+                    Plan plan = PlanHand(file, motion);
 
                     for (int frame = 0; frame < motion.frames; frame++)
                     {
@@ -94,9 +134,12 @@ namespace Game.Scripts.Editor.Battle
                         // Skinning is evaluated once per editor frame, so every moment gets a rig of its own.
                         using BattlePoseRig rig = new BattlePoseRig();
                         Transform head = rig.Animator.GetBoneTransform(HumanBodyBones.Head);
+                        Bind bind = Read(rig.Animator);
                         Vector3 eye = head.InverseTransformPoint(BattleAnimationLibrary.Eye);
-                        Pose(rig, file, motion, frame);
+                        Vector3 skull = head.InverseTransformPoint(bind.Skull);
+                        Pose(rig, bind, file, motion, frame, plan, out _);
                         Vector3 eyes = head.TransformPoint(eye);
+                        Vector3 middle = head.TransformPoint(skull);
                         // Skinned once: eye views hide the head, so they go in a call of their own.
                         head.localScale = views.Contains("=fp_") ? Vector3.zero : Vector3.one;
                         Object.Instantiate(prefab, rig.Sockets[(int)WeaponSocket.RightHand], false).hideFlags = HideFlags.HideAndDontSave;
@@ -110,9 +153,11 @@ namespace Game.Scripts.Editor.Battle
                             float[] v = Array.ConvertAll(parts[1..], s => float.Parse(s, CultureInfo.InvariantCulture));
                             // "fp_58.7": the eyes of the player, which ride with the head and look where the player looks.
                             bool isEye = parts[0] == "fp";
-                            camera.fieldOfView = v[^1];
+                            camera.fieldOfView = isEye ? v[0] : v[^1];
 
-                            if (isEye)
+                            if (isEye && v.Length > 1)
+                                camera.transform.SetPositionAndRotation(middle + new Vector3(v[1], v[2], v[3]), Quaternion.Euler(v[4], v[5], 0f));
+                            else if (isEye)
                                 camera.transform.SetPositionAndRotation(eyes, Quaternion.identity);
                             else
                             {
@@ -140,74 +185,365 @@ namespace Game.Scripts.Editor.Battle
             return $"{count} renders";
         }
 
-        /// Puts a frame on the rig and returns it as the humanoid pose a clip would hold.
-        private static HumanPose Pose(BattlePoseRig rig, MocapFile file, MocapMotion motion, int frame)
+        /// Writes what the body does on every frame of every motion to {folder}/measure_{motion}.txt and returns the worst of it:
+        /// muscles past their range before they are clamped (a joint bent or turned further than a person's), the grip off its
+        /// place after, jumps from frame to frame.
+        public static string Measure(string path, string folder)
         {
-            Animator animator = rig.Animator;
-            Bind bind = Read(animator);
+            MocapFile file = JsonUtility.FromJson<MocapFile>(File.ReadAllText(path));
+            Directory.CreateDirectory(folder);
+            StringBuilder summary = new StringBuilder();
+            int[] hand = Array.ConvertAll(s_handMuscles, name => Array.IndexOf(HumanTrait.MuscleName, name));
+
+            foreach (MocapMotion motion in file.motions)
+            {
+                Plan plan = PlanHand(file, motion);
+                using BattlePoseRig rig = new BattlePoseRig();
+                Bind bind = Read(rig.Animator);
+                Animator animator = rig.Animator;
+                StringBuilder table = new StringBuilder("frame lean twist wristUp wristIn armTwist elbowR elbowL kneeR kneeL gripMiss trunk maxMuscle muscle step stepMuscle\n");
+                float[] previous = null;
+                float[] worst = new float[3];
+                int[] at = new int[3];
+                string[] names = new string[3];
+
+                for (int frame = 0; frame < motion.frames; frame++)
+                {
+                    BodyPose pose = Body(rig, bind, file, motion, frame, plan.Leans[frame], out Vector3 grip);
+                    Arms(rig, bind, file, motion, frame, pose, grip, plan.Knuckles[frame]);
+                    HumanPose raw = rig.Capture();
+                    float[] muscles = (float[])raw.muscles.Clone();
+                    Pose(rig, bind, file, motion, frame, plan, out grip);
+                    Vector3 Position(HumanBodyBones bone) => animator.GetBoneTransform(bone).position;
+                    float Bend(HumanBodyBones a, HumanBodyBones b, HumanBodyBones c) => 180f - Vector3.Angle(Position(a) - Position(b), Position(c) - Position(b));
+                    int muscle = 0;
+                    int stepMuscle = 0;
+                    float step = 0f;
+
+                    for (int i = 1; i < BattleAnimationBuilder.BodyMuscleCount; i++)
+                    {
+                        if (Mathf.Abs(muscles[i]) > Mathf.Abs(muscles[muscle]))
+                            muscle = i;
+
+                        if (previous == null || Mathf.Abs(muscles[i] - previous[i]) <= step)
+                            continue;
+
+                        step = Mathf.Abs(muscles[i] - previous[i]);
+                        stepMuscle = i;
+                    }
+
+                    previous = muscles;
+                    float[] values = { Mathf.Abs(muscles[muscle]), Vector3.Distance(rig.Sockets[(int)WeaponSocket.RightHand].position, grip), step };
+                    int[] which = { muscle, muscle, stepMuscle };
+
+                    for (int i = 0; i < values.Length; i++)
+                    {
+                        if (values[i] <= worst[i])
+                            continue;
+
+                        worst[i] = values[i];
+                        at[i] = frame;
+                        names[i] = HumanTrait.MuscleName[which[i]];
+                    }
+
+                    Vector3 trunk = Position(HumanBodyBones.Neck) - Position(HumanBodyBones.Hips);
+                    table.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0} {1:F0} {2:F2} {3:F2} {4:F2} {5:F2} {6:F0} {7:F0} {8:F0} {9:F0} {10:F3} {11:F1} {12:F2} {13} {14:F2} {15}", frame, plan.Leans[frame],
+                        muscles[hand[0]], muscles[hand[1]], muscles[hand[2]], muscles[hand[3]],
+                        Bend(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand), Bend(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand),
+                        Bend(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot), Bend(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot),
+                        values[1], Mathf.Atan2(trunk.z, trunk.y) * Mathf.Rad2Deg, values[0], HumanTrait.MuscleName[muscle].Replace(' ', '_'), step, HumanTrait.MuscleName[stepMuscle].Replace(' ', '_')));
+                }
+
+                File.WriteAllText($"{folder}/measure_{motion.id}.txt", table.ToString());
+                summary.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}: muscle {1:F2} ({2}) @{3} | grip off {4:F3} m @{5} | muscle step {6:F2} ({7}) @{8}",
+                    motion.id, worst[0], names[0], at[0], worst[1], at[1], worst[2], names[2], at[2]));
+            }
+
+            return summary.ToString();
+        }
+
+        /// Finds how the main hand turns around the haft through the motion: on every frame each way the knuckles can face is
+        /// tried on the model and priced by what the forearm and the wrist have to do for it; the path that is easy all the way
+        /// and does not jump is taken.
+        private static Plan PlanHand(MocapFile file, MocapMotion motion)
+        {
+            using BattlePoseRig rig = new BattlePoseRig();
+            Bind bind = Read(rig.Animator);
+            int[] hand = Array.ConvertAll(s_handMuscles, name => Array.IndexOf(HumanTrait.MuscleName, name));
+            float[][] costs = new float[motion.frames][];
+            float[][] leans = new float[motion.frames][];
+            Vector3[] hafts = new Vector3[motion.frames];
+            Vector3[] zeros = new Vector3[motion.frames];
+
+            for (int frame = 0; frame < motion.frames; frame++)
+            {
+                hafts[frame] = (Point(file, motion, frame, "wt") - Point(file, motion, frame, "wb")).normalized;
+                // The direction the turn is counted from is carried along with the haft without turning about it.
+                zeros[frame] = frame == 0
+                    ? Vector3.ProjectOnPlane(Mathf.Abs(hafts[0].y) < 0.9f ? Vector3.up : Vector3.forward, hafts[0]).normalized
+                    : Vector3.ProjectOnPlane(Quaternion.FromToRotation(hafts[frame - 1], hafts[frame]) * zeros[frame - 1], hafts[frame]).normalized;
+                costs[frame] = new float[RollSamples];
+                leans[frame] = new float[RollSamples];
+                Array.Fill(costs[frame], float.MaxValue);
+
+                foreach (float lean in s_leans)
+                {
+                    BodyPose pose = Body(rig, bind, file, motion, frame, lean, out Vector3 grip);
+
+                    for (int i = 0; i < RollSamples; i++)
+                    {
+                        Vector3 knuckles = Quaternion.AngleAxis(i * 360f / RollSamples, hafts[frame]) * zeros[frame];
+                        Arms(rig, bind, file, motion, frame, pose, grip, knuckles);
+                        HumanPose human = rig.Capture();
+                        float twist = human.muscles[hand[0]];
+                        float up = human.muscles[hand[1]];
+                        float side = human.muscles[hand[2]];
+                        float over = Mathf.Max(0f, Mathf.Abs(twist) - 0.8f) + Mathf.Max(0f, Mathf.Abs(up) - 0.7f) + Mathf.Max(0f, Mathf.Abs(side) - 0.8f);
+                        float rest = (lean - RestLean) / 30f;
+                        float cost = twist * twist + up * up * 1.5f + side * side * 0.7f + over * over * 40f + rest * rest * 0.6f;
+
+                        if (cost >= costs[frame][i])
+                            continue;
+
+                        costs[frame][i] = cost;
+                        leans[frame][i] = lean;
+                    }
+                }
+            }
+
+            float[] total = (float[])costs[0].Clone();
+            int[][] from = new int[motion.frames][];
+
+            for (int frame = 1; frame < motion.frames; frame++)
+            {
+                float[] next = new float[RollSamples];
+                from[frame] = new int[RollSamples];
+
+                for (int s = 0; s < RollSamples; s++)
+                {
+                    next[s] = float.MaxValue;
+
+                    for (int p = 0; p < RollSamples; p++)
+                    {
+                        float cost = total[p] + (1f - Mathf.Cos((s - p) * Mathf.PI * 2f / RollSamples)) * RollInertia * RollSamples;
+
+                        if (cost >= next[s])
+                            continue;
+
+                        next[s] = cost;
+                        from[frame][s] = p;
+                    }
+
+                    next[s] += costs[frame][s];
+                }
+
+                total = next;
+            }
+
+            int state = Array.IndexOf(total, Mathf.Min(total));
+            float[] rolls = new float[motion.frames];
+            Plan plan = new Plan { Knuckles = new Vector3[motion.frames], Leans = new float[motion.frames] };
+
+            for (int frame = motion.frames - 1; frame >= 0; frame--)
+            {
+                rolls[frame] = state * 360f / RollSamples;
+                plan.Leans[frame] = leans[frame][state];
+                state = frame > 0 ? from[frame][state] : state;
+            }
+
+            for (int frame = 1; frame < motion.frames; frame++)
+                rolls[frame] = rolls[frame - 1] + Mathf.DeltaAngle(rolls[frame - 1], rolls[frame]);
+
+            // The path runs from sample to sample: smoothed, it turns evenly.
+            for (int pass = 0; pass < 6; pass++)
+            {
+                Smooth(rolls);
+                Smooth(plan.Leans);
+            }
+
+            for (int frame = 0; frame < motion.frames; frame++)
+                plan.Knuckles[frame] = Quaternion.AngleAxis(rolls[frame], hafts[frame]) * zeros[frame];
+
+            return plan;
+        }
+
+        private static void Smooth(float[] values)
+        {
+            float previous = values[0];
+
+            for (int i = 1; i < values.Length - 1; i++)
+            {
+                float current = values[i];
+                values[i] = (previous + current * 2f + values[i + 1]) * 0.25f;
+                previous = current;
+            }
+        }
+
+        /// Puts a frame on the rig and returns it as the humanoid pose a clip would hold: every muscle inside its range.
+        private static HumanPose Pose(BattlePoseRig rig, Bind bind, MocapFile file, MocapMotion motion, int frame, Plan plan, out Vector3 grip)
+        {
+            Transform socket = rig.Sockets[(int)WeaponSocket.RightHand];
+            Vector3 shift = Vector3.zero;
+            HumanPose human = default;
+            grip = Vector3.zero;
+
+            // A wrist held back by its limit takes the fist off the haft: the arm reaches again by as much as it missed.
+            for (int pass = 0; pass < GripPasses; pass++)
+            {
+                BodyPose pose = Body(rig, bind, file, motion, frame, plan.Leans[frame], out grip);
+                Arms(rig, bind, file, motion, frame, pose, grip + shift, plan.Knuckles[frame]);
+                human = rig.Capture();
+                Game.Scripts.Battle.JointLimits.ClampBody(human.muscles, BattleAnimationBuilder.BodyMuscleCount);
+
+                for (int i = 0; i < human.muscles.Length; i++)
+                {
+                    if (HumanTrait.MuscleName[i].EndsWith("Stretched"))
+                        human.muscles[i] = Mathf.LerpUnclamped(-0.8f, 0.4f, HumanTrait.MuscleName[i].StartsWith("Left") ? pose.OffOpen : pose.MainOpen);
+                }
+
+                // What is seen is what a clip can hold: the pose goes through the muscles.
+                rig.GetHands(human);
+                Vector3 miss = grip - socket.position;
+
+                if (miss.magnitude < GripMiss)
+                    break;
+
+                shift += miss;
+            }
+
+            return human;
+        }
+
+        /// The trunk, the head and the legs of a frame, and the collars turned toward where the hands go. The footage character
+        /// is another build than the model: the legs and the trunk go by where its joints are, an arm by where its hand is from
+        /// its shoulder, in the measure of the model's own arm, so the bend of the elbow is the footage's.
+        private static BodyPose Body(BattlePoseRig rig, Bind bind, MocapFile file, MocapMotion motion, int frame, float lean, out Vector3 grip)
+        {
             Vector3 Joint(string name) => Point(file, motion, frame, name);
 
-            Vector3 trunk = (Joint("neck") - Joint("pel")).normalized;
-            Quaternion hips = Frame(Joint("rhip") - Joint("lhip"), Vector3.Slerp(Vector3.up, trunk, 0.5f));
-            Quaternion chest = Frame(Joint("rsh") - Joint("lsh"), Vector3.SlerpUnclamped(Vector3.up, trunk, 1.5f));
-            Quaternion head = Quaternion.FromToRotation(chest * (bind.Skull - animator.GetBoneTransform(HumanBodyBones.Neck).position), Joint("head") - Joint("neck"));
+            Vector3 across = Joint("rhip") - Joint("lhip");
+            // The line from the pelvis to the neck of the footage character is not the model's: file.lean sets them level.
+            Vector3 trunk = Quaternion.AngleAxis(file.lean, new Vector3(across.x, 0f, across.z).normalized) * (Joint("neck") - Joint("pel")).normalized;
+            Quaternion hips = Frame(across, Vector3.Slerp(Vector3.up, trunk, HipsShare));
+            Quaternion chest = Frame(Vector3.Scale(Joint("rsh") - Joint("lsh"), new Vector3(1f, ShrugShare, 1f)), Vector3.SlerpUnclamped(Vector3.up, trunk, ChestShare));
+            Quaternion look = Quaternion.FromToRotation(bind.Skull - bind.Neck, Joint("head") - Joint("neck")) *
+                              Quaternion.Euler(0f, Mathf.DeltaAngle(0f, Yaw(chest * Vector3.forward)) * HeadFollow, 0f);
             Vector3 haft = (Joint("wt") - Joint("wb")).normalized;
-            Vector3 forearm = (Joint("rwr") - Joint("rel")).normalized;
-            Vector3 offForearm = (Joint("lwr") - Joint("lel")).normalized;
-            // A hand that holds nothing keeps its forearm unturned: the thumb is on the side of the upper arm.
-            Vector3 thumb = Vector3.ProjectOnPlane(Joint("lsh") - Joint("lel") + chest * Vector3.forward * 0.3f, offForearm).normalized;
 
             BodyPose pose = new BodyPose
             {
                 Hips = Joint("pel") + hips * (bind.Hips - bind.Thighs) - bind.Hips,
                 HipsEuler = hips.eulerAngles,
                 Spine = Split(chest * Quaternion.Inverse(hips), 3),
-                Head = Split(head, 2),
+                Head = Split(look * Quaternion.Inverse(chest), 2),
                 LeftFoot = Foot(Joint("lan"), bind.Feet[0]),
                 RightFoot = Foot(Joint("ran"), bind.Feet[1]),
                 LeftFootEuler = FootTurn(Joint("ltoe") - Joint("lan"), bind.FootYaws[0]),
                 RightFootEuler = FootTurn(Joint("rtoe") - Joint("ran"), bind.FootYaws[1]),
                 LeftKnee = Vector3.ProjectOnPlane(Joint("lkn") - Joint("lhip"), Joint("lan") - Joint("lhip")),
                 RightKnee = Vector3.ProjectOnPlane(Joint("rkn") - Joint("rhip"), Joint("ran") - Joint("rhip")),
-                HasHands = true,
-                Main = new HandPose(Joint("wb") + haft * file.grip, haft, forearm) { Elbow = Joint("rel"), ElbowWeight = 1f },
-                Off = new HandPose(Joint("lwr") + offForearm * PalmOffset, thumb, offForearm) { Elbow = Joint("lel"), ElbowWeight = 1f },
                 OffSocket = WeaponSocket.LeftHand,
-                // The wrist gives half of what the haft stands off square to the forearm, the palm lets it lie over for the rest.
-                Lean = Mathf.Clamp((90f - Vector3.Angle(haft, forearm)) * 0.5f, -15f, 40f),
+                Lean = lean,
+                MainOpen = file.open,
                 OffOpen = FreeHandOpen
             };
 
-            rig.SetPalm(0f, 0f);
+            rig.SetPalm(0f, file.palmDepth);
             rig.Apply(pose);
-            HumanPose human = rig.Capture();
+            pose.HasHands = true;
+            float scale = (bind.UpperArm + bind.Forearm) / (Vector3.Distance(Joint("rsh"), Joint("rel")) + Vector3.Distance(Joint("rel"), Joint("rwr")));
+            grip = Vector3.zero;
 
-            for (int i = 0; i < human.muscles.Length; i++)
+            // The collar turns toward the hand, which moves the shoulder the hand is counted from: a few passes settle it.
+            for (int pass = 0; pass < 3; pass++)
             {
-                if (HumanTrait.MuscleName[i].EndsWith("Stretched"))
-                    human.muscles[i] = Mathf.LerpUnclamped(-0.8f, 0.4f, HumanTrait.MuscleName[i].StartsWith("Left") ? pose.OffOpen : pose.MainOpen);
+                grip = rig.GetShoulderPosition(true) + (Joint("wb") + haft * file.grip - Joint("rsh")) * scale;
+                // The arms themselves are solved in Arms: here the hands only say where the collars turn to.
+                pose.Main = new HandPose(grip, haft, Mathf.Abs(haft.y) < 0.9f ? Vector3.up : Vector3.forward);
+                pose.Off = new HandPose(rig.GetShoulderPosition(false) + (Joint("lwr") - Joint("lsh")) * scale, Vector3.forward, Vector3.up);
+                rig.Apply(pose);
+
+                for (int side = 0; side < 2; side++)
+                {
+                    Transform collar = rig.Animator.GetBoneTransform(side == 1 ? HumanBodyBones.RightShoulder : HumanBodyBones.LeftShoulder);
+                    collar.localRotation = Quaternion.Slerp(bind.Collars[side], collar.localRotation, CollarShare);
+                }
             }
 
-            // What is seen is what a clip can hold: the pose goes through the muscles.
-            rig.GetHands(human);
+            return pose;
+        }
 
-            return human;
+        /// Both arms of a frame on a rig that has its body: the main hand on the haft with its knuckles this way, the free
+        /// hand in line with its forearm.
+        private static void Arms(BattlePoseRig rig, Bind bind, MocapFile file, MocapMotion motion, int frame, in BodyPose pose, Vector3 grip, Vector3 knuckles)
+        {
+            Vector3 Joint(string name) => Point(file, motion, frame, name);
+
+            Animator animator = rig.Animator;
+            Transform socket = rig.Sockets[(int)WeaponSocket.RightHand];
+            float scale = (bind.UpperArm + bind.Forearm) / (Vector3.Distance(Joint("rsh"), Joint("rel")) + Vector3.Distance(Joint("rel"), Joint("rwr")));
+            Quaternion hand = Quaternion.LookRotation(pose.Main.Forward, knuckles) * Quaternion.Inverse(socket.localRotation);
+            Vector3 shoulder = rig.GetShoulderPosition(true);
+            Vector3 offShoulder = rig.GetShoulderPosition(false);
+
+            SolveArm(animator, bind, 1, grip - hand * socket.localPosition, shoulder + (Joint("rel") - Joint("rsh")) * scale, hand);
+            SolveArm(animator, bind, 0, offShoulder + (Joint("lwr") - Joint("lsh")) * scale, offShoulder + (Joint("lel") - Joint("lsh")) * scale, null);
+        }
+
+        /// The arm from its shoulder joint to this wrist with the elbow on the side of the hint, bent about the elbow's own
+        /// axis. The rig's solve bends the straight bind arm about whatever axis the hint gives, which leaves the upper arm
+        /// rolled on the shoulder when the elbow is not where a swing of the game has it; here the roll is the anatomy's.
+        /// Without a hand rotation the hand stays in line with the forearm.
+        private static void SolveArm(Animator animator, Bind bind, int side, Vector3 wrist, Vector3 hint, Quaternion? hand)
+        {
+            bool isRight = side == 1;
+            Transform upper = animator.GetBoneTransform(isRight ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
+            Transform lower = animator.GetBoneTransform(isRight ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm);
+            Transform tip = animator.GetBoneTransform(isRight ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+            Vector3 shoulder = upper.position;
+            Vector3 reach = wrist - shoulder;
+            float a = bind.UpperArm;
+            float b = bind.Forearm;
+            float distance = Mathf.Clamp(reach.magnitude, Mathf.Abs(a - b) + 0.01f, (a + b) * 0.999f);
+            Vector3 axis = reach.normalized;
+            float along = (a * a - b * b + distance * distance) / (2f * distance);
+            Vector3 away = Vector3.ProjectOnPlane(hint - shoulder, axis).normalized;
+            Vector3 elbow = shoulder + axis * along + away * Mathf.Sqrt(Mathf.Max(a * a - along * along, 0f));
+            // In the bind pose the arm lies along the shoulders' line and its elbow bends forward, palm down.
+            Vector3 bindArm = isRight ? Vector3.right : Vector3.left;
+            Quaternion rest = Quaternion.Inverse(Quaternion.LookRotation(bindArm, Vector3.Cross(Vector3.back, bindArm)));
+            Vector3 bend = Vector3.Cross(away, axis);
+            Quaternion forearm = Quaternion.LookRotation(shoulder + axis * distance - elbow, bend) * rest;
+
+            upper.rotation = Quaternion.LookRotation(elbow - shoulder, bend) * rest * bind.Arms[side][0];
+            lower.rotation = forearm * bind.Arms[side][1];
+            tip.rotation = hand ?? forearm * bind.Arms[side][2];
         }
 
         private static Bind Read(Animator animator)
         {
             Vector3 Position(HumanBodyBones bone) => animator.GetBoneTransform(bone).position;
+            Quaternion Rotation(HumanBodyBones bone) => animator.GetBoneTransform(bone).rotation;
 
             return new Bind
             {
                 Hips = Position(HumanBodyBones.Hips),
                 Thighs = (Position(HumanBodyBones.LeftUpperLeg) + Position(HumanBodyBones.RightUpperLeg)) * 0.5f,
+                Neck = Position(HumanBodyBones.Neck),
                 Skull = Position(HumanBodyBones.Head) + new Vector3(0f, 0.09f, 0.03f),
+                UpperArm = Vector3.Distance(Position(HumanBodyBones.RightUpperArm), Position(HumanBodyBones.RightLowerArm)),
+                Forearm = Vector3.Distance(Position(HumanBodyBones.RightLowerArm), Position(HumanBodyBones.RightHand)),
                 Feet = new[] { Position(HumanBodyBones.LeftFoot), Position(HumanBodyBones.RightFoot) },
                 FootYaws = new[]
                 {
                     Yaw(Position(HumanBodyBones.LeftToes) - Position(HumanBodyBones.LeftFoot)),
                     Yaw(Position(HumanBodyBones.RightToes) - Position(HumanBodyBones.RightFoot))
+                },
+                Collars = new[] { animator.GetBoneTransform(HumanBodyBones.LeftShoulder).localRotation, animator.GetBoneTransform(HumanBodyBones.RightShoulder).localRotation },
+                Arms = new[]
+                {
+                    new[] { Rotation(HumanBodyBones.LeftUpperArm), Rotation(HumanBodyBones.LeftLowerArm), Rotation(HumanBodyBones.LeftHand) },
+                    new[] { Rotation(HumanBodyBones.RightUpperArm), Rotation(HumanBodyBones.RightLowerArm), Rotation(HumanBodyBones.RightHand) }
                 }
             };
         }

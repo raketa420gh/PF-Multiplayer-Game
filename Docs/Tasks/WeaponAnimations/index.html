@@ -8,12 +8,12 @@
   header { padding: 12px 20px; border-bottom: 1px solid #2a2e35; display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
   h1 { font-size: 17px; margin: 0; font-weight: 600; }
   header span { color: #8a909a; }
-  main { padding: 14px 20px 40px; max-width: 1240px; }
+  main { padding: 14px 20px 40px; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
   button { background: #23272e; color: #d8dbe0; border: 1px solid #343a44; border-radius: 4px; padding: 5px 12px; font: inherit; cursor: pointer; }
   button:hover { border-color: #5a6270; }
   button.on { background: #c9a24a; color: #16181c; border-color: #c9a24a; }
-  video { display: block; max-width: 100%; background: #000; border: 1px solid #2a2e35; }
+  video { display: block; width: 100%; max-width: 2020px; background: #000; border: 1px solid #2a2e35; }
   .bar { display: flex; gap: 8px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
   input[type=range] { flex: 1; min-width: 260px; accent-color: #c9a24a; }
   .frame { font: 600 15px Consolas, monospace; min-width: 150px; }
@@ -29,7 +29,7 @@
 <body>
 <header>
   <h1>Оружие и анимации — сверка с референсом</h1>
-  <span>верхний ряд — Dark and Darker (фронт · бок · верх), нижний — наш персонаж с тех же камер</span>
+  <span>верхний ряд — Dark and Darker, нижний — наш персонаж с тех же камер · слева видео 1 (фронт · бок · верх), справа видео 2 (от первого лица · спереди)</span>
 </header>
 <main>
   <div class="tabs" id="weapons"></div>
@@ -47,7 +47,7 @@
     <span class="frame" id="frame"></span>
     <span id="speeds"></span>
   </div>
-  <div class="legend"><kbd>Пробел</kbd> пуск/пауза · <kbd>←</kbd> <kbd>→</kbd> по кадру · <kbd>B</kbd> до/после · <kbd>1</kbd>–<kbd>4</kbd> скорость. Номер кадра и метка <b>HIT</b> (хитбокс включён) — в правом верхнем углу видео.</div>
+  <div class="legend"><kbd>Пробел</kbd> пуск/пауза · <kbd>←</kbd> <kbd>→</kbd> по кадру · <kbd>B</kbd> до/после · <kbd>1</kbd>–<kbd>4</kbd> скорость. Номер кадра и метка <b>HIT</b> (хитбокс включён) — над видом сверху. Кадр видео 2 подобран к кадру движения: от первого лица кадр в кадр, спереди — со своим темпом клипа.</div>
   <div class="note" id="note"></div>
 </main>
 <script src="data.js"></script>
@@ -57,7 +57,7 @@ let weapon = WEAPONS[0], motion = weapon.motions[0], variant = 'new';
 const tab = (box, items, current, pick) => { box.innerHTML = ''; items.forEach(item => { const b = document.createElement('button'); b.textContent = item.title; b.className = item === current ? 'on' : ''; b.onclick = () => pick(item); box.append(b); }); };
 function load(keep) {
   const time = keep ? video.currentTime : 0, paused = video.paused;
-  video.src = `${weapon.id}/${motion.id}_${variant}.webm`;
+  video.src = `${weapon.id}/${motion.id}_${variant}.webm?v=${weapon.version || 1}`;
   video.onloadedmetadata = () => { video.currentTime = time; video.playbackRate = rate; if (!paused || !keep) video.play(); };
   tab($('weapons'), WEAPONS, weapon, item => { weapon = item; motion = item.motions[0]; load(); });
   tab($('motions'), weapon.motions, motion, item => { motion = item; load(); });

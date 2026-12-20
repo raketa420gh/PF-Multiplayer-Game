@@ -55,3 +55,9 @@ Learned on the Flanged Mace (2026-12-20):
 - A foot the table hides in the side view and the shadow hides in the top view is marked in the front view only (floor rule).
 - One motion can be split between workers by frame range, each with a keys file of its own; `build.py` merges them
   (`id=frames:keys1.json+keys2.json`, later files win).
+
+## Where exactly (settled on the Flanged Mace)
+- Knee: the centre of the dark knob between the thigh's end and the shin's top band, on the leg's axis — not the gold bulb of the thigh above it and not the lit rim.
+- Ankle: the block at the shin's end; in the top view the heel-side end of the instep piece, not the bright knob where the toes fan out.
+- Toe: the tip of the middle (3rd) toe, the same toe in every view.
+- Feet get a pass of their own after this one (FEET_BRIEF.md): do not spend long on a foot the table or the body hides.

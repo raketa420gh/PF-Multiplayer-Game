@@ -5,16 +5,21 @@ Marks are in CROP IMAGE PIXELS (what you see in the crop written by `crop`), per
   py mocap.py fit   keys.json                                3D joints, residuals (source px), bone lengths
   py mocap.py overlay out.jpg keys.json <key> [views]        triangulated skeleton reprojected onto the views
 """
-import cv2, sys, json, numpy as np
+import cv2, sys, os, json, numpy as np
 VID = "D:/GameDevelopment/animations_refs/All Hitboxes and Attacks Datamined_ Dark and Darker.mp4"
 W, H = 1920, 1080
 SC = {"front": 1.6, "side": 1.6, "top": 2.4}
 # model space (Unity): character at the origin facing +Z, +X = its right, metres. pos, look-at, vertical fov
-CAMS = {"front": ((0, 1.63, 3.46), (0, 1.09, 0), 54.2), "side": ((2.94, 1.6, 0.63), (-0.03, 1.09, 0.51), 60.5), "top": ((-0.003, 4.556, 1.01), (-0.004, 0, 0.655), 62.6)}
+# Model space of the character (it stands at the origin, faces +Z, +X is its right): position, look-at, vertical fov. The side and top
+# cameras are refitted to the marks of whole motions (cams.py), the front one is the measure.
+CAMS = {"front": ((0, 1.63, 3.46), (0, 1.09, 0), 54.2), "side": ((2.7622, 1.5697, 0.5688), (-0.2125, 1.0804, 0.4922), 62.45), "top": ((-0.0005, 4.9487, 1.1247), (-0.0024, 0.4047, 0.6395), 55.69)}
+if os.environ.get("MOCAP_CAMS"): CAMS = {v: (tuple(c[0]), tuple(c[1]), c[2]) for v, c in json.load(open(os.environ["MOCAP_CAMS"])).items()}  # cameras under trial (cams.py)
 BOX = {"front": (680, 130, 1260, 980), "side": (420, 100, 1140, 950), "top": (700, 130, 1200, 630)}
 JOINTS = ["head", "neck", "rsh", "lsh", "rel", "lel", "rwr", "lwr", "pel", "rhip", "lhip", "rkn", "lkn", "ran", "lan", "rtoe", "ltoe", "wb", "wt"]
 BONES = [("head", "neck"), ("neck", "rsh"), ("neck", "lsh"), ("rsh", "rel"), ("rel", "rwr"), ("lsh", "lel"), ("lel", "lwr"), ("neck", "pel"), ("pel", "rhip"), ("pel", "lhip"), ("rhip", "rkn"), ("rkn", "ran"), ("ran", "rtoe"), ("lhip", "lkn"), ("lkn", "lan"), ("lan", "ltoe"), ("wb", "wt")]
-GROUND = {"ran": 0.09, "lan": 0.09, "rtoe": 0.03, "ltoe": 0.03}
+GROUND = {"ran": 0.06, "lan": 0.06, "rtoe": -0.02, "ltoe": -0.02}  # the rug is 3 cm under the zero of the cameras
+def views():  # the cameras as the view strings of the Unity renders
+    return {v: "c_" + "_".join(f"{float(a):g}" for a in list(c[0]) + list(c[1]) + [c[2]]) for v, c in CAMS.items()}
 def basis(cam):
     p, t, fov = np.array(cam[0], float), np.array(cam[1], float), cam[2]
     f = t - p; f /= np.linalg.norm(f); r = np.cross([0, 1, 0], f); r /= np.linalg.norm(r); u = np.cross(f, r)

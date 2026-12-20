@@ -1,4 +1,4 @@
-"""make.py weaponDir newRenders oldRenders -> videos {motion}_{new|old}.webm and sheets sheet_{motion}_{view}.jpg in weaponDir.
+"""make.py weaponDir newRenders oldRenders [sheets|motionId ...] -> videos {motion}_{new|old}.webm and sheets sheet_{motion}_{view}.jpg in weaponDir.
 weaponDir holds motions.json: [{"id", "keys": "keys_a1.json", "frames", "hit": [from, to], "shots": [frames of the sheet]}]."""
 import cv2, sys, json, numpy as np, mocap, compare, video
 def sheet(out, d, shots, new, old, view, w=1280):
@@ -10,11 +10,13 @@ def sheet(out, d, shots, new, old, view, w=1280):
             t = cv2.resize(im[y0:y1, x0:x1], (tw, th), interpolation=cv2.INTER_AREA); mocap.text(t, f"{name}  {f}", 6, 16, (255, 255, 255)); tiles.append(t)
         rows.append(np.hstack(tiles))
     cv2.imwrite(out, np.vstack(rows), [1, 86])
-if __name__ == "__main__":
-    folder, new, old = sys.argv[1:4]
+if __name__ == "__main__":  # make.py weaponDir newRenders oldRenders [sheets|motionId ...]: all of it, the sheets only, or the videos of these motions
+    folder, new, old = sys.argv[1:4]; only = sys.argv[4:]
     for m in json.load(open(f"{folder}/motions.json")):
-        keys = f"{folder}/{m['keys']}"; d = json.load(open(keys))
-        for view in ("front", "side", "top"): sheet(f"{folder}/sheet_{m['id']}_{view}.jpg", d, m["shots"], new, old, view)
-        video.build(f"{folder}/{m['id']}_new.webm", keys, m["frames"], new, "after: captured from the footage", m["hit"])
-        video.build(f"{folder}/{m['id']}_old.webm", keys, m["frames"], old, "before: in the game now", m["hit"])
+        d = json.load(open(f"{folder}/{m['keys']}"))
+        if not only or "sheets" in only:
+            for view in ("front", "side", "top"): sheet(f"{folder}/sheet_{m['id']}_{view}.jpg", d, m["shots"], new, old, view)
+        if not only or m["id"] in only:
+            video.build(f"{folder}/{m['id']}_new.webm", folder, m, new, "после: съём с двух видео")
+            video.build(f"{folder}/{m['id']}_old.webm", folder, m, old, "до: анимация в игре сейчас")
         print(m["id"], "done")

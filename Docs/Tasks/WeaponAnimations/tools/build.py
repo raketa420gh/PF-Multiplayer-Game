@@ -1,46 +1,69 @@
-"""keys_*.json (marks) -> mocap.json for FootageMocap: joints of every frame, model space, metres."""
-import json, sys, numpy as np, mocap
-from scipy.interpolate import PchipInterpolator, UnivariateSpline
-SLOW = {"head", "neck", "rsh", "lsh", "pel", "rhip", "lhip", "rkn", "lkn", "ran", "lan", "rtoe", "ltoe"}
-LENGTH, GRIP = 0.87, 0.13
-def track(frames, pts, n, slow):
-    f = np.array(frames, float); p = np.array(pts); t = np.arange(n)
-    if len(f) == 1: return np.repeat(p, n, 0)
-    out = np.zeros((n, 3))
-    for c in range(3):
-        if slow and len(f) > 5:
-            s = UnivariateSpline(f, p[:, c], k=3, s=len(f) * 0.012 ** 2); v = s(np.clip(t, f[0], f[-1]))
-        else:
-            v = PchipInterpolator(f, p[:, c])(np.clip(t, f[0], f[-1]))
-        out[:, c] = v
-    return out
-def plant(frames, pts, tol=0.05):  # runs of keys where a foot stays put -> one place
-    p = np.array(pts); i = 0
+"""Marks -> mocap.json for FootageMocap: the skeleton of every frame, model space, metres.
+  py build.py out.json <weapon.json> id=frames:keys1.json+keys2.json ...
+The keys of a motion are solved together (fit.py), then every frame is made between them: feet stand still while they
+stand, the trunk moves smoothly, limbs keep their length (the elbow and the knee are placed between the ends of the limb),
+the weapon rides in the fist. weapon.json: {"prefab", "length", "grip", "palmDepth", "open", "lean"}.
+"""
+import json, sys, numpy as np, mocap, fit
+from scipy.interpolate import PchipInterpolator, Akima1DInterpolator
+from scipy.ndimage import gaussian_filter1d
+JI = fit.JI
+SLOW = {"head": 1.5, "neck": 1.5, "rsh": 1.5, "lsh": 1.5, "pel": 2.0, "rhip": 2.0, "lhip": 2.0, "rkn": 2.0, "lkn": 2.0, "lel": 1.0, "lwr": 1.0}  # frames of smoothing
+STILL = 0.025  # a foot that stays within this over a run of keys stands still there
+
+def plateaus(p):  # runs of keys within STILL of each other become one place
+    p = p.copy(); i = 0
     while i < len(p):
         j = i
-        while j + 1 < len(p) and np.linalg.norm(p[j + 1] - p[i:j + 1].mean(0)) < tol: j += 1
-        if j > i: p[i:j + 1] = p[i:j + 1].mean(0)
-        i = j + 1
-    return list(p)
-def motion(paths, frames=None):
-    out = {}
-    for path in paths:  # the keys of one motion may come in several files
-        d, part = mocap.solve(path); out.update(part)
-    keys = sorted(out, key=float)
-    n = frames or int(float(keys[-1])) + 1; data = {}
+        while j + 1 < len(p) and np.abs(p[i:j + 2] - p[i:j + 2].mean(0)).max() < STILL: j += 1
+        p[i:j + 1] = p[i:j + 1].mean(0); i = j + 1
+    return p
+
+def between(a, b, hint, la, lb):  # the middle joint of a limb with these bone lengths, on the side the hint is on
+    d = b - a; dist = np.linalg.norm(d, axis=1, keepdims=True); reach = np.minimum(dist, (la + lb) * 0.999); u = d / dist
+    along = (la * la - lb * lb + reach * reach) / (2 * reach); out = np.sqrt(np.maximum(la * la - along * along, 0))
+    side = hint - a; side -= u * (side * u).sum(1, keepdims=True); n = np.linalg.norm(side, axis=1, keepdims=True)
+    return a + u * along + side / np.maximum(n, 1e-6) * out
+
+def smooth_dirs(v, sigma):
+    v = gaussian_filter1d(v, sigma, axis=0, mode="nearest"); return v / np.linalg.norm(v, axis=1, keepdims=True)
+
+def motion(paths, n, weapon):
+    m = fit.Motion(paths, (weapon["length"], weapon["grip"])); X = m.solve(); m.report(); t = m.t; T = np.clip(np.arange(n), t[0], t[-1]); D = {}
     for j in mocap.JOINTS:
-        fr = [float(k) for k in keys if j in out[k][0]]; pts = [out[k][0][j] for k in keys if j in out[k][0]]
-        if not fr: raise SystemExit(f"{paths}: joint {j} is not solved in any key")
-        if j in mocap.GROUND: pts = plant(fr, pts)
-        data[j] = track(fr, pts, n, j in SLOW)
-    for a, b in (("ran", "rtoe"), ("lan", "ltoe")):  # a toe keeps its distance from the ankle
-        v = data[b] - data[a]; data[b] = data[a] + v / np.linalg.norm(v, axis=1, keepdims=True) * 0.17
-    v = data["wt"] - data["wb"]; v /= np.linalg.norm(v, axis=1, keepdims=True)
-    grip = data["wb"] + v * GRIP * np.linalg.norm(data["wt"] - data["wb"], axis=1, keepdims=True) / LENGTH  # the fist's place on the haft is what is seen best
-    data["wb"] = grip - v * GRIP; data["wt"] = data["wb"] + v * LENGTH
-    return {"id": d["motion"], "frames": n, "data": np.stack([data[j] for j in mocap.JOINTS], 1).round(4).reshape(-1).tolist()}, data
+        p = X[:, JI[j]]
+        if j in fit.FEET: D[j] = PchipInterpolator(t, plateaus(p))(T)
+        else:
+            D[j] = Akima1DInterpolator(t, p)(T) if len(t) > 4 else PchipInterpolator(t, p)(T)
+            if j in SLOW: D[j] = gaussian_filter1d(D[j], SLOW[j], axis=0, mode="nearest")
+    L = {k: v[0] for k, v in fit.BONES.items()}
+    # the pelvis is rigid; a foot is rigid and never under the floor
+    across = D["rhip"] - D["lhip"]; across /= np.linalg.norm(across, axis=1, keepdims=True)
+    D["rhip"] = D["pel"] + across * L[("pel", "rhip")]; D["lhip"] = D["pel"] - across * L[("pel", "lhip")]
+    for s in "rl":
+        an, toe = D[s + "an"], D[s + "toe"]; an[:, 1] = np.maximum(an[:, 1], fit.ANKLE); toe[:, 1] = np.maximum(toe[:, 1], fit.TOE)
+        flat = toe - an; flat[:, 1] = 0; flat /= np.linalg.norm(flat, axis=1, keepdims=True); flat = smooth_dirs(flat, 2.0)  # where the foot points, seen from above
+        drop = np.clip(an[:, 1] - toe[:, 1], -0.165, 0.165); D[s + "toe"] = an + flat * np.sqrt(0.165 ** 2 - drop ** 2)[:, None] - np.array([0, 1, 0]) * drop[:, None]
+        # the knee: where the marks have it while the leg is bent, ahead of the foot's line when it is nearly straight
+        hip, kn = D[s + "hip"], D[s + "kn"]; leg = an - hip; leg_u = leg / np.linalg.norm(leg, axis=1, keepdims=True)
+        seen = kn - hip; seen -= leg_u * (seen * leg_u).sum(1, keepdims=True); bend = np.linalg.norm(seen, axis=1, keepdims=True)
+        ahead = flat + across * (0.25 if s == "r" else -0.25); ahead -= leg_u * (ahead * leg_u).sum(1, keepdims=True); ahead /= np.linalg.norm(ahead, axis=1, keepdims=True)
+        w = np.clip((bend - 0.03) / 0.06, 0, 1) * 0.7; pole = smooth_dirs(seen / np.maximum(bend, 1e-6) * w + ahead * (1 - w), 2.5)
+        D[s + "kn"] = between(hip, an, hip + pole, L[(s + "hip", s + "kn")], L[(s + "kn", s + "an")])
+        # the arm: the wrist is what the marks read best, the elbow goes between it and the shoulder
+        sh, wr = D[s + "sh"], D[s + "wr"]; reach = wr - sh; far = np.linalg.norm(reach, axis=1, keepdims=True); arm = L[(s + "sh", s + "el")] + L[(s + "el", s + "wr")]
+        D[s + "wr"] = sh + reach / far * np.minimum(far, arm * 0.995); D[s + "el"] = between(sh, D[s + "wr"], D[s + "el"], L[(s + "sh", s + "el")], L[(s + "el", s + "wr")])
+    # the weapon rides in the fist: the fist stays by the wrist, the haft keeps its length
+    haft = D["wt"] - D["wb"]; haft /= np.linalg.norm(haft, axis=1, keepdims=True); fist = D["wb"] + haft * weapon["grip"]
+    off = fist - D["rwr"]; fist = D["rwr"] + off / np.linalg.norm(off, axis=1, keepdims=True) * fit.WRIST
+    D["wb"] = fist - haft * weapon["grip"]; D["wt"] = D["wb"] + haft * weapon["length"]
+    slide = {s: np.linalg.norm(np.diff(D[s + "an"], axis=0), axis=1) for s in "rl"}
+    print(f"  frames {n}: ankle travel R {slide['r'].sum():.2f} m (max {slide['r'].max() * 60:.2f} m/s), L {slide['l'].sum():.2f} m (max {slide['l'].max() * 60:.2f} m/s); heel lift R {D['ran'][:, 1].max() - fit.ANKLE:.2f}, L {D['lan'][:, 1].max() - fit.ANKLE:.2f}")
+    trunk = D["neck"] - D["pel"]; pitch = np.degrees(np.arctan2(trunk[:, 2], trunk[:, 1])); print(f"  trunk pitch (forward +): first {pitch[0]:.1f}, min {pitch.min():.1f}, max {pitch.max():.1f}, last {pitch[-1]:.1f}")
+    return {"id": m.d["motion"], "frames": n, "data": (np.stack([D[j] for j in mocap.JOINTS], 1) - [0, fit.FLOOR, 0]).round(4).reshape(-1).tolist()}  # the floor at zero
+
 if __name__ == "__main__":
-    # build.py out.json id=frames:keys1.json+keys2.json ...
-    out = sys.argv[1]; motions = [motion(a.split(":", 1)[1].split("+"), int(a.split("=")[1].split(":")[0]))[0] for a in sys.argv[2:]]
-    json.dump({"prefab": "FlangedMace", "grip": GRIP, "length": LENGTH, "joints": mocap.JOINTS, "motions": motions}, open(out, "w"))
-    print(out, [(m["id"], m["frames"]) for m in motions])
+    weapon = json.load(open(sys.argv[2]))
+    motions = [motion(a.split(":", 1)[1].split("+"), int(a.split("=")[1].split(":")[0]), weapon) for a in sys.argv[3:]]
+    json.dump({**weapon, "joints": mocap.JOINTS, "motions": motions}, open(sys.argv[1], "w"))
+    print(sys.argv[1], [(m["id"], m["frames"]) for m in motions])
