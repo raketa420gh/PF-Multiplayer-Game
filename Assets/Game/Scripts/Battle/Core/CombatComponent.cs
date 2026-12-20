@@ -158,7 +158,8 @@ namespace Game.Scripts.Battle
                     CombatState.Deflected => _deflectedMoveMultiplier,
                     // Taken damage does not slow: only a broken guard or a stun does.
                     CombatState.Stagger => IsHitStagger ? 1f : _staggerMoveMultiplier,
-                    CombatState.Busy or CombatState.Equip => _busyMoveMultiplier,
+                    // Taking a weapon out does not slow: the pace changes once, to the new weapon's.
+                    CombatState.Busy => _busyMoveMultiplier,
                     _ => 1f
                 };
             }
@@ -285,6 +286,10 @@ namespace Game.Scripts.Battle
 
         [Networked, Capacity(MaxSlots)]
         private NetworkArray<byte> _spentArrows => default;
+
+        /// The block button went down while blocking was not allowed (a belt item in hand): it counts again only once let go.
+        [Networked]
+        private NetworkBool _isBlockButtonSpent { get; set; }
 
         private struct Tally
         {
@@ -500,10 +505,13 @@ namespace Game.Scripts.Battle
             bool canAttack = !_isAttackSuppressed && !_isPeaceful;
             bool isAttackHeld = buttons.IsSet(weapon.AttackButton) && canAttack;
             bool isAttackPressed = buttons.WasPressed(previous, weapon.AttackButton) && canAttack;
-            bool isOffHeld = hasOff && buttons.IsSet(weapon.BlockButton) && !_isBlockSuppressed;
-            bool isOffPressed = hasOff && buttons.WasPressed(previous, weapon.BlockButton) && !_isBlockSuppressed;
-            bool isBlockHeld = !hasOff && buttons.IsSet(weapon.BlockButton) && weapon.Block.CanBlock && !_isBlockSuppressed;
-            bool isBlockPressed = !hasOff && buttons.WasPressed(previous, weapon.BlockButton) && !_isBlockSuppressed;
+            // RMB that put a belt item away is no block: the button has to be let go and pressed again.
+            _isBlockButtonSpent = buttons.IsSet(weapon.BlockButton) && (_isBlockButtonSpent || _isBlockSuppressed);
+            bool isBlockFree = !_isBlockSuppressed && !_isBlockButtonSpent;
+            bool isOffHeld = hasOff && buttons.IsSet(weapon.BlockButton) && isBlockFree;
+            bool isOffPressed = hasOff && buttons.WasPressed(previous, weapon.BlockButton) && isBlockFree;
+            bool isBlockHeld = !hasOff && buttons.IsSet(weapon.BlockButton) && weapon.Block.CanBlock && isBlockFree;
+            bool isBlockPressed = !hasOff && buttons.WasPressed(previous, weapon.BlockButton) && isBlockFree;
             bool isReloadPressed = buttons.WasPressed(previous, PlayerInputButtons.Reload);
             int requestedSlot = GetRequestedSlot(buttons, previous);
 
