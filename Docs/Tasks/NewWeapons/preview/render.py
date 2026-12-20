@@ -4,7 +4,7 @@ orthographic, with a 10 cm scale bar, to <dir>/<Weapon>.png.
 import bpy, sys, os, glob, math
 D = sys.argv[sys.argv.index("--") + 1]
 COL = {"Steel": (0.75, 0.77, 0.8, 1), "Iron": (0.35, 0.36, 0.38, 1), "Wood": (0.55, 0.36, 0.2, 1), "DarkWood": (0.3, 0.2, 0.13, 1),
-       "Leather": (0.38, 0.24, 0.14, 1), "DarkLeather": (0.18, 0.13, 0.1, 1), "Brass": (0.8, 0.6, 0.3, 1)}
+       "Leather": (0.38, 0.24, 0.14, 1), "DarkLeather": (0.18, 0.13, 0.1, 1), "Brass": (0.8, 0.6, 0.3, 1), "Horn": (0.85, 0.8, 0.68, 1), "Yew": (0.7, 0.5, 0.3, 1), "Hide": (0.5, 0.38, 0.26, 1)}
 for path in glob.glob(os.path.join(D, "*.obj")):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene

@@ -1,6 +1,6 @@
 """Runs NewWeaponMeshes outside Unity: compiles it with the project's WeaponMesh / WeaponParts (patched to write OBJ instead of
 baking assets) against UnityStub.cs using the .NET SDK bundled with the Editor, writes <out>/<Weapon>.obj (+ .mtl names).
-  py run.py <outDir>
+  py run.py <outDir> [Weapon ...]   (no names = every weapon)
 Then: blender --background --factory-startup --python render.py -- <outDir>"""
 import os, re, sys, glob, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,7 +41,7 @@ namespace Game.Scripts.Editor.Battle
         private static Material Get(string n) => s_all.TryGetValue(n, out Material m) ? m : s_all[n] = new Material(n);
         public static Material Steel => Get("Steel"); public static Material Iron => Get("Iron"); public static Material Brass => Get("Brass");
         public static Material Wood => Get("Wood"); public static Material DarkWood => Get("DarkWood"); public static Material Leather => Get("Leather");
-        public static Material DarkLeather => Get("DarkLeather"); public static Material Horn => Get("Horn");
+        public static Material DarkLeather => Get("DarkLeather"); public static Material Horn => Get("Horn"); public static Material Yew => Get("Yew"); public static Material Hide => Get("Hide");
     }
 }
 namespace Preview
@@ -50,11 +50,11 @@ namespace Preview
     {
         private static void Main(string[] args)
         {
-            var all = new (string, System.Action<Game.Scripts.Editor.Battle.WeaponMesh>)[]
-            {
-                ("Spear", Game.Scripts.Editor.Dungeon.NewWeaponMeshes.Spear), ("Halberd", Game.Scripts.Editor.Dungeon.NewWeaponMeshes.Halberd),
-                ("Falchion", Game.Scripts.Editor.Dungeon.NewWeaponMeshes.Falchion), ("Quarterstaff", Game.Scripts.Editor.Dungeon.NewWeaponMeshes.Quarterstaff)
-            };
+            // Every public static NewWeaponMeshes method taking a WeaponMesh is a weapon (args[1..] picks some by name).
+            var all = new System.Collections.Generic.List<(string, System.Action<Game.Scripts.Editor.Battle.WeaponMesh>)>();
+            foreach (var m in typeof(Game.Scripts.Editor.Dungeon.NewWeaponMeshes).GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+                if (m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType == typeof(Game.Scripts.Editor.Battle.WeaponMesh) && (args.Length < 2 || System.Array.IndexOf(args, m.Name) > 0))
+                    all.Add((m.Name, (System.Action<Game.Scripts.Editor.Battle.WeaponMesh>)m.CreateDelegate(typeof(System.Action<Game.Scripts.Editor.Battle.WeaponMesh>))));
             foreach (var (name, build) in all)
             {
                 var mesh = new Game.Scripts.Editor.Battle.WeaponMesh();
@@ -77,4 +77,4 @@ r = subprocess.run([f"{SDK}/dotnet.exe", csc, f"@{rsp}"], capture_output=True, t
 if r.returncode: sys.exit(r.returncode)
 ver = os.path.basename(glob.glob(f"{SDK}/shared/Microsoft.NETCore.App/*")[0])
 json.dump({"runtimeOptions": {"tfm": "net8.0", "framework": {"name": "Microsoft.NETCore.App", "version": ver}}}, open(os.path.join(BUILD, "preview.runtimeconfig.json"), "w"))
-r = subprocess.run([f"{SDK}/dotnet.exe", exe, OUT], capture_output=True, text=True); print(r.stdout, r.stderr); sys.exit(r.returncode)
+r = subprocess.run([f"{SDK}/dotnet.exe", exe, OUT] + sys.argv[2:], capture_output=True, text=True); print(r.stdout, r.stderr); sys.exit(r.returncode)
