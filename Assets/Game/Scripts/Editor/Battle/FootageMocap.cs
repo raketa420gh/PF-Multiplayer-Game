@@ -84,6 +84,11 @@ namespace Game.Scripts.Editor.Battle
         private const float CollarShare = 0.5f;
         private const int RollSamples = 36;
         private const float RollInertia = 2f;
+        /// What laying the haft over by one step of s_leans between two frames costs: the wrist does not flick.
+        private const float LeanInertia = 1.5f;
+        /// What turning the forearm about itself costs against bending the wrist. A forearm wrung far shows as a twist at the
+        /// elbow (the user, 2026-12-20, mace attack 1 frame 42 in first person): the fist rolls round the haft instead.
+        private const float ForearmTwistCost = 4f;
         private const float RestLean = 15f;
 
         private static readonly float[] s_leans = { 0f, 12f, 24f, 36f, 48f, 60f };
@@ -201,7 +206,7 @@ namespace Game.Scripts.Editor.Battle
                 using BattlePoseRig rig = new BattlePoseRig();
                 Bind bind = Read(rig.Animator);
                 Animator animator = rig.Animator;
-                StringBuilder table = new StringBuilder("frame lean twist wristUp wristIn armTwist elbowR elbowL kneeR kneeL gripMiss trunk maxMuscle muscle step stepMuscle\n");
+                StringBuilder table = new StringBuilder("frame lean twist wristUp wristIn armTwist elbowR elbowL kneeR kneeL gripMiss trunk maxMuscle muscle step stepMuscle elbowTwist\n");
                 float[] previous = null;
                 float[] worst = new float[3];
                 int[] at = new int[3];
@@ -247,11 +252,11 @@ namespace Game.Scripts.Editor.Battle
                     }
 
                     Vector3 trunk = Position(HumanBodyBones.Neck) - Position(HumanBodyBones.Hips);
-                    table.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0} {1:F0} {2:F2} {3:F2} {4:F2} {5:F2} {6:F0} {7:F0} {8:F0} {9:F0} {10:F3} {11:F1} {12:F2} {13} {14:F2} {15}", frame, plan.Leans[frame],
+                    table.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0} {1:F0} {2:F2} {3:F2} {4:F2} {5:F2} {6:F0} {7:F0} {8:F0} {9:F0} {10:F3} {11:F1} {12:F2} {13} {14:F2} {15} {16:F1}", frame, plan.Leans[frame],
                         muscles[hand[0]], muscles[hand[1]], muscles[hand[2]], muscles[hand[3]],
                         Bend(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand), Bend(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand),
                         Bend(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot), Bend(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot),
-                        values[1], Mathf.Atan2(trunk.z, trunk.y) * Mathf.Rad2Deg, values[0], HumanTrait.MuscleName[muscle].Replace(' ', '_'), step, HumanTrait.MuscleName[stepMuscle].Replace(' ', '_')));
+                        values[1], Mathf.Atan2(trunk.z, trunk.y) * Mathf.Rad2Deg, values[0], HumanTrait.MuscleName[muscle].Replace(' ', '_'), step, HumanTrait.MuscleName[stepMuscle].Replace(' ', '_'), ElbowTwist(animator, bind)));
                 }
 
                 File.WriteAllText($"{folder}/measure_{motion.id}.txt", table.ToString());
@@ -262,16 +267,27 @@ namespace Game.Scripts.Editor.Battle
             return summary.ToString();
         }
 
-        /// Finds how the main hand turns around the haft through the motion: on every frame each way the knuckles can face is
-        /// tried on the model and priced by what the forearm and the wrist have to do for it; the path that is easy all the way
-        /// and does not jump is taken.
+        /// Degrees the right forearm is turned about itself against the upper arm, off how the two lie in the bind pose: the
+        /// skin of the elbow wrings by as much.
+        private static float ElbowTwist(Animator animator, Bind bind)
+        {
+            Transform upper = animator.GetBoneTransform(HumanBodyBones.RightUpperArm), lower = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+            Quaternion turn = Quaternion.Inverse(Quaternion.Inverse(bind.Arms[1][0]) * bind.Arms[1][1]) * (Quaternion.Inverse(upper.rotation) * lower.rotation);
+            Vector3 axis = animator.GetBoneTransform(HumanBodyBones.RightHand).localPosition.normalized;
+
+            return Mathf.DeltaAngle(0f, 2f * Mathf.Atan2(Vector3.Dot(new Vector3(turn.x, turn.y, turn.z), axis), turn.w) * Mathf.Rad2Deg);
+        }
+
+        /// Finds how the main hand turns around the haft through the motion: on every frame each way the knuckles can face, at
+        /// each lean of the haft in the palm, is tried on the model and priced by what the forearm and the wrist have to do for
+        /// it; the path that is easy all the way and neither turns nor lays the haft over in a jump is taken.
         private static Plan PlanHand(MocapFile file, MocapMotion motion)
         {
             using BattlePoseRig rig = new BattlePoseRig();
             Bind bind = Read(rig.Animator);
             int[] hand = Array.ConvertAll(s_handMuscles, name => Array.IndexOf(HumanTrait.MuscleName, name));
+            int states = s_leans.Length * RollSamples;
             float[][] costs = new float[motion.frames][];
-            float[][] leans = new float[motion.frames][];
             Vector3[] hafts = new Vector3[motion.frames];
             Vector3[] zeros = new Vector3[motion.frames];
 
@@ -282,12 +298,11 @@ namespace Game.Scripts.Editor.Battle
                 zeros[frame] = frame == 0
                     ? Vector3.ProjectOnPlane(Mathf.Abs(hafts[0].y) < 0.9f ? Vector3.up : Vector3.forward, hafts[0]).normalized
                     : Vector3.ProjectOnPlane(Quaternion.FromToRotation(hafts[frame - 1], hafts[frame]) * zeros[frame - 1], hafts[frame]).normalized;
-                costs[frame] = new float[RollSamples];
-                leans[frame] = new float[RollSamples];
-                Array.Fill(costs[frame], float.MaxValue);
+                costs[frame] = new float[states];
 
-                foreach (float lean in s_leans)
+                for (int l = 0; l < s_leans.Length; l++)
                 {
+                    float lean = s_leans[l];
                     BodyPose pose = Body(rig, bind, file, motion, frame, lean, out Vector3 grip);
 
                     for (int i = 0; i < RollSamples; i++)
@@ -300,55 +315,24 @@ namespace Game.Scripts.Editor.Battle
                         float side = human.muscles[hand[2]];
                         float over = Mathf.Max(0f, Mathf.Abs(twist) - 0.8f) + Mathf.Max(0f, Mathf.Abs(up) - 0.7f) + Mathf.Max(0f, Mathf.Abs(side) - 0.8f);
                         float rest = (lean - RestLean) / 30f;
-                        float cost = twist * twist + up * up * 1.5f + side * side * 0.7f + over * over * 40f + rest * rest * 0.6f;
-
-                        if (cost >= costs[frame][i])
-                            continue;
-
-                        costs[frame][i] = cost;
-                        leans[frame][i] = lean;
+                        costs[frame][l * RollSamples + i] = twist * twist * ForearmTwistCost + up * up * 1.5f + side * side * 0.7f + over * over * 40f + rest * rest * 0.6f;
                     }
                 }
             }
 
-            float[] total = (float[])costs[0].Clone();
-            int[][] from = new int[motion.frames][];
-
-            for (int frame = 1; frame < motion.frames; frame++)
+            int[] path = Path(costs, (from, to) =>
             {
-                float[] next = new float[RollSamples];
-                from[frame] = new int[RollSamples];
+                int lean = to / RollSamples - from / RollSamples;
 
-                for (int s = 0; s < RollSamples; s++)
-                {
-                    next[s] = float.MaxValue;
-
-                    for (int p = 0; p < RollSamples; p++)
-                    {
-                        float cost = total[p] + (1f - Mathf.Cos((s - p) * Mathf.PI * 2f / RollSamples)) * RollInertia * RollSamples;
-
-                        if (cost >= next[s])
-                            continue;
-
-                        next[s] = cost;
-                        from[frame][s] = p;
-                    }
-
-                    next[s] += costs[frame][s];
-                }
-
-                total = next;
-            }
-
-            int state = Array.IndexOf(total, Mathf.Min(total));
+                return (1f - Mathf.Cos((to % RollSamples - from % RollSamples) * Mathf.PI * 2f / RollSamples)) * RollInertia * RollSamples + lean * lean * LeanInertia;
+            });
             float[] rolls = new float[motion.frames];
             Plan plan = new Plan { Knuckles = new Vector3[motion.frames], Leans = new float[motion.frames] };
 
-            for (int frame = motion.frames - 1; frame >= 0; frame--)
+            for (int frame = 0; frame < motion.frames; frame++)
             {
-                rolls[frame] = state * 360f / RollSamples;
-                plan.Leans[frame] = leans[frame][state];
-                state = frame > 0 ? from[frame][state] : state;
+                rolls[frame] = path[frame] % RollSamples * 360f / RollSamples;
+                plan.Leans[frame] = s_leans[path[frame] / RollSamples];
             }
 
             for (int frame = 1; frame < motion.frames; frame++)
@@ -365,6 +349,56 @@ namespace Game.Scripts.Editor.Battle
                 plan.Knuckles[frame] = Quaternion.AngleAxis(rolls[frame], hafts[frame]) * zeros[frame];
 
             return plan;
+        }
+
+        /// The cheapest way through the states of every frame: each state's own cost plus what stepping between states costs.
+        private static int[] Path(float[][] costs, Func<int, int, float> step)
+        {
+            int frames = costs.Length, states = costs[0].Length;
+            float[,] steps = new float[states, states];
+
+            for (int from = 0; from < states; from++)
+            {
+                for (int to = 0; to < states; to++)
+                    steps[from, to] = step(from, to);
+            }
+
+            float[] total = (float[])costs[0].Clone();
+            int[][] back = new int[frames][];
+
+            for (int frame = 1; frame < frames; frame++)
+            {
+                float[] next = new float[states];
+                back[frame] = new int[states];
+
+                for (int to = 0; to < states; to++)
+                {
+                    next[to] = float.MaxValue;
+
+                    for (int from = 0; from < states; from++)
+                    {
+                        float cost = total[from] + steps[from, to];
+
+                        if (cost >= next[to])
+                            continue;
+
+                        next[to] = cost;
+                        back[frame][to] = from;
+                    }
+
+                    next[to] += costs[frame][to];
+                }
+
+                total = next;
+            }
+
+            int[] path = new int[frames];
+            path[frames - 1] = Array.IndexOf(total, Mathf.Min(total));
+
+            for (int frame = frames - 1; frame > 0; frame--)
+                path[frame - 1] = back[frame][path[frame]];
+
+            return path;
         }
 
         private static void Smooth(float[] values)
