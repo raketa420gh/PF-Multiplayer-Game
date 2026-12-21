@@ -46,6 +46,16 @@ namespace Game.Scripts.Editor.Battle
         private sealed class EdgeFile
         {
             public bool edged;
+            public Lunge[] lunge;
+        }
+
+        /// weapon.json "lunge": [{"id": "rip", "deg": 18}] - the trunk of that motion leans this much further forward over its
+        /// hit, where the footage's strike lands closer than the game's reach (the pelvis of the game's clips stays put).
+        [Serializable]
+        private sealed class Lunge
+        {
+            public string id;
+            public float deg;
         }
 
         /// A hand that is on the haft on some frames (build.py "onhaft"): how far on, 0..1, and where the middle of its fist is,
@@ -86,6 +96,9 @@ namespace Game.Scripts.Editor.Battle
             /// The footage frames the hitbox is on (motions.json): the first and the one after the last; null when not known.
             [NonSerialized]
             public int[] Hit;
+            /// Extra forward lean of the trunk at the hit, degrees (weapon.json "lunge").
+            [NonSerialized]
+            public float Lunge;
         }
 
         private sealed class Bind
@@ -394,11 +407,15 @@ namespace Game.Scripts.Editor.Battle
             MocapFile file = JsonUtility.FromJson<MocapFile>(File.ReadAllText(path));
             string weapon = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path) ?? "", "weapon.json");
             string list = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path) ?? "", "motions.json");
-            file.IsEdged = File.Exists(weapon) && JsonUtility.FromJson<EdgeFile>(File.ReadAllText(weapon)).edged;
+            EdgeFile own = File.Exists(weapon) ? JsonUtility.FromJson<EdgeFile>(File.ReadAllText(weapon)) : new EdgeFile();
+            file.IsEdged = own.edged;
             MotionEntry[] entries = File.Exists(list) ? JsonUtility.FromJson<MotionList>("{\"items\":" + File.ReadAllText(list) + "}").items : Array.Empty<MotionEntry>();
 
             foreach (MocapMotion motion in file.motions)
+            {
                 motion.Hit = Array.Find(entries, entry => entry.id == motion.id)?.hit;
+                motion.Lunge = Array.Find(own.lunge ?? Array.Empty<Lunge>(), lunge => lunge.id == motion.id)?.deg ?? 0f;
+            }
 
             return file;
         }
@@ -706,6 +723,18 @@ namespace Game.Scripts.Editor.Battle
             return human;
         }
 
+        /// The motion's extra lean on a frame: in over the wind-up, held through the hit, out over the recovery.
+        private static float LungeAt(MocapMotion motion, int frame)
+        {
+            if (motion.Lunge == 0f || motion.Hit == null)
+            {
+                return 0f;
+            }
+
+            return motion.Lunge * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, motion.Hit[0], frame)) *
+                   (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(motion.Hit[1], motion.frames - 1, frame)));
+        }
+
         /// The trunk, the head and the legs of a frame, and the collars turned toward where the hands go. The footage character
         /// is another build than the model: the legs and the trunk go by where its joints are, an arm by where its hand is from
         /// its shoulder, in the measure of the model's own arm, so the bend of the elbow is the footage's.
@@ -715,7 +744,7 @@ namespace Game.Scripts.Editor.Battle
 
             Vector3 across = Joint("rhip") - Joint("lhip");
             // The line from the pelvis to the neck of the footage character is not the model's: file.lean sets them level.
-            Vector3 trunk = Quaternion.AngleAxis(file.lean, new Vector3(across.x, 0f, across.z).normalized) * (Joint("neck") - Joint("pel")).normalized;
+            Vector3 trunk = Quaternion.AngleAxis(file.lean + LungeAt(motion, frame), new Vector3(across.x, 0f, across.z).normalized) * (Joint("neck") - Joint("pel")).normalized;
             Quaternion hips = file.Pelvis ?? Frame(across, Vector3.Slerp(Vector3.up, trunk, HipsShare));
             Quaternion chest = Frame(Vector3.Scale(Joint("rsh") - Joint("lsh"), new Vector3(1f, ShrugShare, 1f)), Vector3.SlerpUnclamped(Vector3.up, trunk, ChestShare));
             Quaternion look = Quaternion.FromToRotation(bind.Skull - bind.Neck, Joint("head") - Joint("neck")) *
