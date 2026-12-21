@@ -344,13 +344,14 @@ namespace Game.Scripts.Editor.Dungeon
         /// widest slant, straight from the guard before the forehead. Every swing stops dead ahead with the arm long and
         /// the haft laid along it, sinks to the belly and comes back up into rest elbow first; the free arm is thrown
         /// back behind the hip by it.
-        /// The zweihander of Dark and Darker, every motion solved from the footage (ZweihanderMotions): two level cuts round at
-        /// the neck, right to left and back, then a thrust from the right hip; the block is the hilt by the right temple with
-        /// the point ahead, the riposte a cut down from over the head.
+        /// The zweihander of Dark and Darker in both hands: the rest, taking out and block keyed (ZweihanderMotions), the series
+        /// (two level cuts round at the neck, right to left and back, then a thrust) and the riposte (a cut down from over the
+        /// head) captured whole-body from the footage (FootageMocap); the block is the hilt by the right temple, the point ahead.
         private static WeaponDefinition CreateZweihander()
         {
-            WeaponDefinition sword = FromFootage(ZweihanderMotions.Read(), ZweihanderMotions.Spec, new[] { 42, 42, 46 }, 63, 0.45f);
+            WeaponDefinition sword = FromFootage(ZweihanderMotions.Read(), ZweihanderMotions.Spec, null, 0, 0f);
             sword.Prefix = Zweihander;
+            FootageMocap.Apply(sword, new[] { 42, 42, 46 }, 63, 0.45f);
             sword.DisplayName = "Zweihander";
             sword.Kind = WeaponKind.TwoHanded;
             sword.Reach = 2f;
@@ -403,12 +404,14 @@ namespace Game.Scripts.Editor.Dungeon
             return mace;
         }
 
-        /// The war maul of Dark and Darker, every motion solved from keys (WarMaulMotions), in both hands: the slowest and heaviest
-        /// blows of all; the second and the third stagger, the block is the haft held upright, the riposte a blow from above.
+        /// The war maul of Dark and Darker in both hands, the slowest and heaviest blows of all: the rest, taking out and block
+        /// keyed (WarMaulMotions), the series and the riposte (the overhead smash) captured whole-body from the footage
+        /// (FootageMocap); the second and the third blow stagger, the block is the haft held upright.
         private static WeaponDefinition CreateWarMaul()
         {
-            WeaponDefinition maul = FromFootage(WarMaulMotions.Read(), WarMaulMotions.Spec, new[] { 56, 64, 64 }, 84, 0.6f);
+            WeaponDefinition maul = FromFootage(WarMaulMotions.Read(), WarMaulMotions.Spec, null, 0, 0f);
             maul.Prefix = WarMaul;
+            FootageMocap.Apply(maul, new[] { 56, 64, 64 }, 84, 0.6f);
             maul.DisplayName = "War Maul";
             maul.Kind = WeaponKind.TwoHanded;
             maul.IsRound = true;
