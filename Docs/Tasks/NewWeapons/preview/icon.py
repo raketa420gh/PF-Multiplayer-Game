@@ -7,10 +7,11 @@ from mathutils import Vector, Matrix, Quaternion
 args = sys.argv[sys.argv.index("--") + 1:]
 D, OUT = args[0], args[1]
 SIZES = {"Spear": (1, 5), "Halberd": (2, 5), "Falchion": (1, 3), "Quarterstaff": (1, 5)}
-SIZES.update({"FellingAxe": (2, 4), "DoubleAxe": (2, 5), "CeremonialStaff": (1, 5)})
+SIZES.update({"FellingAxe": (2, 4), "DoubleAxe": (2, 5), "CeremonialStaff": (1, 5), "Bardiche": (2, 5)})
 SIZES.update({"Hatchet": (1, 3), "HorsemansAxe": (1, 3), "Warhammer": (1, 3), "KrisDagger": (1, 2), "CastillonDagger": (1, 2)})
+SIZES.update({"Longsword": (1, 4), "Rapier": (1, 3), "ShortSword": (1, 3), "Cutlass": (1, 3), "CrystalSword": (1, 3)})
 COL = {"Steel": (0.75, 0.77, 0.8, 1), "Iron": (0.35, 0.36, 0.38, 1), "Wood": (0.55, 0.36, 0.2, 1), "DarkWood": (0.3, 0.2, 0.13, 1),
-       "Leather": (0.38, 0.24, 0.14, 1), "DarkLeather": (0.18, 0.13, 0.1, 1), "Brass": (0.8, 0.6, 0.3, 1)}
+       "Leather": (0.38, 0.24, 0.14, 1), "DarkLeather": (0.18, 0.13, 0.1, 1), "Brass": (0.8, 0.6, 0.3, 1), "Crystal": (0.35, 0.85, 0.72, 1)}
 def U2B(v): return Vector((v[0], v[2], v[1]))  # Unity (x,y,z) -> Blender (x,z,y), handedness kept
 for name, (w, h) in SIZES.items():
     if not os.path.exists(os.path.join(D, name + ".obj")): continue

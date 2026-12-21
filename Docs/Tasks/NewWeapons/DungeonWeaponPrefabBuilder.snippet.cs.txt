@@ -48,6 +48,13 @@
             return BuildGenerated("CeremonialStaff", NewWeaponMeshes.CeremonialStaff);
         }
 
+        /// Dark and Darker's bardiche, 2.10 m (generated, NewWeaponMeshes.Bardiche): a long crescent blade on the upper haft, the
+        /// right fist 0.86 m over the butt.
+        public static GameObject BuildBardiche()
+        {
+            return BuildGenerated("Bardiche", NewWeaponMeshes.Bardiche);
+        }
+
         /// Dark and Darker's hatchet, 0.77 m (generated, NewWeaponMeshes.Hatchet; an off-hand weapon, held in the left fist): the fist
         /// 15 cm over the butt, the bit leading (+Y).
         public static GameObject BuildHatchet()

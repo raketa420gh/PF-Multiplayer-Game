@@ -1,0 +1,29 @@
+{
+ "weapon": "Bardiche",
+ "method": "NewWeaponMeshes.Bardiche",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildBardiche()",
+ "length": 2.1,
+ "two_handed": true,
+ "butt_z": -0.86,
+ "top_z": 1.24,
+ "haft_top_z": 0.97,
+ "grip_from_butt": 0.86,
+ "off_hand_from_butt": 0.41,
+ "off_hand_z": -0.45,
+ "shaft_diameter": 0.032,
+ "head": {
+  "kind": "long crescent blade nailed to the upper haft at two sockets (foot and haft top), a short lower horn, the point running 0.27 past the haft's top",
+  "blade_z": [0.53, 1.24],
+  "blade_width": 0.145,
+  "edge_side": "+Y"
+ },
+ "nearest_in_game": "none (Halberd staged, NewWeapons/Halberd: same length class, a thrusting spike instead of the long blade)",
+ "measured": "video 1 attack 2 key 0 (side 4188 / top 4302; a1's side/top passes 3558/3714 are other cameras): haft line by line3d.py, the right wrist (top (1035, 426) / side (880, 547)) e7 px, the blade's point (top (1063, 747)) 1.23 m ahead of it, the haft's top (1046, 572) 0.57 -> socket, the haft top cap 0.97, the butt (top (1038, 212)) 0.86 behind -> 2.10 m. Control: Arming Sword key 0 = 0.990 / grip 0.136 (target 0.98 / 0.13). Proportions agree with the HUD icon (video 2 35780: blade 0.33 of the length, its point 0.13 over the haft's top) and the card hitbox 100.1 cm (blade + 0.3 of haft). Left fist: not measured (hidden in both a2 views) - 0.45 behind the right as the two-handed axes of the rest frame.",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials)",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = right fist (pivot), +Z along the haft toward the blade's point, +Y the edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "unconfirmed": "off hand 0.45 is a guess (no clear view); the blade's cut-outs (two notches in the back of the DaD blade) are left to Tripo. Take grip/length from Docs/Tasks/WeaponAnimations/bardiche/handoff.json when marked"
+}

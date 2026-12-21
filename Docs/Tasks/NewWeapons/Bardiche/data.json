@@ -1,0 +1,114 @@
+{
+ "weapon": "Bardiche",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/bardiche",
+ "rule": "As Halberd/data.json: base = middle of the DaD card's white Common row; series = base x the card's combo %; riposte = base x video 1's riposte %; move penalty = -card Movement Speed; attack move multiplier = 1 + card 'Action Movement Speed: Attack'; block move = 1 + card 'Defensemode'; Prop Power = card Impact Power; Impact/Stability and staggers by the nearest relative. Half-up rounding.",
+ "card": {
+  "source": "video 2, frame 35616 -> card_v2.jpg",
+  "class": ["Barbarian", "Warlock"],
+  "slot": "Two Handed Main-Hand",
+  "damage": {"rows_top_to_bottom": ["41-44", "45-48", "48-51 white", "51-54", "54-58", "58-62", "62-66", "66-70"], "common_row_white": "48-51"},
+  "movement_speed": -50,
+  "impact_power": 5,
+  "block_power": 3,
+  "combo": "Slash x3 100%/110%/120%",
+  "attack_speed_ms": {"windup": 1033, "attack1": 183, "combo1": 974, "attack2": 200, "combo2": 1610, "attack3": 167, "recover": 1233},
+  "impact_zones": "100%/60%",
+  "weapon_hitbox_cm": {"height": 100.1, "width": 11.68},
+  "action_movement_speed": {"attack": "-35%", "blockreaction": "-35%", "defensemode": "-35%"},
+  "slowdown_on_hit": "-30% for 1.0 s",
+  "unique": "None"
+ },
+ "video1": {
+  "zones_overlay": "100/70",
+  "attacks": [["Attack 1", "100%", 138], ["Attack 2", "100%", 120], ["Attack 3", "110%", 138], ["Riposte", "135%", 126]],
+  "frames": {"show": [2886, 3420], "a1": {"front": 3420, "side_other_camera": 3558, "top_other_camera": 3714}, "a2": {"front": 4068, "side": 4188, "top": 4302}, "a3": {"front": 4782, "side": 4920, "top": 5070}, "rip": {"front": 5598, "side": 5724, "top": 5856}},
+  "note": "Video 1 labels the series 100/100/110, the card 100/110/120 - the card is used (rule). Attack 1's side and top passes are filmed by other cameras (a wide overhead, a side close-up): mark a1 on the front view only or borrow depth from the a2 rest pose."
+ },
+ "game": {
+  "damage_series": [50, 55, 60],
+  "damage_riposte": 68,
+  "damage_why": "Common 48-51 -> 49.5 -> 50; x1.0/1.1/1.2 = 50/55/60; riposte = video 1's 135% = 67.5 -> 68",
+  "move_penalty": 50,
+  "attack_move_multiplier": 0.65,
+  "block_move": 0.65,
+  "stagger": {"a1": 0.3, "a2": 0.3, "a3": 0.45, "riposte": 0.45, "why": "Battle Axe (as Halberd): a two-handed axe blade"},
+  "force_impact_stability": [7, 4],
+  "force_why": "Battle Axe (7,4); card Impact 5",
+  "prop_power": 5,
+  "reach": 1.81,
+  "reach_why": "tip 1.24 + 0.57",
+  "deflect_duration": 0.9,
+  "block_impact": 0.3,
+  "block_recovery": 0.45,
+  "block_numbers_relative": "Halberd / War Maul",
+  "kind": "WeaponKind.TwoHanded",
+  "is_round": false,
+  "weapon_class": "WeaponClass.Axe",
+  "weapon_class_why": "three slashes, no thrust - an axe blade on a pole; Spear (as the Halberd) is the other option - user's open decision (sleeping-tasks: 'Bardiche - axe or spear')",
+  "spec": {
+   "Strike": 0.87,
+   "BladeBase": 0.24,
+   "BladeTip": 1.24,
+   "OffHand": 0.45,
+   "PalmDepth": 0.085,
+   "MaxLean": 42,
+   "why": "mesh: butt -0.86, blade 0.53-1.24 reaching 14.5 cm (Strike = the edge's widest point); trace from 1.24 - DaD hitbox 1.00 = 0.24; the left fist 45 cm behind the right toward the butt (positive OffHand)"
+  },
+  "catalog_entries": ["Bardiche"],
+  "shield_pairs": null,
+  "timings_from_capture": "not marked yet (video 1 a1 138, a2 120, a3 138, rip 126 frames; card windup 1033 ms)"
+ },
+ "item": {
+  "name": "Bardiche",
+  "prefix": "DungeonWeaponLibrary.Bardiche",
+  "weapon_class": "WeaponClass.Axe",
+  "width": 2,
+  "height": 5,
+  "move_penalty": 50,
+  "glyph": "Bd",
+  "color": "s_steel",
+  "value": 65,
+  "two_handed": true,
+  "classes": null,
+  "description": "A long crescent blade on a pole. Three wide cuts.",
+  "why": "2x5 as Halberd (2.10 m, the blade wide); value just under Halberd 70 (no spike, no hook)"
+ },
+ "class_access": {
+  "by": "WeaponClass.Axe (or Spear)",
+  "today": "Axe: only Mercenary's Anything Sharp perk (axe nodes removed); Spear: the Huntsman spear node",
+  "proposal": "axe or spear (sleeping-tasks line 46)",
+  "status": "user's open decision",
+  "dad": "Barbarian, Warlock"
+ },
+ "merchant": "automatic (the Weaponsmith sells every weapon item not in s_shelved)",
+ "loot": "not in loot tables",
+ "carry": {"place": "back", "why": "2.10 m", "check": "the blade (0.7 m, 14 cm wide) hangs by the calf with the butt up; keep its edge out of the legs"},
+ "sounds": {
+  "set": "halberd (NEW, planned id 16, Halberd/data.json) - s_weapons[\"Bardiche\"] = \"halberd\"; until the halberd set exists: zweihander (id 11)",
+  "why": "a long steel blade swung in two hands on a pole = the Halberd's case: zweihander swings/hits + War Maul haft handling"
+ },
+ "motions_plan": {
+  "attacks": "a1-a3 + rip from the capture (\"game\": \"Bardiche\"); needs the second hand on the haft",
+  "motions_file": "BardicheMotions.cs from WarMaulMotions.cs (or HalberdMotions.cs when it exists)",
+  "idle": {
+   "base": "Halberd idle",
+   "footage_tp_frame0": "video 1 a1 frame 0 (front 3420; footage_rest_guard.jpg top row): the haft diagonal before the body, the right fist at the chest, the left lower by the right hip, the blade high up-forward-left of the head; the close-up (3714): the haft nearly upright before the right shoulder, blade up and out",
+   "footage_fp": "video 2 frame 35780 (fp_rest.jpg): the right fist at the bottom right (~0.7 W), the haft rising steeply to the upper right corner, the blade off-screen top right, edge toward the centre",
+   "differs": "head to the upper RIGHT of the view (the Halberd's to the left)"
+  },
+  "block": {
+   "base": "Halberd block",
+   "footage": "video 1 riposte frame 0 (front 5598 / side 5724 / top 5856; footage_rest_guard.jpg bottom row): the haft upright-diagonal, the right fist raised by the head, the blade above; seen from the top the haft lies across the body from left-back to right-front",
+   "differs": "more upright than the Halberd's guard"
+  },
+  "block_lower": "the block reversed",
+  "block_impact": "generated",
+  "deflect": "FootageMocap.Bake",
+  "legs": "capture + shared idle",
+  "take_out_put_away": "s_drawnOverShoulder (as Halberd)",
+  "carry": "back"
+ },
+ "model": {"mesh": "NewWeaponMeshes.Bardiche + BuildBardiche", "conflict": "no capture yet: compare bardiche/handoff.json with the mesh (2.10 m, right fist 0.86 over the butt)"},
+ "icon": {"route": "Build Content renders it from the prefab (Icons/Bardiche.png, 256x640)", "preview": "icon_preview.png"},
+ "files": ["card_v2.jpg", "footage_rest_guard.jpg", "fp_rest.jpg", "icon_preview.png", "compare.jpg", "model.json"]
+}

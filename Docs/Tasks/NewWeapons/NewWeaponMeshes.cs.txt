@@ -523,6 +523,238 @@ namespace Game.Scripts.Editor.Dungeon
             }
         }
 
+        /// Longsword, 1.48 m: a blade 1.11 m from the guard, nearly parallel to a short point, a fuller over its first half; a cross
+        /// 24 cm wide bent toward the blade, a two-hand grip with a band between the fists, a pear pommel 28 cm behind the right fist (the left fist 15 cm behind it).
+        public const float LongswordButt = -0.28f;
+        public const float LongswordGuard = 0.09f;
+        public const float LongswordTip = 1.2f;
+        public const float LongswordOffHand = 0.15f;
+
+        public static void Longsword(WeaponMesh mesh)
+        {
+            const float pommel = LongswordButt + 0.064f;
+            Material iron = WeaponMaterials.Iron;
+
+            WeaponParts.Blade(mesh, WeaponMaterials.Steel, WeaponParts.SwordStations(LongswordGuard + 0.006f, LongswordTip, 0.0275f, 0.0042f, 0.72f, 0.12f), 0.08f, 0.35f, 0.5f);
+
+            // A block over the ricasso under the cross, its arms curving up toward the blade and swelling a little at the ends.
+            WeaponParts.Box(mesh, iron, LongswordGuard - 0.012f, LongswordGuard + 0.01f, new Vector2(0.01f, 0.024f), new Vector2(0.008f, 0.03f));
+            WeaponParts.Crossbar(mesh, iron, LongswordGuard, 0.12f, 0.0085f, 0.022f, 1.35f);
+
+            // A leather two-hand grip with ferrules and a band between the fists, a pear pommel with a button.
+            WeaponParts.Grip(mesh, WeaponMaterials.DarkLeather, pommel, LongswordGuard - 0.012f, 0.0145f, 0.06f);
+            WeaponParts.Band(mesh, iron, LongswordGuard - 0.016f, 0.0165f, 0.005f, 0.0015f, 0.82f);
+            WeaponParts.Band(mesh, iron, (pommel + LongswordGuard) * 0.5f - 0.03f, 0.016f, 0.004f, 0.0015f, 0.82f);
+            WeaponParts.Band(mesh, iron, pommel + 0.004f, 0.0165f, 0.004f, 0.0015f, 0.82f);
+            mesh.Revolve(iron, new[]
+            {
+                new Vector2(LongswordButt, 0.004f), new Vector2(LongswordButt + 0.006f, 0.012f), new Vector2(LongswordButt + 0.016f, 0.015f), new Vector2(LongswordButt + 0.034f, 0.02f),
+                new Vector2(LongswordButt + 0.052f, 0.016f), new Vector2(pommel, 0.012f)
+            }, 10);
+        }
+
+        /// Bardiche, 2.10 m to the blade's point: the right fist 86 cm over the butt, the left fist 45 cm behind it; a long crescent
+        /// blade 68 cm from its lower horn to the point, 14 cm wide, nailed to the upper haft at two sockets and running 27 cm past its top.
+        public const float BardicheButt = -0.86f;
+        public const float BardicheHaftTop = 0.97f;
+        public const float BardicheBlade = 0.57f;
+        public const float BardicheTip = 1.24f;
+        public const float BardicheOffHand = 0.45f;
+
+        public static void Bardiche(WeaponMesh mesh)
+        {
+            const float shaft = 0.016f;
+            Material iron = WeaponMaterials.Iron;
+
+            // An eight-sided haft with an iron shoe, a socket ring at the blade's foot and a cap on the top.
+            mesh.Revolve(WeaponMaterials.Wood, new[]
+            {
+                new Vector2(BardicheButt + 0.05f, shaft), new Vector2(0f, shaft - 0.0005f), new Vector2(BardicheHaftTop - 0.01f, shaft - 0.001f)
+            }, 8);
+            mesh.Revolve(iron, new[]
+            {
+                new Vector2(BardicheButt, 0.008f), new Vector2(BardicheButt + 0.01f, 0.0145f), new Vector2(BardicheButt + 0.06f, shaft + 0.0015f), new Vector2(BardicheButt + 0.066f, shaft + 0.0005f)
+            }, 8);
+            WeaponParts.Band(mesh, iron, BardicheBlade + 0.035f, shaft + 0.003f, 0.02f, 0.0015f);
+            WeaponParts.Band(mesh, iron, BardicheHaftTop - 0.025f, shaft + 0.003f, 0.025f, 0.0015f);
+            mesh.Revolve(iron, WeaponParts.Ball(BardicheHaftTop - 0.005f, shaft + 0.002f, 0.6f), 8);
+
+            // The crescent: its back along the haft, the edge bowed out to 14 cm, a short lower horn hooked down past the foot
+            // socket, the point curving back over the haft's line above the cap.
+            float b = BardicheBlade, t = BardicheTip;
+            mesh.Plate(WeaponMaterials.Steel, new[]
+            {
+                new Vector2(0.018f, b + 0.03f), new Vector2(0.09f, b - 0.04f), new Vector2(0.125f, b + 0.03f), new Vector2(0.14f, b + 0.15f),
+                new Vector2(0.145f, b + 0.29f), new Vector2(0.135f, b + 0.43f), new Vector2(0.11f, b + 0.55f), new Vector2(0.07f, t - 0.03f),
+                new Vector2(0.035f, t), new Vector2(0.025f, t - 0.09f), new Vector2(0.02f, BardicheHaftTop + 0.08f), new Vector2(0.018f, BardicheHaftTop),
+                new Vector2(0.018f, b + 0.22f)
+            }, new[] { 0.0045f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0.003f, 0.004f, 0.0045f, 0.0045f }, new Vector2(0.06f, b + 0.3f), 0.0045f);
+            WeaponParts.Rivet(mesh, iron, new Vector3(0.006f, 0.03f, b + 0.035f), Vector3.right, 0.005f);
+            WeaponParts.Rivet(mesh, iron, new Vector3(0.006f, 0.03f, BardicheHaftTop - 0.025f), Vector3.right, 0.005f);
+        }
+
+        /// Rapier, 1.13 m: a slender stiff blade of diamond section 0.94 m from the quillons with a ricasso the finger wraps; straight
+        /// quillons 25 cm wide, a knuckle bow down to the pommel, two arms and a side ring round the ricasso, a wire grip, an egg pommel.
+        public const float RapierButt = -0.11f;
+        public const float RapierQuillons = 0.08f;
+        public const float RapierTip = 1.02f;
+
+        public static void Rapier(WeaponMesh mesh)
+        {
+            const float ricasso = RapierQuillons + 0.055f;
+            const float pommel = RapierButt + 0.045f;
+            const float hoop = 0.0032f;
+            Material iron = WeaponMaterials.Iron;
+
+            WeaponParts.Box(mesh, WeaponMaterials.Steel, RapierQuillons, ricasso, new Vector2(0.0045f, 0.0115f), new Vector2(0.0042f, 0.0105f));
+            WeaponParts.Blade(mesh, WeaponMaterials.Steel, WeaponParts.SwordStations(ricasso, RapierTip, 0.0125f, 0.0042f, 0.6f, 0.1f), 0.5f);
+
+            // The swept hilt: straight quillons with knobbed ends, a knuckle bow on the leading side down to the pommel,
+            // two arms looping up round the ricasso and a side ring on the outside of the hand.
+            WeaponParts.Crossbar(mesh, iron, RapierQuillons, 0.125f, 0.0045f, 0f, 1.6f);
+            WeaponParts.Box(mesh, iron, RapierQuillons - 0.012f, RapierQuillons + 0.008f, new Vector2(0.008f, 0.012f), new Vector2(0.007f, 0.011f));
+            mesh.Tube(iron, Arc(new Vector3(0f, 0.012f, RapierQuillons), new Vector3(0f, 0.062f, (RapierQuillons + pommel) * 0.5f), new Vector3(0f, 0.008f, pommel + 0.012f), 9),
+                Hoop(9, hoop), 6, Vector3.right);
+
+            for (int side = -1; side <= 1; side += 2)
+                mesh.Tube(iron, Arc(new Vector3(0f, side * 0.01f, RapierQuillons), new Vector3(0.004f, side * 0.032f, RapierQuillons + 0.035f), new Vector3(0f, side * 0.008f, ricasso), 7),
+                    Hoop(7, hoop * 0.9f), 6, Vector3.right);
+
+            List<Vector3> ring = new(12);
+
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI * 2f / 12f;
+                ring.Add(new Vector3(0.024f + Mathf.Cos(a) * 0.022f, Mathf.Sin(a) * 0.026f, RapierQuillons - 0.004f));
+            }
+
+            mesh.Tube(iron, ring, Hoop(12, hoop * 0.9f), 6, Vector3.forward, WeaponMesh.Soft, true);
+
+            // A wire-bound grip between ferrules and an egg pommel with a button.
+            WeaponParts.Grip(mesh, WeaponMaterials.Leather, pommel, RapierQuillons - 0.012f, 0.0125f, 0.1f);
+            WeaponParts.Band(mesh, iron, RapierQuillons - 0.015f, 0.014f, 0.003f, 0.001f, 0.85f);
+            WeaponParts.Band(mesh, iron, pommel + 0.003f, 0.014f, 0.003f, 0.001f, 0.85f);
+            mesh.Revolve(iron, WeaponParts.Ball(pommel - 0.019f, 0.017f, 1.15f), 10);
+            mesh.Revolve(iron, WeaponParts.Ball(RapierButt + 0.003f, 0.006f), 6);
+        }
+
+        /// Short Sword, 0.77 m: a broad blade 0.56 m from the guard tapering straight to a long point, a fuller down its first
+        /// half; a cross 15 cm wide bent toward the blade, a leather grip for the LEFT fist (off-hand weapon), a wheel pommel.
+        public const float ShortSwordGuard = 0.07f;
+        public const float ShortSwordTip = 0.63f;
+        public const float ShortSwordGripBack = 0.075f;
+
+        public static void ShortSword(WeaponMesh mesh)
+        {
+            Material iron = WeaponMaterials.Iron;
+
+            WeaponParts.Blade(mesh, WeaponMaterials.Steel, WeaponParts.SwordStations(ShortSwordGuard + 0.006f, ShortSwordTip, 0.026f, 0.0042f, 0.62f, 0.3f), 0.08f, 0.3f, 0.5f);
+            WeaponParts.Box(mesh, iron, ShortSwordGuard - 0.009f, ShortSwordGuard + 0.008f, new Vector2(0.0085f, 0.02f), new Vector2(0.0065f, 0.027f));
+            WeaponParts.Crossbar(mesh, iron, ShortSwordGuard, 0.075f, 0.0065f, 0.018f, 1.3f);
+            WeaponParts.Grip(mesh, WeaponMaterials.DarkLeather, -ShortSwordGripBack, ShortSwordGuard - 0.009f, 0.015f);
+            WeaponParts.Band(mesh, iron, ShortSwordGuard - 0.013f, 0.0172f, 0.004f, 0.002f, 0.82f);
+            WeaponParts.Band(mesh, iron, -ShortSwordGripBack + 0.004f, 0.0172f, 0.004f, 0.002f, 0.82f);
+            mesh.Revolve(iron, WeaponParts.Ball(-ShortSwordGripBack - 0.028f * 0.85f, 0.028f), 12, 0.5f);
+            mesh.Revolve(iron, WeaponParts.Ball(-ShortSwordGripBack - 0.028f * 1.85f, 0.006f), 6);
+        }
+
+        /// Cutlass, 0.87 m from pommel to point: a broad single-edged blade 0.71 m from the guard, straight to half way and then
+        /// curving back toward the spine to a clipped point (the point 10 cm off the grip line); a small cross with drooping
+        /// arms, a leather grip, a ball pommel 9 cm behind the fist.
+        public const float CutlassButt = -0.09f;
+        public const float CutlassGuard = 0.065f;
+        public const float CutlassTip = 0.775f;
+
+        public static void Cutlass(WeaponMesh mesh)
+        {
+            const int steps = 18;
+            const float sweep = -0.1f;
+            Material iron = WeaponMaterials.Iron;
+            List<Vector3[]> rings = new(steps + 1);
+
+            // Spine on -Y, edge on +Y; past half way the whole section swings back toward the spine, the last fifth clips the edge to the point.
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = (float)i / steps;
+                float z = Mathf.Lerp(CutlassGuard + 0.005f, CutlassTip, t);
+                float bend = sweep * Mathf.Pow(Mathf.Max(0f, t - 0.45f) / 0.55f, 1.8f);
+                float spine = bend - 0.02f;
+                float edge = bend + Mathf.Lerp(0.028f, 0.036f, t);
+                float thickness = Mathf.Lerp(0.0036f, 0.0024f, t);
+
+                if (t > 0.8f)
+                {
+                    float s = (t - 0.8f) / 0.2f;
+                    edge = Mathf.Lerp(edge, spine, Mathf.Pow(s, 1.4f));
+                    spine = Mathf.Lerp(spine, spine + 0.004f, s);
+                    thickness *= 1f - s * 0.85f;
+                }
+
+                float bevel = Mathf.Lerp(spine, edge, 0.45f);
+                rings.Add(new[]
+                {
+                    new Vector3(0f, edge, z), new Vector3(thickness, bevel, z), new Vector3(thickness, spine, z), new Vector3(-thickness, spine, z), new Vector3(-thickness, bevel, z)
+                });
+            }
+
+            mesh.Loft(WeaponMaterials.Steel, rings, WeaponMesh.Hard);
+
+            // A block round the blade's root, the cross's arms drooping toward the grip, a leather grip and a ball pommel.
+            WeaponParts.Box(mesh, iron, CutlassGuard - 0.008f, CutlassGuard + 0.008f, new Vector2(0.008f, 0.024f), new Vector2(0.006f, 0.024f), new Vector2(0f, 0.002f), new Vector2(0f, 0.002f));
+            WeaponParts.Crossbar(mesh, iron, CutlassGuard, 0.06f, 0.006f, -0.022f, 1.5f);
+            WeaponParts.Grip(mesh, WeaponMaterials.DarkLeather, CutlassButt + 0.028f, CutlassGuard - 0.008f, 0.0145f);
+            WeaponParts.Band(mesh, iron, CutlassGuard - 0.012f, 0.0165f, 0.004f, 0.002f, 0.82f);
+            mesh.Revolve(iron, WeaponParts.Ball(CutlassButt + 0.017f, 0.017f), 10);
+        }
+
+        /// Crystal Sword, 1.05 m: a parallel faceted blade of glowing crystal 0.82 m from the guard with a short point (WeaponMaterials.Crystal - a new
+        /// material, see model.json), hexagonal in section with a ridge down each face; a brass cross 19 cm wide curved toward
+        /// the blade, a leather grip for two short fists, a brass ring pommel.
+        public const float CrystalButt = -0.14f;
+        public const float CrystalGuard = 0.09f;
+        public const float CrystalTip = 0.91f;
+        public const float CrystalOffHand = 0.09f;
+
+        public static void CrystalSword(WeaponMesh mesh)
+        {
+            const int steps = 10;
+            const float ring = CrystalButt + 0.028f;
+            Material brass = WeaponMaterials.Brass;
+            List<Vector3[]> rings = new(steps + 1);
+
+            // A crystal prism: six faces, thick through the middle, nearly parallel to four fifths, then a faceted point.
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = (float)i / steps;
+                float z = Mathf.Lerp(CrystalGuard + 0.004f, CrystalTip, t);
+                float shape = t < 0.8f ? Mathf.Lerp(1f, 0.88f, t / 0.8f) : 0.88f * (1f - Mathf.Pow((t - 0.8f) / 0.2f, 1.2f));
+                float w = 0.028f * shape;
+                float d = 0.0085f * Mathf.Max(shape, 0.05f) * (i == steps ? 0f : 1f);
+                rings.Add(new[]
+                {
+                    new Vector3(0f, w, z), new Vector3(d, w * 0.45f, z), new Vector3(d, -w * 0.45f, z), new Vector3(0f, -w, z), new Vector3(-d, -w * 0.45f, z), new Vector3(-d, w * 0.45f, z)
+                });
+            }
+
+            mesh.Loft(WeaponMaterials.Crystal, rings, WeaponMesh.Hard);
+
+            // A brass socket the crystal stands in, the cross curving up toward it, a leather grip and a ring pommel.
+            WeaponParts.Box(mesh, brass, CrystalGuard - 0.012f, CrystalGuard + 0.012f, new Vector2(0.011f, 0.024f), new Vector2(0.012f, 0.031f));
+            WeaponParts.Crossbar(mesh, brass, CrystalGuard, 0.095f, 0.007f, 0.025f, 1.4f);
+            WeaponParts.Grip(mesh, WeaponMaterials.Leather, ring + 0.024f, CrystalGuard - 0.012f, 0.0145f, 0.06f);
+            WeaponParts.Band(mesh, brass, CrystalGuard - 0.016f, 0.0165f, 0.004f, 0.0015f, 0.85f);
+            WeaponParts.Band(mesh, brass, ring + 0.027f, 0.0165f, 0.005f, 0.0015f, 0.85f);
+            List<Vector3> loop = new(14);
+
+            for (int i = 0; i < 14; i++)
+            {
+                float a = i * Mathf.PI * 2f / 14f;
+                loop.Add(new Vector3(0f, Mathf.Sin(a) * 0.021f, ring - Mathf.Cos(a) * 0.021f));
+            }
+
+            mesh.Tube(brass, loop, Hoop(14, 0.0065f), 8, Vector3.right, WeaponMesh.Soft, true);
+        }
+
         /// The quarterstaff's crooked centre line at z: up to a centimetre off the straight line, through the right fist.
         private static Vector3 StaffAxis(float z)
         {
@@ -546,6 +778,31 @@ namespace Game.Scripts.Editor.Dungeon
                 for (float z = from + 0.03f; z < to - 0.01f; z += 0.07f)
                     WeaponParts.Rivet(mesh, material, new Vector3(side * (offset + 0.0018f), 0f, z), Vector3.right * side, 0.0035f);
             }
+        }
+
+        /// A quadratic curve through three points as a tube path.
+        private static List<Vector3> Arc(Vector3 from, Vector3 control, Vector3 to, int points)
+        {
+            List<Vector3> path = new(points);
+
+            for (int i = 0; i < points; i++)
+            {
+                float t = (float)i / (points - 1);
+                path.Add(Vector3.Lerp(Vector3.Lerp(from, control, t), Vector3.Lerp(control, to, t), t));
+            }
+
+            return path;
+        }
+
+        /// The same round section at every point of a tube.
+        private static List<Vector2> Hoop(int points, float radius)
+        {
+            List<Vector2> radii = new(points);
+
+            for (int i = 0; i < points; i++)
+                radii.Add(Vector2.one * radius);
+
+            return radii;
         }
     }
 }
