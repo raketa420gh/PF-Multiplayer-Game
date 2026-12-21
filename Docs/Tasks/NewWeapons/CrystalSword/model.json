@@ -1,0 +1,29 @@
+{
+ "weapon": "Crystal Sword",
+ "method": "NewWeaponMeshes.CrystalSword",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildCrystalSword()",
+ "length": 1.05,
+ "two_handed": true,
+ "hand": "two hands: right fist = origin, the left fist OffHand behind it toward the pommel",
+ "butt_z": -0.14,
+ "tip_z": 0.91,
+ "grip": "right fist right under the guard (+0.09), the left fist 0.09 behind it over the ring pommel (the grip is short for two hands, as in DaD)",
+ "head": {
+  "blade_length": 0.82,
+  "blade_width": 0.056,
+  "blade_section": "hexagonal crystal, 1.7 cm thick",
+  "guard_width": 0.19,
+  "pommel": "brass ring, 0.055 across"
+ },
+ "nearest_in_game": "Zweihander's two-hand rule, the Arming Sword's size",
+ "measured": "hitbox ends triangulated (mocap.py cameras, front + side passes, which run in step; the top pass runs a few frames out of phase in these attacks and was left out) over the held frames of attack 3 f46-49 (front 19008, side 19128); the crystal's red zone is dark and partly missed, so the green zone (0.53-0.56 m) over its share of the showcase length (0.51) was a cross-check: 1.04-1.10: hitbox 1.02-1.08 m end to end; the same measure gives the Arming Sword 1.03-1.04 (a1 f36-37, a3 f37-38) for its 0.98 m -> x0.94 = 1.05 m. Key 0 of attack 1 (the rest) was tried first on the Longsword: the blade lies back over the shoulder and runs out of the side/top crops, the three views disagree on the point by 40+ px. Proportions (guard, grip, pommel) from video 2 HUD icon (frame 55900: blade 0.78 of the length, guard 0.18 of it wide) and showcase 17530",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = the fist (pivot), +Z along the weapon toward the point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "tripo": "Docs/06_Art/Tripo_Batch_Weapons.md row CrystalSword",
+ "unconfirmed": "length from the hitbox measure, grip place from one still frame + the icon proportions, not from a full solve: take them from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands (Butt = -grip, Tip = length - grip in NewWeaponMeshes)",
+ "material": "NEW: WeaponMaterials.Crystal - not in WeaponMaterials yet. The Unity lane adds it before NewWeaponMeshes.cs compiles: public static Material Crystal => Get(\"Crystal\", WeaponTextureBuilder.Steel, new Color(0.45f, 0.95f, 0.85f), 0.1f, 0.9f) (teal tint over the steel set) + emission (_EmissionColor ~ (0.1, 0.45, 0.38), EnableKeyword(\"_EMISSION\")) for the glow. The preview stub (preview/run.py) already lists Crystal."
+}
