@@ -1,0 +1,220 @@
+{
+ "weapon": "Longsword",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/longsword (not marked yet)",
+ "rule": "Game numbers derived as for War Maul / Arming Sword: base = middle of the DaD card's Common damage row (white, 3rd from the top); series = base x the card's combo %; riposte = base x video 1's riposte %; move penalty = -card Movement Speed; attack move multiplier = 1 + card 'Action Movement Speed: Attack'; block move = 1 + card 'Defensemode' where given; Prop Power (s_propPower) = card Impact Power; Impact/Stability (s_force, our 1..10 scale) and staggers by the nearest relative. NOTE: the Flanged Mace took the 2nd (grey) row 31-33 of its card as Common; War Maul (54-58 -> 56) and Arming Sword (27 of 27-29) took the white row, DaD's Common - used here.",
+ "card": {
+  "source": "video 2 frame 6774 -> card_v2.jpg (read 2026-12-20, cards_14.json)",
+  "class": [
+   "Fighter",
+   "Warlock"
+  ],
+  "slot": "Two Handed Main-Hand",
+  "damage": {
+   "rows_top_to_bottom": [
+    "31-33",
+    "34-36",
+    "36-38",
+    "38-41",
+    "41-44",
+    "44-47",
+    "47-50",
+    "50-53"
+   ],
+   "common_row_white": "36-38"
+  },
+  "movement_speed": -40,
+  "impact_power": 4,
+  "block_power": 3,
+  "combo": "Pierce/Slash/Slash 100/105/110; Riposte Slash/Slash 187.5/187.5",
+  "attack_speed_ms": "windup 932, attack 229, combo 1018, attack 233, combo 903, attack 233, recover 976; riposte windup 333, attack 167, combo 767, attack 133, recover 967",
+  "impact_zones": "100%/80%/60%",
+  "weapon_reach_hitbox_cm": "72.75 x 12.87",
+  "action_movement_speed": "attack -35, blockreaction -3, riposte -30, riposteattack -30",
+  "slowdown_on_hit": "-17% 1.0 s",
+  "unique": "Fulgor"
+ },
+ "video1": {
+  "zones_overlay": "100/90",
+  "attacks": [
+   [
+    "Attack 1",
+    "100%",
+    126
+   ],
+   [
+    "Attack 2",
+    "105%",
+    108
+   ],
+   [
+    "Attack 3",
+    "110%",
+    114
+   ],
+   [
+    "Riposte 1",
+    "150%",
+    90
+   ],
+   [
+    "Riposte 2",
+    "155%",
+    84
+   ]
+  ],
+  "frames": {
+   "Attack 1": {
+    "front": 47802,
+    "side": 47928,
+    "top": 48060
+   },
+   "Attack 2": {
+    "front": 48474,
+    "side": 48582,
+    "top": 48690
+   },
+   "Attack 3": {
+    "front": 49110,
+    "side": 49224,
+    "top": 49338
+   },
+   "Riposte 1": {
+    "front": 49740,
+    "side": 49830,
+    "top": 49920
+   },
+   "Riposte 2": {
+    "front": 50250,
+    "side": 50334,
+    "top": 50424
+   }
+  },
+  "showcase": [
+   47334,
+   47802
+  ],
+  "note": "card 100/105/110 = video 1. Two ripostes in video 1 (150% / 155%), the card's riposte is a double slash 187.5/187.5 (another patch): the game has ONE riposte slot -> Riposte 1 at video 1's 150%."
+ },
+ "game": {
+  "damage_series": [
+   37,
+   39,
+   41
+  ],
+  "damage_riposte": 56,
+  "damage_why": "Common 36-38 -> 37; x1.0/1.05/1.1 = 37/38.85/40.7 -> 37/39/41; riposte 37 x 1.5 (video 1 Riposte 1) = 55.5 -> 56 (the card's 187.5% would give 69)",
+  "move_penalty": 40,
+  "attack_move_multiplier": 0.65,
+  "block_move": 0.5,
+  "block_move_why": "no Defensemode on the card (BlockReaction -3% only): Zweihander 0.5",
+  "stagger": {
+   "a3": 0.3,
+   "riposte": 0.45,
+   "why": "Zweihander (a3 0.3, riposte 0.45)"
+  },
+  "force_impact_stability": [
+   6,
+   4
+  ],
+  "force_why": "card Impact 4, Block Power 3: between Arming Sword (4,3) and Zweihander (7,5) - a lighter two-hander",
+  "prop_power": 4,
+  "prop_power_why": "card Impact Power",
+  "reach": 1.75,
+  "reach_why": "tip 1.2 from the fist + 0.57 = 1.77 -> 1.75 (Zweihander 2.0)",
+  "deflect_duration": 0.9,
+  "block_impact": 0.3,
+  "block_recovery": 0.45,
+  "block_numbers_relative": "Zweihander (two-handed)",
+  "kind": "WeaponKind.TwoHanded",
+  "is_round": false,
+  "weapon_class": "WeaponClass.Sword",
+  "spec": {
+   "Strike": 0.85,
+   "BladeBase": 0.11,
+   "BladeTip": 1.2,
+   "OffHand": 0.15,
+   "PalmDepth": 0.085,
+   "MaxLean": 42,
+   "why": "mesh: pommel end -0.28, guard 0.09, point 1.2; BladeBase = guard + 2 cm (Zweihander's rule); Strike at 0.7 of the point as Falchion / Arming Sword; OffHand +0.15 = the left fist behind the right toward the pommel (positive: no left-fist-ahead pitfall); MaxLean as Zweihander"
+  },
+  "catalog_entries": [
+   "Longsword"
+  ],
+  "shield_pairs": null,
+  "timings_from_capture": "No capture yet (marking not started; Docs/Tasks/WeaponAnimations/<folder>/ is made by marking_workflow.js): windup/active/recovery come from FootageMocap.Apply on the capture's motions.json (Windup = (lead + hit0) x 0.0125, Active = (hit1 - hit0) x 0.0125, the rest Recovery; in game / (0.525 x Action Speed)). Fill 'timings_from_capture' as Spear/Falchion once handoff.json lands.",
+  "two_hands": "two-handed in the swings and the guard; the rest (attack 1 frame 0) holds it in the RIGHT hand only, blade over the right shoulder - weapon.json 'offhand' intervals by the marking lane (as Zweihander)"
+ },
+ "item": {
+  "name": "Longsword",
+  "prefix": "DungeonWeaponLibrary.Longsword",
+  "weapon_class": "WeaponClass.Sword",
+  "width": 1,
+  "height": 4,
+  "move_penalty": 40,
+  "glyph": "Ls",
+  "color": "s_steel",
+  "value": 55,
+  "two_handed": true,
+  "classes": null,
+  "description": "A hand-and-a-half sword. A thrust, then two broad cuts; long enough to keep an enemy off.",
+  "why": "1x4: 1.48 m (Magic Staff 1.69 is 1x4, Zweihander 1.67 with its wide guard 2x5); value between Viking Sword 40 and Zweihander 70; classes null = by weapon class"
+ },
+ "class_access": {
+  "by": "WeaponClass.Sword",
+  "today": "Mercenary 'sword' node (sleeping-tasks.md line 46 proposal) - its text 'Mastery of swords: Arming Sword, Viking Sword, Falchion, Longsword, Short Sword, Cutlass, Rapier, Zweihander.'",
+  "dad": "Fighter, Warlock - the Mercenary covers the Fighter",
+  "status": "USER'S OPEN DECISION (proposal kept as written)"
+ },
+ "merchant": "automatic (the Weaponsmith sells every weapon item not in DungeonContentBuilder.s_shelved)",
+ "loot": "not in loot tables (merchant-only like Zweihander / Club / Flanged Mace / War Maul)",
+ "carry": {
+  "place": "back",
+  "why": "1.48 m >= 0.6 m: on the back over the shoulder (CarriedGear rule, SetCarry in Build Content)",
+  "check": "the point clears the calves when running (TP)"
+ },
+ "sounds": {
+  "set": "zweihander (existing); s_weapons[\"Longsword\"] = \"zweihander\"",
+  "why": "a long two-handed blade: the Zweihander's whooshes, cuts and two-hand handling fit; no new set",
+  "licence": "existing takes, no new recordings"
+ },
+ "motions_plan": {
+  "attacks": "a1-a3 + rip (video 1 Riposte 1) from the capture (\"game\": \"Longsword\") via FootageMocap.Apply / Bake; needs the second hand on the grip in FootageMocap.Arms (two-handed, as Zweihander)",
+  "motions_file": "LongswordMotions.cs from ZweihanderMotions.cs (two-handed sword: idle / block / blockLower keys, 'lh' on the grip only where the footage has it)",
+  "idle": {
+   "base": "Zweihander idle",
+   "footage_tp_frame0": "video 1 attack 1 frame 0 (front 47802 / side 47928 / top 48060): ONE hand - the right fist before the right shoulder, the blade laid back over the right shoulder pointing up and back, the left arm loose out to the side",
+   "footage_fp": "video 2 frame 6938 (fp_rest.jpg): only the grip end and pommel at the bottom-right corner (~0.83 W, lower fifth), the blade out of view over the shoulder",
+   "differs": "a one-hand shoulder rest (the Zweihander's rest holds it with both hands)"
+  },
+  "block": {
+   "base": "Zweihander block",
+   "footage": "video 1 Riposte 1 frame 0 (front 49740 / side 49830 / top 49920): both fists raised above the head on the right, the blade slanting down across the front to the left, point forward-low (hanging guard)",
+   "differs": "hilt above the head, point down (the Zweihander holds it upright)"
+  },
+  "block_lower": "the block reversed",
+  "block_impact": "generated",
+  "deflect": "FootageMocap.Bake",
+  "legs": "capture + shared idle",
+  "take_out_put_away": "two-handed: add Longsword to DungeonWeaponLibrary.s_drawnOverShoulder (over-the-shoulder draw retimed to 0.5 s, shown at 0.18 s, as Zweihander), no 'equip' motion"
+ },
+ "model": {
+  "mesh": "NewWeaponMeshes.Longsword + BuildLongsword",
+  "length": 1.48,
+  "butt_z": -0.28,
+  "tip_z": 1.2,
+  "grip": "right fist 0.28 over the pommel end, the left 0.15 behind it",
+  "conflict": "no capture yet: when the marking lane writes weapon.json, set length 1.48 / grip 0.28 (+ offhand) to the mesh, or move the mesh to handoff.json"
+ },
+ "icon": {
+  "route": "Build Content renders it (Icons/Longsword.png, 128x512)",
+  "preview": "icon_preview.png"
+ },
+ "files": [
+  "card_v2.jpg",
+  "footage_rest_guard.jpg (top row: attack 1 frame 0, bottom row: riposte frame 0; front | side | top)",
+  "fp_rest.jpg",
+  "icon_preview.png",
+  "compare.jpg",
+  "model.json"
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "weapon": "Longsword",
+ "method": "NewWeaponMeshes.Longsword",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildLongsword()",
+ "length": 1.48,
+ "two_handed": true,
+ "hand": "two hands: right fist = origin, the left fist OffHand behind it toward the pommel",
+ "butt_z": -0.28,
+ "tip_z": 1.2,
+ "grip": "right fist 0.28 over the pommel end, just under the guard (guard at +0.09); the left fist 0.15 behind it (OffHand); the grip 0.29 long for both",
+ "head": {
+  "blade_length": 1.11,
+  "blade_width_at_guard": 0.055,
+  "guard_width": 0.24,
+  "pommel": "pear, 0.064 long, 0.04 across"
+ },
+ "nearest_in_game": "Zweihander (two-handed sword, Sword class); no shield pairs",
+ "measured": "hitbox ends triangulated (mocap.py cameras, front + side passes, which run in step; the top pass runs a few frames out of phase in these attacks and was left out) over the held frames of attack 1 f54-67, attack 2 f43-50, riposte 1 f24-28 (front 47802/48474/49740, side 47928/48582/49830): hitbox 1.55-1.60 (median 1.57) m end to end; the same measure gives the Arming Sword 1.03-1.04 (a1 f36-37, a3 f37-38) for its 0.98 m -> x0.94 = 1.48 m. Key 0 of attack 1 (the rest) was tried first on the Longsword: the blade lies back over the shoulder and runs out of the side/top crops, the three views disagree on the point by 40+ px. Proportions (guard, grip, pommel) from video 2 HUD icon (frame 6938: hilt 0.245 of the length, the guard 0.16 of it wide) and showcase 47598 (guard at 0.75 of the height); the side view of a1 f62 puts the two fists ~0.13 / ~0.29 from the pommel end",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = the fist (pivot), +Z along the weapon toward the point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "tripo": "Docs/06_Art/Tripo_Batch_Weapons.md row Longsword",
+ "unconfirmed": "length from the hitbox measure, grip place from one still frame + the icon proportions, not from a full solve: take them from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands (Butt = -grip, Tip = length - grip in NewWeaponMeshes)"
+}

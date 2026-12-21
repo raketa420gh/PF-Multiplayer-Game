@@ -42,6 +42,7 @@ namespace Game.Scripts.Editor.Battle
         public static Material Steel => Get("Steel"); public static Material Iron => Get("Iron"); public static Material Brass => Get("Brass");
         public static Material Wood => Get("Wood"); public static Material DarkWood => Get("DarkWood"); public static Material Leather => Get("Leather");
         public static Material DarkLeather => Get("DarkLeather"); public static Material Horn => Get("Horn"); public static Material Yew => Get("Yew"); public static Material Hide => Get("Hide");
+        public static Material Crystal => Get("Crystal");
     }
 }
 namespace Preview

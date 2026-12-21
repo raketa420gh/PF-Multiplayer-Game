@@ -108,3 +108,19 @@ second hand on the haft in `FootageMocap.Arms`, parallel lane). Commit after eac
 - [ ] **Warhammer = video 1 only:** no card, no first-person footage, no video-2 third person — capture from the three video-1 cameras only (skip the `fp.py`/`tp.py` passes); first-person idle keys from `FlangedMaceMotions` idle (no `fp_rest.jpg`). Numbers from the Flanged Mace (`data.json` → `game`).
 - [ ] Daggers: `PalmDepth = 0.08` (Poniard/Misericorde, else the grip sits at the fingertips). Kris and Castillon `IsRound = false` (they cut); Warhammer `IsRound = true` (blunt, the face leads +Y).
 - [ ] Class texts (user's open decision, `data.json` → `class_access`): Huntsman `hdagger` → "…Misericorde, Poniard, Castillon Dagger, Kris Dagger…"; Confessor `cmace` → "…Morning Star, Flanged Mace, Warhammer."; Hatchet / Horseman's Axe — no axe node (Anything Sharp only).
+
+## Additions: Longsword, Rapier, Short Sword, Cutlass, Crystal Sword
+| | Prefix / catalog entries | Motions file from | Sound set | Hand |
+|---|---|---|---|---|
+| Longsword | `Longsword` | `ZweihanderMotions` | `zweihander` (existing) | two hands, OffHand +0.15; the rest one-handed on the shoulder |
+| Rapier | `Rapier`, `RapierShield`, `RapierEcu` | `FlangedMaceMotions` | `dagger` (existing) | right + shield pairs |
+| Short Sword | `ShortSword` | `FlangedMaceMotions` | `arming` (existing) | LEFT, off hand (`offHand: true`, no pairs) |
+| Cutlass | `Cutlass`, `CutlassShield`, `CutlassEcu` | `FlangedMaceMotions` | `viking` (existing) | right + shield pairs |
+| Crystal Sword | `CrystalSword` | `ZweihanderMotions` | `zweihander` (existing) | two hands, OffHand +0.09; the rest one-handed upright |
+- [ ] **New material first (Crystal Sword):** `NewWeaponMeshes.CrystalSword` uses `WeaponMaterials.Crystal`, which does not exist — add it to `Editor/Battle/WeaponMaterials.cs` before dropping `NewWeaponMeshes.cs` in, or the whole file fails to compile (recipe in `CrystalSword/model.json` → `material`: teal tint over the steel set + emission).
+- [ ] **Four attacks, Rapier and Cutlass:** `a1..a4` + `rip` (video 1 Riposte 1 of two); `handoff.json` `chain` gets `a4`; `FootageMocap.Apply(w, new[] { 23, 24, 25, 26 }, 35, 0.75f)` (Rapier), `new[] { 27, 28, 30, 31 }, 41, 0.75f` (Cutlass); a4 carries the stagger. Rapier `IsRound = true` (thrusts only).
+- [ ] **Cutlass = video 1 only:** no card (numbers from the Arming Sword), no first-person footage, no video-2 third person — three video-1 cameras only, first-person idle keys from the Falchion/Arming idle. video1_map's attack-1 side pass is 216 frames (20784–21000): check its start before marking. The point sits 10 cm toward the spine (−Y): look at the trace tip in SwingPreview.
+- [ ] **Short Sword = left-handed bake** (same route as Castillon Dagger / Hatchet above).
+- [ ] **Longsword, Crystal Sword:** two-handed in the swings and the guard but the rest (attack 1 frame 0) is ONE hand — the marking lane's `weapon.json` `offhand` intervals carry it, as Zweihander; both into `s_drawnOverShoulder`. Longsword's two ripostes: Riposte 1.
+- [ ] **Crystal Sword damage is a flagged pick** (physical 12 + magical 10 summed, `data.json` → `game.damage_why`); focus/casting and the class limit are the user's open decisions (`data.json` → `game.magic`, `class_access`).
+- [ ] Class text (user's open decision): Mercenary `sword` node → "…Arming Sword, Viking Sword, Falchion, Longsword, Short Sword, Cutlass, Rapier, Zweihander."

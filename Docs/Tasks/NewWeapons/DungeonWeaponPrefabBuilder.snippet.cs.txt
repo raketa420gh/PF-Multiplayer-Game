@@ -89,6 +89,36 @@
             return BuildGenerated("CastillonDagger", NewWeaponMeshes.CastillonDagger);
         }
 
+        /// Dark and Darker's longsword, 1.48 m (generated, NewWeaponMeshes.Longsword): the right fist 28 cm over the pommel end, the left 15 cm behind it.
+        public static GameObject BuildLongsword()
+        {
+            return BuildGenerated("Longsword", NewWeaponMeshes.Longsword);
+        }
+
+        /// Dark and Darker's rapier, 1.13 m (generated, NewWeaponMeshes.Rapier): the fist 11 cm over the pommel end, under the quillons.
+        public static GameObject BuildRapier()
+        {
+            return BuildGenerated("Rapier", NewWeaponMeshes.Rapier);
+        }
+
+        /// Dark and Darker's short sword, 0.77 m (generated, NewWeaponMeshes.ShortSword): an off-hand weapon, the LEFT fist 13.5 cm over the pommel end.
+        public static GameObject BuildShortSword()
+        {
+            return BuildGenerated("ShortSword", NewWeaponMeshes.ShortSword);
+        }
+
+        /// Dark and Darker's cutlass, 0.87 m (generated, NewWeaponMeshes.Cutlass): the fist 9 cm over the pommel end, the edge leading (+Y), the point swept back.
+        public static GameObject BuildCutlass()
+        {
+            return BuildGenerated("Cutlass", NewWeaponMeshes.Cutlass);
+        }
+
+        /// Dark and Darker's crystal sword, 1.05 m (generated, NewWeaponMeshes.CrystalSword; needs WeaponMaterials.Crystal): the right fist under the guard.
+        public static GameObject BuildCrystalSword()
+        {
+            return BuildGenerated("CrystalSword", NewWeaponMeshes.CrystalSword);
+        }
+
         private static GameObject BuildGenerated(string name, System.Action<WeaponMesh> build)
         {
             GameObject root = new GameObject(name);
