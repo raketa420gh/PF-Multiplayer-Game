@@ -1,0 +1,28 @@
+{
+ "weapon": "Warhammer",
+ "method": "NewWeaponMeshes.Warhammer",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildWarhammer()",
+ "length": 0.82,
+ "two_handed": false,
+ "hand": "right",
+ "butt_z": -0.15,
+ "tip_z": 0.67,
+ "grip": "fist 0.15 over the butt",
+ "head": {
+  "head_across": 0.28,
+  "face_diameter": 0.066,
+  "face_out": 0.11,
+  "beak": 0.17,
+  "haft_diameter": 0.032
+ },
+ "nearest_in_game": "Flanged Mace",
+ "measured": "video 1 attack 1 key 0, front 73866 + side 73956 triangulated: 0.819, wrist 0.146 from the butt, head bar 0.766 from the butt (residuals 0-10 px). No card to check against. Proportions: showcase 73444/73529/73698 (head 0.26-0.36 of the length across, a top knob 0.05)",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = the fist (pivot; the left fist for an off-hand weapon), +Z along the weapon toward the head/point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | second showcase frame, video 1 | DaD hitbox showcase, video 1)",
+ "tripo": "Docs/06_Art/Tripo_Batch_Weapons.md row Warhammer",
+ "unconfirmed": "length and grip from one still key (or the card hitbox ratio), not from a full solve: take them from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands"
+}
