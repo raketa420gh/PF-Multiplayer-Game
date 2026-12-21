@@ -1,5 +1,5 @@
 // Макет хаба «Устье»: план (SVG), 3D-разрез и прогулка по данным hub.js, проверка достижимости станций и выгрузка в игру.
-// Хэш: #m=cut|walk & at=x,z,yaw,pitch & full (только 3D) & clean (без меток ID) & check (итог проверки в title) & export (JSON в pre#export для tools/export.js).
+// Хэш: #m=cut|walk|tour & at=x,z,yaw,pitch & full (только 3D) & clean (без меток ID) & raw (без слоя live.js) & t=секунда & quake (толчок сразу) & check (итог проверки в title) & export (JSON в pre#export для tools/export.js).
 // Каждый меш и огонь несёт userData.t — ID элемента (TAG в момент создания): по нему выгрузка раскладывает их в игре. У реквизита станции свой ID — в игре это модель, на которую наводят перекрестие.
 // Флаги меша для выгрузки: nc — в игре без коллизии, inv — лицевая сторона вывернута (пол, свод и стенки провала смотрят внутрь), flat — гранёные нормали, skip — только для страницы.
 'use strict';
@@ -7,6 +7,7 @@
 const $ = s => document.querySelector(s), V = HUB;
 const HASH = {}; location.hash.slice(1).split('&').forEach(s => { const [k, val] = s.split('='); if (k) HASH[k] = val === undefined ? '1' : val; });
 const EXPORT = 'export' in HASH;
+let live = !EXPORT && !HASH.raw && !!window.LIVE;   // слой «Оживление» (live.js): в выгрузку не идёт
 const GC = { A: '#5fa8ff', B: '#e8a23c', C: '#d4b25e', D: '#e6dfcc', E: '#e0604a', F: '#86c070', G: '#aab3bd', M: '#f4f1e8' };
 const ROUTES = [['G2', 'A3', 'Прибытие → спуск'], ['F1', 'A3', 'Койка → спуск'], ['A4', 'C1.1', 'Из рейда → скупка'], ['A4', 'F2', 'Из рейда → сундук'], ['D2', 'A3', 'Лазарет → спуск']];
 const LOOP = ['A4', 'C1.1', 'F2', 'C3.4', 'M2', 'C4.1', 'M4', 'E7', 'A3'];
@@ -42,6 +43,7 @@ function circles() {
   CI = [];
   V.props.forEach(o => { const r = o.t === 'pit' ? o.r + 0.4 : o.t === 'anchor' ? 0.6 : BR[o.t]; if (r) CI.push([o.x, o.z, r]); });
   for (const id in V.st) { const t = ST[id].t, s = V.st[id], r = t === 'fire' ? 0.8 : t === 'anchor' ? 0.6 : t === 'dummy' ? 0.45 : 0; if (r) CI.push([s[0], s[1], r]); }
+  if (live) CI.push(...LIVE.circles);
 
   return CI;
 }
@@ -125,6 +127,7 @@ function plan() {
     s += `<g><title>${o.id} — ${o.n}${o.d ? ': ' + o.d : ''}</title>${g}${lab}</g>`; });
   V.rooms.forEach(r => { const cx = r.p.reduce((a, q) => a + q[0], 0) / r.p.length, cz = r.p.reduce((a, q) => a + q[1], 0) / r.p.length, big = r.p.length > 4;
     s += `<text x="${f(cx)}" y="${f(big ? cz - 10.6 : cz + 0.4)}" class="rn room" font-size="${big ? 1.1 : 0.8}">${r.id} · ${r.n}${r.ff ? ' · FF' : ''}</text>`; });
+  if (live) LIVE.ITEMS.filter(i => i[5]).forEach(i => { s += `<g><title>${i[0]} — ${i[1]}${i[2] ? ': ' + i[2] : ''}</title><circle cx="${i[3]}" cy="${i[4]}" r="${i[5] * 0.7}" fill="#6b5a3c" stroke="#a8804a" stroke-width=".1"/><text x="${i[3]}" y="${f(i[4] + 0.25)}" class="pid" style="font-size:${f(0.55 * K)}px">${i[0]}</text></g>`; });
   for (const id in V.st) { const q = V.st[id], t = ST[id], col = GC[id[0]]; let up = true;
     if (t.t === 'npc') { let bd = 1e9; for (const o in V.st) { const w = V.st[o], d = Math.hypot(w[0] - q[0], w[1] - q[1]); if (o !== id && d < bd) { bd = d; up = w[1] > q[1] + 0.3; } } }
     if (t.t === 'zone') s += `<circle cx="${q[0]}" cy="${q[1]}" r="${q[3]}" fill="${col}" opacity=".12"/><circle cx="${q[0]}" cy="${q[1]}" r="${q[3]}" fill="none" stroke="${col}" stroke-width=".15" stroke-dasharray=".5 .3"/>`;
@@ -137,8 +140,9 @@ function plan() {
 }
 
 // ───────── 3D ─────────
-let R, scene, cam, root, M, TAG = '', mode = EXPORT || HASH.m === 'walk' ? 'walk' : 'cut', flick = [], labelsOn = !HASH.clean;
+let R, scene, cam, root, M, MB, TAG = '', mode = EXPORT ? 'walk' : ['walk', 'tour'].includes(HASH.m) ? HASH.m : live && !HASH.m ? 'tour' : 'cut', flick = [], labelsOn = !HASH.clean;
 const orbit = { yaw: 35, pitch: 55, dist: 60, c: [0, 0] }, walk = { x: 0, z: 0, y: 0, yaw: 0, pitch: 0 }, keys = {};
+let tour = 0;
 const LC = { fire: 0xff7a30, warm: 0xffa050, candle: 0xffc890, blue: 0x5fa8ff };
 function rnd(seed) { let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function tex(draw) { const c = document.createElement('canvas'); c.width = c.height = 256; draw(c.getContext('2d'), rnd(7)); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -184,7 +188,7 @@ function label(id, x, y, z) {
   const c = document.createElement('canvas'); c.width = 160; c.height = 64; const g = c.getContext('2d'), col = GC[id[0]];
   g.fillStyle = 'rgba(8,9,11,.82)'; g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.rect(3, 8, 154, 48); g.fill(); g.stroke();
   g.fillStyle = col; g.font = 'bold 34px Consolas,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(id, 80, 33);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: mode === 'walk', fog: false })); const k = mode === 'cut' ? 3 : 0.62;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: mode !== 'cut', fog: false })); const k = mode === 'cut' ? 3 : 0.62;
   s.scale.set(k, k * 0.4, 1); s.position.set(x, y, z); s.userData.label = 1; s.visible = labelsOn; root.add(s);
 }
 function slab(c, y0, y1, m, th, ext) {
@@ -196,6 +200,7 @@ function slab(c, y0, y1, m, th, ext) {
 function build() {
   if (root) scene.remove(root);
   root = new THREE.Group(); scene.add(root); flick = [];
+  M = live ? LIVE.materials(MB) : MB;
   const cut = mode === 'cut', CUT = 2.7;
   scene.fog = cut ? null : new THREE.FogExp2(0x050608, 0.02);
   root.add(new THREE.AmbientLight(cut ? 0xb0b4c0 : 0x7080a0, cut ? 0.62 : 0.2));
@@ -220,6 +225,7 @@ function build() {
   V.props.forEach(o => { TAG = o.id; prop(o); });
   for (const id in V.st) { TAG = id; station(id); }
   TAG = '';
+  if (live) LIVE.build({ root, M, R, cam, mode, label });
   frame();
 }
 function station(id) {
@@ -307,8 +313,9 @@ function frame() {
   const cv = $('#gl'), w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
   if (cv.width !== w || cv.height !== h) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   if (mode === 'cut') { const y = orbit.yaw * Math.PI / 180, p = orbit.pitch * Math.PI / 180; cam.position.set(orbit.c[0] + orbit.dist * Math.sin(y) * Math.cos(p), orbit.dist * Math.sin(p), orbit.c[1] + orbit.dist * Math.cos(y) * Math.cos(p)); cam.rotation.set(0, 0, 0); cam.lookAt(orbit.c[0], 0, orbit.c[1]); }
+  else if (mode === 'tour') LIVE.tour(tour, cam);
   else { cam.position.set(walk.x, walk.y + 1.7, walk.z); cam.rotation.set(walk.pitch * Math.PI / 180, walk.yaw * Math.PI / 180, 0); }
-  R.render(scene, cam);
+  if (live) LIVE.render(R, scene, cam, w, h); else R.render(scene, cam);
 }
 function tick(t) {
   requestAnimationFrame(tick);
@@ -318,29 +325,36 @@ function tick(t) {
     if (f || s) { const y = walk.yaw * Math.PI / 180, sp = (keys.ShiftLeft ? 7 : 3.6) * dt / Math.hypot(f, s), dx = (-Math.sin(y) * f + Math.cos(y) * s) * sp, dz = (-Math.cos(y) * f - Math.sin(y) * s) * sp;
       if (free(walk.x + dx, walk.z + dz, 0.45)) { walk.x += dx; walk.z += dz; } else if (free(walk.x + dx, walk.z, 0.45)) walk.x += dx; else if (free(walk.x, walk.z + dz, 0.45)) walk.z += dz; }
     const g = groundY(walk.x, walk.z); if (g !== null) walk.y += (g - walk.y) * Math.min(1, dt * 12);
-    if (!HASH.full) flick.forEach(q => { q[0].intensity = q[1] * (0.9 + 0.1 * Math.sin(t / 90 + q[2]) * Math.sin(t / 37 + q[2] * 2)); });
+    if (!HASH.full && !live) flick.forEach(q => { q[0].intensity = q[1] * (0.9 + 0.1 * Math.sin(t / 90 + q[2]) * Math.sin(t / 37 + q[2] * 2)); });
     $('#pos').textContent = `#m=walk&at=${walk.x.toFixed(1)},${walk.z.toFixed(1)},${Math.round(walk.yaw)},${Math.round(walk.pitch)}`;
   }
+  if (live) { tour += dt; LIVE.tick(t, dt); }
   frame();
 }
 function setMode(m) {
   mode = m; document.querySelectorAll('#modes button[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-  $('#hint').textContent = m === 'cut' ? 'Разрез на 2,7 м: тяните мышью — поворот, колесо — масштаб' : 'Прогулка: щёлкните по виду, мышь — взгляд, WASD — ход, Shift — бег, Esc — отпустить мышь';
+  $('#hint').textContent = m === 'cut' ? 'Разрез на 2,7 м: тяните мышью — поворот, колесо — масштаб' : m === 'tour' ? 'Облёт зала: камера идёт сама. Звук — кнопка справа вверху' : 'Прогулка: щёлкните по виду, мышь — взгляд, WASD — ход, Shift — бег, Esc — отпустить мышь';
   $('#pos').textContent = ''; build();
 }
 function tables() {
   const m = check(), row = (id, n, d) => `<tr><td style="color:${GC[id[0]] || '#8d8a82'}"><b>${id}</b></td><td>${n}</td><td>${d || ''}</td></tr>`;
   $('#stations').innerHTML = Object.keys(ST).map(id => row(id, ST[id].n, ST[id].d)).join('');
   $('#elements').innerHTML = V.rooms.map(r => row(r.id, r.n, `комната, высота ${r.h} м${r.dome ? ', свод ещё ' + r.dome + ' м' : ''}${r.ff ? '; зона friendly fire' : ''}`)).join('') + V.props.filter(o => !/\.[2-9]$/.test(o.id) || o.t !== 'torch' || !o.id.startsWith('B5')).map(o => row(o.id.replace(/^B5\.1$/, 'B5.1–8'), o.n, o.d)).join('');
+  $('#livelist').innerHTML = window.LIVE ? LIVE.ITEMS.map(i => row(i[0], i[1], i[2])).join('') : '';
   $('#routes').innerHTML = `<p>${ROUTES.map((r, i) => `${r[2]}: <b>${Math.round(m.routes[i])} м</b>`).join(' · ')} · Полный круг между рейдами: <b>${Math.round(m.loop)} м</b></p>
     <p class="dim">Габарит ${Math.round(m.size[0])} × ${Math.round(m.size[1])} м. Проверка: ${m.bad.length ? '<span class="err">' + m.bad.join('; ') + '</span>' : 'все станции достижимы от G2, точки появления свободны'}${m.leak ? ', <span class="err">выход за контур: ' + m.leak + '</span>' : ', выхода за контур нет'}.</p>`;
 }
 
 function init() {
-  mats();
+  mats(); MB = M;
   const cv = $('#gl'); R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1);
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x050608); cam = new THREE.PerspectiveCamera(70, 1, 0.08, 500); cam.rotation.order = 'YXZ';
   $('#modes').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.m) setMode(b.dataset.m); else { labelsOn = !labelsOn; b.classList.toggle('on', labelsOn); root.traverse(o => { if (o.userData.label) o.visible = labelsOn; }); } };
+  $('#livebar').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'livebtn') { live = !live; if (!live) { LIVE.off(R, scene); $('#sndbtn').classList.remove('on'); scene.background = new THREE.Color(0x050608); cam.rotation.z = 0; } b.classList.toggle('on', live); CI = CH = null; tables(); plan(); setMode(!live && mode === 'tour' ? 'walk' : mode); }
+    if (b.id === 'sndbtn' && live) { b.textContent = 'Звук…'; b.classList.toggle('on', await LIVE.sound.toggle()); b.textContent = 'Звук'; }
+    if (b.id === 'quakebtn' && live) LIVE.shake(); };
+  $('#livebtn').classList.toggle('on', live);
   let drag = null;
   cv.onmousedown = e => { if (mode === 'walk' && cv.requestPointerLock) cv.requestPointerLock(); drag = [e.clientX, e.clientY]; };
   addEventListener('mouseup', () => drag = null);
@@ -356,6 +370,8 @@ function init() {
   $('#idbtn').classList.toggle('on', labelsOn);
   const b = bbox(); orbit.c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; orbit.dist = Math.max(b[2] - b[0], b[3] - b[1]) * 0.95; orbit.yaw = V.view[0]; orbit.pitch = V.view[1];
   const at = HASH.at ? HASH.at.split(',').map(Number) : V.start; Object.assign(walk, { x: at[0], z: at[1], yaw: at[2] || 0, pitch: at[3] || 0, y: gy(at[0], at[1]) });
+  if (live && HASH.t) { LIVE.time = +HASH.t; tour = +HASH.t; }
+  if (live && HASH.quake) LIVE.shake();
   tables(); plan(); setMode(mode);
   if (EXPORT) exportJson();
   if (HASH.check) { const m = check(); document.title = `CHECK bad=[${m.bad.join('|')}] leak=${m.leak} size=${m.size.map(Math.round).join('x')} routes=${m.routes.map(Math.round).join(',')} loop=${Math.round(m.loop)}`; }

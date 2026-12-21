@@ -4,7 +4,7 @@
 const { spawnSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const [out, at, size = '1280,720'] = process.argv.slice(2), root = path.join(__dirname, '..'), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-shot-'));
 const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', url = `file:///${path.join(root, 'index.html').replace(/\\/g, '/')}#${at === 'cut' ? 'm=cut' : `m=walk&at=${at}&clean`}&full`;
-const r = spawnSync(edge, ['--headless=new', `--screenshot=${path.resolve(out)}`, '--virtual-time-budget=40000', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars',
+const r = spawnSync(edge, ['--headless=new', `--screenshot=${path.resolve(out)}`, '--virtual-time-budget=40000', '--ignore-gpu-blocklist', '--hide-scrollbars',
   `--window-size=${size}`, '--enable-logging=stderr', '--v=0', `--user-data-dir=${profile}`, url], { encoding: 'utf8', timeout: 240000 }), log = (r.stderr || '') + (r.stdout || '');
 log.split('\n').filter(l => /Uncaught|Error/.test(l)).forEach(l => console.log(l.replace(/^.*?(Uncaught|"[^"]*")/, '$1').slice(0, 400)));
 fs.rmSync(profile, { recursive: true, force: true });

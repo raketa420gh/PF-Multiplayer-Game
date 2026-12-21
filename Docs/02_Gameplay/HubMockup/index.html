@@ -27,7 +27,8 @@
   #plan .pid { font: .72px Consolas, monospace; text-anchor: middle; fill: #8d8a82; paint-order: stroke; stroke: #121315; stroke-width: .22px; }
   #gl { width: 100%; height: 100%; display: block; cursor: grab; }
   #modes { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; }
-  #modes button { padding: 5px 10px; font-size: 13px; background: rgba(23, 24, 27, .85); }
+  #livebar { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+  #modes button, #livebar button { padding: 5px 10px; font-size: 13px; background: rgba(23, 24, 27, .85); }
   #hint { position: absolute; left: 10px; bottom: 8px; font-size: 12.5px; color: #b9b3a5; background: rgba(10, 10, 12, .7); padding: 3px 8px; border-radius: 3px; }
   #pos { position: absolute; right: 10px; bottom: 8px; font: 12px Consolas, monospace; color: #77746c; }
   .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
@@ -39,7 +40,7 @@
   td:first-child { font-family: Consolas, monospace; width: 84px; white-space: nowrap; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   footer { height: 60px; }
-  body.full header, body.full main > :not(.views), body.full #planpane, body.full #modes, body.full #hint, body.full #pos { display: none; }
+  body.full header, body.full main > :not(.views), body.full #planpane, body.full #modes, body.full #livebar, body.full #hint, body.full #pos { display: none; }
   body.full .views { display: block; margin: 0; } body.full #glpane { position: fixed; inset: 0; height: auto; border: 0; border-radius: 0; }
   @media (max-width: 1100px) { .views, .two { grid-template-columns: 1fr; } .cards { grid-template-columns: 1fr 1fr; } }
 </style>
@@ -48,13 +49,14 @@
 <header>
   <h1>Хаб «Устье» — Копёр Ствола <span>итерация 7 · закрытый хаб, выбран 2026-12-12</span></h1>
   <p class="lead">Над Стволом Морнхейма стоит башня-копёр: восьмигранный зал вокруг провала, подъёмное колесо под сводом. На восьми гранях — привратная, лавки Дома Весов, фехтовальный зал, келья жильщика и капелла Собора. Неба и окон наружу нет: свет — огонь, свечи и синее свечение из Ствола.</p>
-  <p class="dim">Это макет-источник игрового хаба: из него выгружается <code>export/hub.json</code>, по которому Unity собирает блокаут. Правки давайте по ID элемента (<code>B3: убрать</code>, <code>C2: шире</code>). Слева план (наведите на точку — подсказка), справа 3D: «Разрез» — сверху без потолков, «Прогулка» — от первого лица.</p>
+  <p class="dim">Это макет-источник игрового хаба: из него выгружается <code>export/hub.json</code>, по которому Unity собирает блокаут. Правки давайте по ID элемента (<code>B3: убрать</code>, <code>C2: шире</code>). Слева план (наведите на точку — подсказка), справа 3D: «Облёт» — камера идёт сама, «Прогулка» — от первого лица, «Разрез» — сверху без потолков. «Звук» включает звук, «Толчок» — толчок Хребта, «Оживление» убирает декор и показывает чистый блокаут.</p>
 </header>
 <main>
   <div class="views">
     <div class="pane" id="planpane"><svg id="plan" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
     <div class="pane" id="glpane"><canvas id="gl"></canvas>
-      <div id="modes"><button data-m="cut">Разрез</button><button data-m="walk">Прогулка</button><button id="idbtn" class="on">ID</button></div>
+      <div id="modes"><button data-m="cut">Разрез</button><button data-m="walk">Прогулка</button><button data-m="tour">Облёт</button><button id="idbtn" class="on">ID</button></div>
+      <div id="livebar"><button id="sndbtn">Звук</button><button id="quakebtn" title="X1: толчок Хребта">Толчок</button><button id="livebtn" title="Слой live.js: без него — чистый блокаут, который уходит в игру">Оживление</button></div>
       <div id="hint"></div><div id="pos"></div></div>
   </div>
 
@@ -70,6 +72,9 @@
       <li>Факелы во всех восьми углах зала (в концепте четыре); погасшие якоря <b>A6</b>, <b>A7</b> не светят.</li>
       <li>Точки появления: у якоря игрок встаёт сбоку от него лицом к провалу; в келье и лазарете — лицом к двери.</li>
       <li>В провал можно упасть, перепрыгнув парапет: игра вернёт на место появления.</li>
+      <li><b>Оживление</b>: колесо крутит тяга Ствола через вертушку <b>A5.2</b>, нория <b>A5.3</b> черпает со дна синюю пыль. Людей она не поднимает: клеть по-прежнему сорвана.</li>
+      <li>Статуи королей Морнхейма <b>B11</b>, черепа в замках порталов, знамёна Дома Весов и Собора <b>B9</b>, рельефы ремёсел над проёмами.</li>
+      <li>Безымянный подмастерье <b>C2.3</b> и крысы <b>B17</b>; толчок Хребта <b>X1</b> раз в полторы минуты.</li>
       <li>Пол — плита, стены и потолки — кладка кита катакомб; вся обстановка — болванки.</li>
     </ul></div>
   </div>
@@ -77,15 +82,18 @@
   <div class="two">
     <div><h2>Станции и метки</h2><table><tbody id="stations"></tbody></table></div>
     <div><h2>Комнаты и остальное</h2><table><tbody id="elements"></tbody></table>
+      <h2>Оживление <span class="dim">— только на странице</span></h2><table><tbody id="livelist"></tbody></table>
       <h2>В игру</h2>
       <div class="card"><p><code>node Docs/02_Gameplay/HubMockup/tools/export.js</code> → <code>export/hub.json</code> → Unity: <code>Tools/Game/Dungeon/Hub/Rebuild Hub From Mockup</code>.</p>
-        <p class="dim">Данные — <code>hub.js</code>, движок — <code>engine.js</code>. Хэш: <code>#m=walk&amp;at=x,z,yaw,pitch</code>, <code>&amp;full</code> — только 3D, <code>&amp;clean</code> — без меток, <code>#check</code> — итог проверки в заголовке вкладки. Снимок: <code>node tools/shot.js out.png x,z,yaw,pitch</code>.</p></div>
+        <p class="dim">Данные — <code>hub.js</code>, движок — <code>engine.js</code>, оживление — <code>live.js</code> (в игру не выгружается), звуки и текстуры — <code>assets.js</code> (собирает <code>py tools/pack.py</code>). Хэш: <code>#m=walk&amp;at=x,z,yaw,pitch</code>, <code>&amp;full</code> — только 3D, <code>&amp;clean</code> — без меток, <code>&amp;raw</code> — чистый блокаут, <code>#check</code> — итог проверки в заголовке вкладки. Снимок: <code>node tools/shot.js out.png x,z,yaw,pitch</code>.</p></div>
     </div>
   </div>
   <footer></footer>
 </main>
 <script src="three.min.js"></script>
 <script src="hub.js"></script>
+<script src="assets.js"></script>
+<script src="live.js"></script>
 <script src="engine.js"></script>
 </body>
 </html>
