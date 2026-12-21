@@ -40,7 +40,7 @@ if __name__ == "__main__":
     if cmd == "check":
         d = merged(sys.argv[3:5]); k, v = sys.argv[5], sys.argv[6]
         marks = {j: q for j, q in d["keys"][k].get(v, {}).items() if j in FEET + ["rkn", "lkn", "rshin", "lshin"]}
-        cv2.imwrite(sys.argv[2], zoom(v, d["start"][v] + int(float(k)), pts=marks), [1, 88])
+        cv2.imwrite(sys.argv[2], zoom(v, mocap.absframe(d, v, k), pts=marks), [1, 88])
     if cmd == "fit":
         d = merged(sys.argv[2:4]); rows = {j: [] for j in FEET}
         for k in sorted(d["keys"], key=float):

@@ -1,0 +1,196 @@
+{
+ "weapon": "Warhammer",
+ "folder": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer",
+ "grip": "One-handed, RIGHT hand, a fist low on a long haft (fist ~0.12 m above the butt), the hammer/spike head at the top. The left hand is free in all four attacks. Riposte frame 0 is the block pose: the weapon lies horizontally above the head, and the left hand is up near the haft. Whether it really holds the haft (an offhand range for rip, roughly frames 0-12) is for the solve lead to judge from the marks.",
+ "motions": [
+  {
+   "id": "a1",
+   "name": "Attack 1",
+   "frames": 90,
+   "hit": "37-48",
+   "keys": "0,8,16,24,30,34,37,39,41,43,45,48,53,62,75,89"
+  },
+  {
+   "id": "a2",
+   "name": "Attack 2",
+   "frames": 95,
+   "hit": "44-55",
+   "keys": "0,8,16,24,32,38,42,44,46,48,50,53,57,66,80,94"
+  },
+  {
+   "id": "a3",
+   "name": "Attack 3",
+   "frames": 97,
+   "hit": "41-55",
+   "keys": "0,10,20,28,34,38,40,42,44,46,49,53,58,68,82,96"
+  },
+  {
+   "id": "a4",
+   "name": "Attack 4",
+   "frames": 115,
+   "hit": "54-66",
+   "keys": "0,12,22,32,42,48,52,54,56,58,60,63,68,80,96,114"
+  },
+  {
+   "id": "rip",
+   "name": "Riposte",
+   "frames": 81,
+   "hit": "28-39",
+   "keys": "0,6,12,18,22,25,27,29,31,33,35,38,42,52,66,80"
+  }
+ ],
+ "tool_changes": "None. build.py / fit.py / mocap.py / feet.py take any motion id (a4 included) and read the length and grip from weapon.json.",
+ "notes": "Video 1 only: video2_map.json has no Warhammer block, so there are no fp/tp jobs, no fp_cam/tp_cam and no handoff video-2 data. The footage shows a 4-attack combo plus 1 riposte; all 5 are captured (a1-a4, rip). There is no second riposte.\n\nStart frames (frame 0 per view) are set from hitbox onset, not from the camera cut alone. I found the cuts by frame difference, then detected the green wireframe inside the character box. The passes are offset by 1-2 frames, so each view is shifted to match the earliest onset (the same convention as the falchion starts: falchion a1 top = cut + 6, a2 front = cut + 8).\n- a1: front 73865, side 73957 (cut + 1), top 74050 (cut + 2)\n- a2: front 74406, side 74502, top 74598\n- a3: front 74941 (cut + 2), side 75040, top 75140 (cut + 2)\n- a4: front 75511 (cut + 1), side 75627, top 75744 (cut + 1)\n- rip: front 76133, side 76216 (cut + 1), top 76299 (cut + 1)\n\nHit windows (motions.json, end exclusive): a1 [37,49), a2 [44,56), a3 [41,56), a4 [54,67), rip [28,40). For rip the side view lasts 1 frame longer.\n\nFrames = shortest pass after the shift minus 1, as on the mace (100 from a 101-frame pass): 90 / 95 / 97 / 115 / 81. The map lengths are 90 / 96 / 102 / 120 / 84.\n\nweapon.json: \"length\": 0.9 and \"grip\": 0.12 are PLACEHOLDERS. There is no game mesh, and the wiki/object metrics have no Warhammer. A rough triangulation of a1 key 0 (wt residual 25 px) gave about 0.84 m. The solve lead must set the length from the marks (expected 0.85-0.95). \"lean\": 4 is copied from the mace. There is no \"game\" field and no offhand field.\n\nRiposte frame 0 is the block pose, with the left hand raised near the haft. The rip-joints-a marker is asked to report whether it is on the haft. If it is, the solve lead adds an offhand l.rip range (roughly 0-12).\n\nThe keys files and feet files are pre-created as {motion, start, keys: {}}. The feet jobs are stage 2: FEET_BRIEF corrects front marks against the main file via feet.py check/fit.\n\nScratch scripts are in C:/Users/Raketa/AppData/Local/Temp/claude/s/712203528062/scratchpad/wh. Contact sheets are in Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/prep.\n\nMotion descriptions:\n- a1: overhead chop from the right.\n- a2: backhand from over the left shoulder.\n- a3: high overhead.\n- a4: long wind-up and vertical smash.\n- rip: diagonal strike from over the right shoulder.\n\nData and cards: cards_14.json gives \"Mace\" class and sound set \"flanged\". The weapon is one-handed right with shield pairs. It has no card, so its damage is borrowed from the Flanged Mace.",
+ "jobs": [
+  {
+   "label": "a1-joints-a",
+   "kind": "joints",
+   "stage": 1,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a1.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/BRIEF.md",
+   "task": "Weapon: DaD Warhammer (new weapon of the game, no model yet), motion a1 = Attack 1 of video 1. It is an overhead chop from the character's right side: from the rest pose (weapon upright in the right fist at shoulder height) the hammer goes up and back behind the head (frames ~16-33), then comes down forward through the strike. The hitbox is on at motion frames 37-48.\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a1.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a1\", \"start\": {\"front\": 73865, \"side\": 73957, \"top\": 74050}, \"keys\": {}}. The layout of a key is as in BRIEF.md / key0_example.json. Keys are strings: \"0\", \"8\", ...\nYOUR KEYS (motion frames): 0, 8, 16, 24, 30, 34, 37, 39. absFrame = start[view] + key, e.g. key 30 → front:73895 side:73987 top:74080. Another worker does keys 41-89 of the same motion in keys_a1_b.json; do not touch it.\nScratch folder for crops/checks/overlays: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a1-joints-a/ (create it; use it as work/).\nWhat differs from the brief (it was written on the Flanged Mace): the weapon is a WARHAMMER in the RIGHT hand. wb = the butt end of the haft, just below the right fist (a short stub of ~0.12 m under the middle of the fist; often hidden by the fist: then follow the brief's rule and put it on the line from wt through the fist). wt = the top of the haft where it meets the hammer head, i.e. the centre of the head on the haft's axis, NOT the tip of the hammer face or the back spike, which stick out sideways. Expected wb-wt length is about 0.85-0.95 m (not measured yet; the mace's 0.87 does not apply). Keep it CONSTANT over your keys, because the solve lead sets the length from your marks. Bone lengths: upper arm ~0.30-0.33, forearm ~0.30, thigh ~0.46, shin ~0.43-0.45, neck-pel ~0.54-0.59. A key where a bone is 15% off has a wrong mark.\nWhat I saw in the footage: in keys 24-34 the head of the weapon is behind/above the skull. In the front view the haft passes behind the head, so mark wt only where you really see it. In the top view the haft lies along the body. At 37-39 the weapon swings fast (motion blur): mark the middle of the blur and treat out-of-phase views as the brief says. At the strike the head can leave the standard crop (front: off the top-left; side: off the right edge). Use `py mocap.py check out.jpg keys.json <key> <view> x0 y0 x1 y1 zoom` with a box reaching outside the crop (negative or larger coordinates are allowed) to mark it in crop pixels. The left hand is free and hangs/swings at the left side; the side view hides it, so mark it in front + top. The feet stand mostly still; a feet pass follows, so do not spend long on feet hidden by the table.",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "a1-joints-b",
+   "kind": "joints",
+   "stage": 1,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a1_b.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/BRIEF.md",
+   "task": "Weapon: DaD Warhammer (new weapon, no game model yet), motion a1 = Attack 1 of video 1: an overhead chop from the character's right side. The hitbox is on at motion frames 37-48, followed by the return to the upright rest pose (weapon vertical in the right fist at shoulder height by ~75-89).\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a1_b.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a1\", \"start\": {\"front\": 73865, \"side\": 73957, \"top\": 74050}, \"keys\": {}}. The layout of a key is as in BRIEF.md / key0_example.json.\nYOUR KEYS (motion frames): 41, 43, 45, 48, 53, 62, 75, 89. absFrame = start[view] + key, e.g. key 43 → front:73908 side:74000 top:74093. Keys 0-39 are another worker's file keys_a1.json; do not touch it.\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a1-joints-b/\nWhat differs from the brief (written on the mace): the weapon is a WARHAMMER in the RIGHT hand. wb = the butt end of the haft just below the right fist (~0.12 m below the middle of the fist; if hidden, put it on the line wt→fist). wt = the top of the haft at the hammer head, i.e. the centre of the head on the haft axis, not the hammer face or the back spike. Expected wb-wt ~0.85-0.95 m (to be set from the marks; keep it constant). Bone lengths: upper arm ~0.30-0.33, forearm ~0.30, thigh ~0.46, shin ~0.43-0.45, neck-pel ~0.54-0.59.\nWhat I saw: keys 41-48 are the strike, with heavy motion blur. In the side view the weapon points forward/out of the right edge of the standard crop (frames ~42-51), and in the front view it comes toward the camera. Use `py mocap.py check out.jpg keys.json <key> <view> x0 y0 x1 y1 zoom` with a box outside the crop to mark wt there. The passes are up to half a frame out of phase: on 41-45 average the lagging view over k and k+1 or leave it out for the weapon/right arm, and say so. The free left hand swings at the left side, hidden in the side view (mark it front + top). The arm is extended forward at the end of the strike. The torso bends forward.",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "a2-joints-a",
+   "kind": "joints",
+   "stage": 1,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a2.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/BRIEF.md",
+   "task": "Weapon: DaD Warhammer (new weapon, no game model yet), motion a2 = Attack 2 of video 1. It starts from the end pose of Attack 1 (right arm forward-low). It is a BACKHAND swing: the right arm crosses the chest, and the weapon is cocked over/behind the LEFT shoulder in the wind-up (frames ~14-42). Then it swings out to the character's right and forward. The hitbox is on at motion frames 44-55.\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a2.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a2\", \"start\": {\"front\": 74406, \"side\": 74502, \"top\": 74598}, \"keys\": {}}. The layout is as in BRIEF.md / key0_example.json.\nYOUR KEYS: 0, 8, 16, 24, 32, 38, 42, 44. absFrame = start[view] + key, e.g. key 32 → front:74438 side:74534 top:74630. Keys 46-94 are another worker's (keys_a2_b.json).\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a2-joints-a/\nWhat differs from the brief (written on the mace): the weapon is a WARHAMMER in the RIGHT hand. wb = the butt end of the haft just below the right fist (~0.12 m; if hidden, on the line wt→fist). wt = the top of the haft at the hammer head (centre of the head on the haft axis, not the face or the spike). Expected length ~0.85-0.95 m, kept constant. Bone lengths: upper arm ~0.30-0.33, forearm ~0.30, thigh ~0.46, shin ~0.43-0.45, neck-pel ~0.54-0.59.\nWhat I saw: during the wind-up the weapon is behind the body/head in the side view (frames ~0-40 it is barely visible there), so mark wb/wt in front + top. The right forearm crosses in front of the chest, and the right wrist may sit in front of the left shoulder. Read left/right carefully in the front view (image left = the character's RIGHT). The left hand is free. At 42-44 the swing speeds up (blur). The feet stand; a feet pass follows.",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "a2-joints-b",
+   "kind": "joints",
+   "stage": 1,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a2_b.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/BRIEF.md",
+   "task": "Weapon: DaD Warhammer (new weapon, no game model yet), motion a2 = Attack 2 of video 1: a backhand swing from over the left shoulder out to the character's right and forward. The hitbox is on at motion frames 44-55, then the return to the upright rest pose (weapon vertical in the right fist by ~80-94).\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a2_b.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a2\", \"start\": {\"front\": 74406, \"side\": 74502, \"top\": 74598}, \"keys\": {}}.\nYOUR KEYS: 46, 48, 50, 53, 57, 66, 80, 94. absFrame = start[view] + key, e.g. key 50 → front:74456 side:74552 top:74648. Keys 0-44 are another worker's (keys_a2.json).\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a2-joints-b/\nWhat differs from the brief (written on the mace): the weapon is a WARHAMMER in the RIGHT hand. wb = the butt end of the haft just below the fist (~0.12 m; if hidden, on the line wt→fist). wt = the top of the haft at the hammer head (centre on the haft axis). Expected length ~0.85-0.95 m, constant. Bone lengths: upper arm ~0.30-0.33, forearm ~0.30, thigh ~0.46, shin ~0.43-0.45, neck-pel ~0.54-0.59.\nWhat I saw: 46-53 are fast strike frames. In the side view the weapon points forward-right and leaves the standard crop at its right edge (~48-53); in the front view it goes off to the image's upper-left. Use `py mocap.py check ... <key> <view> x0 y0 x1 y1 zoom` with a box outside the crop. Handle half-frame phase lag as the brief says. The arm ends extended forward, then the weapon comes back upright. The left hand is free (front + top).",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "a3-joints-a",
+   "kind": "joints",
+   "stage": 1,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a3.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/BRIEF.md",
+   "task": "Weapon: DaD Warhammer (new weapon, no game model yet), motion a3 = Attack 3 of video 1. It starts from the end pose of Attack 2 (arm forward). The right arm goes up high above the head (frames ~12-40, the weapon raised behind the head), then it is a downward overhead strike forward. The hitbox is on at motion frames 41-55.\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a3.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a3\", \"start\": {\"front\": 74941, \"side\": 75040, \"top\": 75140}, \"keys\": {}}.\nYOUR KEYS: 0, 10, 20, 28, 34, 38, 40, 42. absFrame = start[view] + key, e.g. key 34 → front:74975 side:75074 top:75174. Keys 44-96 are another worker's (keys_a3_b.json).\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a3-joints-a/\nWhat differs from the brief (written on the mace): the weapon is a WARHAMMER in the RIGHT hand. wb = the butt end of the haft just below the fist (~0.12 m; if hidden, on the line wt→fist). wt = the top of the haft at the hammer head (centre on the haft axis, not the face/spike). Expected length ~0.85-0.95 m, constant. Bone lengths: upper arm ~0.30-0.33, forearm ~0.30, thigh ~0.46, shin ~0.43-0.45, neck-pel ~0.54-0.59.\nWhat I saw: with the arm raised (20-40) the weapon hangs behind the head. In the side view the haft is thin and dark against the shelf (keys 28-40), and it may cross the top of the crop. In the top view the head of the skeleton covers the hand. Mark what is visible in two views and use the box variant of `check` for parts outside the crop. At 40-42 the strike starts (blur, phase lag). The left hand is free.",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "a3-joints-b",
+   "kind": "joints",
+   "stage": 1,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a3_b.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/BRIEF.md",
+   "task": "Weapon: DaD Warhammer (new weapon, no game model yet), motion a3 = Attack 3 of video 1: an overhead strike down and forward from a high raised arm. The hitbox is on at motion frames 41-55, then the return to the upright rest pose (weapon vertical in the right fist by ~82-96).\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a3_b.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a3\", \"start\": {\"front\": 74941, \"side\": 75040, \"top\": 75140}, \"keys\": {}}.\nYOUR KEYS: 44, 46, 49, 53, 58, 68, 82, 96. absFrame = start[view] + key, e.g. key 49 → front:74990 side:75089 top:75189. Keys 0-42 are another worker's (keys_a3.json).\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a3-joints-b/\nWhat differs from the brief (written on the mace): the weapon is a WARHAMMER in the RIGHT hand. wb = the butt end of the haft just below the fist (~0.12 m; if hidden, on the line wt→fist). wt = the top of the haft at the hammer head (centre on the haft axis). Expected length ~0.85-0.95 m, constant. Bone lengths: upper arm ~0.30-0.33, forearm ~0.30, thigh ~0.46, shin ~0.43-0.45, neck-pel ~0.54-0.59.\nWhat I saw: 44-53 are fast strike frames. In the side view the weapon goes from high in front down to pointing forward-right out of the crop's right edge (~48-56); then the arm stays extended forward with the head low (58-68). Use the box variant of `mocap.py check` for marks outside the crop, and treat phase lag as the brief says. The torso leans forward at the strike. The left hand is free.",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "a4-joints-a",
+   "kind": "joints",
+   "stage": 1,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a4.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/BRIEF.md",
+   "task": "Weapon: DaD Warhammer (new weapon, no game model yet), motion a4 = Attack 4 of video 1, the combo finisher with a long wind-up. It starts from the end pose of Attack 3. The weapon is raised over the right side of the head and held horizontally/behind the head (frames ~18-52), then smashed vertically down in front. The hitbox is on at motion frames 54-66.\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a4.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a4\", \"start\": {\"front\": 75511, \"side\": 75627, \"top\": 75744}, \"keys\": {}}.\nYOUR KEYS: 0, 12, 22, 32, 42, 48, 52, 54. absFrame = start[view] + key, e.g. key 42 → front:75553 side:75669 top:75786. Keys 56-114 are another worker's (keys_a4_b.json).\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a4-joints-a/\nWhat differs from the brief (written on the mace): the weapon is a WARHAMMER in the RIGHT hand. wb = the butt end of the haft just below the fist (~0.12 m; if hidden, on the line wt→fist). wt = the top of the haft at the hammer head (centre on the haft axis, not the face/spike). Expected length ~0.85-0.95 m, constant. Bone lengths: upper arm ~0.30-0.33, forearm ~0.30, thigh ~0.46, shin ~0.43-0.45, neck-pel ~0.54-0.59.\nWhat I saw: in the wind-up the right fist is above the right side of the head. In the front view the haft runs horizontally behind/over the crown toward the image's right (the character's left), and in the side view it is thin and dark against the shelf, partly above the crop top at 52-54. The crown can hide the haft. At 52-54 the weapon is overhead and starts down fast (blur at 54). Use the box variant of `mocap.py check` for parts outside the crop. The left hand is free (front + top).",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "a4-joints-b",
+   "kind": "joints",
+   "stage": 1,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a4_b.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/BRIEF.md",
+   "task": "Weapon: DaD Warhammer (new weapon, no game model yet), motion a4 = Attack 4 of video 1: a vertical overhead smash, the combo finisher. The hitbox is on at motion frames 54-66. The weapon ends low, in front of the character's left leg (~63-68), then it returns to the upright rest pose (weapon vertical in the right fist by ~96-114).\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a4_b.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a4\", \"start\": {\"front\": 75511, \"side\": 75627, \"top\": 75744}, \"keys\": {}}.\nYOUR KEYS: 56, 58, 60, 63, 68, 80, 96, 114. absFrame = start[view] + key, e.g. key 60 → front:75571 side:75687 top:75804. Keys 0-54 are another worker's (keys_a4.json).\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a4-joints-b/\nWhat differs from the brief (written on the mace): the weapon is a WARHAMMER in the RIGHT hand. wb = the butt end of the haft just below the fist (~0.12 m; if hidden, on the line wt→fist). wt = the top of the haft at the hammer head (centre on the haft axis). Expected length ~0.85-0.95 m, constant. Bone lengths: upper arm ~0.30-0.33, forearm ~0.30, thigh ~0.46, shin ~0.43-0.45, neck-pel ~0.54-0.59.\nWhat I saw: 56-63 are the fastest frames (heavy blur, phase lag between passes; handle it as the brief says). In the side view the weapon sweeps from overhead to forward and out of the crop's right edge (~60-66). In the front view at 63 it is low in front of the body, in front of the legs, so do not confuse the haft with a shin. The torso bends forward strongly at the end of the strike. The left hand is free.",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "rip-joints-a",
+   "kind": "joints",
+   "stage": 1,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_rip.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/BRIEF.md",
+   "task": "Weapon: DaD Warhammer (new weapon, no game model yet), motion rip = the Riposte of video 1 (the only riposte shown). It starts from the BLOCK pose: the weapon lies roughly horizontally above/in front of the head, the right fist near the right side of the head. The left hand is raised near the haft and may touch it. Then the weapon goes over the right shoulder (6-25) and comes down in a diagonal strike forward. The hitbox is on at motion frames 28-39.\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_rip.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"rip\", \"start\": {\"front\": 76133, \"side\": 76216, \"top\": 76299}, \"keys\": {}}.\nYOUR KEYS: 0, 6, 12, 18, 22, 25, 27, 29. absFrame = start[view] + key, e.g. key 22 → front:76155 side:76238 top:76321. Keys 31-80 are another worker's (keys_rip_b.json).\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/rip-joints-a/\nWhat differs from the brief (written on the mace): the weapon is a WARHAMMER, held by the RIGHT hand. wb = the butt end of the haft just below the right fist (~0.12 m; if hidden, on the line wt→fist). wt = the top of the haft at the hammer head (centre on the haft axis, not the face/spike). Expected length ~0.85-0.95 m, constant. Bone lengths: upper arm ~0.30-0.33, forearm ~0.30, thigh ~0.46, shin ~0.43-0.45, neck-pel ~0.54-0.59.\nWhat I saw: keys 0-12 have both arms up, and the haft crosses the crown/head in the front view. Mark the left wrist precisely. In your final message, report for each key whether the left hand is ON the haft (and roughly where along it) or off it: the solve lead decides an off-hand range from this. The body leans; the right foot may be off the floor or step in the first frames (a riposte after a block). If a foot is clearly in the air, add `air` as the brief says. At 27-29 the strike starts (blur, phase lag).",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "rip-joints-b",
+   "kind": "joints",
+   "stage": 1,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_rip_b.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/BRIEF.md",
+   "task": "Weapon: DaD Warhammer (new weapon, no game model yet), motion rip = the Riposte of video 1: a diagonal strike from over the right shoulder down and forward. The hitbox is on at motion frames 28-39, then the return to the upright rest pose (weapon vertical in the right fist by ~66-80).\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_rip_b.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"rip\", \"start\": {\"front\": 76133, \"side\": 76216, \"top\": 76299}, \"keys\": {}}.\nYOUR KEYS: 31, 33, 35, 38, 42, 52, 66, 80. absFrame = start[view] + key, e.g. key 35 → front:76168 side:76251 top:76334. Keys 0-29 are another worker's (keys_rip.json).\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/rip-joints-b/\nWhat differs from the brief (written on the mace): the weapon is a WARHAMMER in the RIGHT hand. wb = the butt end of the haft just below the fist (~0.12 m; if hidden, on the line wt→fist). wt = the top of the haft at the hammer head (centre on the haft axis). Expected length ~0.85-0.95 m, constant. Bone lengths: upper arm ~0.30-0.33, forearm ~0.30, thigh ~0.46, shin ~0.43-0.45, neck-pel ~0.54-0.59.\nWhat I saw: 31-38 are fast. In the side view the weapon points forward-right and leaves the crop's right edge (~32-40). In the front view at ~36 it is at the character's LEFT (image right), crossing in front of the body. In the top view it points down the picture. Use the box variant of `mocap.py check` for parts outside the crop, and treat phase lag as the brief says. The left hand is free after the block (front + top).",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "a1-feet",
+   "kind": "feet",
+   "stage": 2,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a1_feet.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/FEET_BRIEF.md",
+   "task": "Weapon: DaD Warhammer, motion a1 (Attack 1, overhead chop from the right; hitbox 37-48). Feet pass over the joints marks of the main files.\nMain file(s) (read-only; the motion is split by frame range): D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a1.json+D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a1_b.json. Pass this joined string as <main.json> to feet.py check/fit.\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a1_feet.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a1\", \"start\": {\"front\": 73865, \"side\": 73957, \"top\": 74050}, \"keys\": {}}.\nKEYS (all 16, the same names as the main files): 0, 8, 16, 24, 30, 34, 37, 39, 41, 43, 45, 48, 53, 62, 75, 89. absFrame = start[view] + key.\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a1-feet/\nNotes: the weapon (a warhammer, right hand) does not matter for this pass. The stance is wide, with the left foot forward. In the side view the strike leans the body forward, and the right foot may lift its heel or slide toward the strike (~37-53). Report what really happens. If a key is missing from the main files when you start (the joints workers are slow), work from the crops anyway: crop and mark the top/side feet and re-run check/fit at the end.",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "a2-feet",
+   "kind": "feet",
+   "stage": 2,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a2_feet.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/FEET_BRIEF.md",
+   "task": "Weapon: DaD Warhammer, motion a2 (Attack 2, backhand swing from over the left shoulder out to the right; hitbox 44-55). Feet pass.\nMain file(s) (read-only): D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a2.json+D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a2_b.json (pass the joined string as <main.json>).\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a2_feet.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a2\", \"start\": {\"front\": 74406, \"side\": 74502, \"top\": 74598}, \"keys\": {}}.\nKEYS: 0, 8, 16, 24, 32, 38, 42, 44, 46, 48, 50, 53, 57, 66, 80, 94. absFrame = start[view] + key.\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a2-feet/\nNotes: the motion starts from the end pose of Attack 1, so the feet may not be in the rest stance at key 0. The body twists left in the wind-up and right in the strike: watch for a toe pivot of the right (rear) foot. If a main-file key is missing when you start, work from the crops and re-run check/fit at the end.",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "a3-feet",
+   "kind": "feet",
+   "stage": 2,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a3_feet.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/FEET_BRIEF.md",
+   "task": "Weapon: DaD Warhammer, motion a3 (Attack 3, high overhead strike forward; hitbox 41-55). Feet pass.\nMain file(s) (read-only): D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a3.json+D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a3_b.json (pass the joined string as <main.json>).\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a3_feet.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a3\", \"start\": {\"front\": 74941, \"side\": 75040, \"top\": 75140}, \"keys\": {}}.\nKEYS: 0, 10, 20, 28, 34, 38, 40, 42, 44, 46, 49, 53, 58, 68, 82, 96. absFrame = start[view] + key.\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a3-feet/\nNotes: it starts from the end pose of Attack 2. With the arm raised high (12-40) the body rises and can shift its weight back, and at the strike it lunges forward: watch the rear (right) foot for a heel lift or a slide. If a main-file key is missing when you start, work from the crops and re-run check/fit at the end.",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "a4-feet",
+   "kind": "feet",
+   "stage": 2,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a4_feet.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/FEET_BRIEF.md",
+   "task": "Weapon: DaD Warhammer, motion a4 (Attack 4, finisher: long overhead wind-up, vertical smash down; hitbox 54-66). Feet pass.\nMain file(s) (read-only): D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a4.json+D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a4_b.json (pass the joined string as <main.json>).\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_a4_feet.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"a4\", \"start\": {\"front\": 75511, \"side\": 75627, \"top\": 75744}, \"keys\": {}}.\nKEYS: 0, 12, 22, 32, 42, 48, 52, 54, 56, 58, 60, 63, 68, 80, 96, 114. absFrame = start[view] + key.\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/a4-feet/\nNotes: it starts from the end pose of Attack 3. In the front sheet the stance looks narrower in the wind-up (18-52), and the left knee bends at the smash: a foot may step or slide. Report it as a real move if the crops agree. If a main-file key is missing when you start, work from the crops and re-run check/fit at the end.",
+   "finished": false,
+   "marker_report": null
+  },
+  {
+   "label": "rip-feet",
+   "kind": "feet",
+   "stage": 2,
+   "file": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_rip_feet.json",
+   "brief": "D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/tools/FEET_BRIEF.md",
+   "task": "Weapon: DaD Warhammer, motion rip (Riposte from the block pose, diagonal strike from over the right shoulder; hitbox 28-39). Feet pass.\nMain file(s) (read-only): D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_rip.json+D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_rip_b.json (pass the joined string as <main.json>).\nOutput file: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Tasks/WeaponAnimations/warhammer/keys_rip_feet.json. It already exists with this content, keep motion/start exactly and fill \"keys\": {\"motion\": \"rip\", \"start\": {\"front\": 76133, \"side\": 76216, \"top\": 76299}, \"keys\": {}}.\nKEYS: 0, 6, 12, 18, 22, 25, 27, 29, 31, 33, 35, 38, 42, 52, 66, 80. absFrame = start[view] + key.\nScratch folder: D:/GameDevelopment/PF-Multiplayer-Game/Docs/Screenshots/2026-12-20_WeaponMarks/warhammer/rip-feet/\nNotes: a riposte after a block. On the mace the right foot started raised and stepped forward, and the side sheet here shows a wide lunge-like stance at 0-12 that closes later. A foot clearly off the floor gets `air`; a step is a real move, not an error. If a main-file key is missing when you start, work from the crops and re-run check/fit at the end.",
+   "finished": false,
+   "marker_report": null
+  }
+ ]
+}

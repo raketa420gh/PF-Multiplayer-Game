@@ -76,6 +76,8 @@ def solve(path):
                 (v, xy), = obs.items(); p, dr = ray(CAMS[v], xy); P[j] = p + dr * (GROUND[j] - p[1]) / dr[1]; res[j] = -1
         out[k] = (P, res)
     return d, out
+def absframe(d, v, k):  # video frame of a key in a view: start + key, or the keys file's optional "abs": {view: {key: frame}} (a pass that plays slowed, e.g. Bardiche a1 side)
+    return d.get("abs", {}).get(v, {}).get(k, d["start"][v] + int(float(k)))
 def stack(tiles):
     h = max(t.shape[0] for t in tiles)
     return np.hstack([cv2.copyMakeBorder(t, 0, h - t.shape[0], 0, 6, cv2.BORDER_CONSTANT) for t in tiles])
@@ -86,8 +88,8 @@ if __name__ == "__main__":
     if cmd == "check":
         d = json.load(open(sys.argv[3])); k, v = sys.argv[4], sys.argv[5]
         if len(sys.argv) > 10:  # optional x0 y0 x1 y1 zoom in crop pixels (may lie outside the crop): a weapon that leaves it, as `feet.py crop`
-            import feet; cv2.imwrite(sys.argv[2], feet.zoom(v, d["start"][v] + int(float(k)), [float(a) for a in sys.argv[6:11]], d["keys"][k].get(v, {})), [1, 88])
-        else: cv2.imwrite(sys.argv[2], crop(v, d["start"][v] + int(float(k)), pts=d["keys"][k].get(v, {})), [1, 88])
+            import feet; cv2.imwrite(sys.argv[2], feet.zoom(v, absframe(d, v, k), [float(a) for a in sys.argv[6:11]], d["keys"][k].get(v, {})), [1, 88])
+        else: cv2.imwrite(sys.argv[2], crop(v, absframe(d, v, k), pts=d["keys"][k].get(v, {})), [1, 88])
     if cmd == "fit":
         d, out = solve(sys.argv[2]); L = {}
         for k, (P, res) in out.items():
@@ -103,4 +105,4 @@ if __name__ == "__main__":
     if cmd == "overlay":
         d, out = solve(sys.argv[3]); k = sys.argv[4]; P, res = out[k]
         views = sys.argv[5].split(",") if len(sys.argv) > 5 else ["front", "side"]
-        cv2.imwrite(sys.argv[2], stack([crop(v, d["start"][v] + int(float(k)), pts={j: img(v, project(CAMS[v], p)) for j, p in P.items()}, grid=False) for v in views]), [1, 88])
+        cv2.imwrite(sys.argv[2], stack([crop(v, absframe(d, v, k), pts={j: img(v, project(CAMS[v], p)) for j, p in P.items()}, grid=False) for v in views]), [1, 88])
