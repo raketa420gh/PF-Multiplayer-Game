@@ -1,0 +1,28 @@
+{
+ "weapon": "Rapier",
+ "method": "NewWeaponMeshes.Rapier",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildRapier()",
+ "length": 1.13,
+ "two_handed": false,
+ "hand": "right (main hand)",
+ "butt_z": -0.11,
+ "tip_z": 1.02,
+ "grip": "fist 0.11 over the pommel end, right under the quillons (+0.08); the index finger over the quillon on the ricasso",
+ "head": {
+  "blade_length": 0.94,
+  "blade_width": 0.025,
+  "quillons_width": 0.25,
+  "hilt": "knuckle bow to the pommel, two arms round the ricasso, a side ring",
+  "pommel": "egg, 0.04"
+ },
+ "nearest_in_game": "Arming Sword (one-handed sword); add a ShieldPairs line",
+ "measured": "hitbox ends triangulated (mocap.py cameras, front + side passes, which run in step; the top pass runs a few frames out of phase in these attacks and was left out) over the held frames of attack 4 f35-37 (front 58620, side 58698): hitbox 1.18-1.25 m end to end; the same measure gives the Arming Sword 1.03-1.04 (a1 f36-37, a3 f37-38) for its 0.98 m -> x0.94 = 1.13 m. Key 0 of attack 1 (the rest) was tried first on the Longsword: the blade lies back over the shoulder and runs out of the side/top crops, the three views disagree on the point by 40+ px. Proportions (guard, grip, pommel) from video 2 HUD icon (frame 10700: blade 0.85 of the length, quillons 0.23 of it wide) and showcase 57178",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = the fist (pivot), +Z along the weapon toward the point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "tripo": "Docs/06_Art/Tripo_Batch_Weapons.md row Rapier",
+ "unconfirmed": "length from the hitbox measure, grip place from one still frame + the icon proportions, not from a full solve: take them from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands (Butt = -grip, Tip = length - grip in NewWeaponMeshes)"
+}
