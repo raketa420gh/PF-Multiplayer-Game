@@ -1,0 +1,213 @@
+{
+ "weapon": "Kris Dagger",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/kris_dagger (not marked yet)",
+ "rule": "Game numbers derived as for War Maul / Arming Sword: base = middle of the DaD card's Common damage row (white, 3rd from the top); series = base x the card's combo %; riposte = base x video 1's riposte %; move penalty = -card Movement Speed; attack move multiplier = 1 + card 'Action Movement Speed: Attack'; block move = 1 + card 'Defensemode' where given; Prop Power (s_propPower) = card Impact Power; Impact/Stability (s_force, our 1..10 scale) and staggers by the nearest relative. NOTE: the Flanged Mace took the 2nd (grey) row 31-33 of its card as Common; War Maul (54-58 -> 56) and Arming Sword (27 of 27-29) took the white row, DaD's Common - used here.",
+ "card": {
+  "source": "video 2 frame 31296 -> card_v2.jpg (read 2026-12-20, cards_14.json)",
+  "class": [
+   "Rogue"
+  ],
+  "slot": "One Handed Main-Hand",
+  "damage": {
+   "rows_top_to_bottom": [
+    "20-21",
+    "22-23",
+    "23-25",
+    "25-27",
+    "27-29",
+    "29-31",
+    "31-33",
+    "33-35"
+   ],
+   "common_row_white": "23-25"
+  },
+  "movement_speed": -10,
+  "impact_power": 2,
+  "combo": "Slash/Slash/Slash 100/105/105+105 (third = two hits)",
+  "attack_speed_ms": "windup 570, attack 126, combo 860, attack 157, combo 932, attack 157, combo 465, attack 211, recover 1350",
+  "impact_zones": "100%",
+  "weapon_reach_hitbox_cm": "24.88 x 5.0",
+  "action_movement_speed": "attack -15",
+  "slowdown_on_hit": "-7% 0.5 s",
+  "unique": "None"
+ },
+ "video1": {
+  "zones_overlay": "100",
+  "attacks": [
+   [
+    "Attack 1",
+    "100%",
+    78
+   ],
+   [
+    "Attack 2",
+    "105%",
+    78
+   ],
+   [
+    "Attack 3 + 4",
+    "110%",
+    114
+   ],
+   [
+    "Riposte 1 + 2",
+    "175 / 180%",
+    120
+   ]
+  ],
+  "frames": {
+   "Attack 1": {
+    "front": 44778,
+    "side": 44856,
+    "top": 44934
+   },
+   "Attack 2": {
+    "front": 45252,
+    "side": 45330,
+    "top": 45408
+   },
+   "Attack 3 + 4": {
+    "front": 45696,
+    "side": 45810,
+    "top": 45930
+   },
+   "Riposte 1 + 2": {
+    "front": 46524,
+    "side": 46644,
+    "top": 46764
+   }
+  },
+  "showcase": [
+   44304,
+   44778
+  ],
+  "note": "video 1's overlay says 'Attack 3 + 4' 110% (one clip, two hits), the card 105%+105%: the card for the series (as Spear), video 1 for the riposte (Riposte 1 = 175%)."
+ },
+ "game": {
+  "damage_series": [
+   24,
+   25,
+   25,
+   25
+  ],
+  "damage_riposte": 42,
+  "damage_why": "Common 23-25 -> 24; card Slash/Slash/Slash 100/105/105+105 (the third = two hits) -> a1..a4 = 24/25.2/25.2/25.2 -> 24/25/25/25; riposte 24 x 1.75 (video 1 'Riposte 1 + 2' 175 / 180: the first) = 42",
+  "move_penalty": 10,
+  "attack_move_multiplier": 0.85,
+  "block_move": 0.7,
+  "block_move_why": "no Defensemode on the card: Misericorde 0.7",
+  "stagger": {
+   "a4": 0,
+   "riposte": 0.3,
+   "why": "light slashes: no series stagger (Misericorde has none); riposte 0.3 as Misericorde / Poniard"
+  },
+  "force_impact_stability": [
+   2,
+   2
+  ],
+  "force_why": "card Impact 2 = Misericorde (2,2)",
+  "prop_power": 2,
+  "prop_power_why": "card Impact Power",
+  "reach": 1.0,
+  "reach_why": "point 0.40 from the fist + 0.57 = 0.97 -> 1.0 (Misericorde 1.0)",
+  "deflect_duration": 0.5,
+  "block_impact": 0.25,
+  "block_recovery": 0.35,
+  "block_numbers_relative": "Misericorde",
+  "kind": "WeaponKind.OneHanded",
+  "is_round": false,
+  "is_left_handed": false,
+  "weapon_class": "WeaponClass.Dagger",
+  "spec": {
+   "Strike": 0.29,
+   "BladeBase": 0.07,
+   "BladeTip": 0.4,
+   "OffHand": 0.14,
+   "PalmDepth": 0.08,
+   "MaxLean": 55,
+   "LeanEase": 0.6,
+   "MaxSlide": 0.05,
+   "why": "mesh: guard 0.06, point 0.40, grip end -0.07 (bent back 4 cm); BladeBase = guard + 1 cm; Strike ~ 2/3 up the blade; PalmDepth 0.08 as Misericorde; the rest as Flanged Mace"
+  },
+  "catalog_entries": [
+   "KrisDagger",
+   "KrisDaggerShield",
+   "KrisDaggerEcu"
+  ],
+  "shield_pairs": "(KrisDagger, CreateKrisDagger, new[] { KrisDaggerShield, KrisDaggerEcu }) in ShieldPairs before the Fists line (main-hand dagger like the Misericorde)",
+  "timings_from_capture": "No capture yet (marking not started, Docs/Tasks/WeaponAnimations/<folder>/ to be made by marking_workflow.js): windup/active/recovery come from FootageMocap.Apply on the capture's motions.json (Windup = (lead + hit0) x 0.0125, Active = (hit1 - hit0) x 0.0125, the rest Recovery; in game / (0.525 x Action Speed)). Fill 'timings_from_capture' as Spear/Falchion once handoff.json lands."
+ },
+ "item": {
+  "name": "Kris Dagger",
+  "prefix": "DungeonWeaponLibrary.KrisDagger",
+  "weapon_class": "WeaponClass.Dagger",
+  "width": 1,
+  "height": 2,
+  "move_penalty": 10,
+  "glyph": "Kr",
+  "color": "s_steel",
+  "value": 30,
+  "two_handed": false,
+  "off_hand": false,
+  "classes": null,
+  "description": "A wavy blade on a bent grip. Quick cuts, the last two in one breath. Pairs with a shield.",
+  "why": "1x2 like the Misericorde; value between Misericorde 25 and Viking Sword 40 (Poniard 30)"
+ },
+ "class_access": {
+  "by": "WeaponClass.Dagger",
+  "today": "Huntsman 'hdagger' node (text as for the Castillon Dagger)",
+  "dad": "Rogue",
+  "proposal": "Huntsman dagger node (sleeping-tasks.md line 46) - USER'S OPEN DECISION"
+ },
+ "merchant": "automatic (the Weaponsmith sells every weapon item not in DungeonContentBuilder.s_shelved)",
+ "loot": "not in loot tables (merchant-only like Zweihander / Club / Flanged Mace / War Maul)",
+ "carry": {
+  "place": "belt (across the hip)",
+  "why": "0.49 m < 0.6 m: across the belt like the Misericorde",
+  "check": "the bent grip clears the thigh"
+ },
+ "sounds": {
+  "set": "dagger (existing); s_weapons: KrisDagger, KrisDaggerShield, KrisDaggerEcu -> \"dagger\"",
+  "why": "a light one-handed dagger that only cuts: the dagger set (rondel, the Misericorde's) is the nearest; no kris-specific takes",
+  "licence": "existing takes, no new recordings"
+ },
+ "motions_plan": {
+  "attacks": "a1, a2, a3, a4: video 1 'Attack 3 + 4' is ONE clip with two hits - split it into a3 and a4 at the end of the first hit's window (cards_14.json slots); rip = the first window of 'Riposte 1 + 2' from the capture (\"game\": \"KrisDagger\") via FootageMocap.Apply / Bake; one-handed, works with today's FootageMocap",
+  "motions_file": "KrisDaggerMotions.cs from FlangedMaceMotions.cs (idle / block / blockLower keys only)",
+  "idle": {
+   "base": "Misericorde idle (right hand) in FlangedMaceMotions' key form",
+   "footage_tp_frame0": "video 1 attack 1 frame 0 (front 44778 / side 44856 / top 44934): the right fist before the right of the chest, the elbow bent, the blade short and hard to see (pointing up/ahead), the left hand loose",
+   "footage_fp": "video 2 frame 31460 (fp_rest.jpg): the blade at the right of the view (~0.68 W) leaning in toward the middle, the point up near mid-height, the fist at the bottom edge"
+  },
+  "block": {
+   "base": "Misericorde block (across the face) - the footage guard holds the point straight ahead instead",
+   "footage": "video 1 'Riposte 1 + 2' frame 0 (front 46524 / side 46644 / top 46764): the right arm reaching ahead at chest height, the blade level pointing straight ahead; the left hand before the left hip"
+  },
+  "block_lower": "the block reversed",
+  "block_impact": "generated",
+  "deflect": "FootageMocap.Bake",
+  "legs": "capture + shared idle",
+  "take_out_put_away": "one-handed: DungeonWeaponLibrary.LiftFromBelow does it for every OneHanded weapon (0.5 s, shown at HoldShown 0.2 s, rises from below the view) - author no equip",
+  "shield_pairs": "the swings = the weapon's own clips + the shield arm (Bake writes the pairs); the block = the shield's"
+ },
+ "model": {
+  "mesh": "NewWeaponMeshes.KrisDagger + BuildKrisDagger",
+  "length": 0.49,
+  "butt_z": -0.07,
+  "tip_z": 0.4,
+  "grip": "fist 0.06 below the guard; the grip bends back (-Y) 4 cm to a knob",
+  "conflict": "no capture yet: when the marking lane writes weapon.json, set its length/grip to the mesh (or move the mesh to handoff.json: Butt = -grip, Tip = length - grip)"
+ },
+ "icon": {
+  "route": "Build Content renders it (Icons/Kris Dagger.png, 128x256)",
+  "preview": "icon_preview.png"
+ },
+ "files": [
+  "card_v2.jpg",
+  "footage_rest_guard.jpg",
+  "fp_rest.jpg",
+  "icon_preview.png",
+  "compare.jpg",
+  "model.json"
+ ]
+}
