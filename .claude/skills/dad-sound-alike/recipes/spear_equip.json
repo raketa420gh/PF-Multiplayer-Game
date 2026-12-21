@@ -1,0 +1,134 @@
+{
+ "name": "spear_equip",
+ "variants": 12,
+ "about": "Wp_Spear_Equip (3 takes): a rustle and a light tick at 20-40 ms, the shaft caught by the hands at 200-280 ms, handling to 400-450 ms; 1.5-6 kHz lead, no bass. Layers are the project's own CC0-built takes (the _sources packs are no longer on the disk).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "reference": "D:/DaD_Sounds/Wp_Spear_Equip",
+ "length_ms": 950,
+ "seed": 80500,
+ "peak_db": -3,
+ "match": 0.85,
+ "fade_ms": 250,
+ "layers": [
+  {
+   "src": "warmaul/drag_*.wav",
+   "at_ms": [
+    15,
+    30
+   ],
+   "gain_db": [
+    -9,
+    -5
+   ],
+   "pitch": [
+    2,
+    5
+   ],
+   "hp": 400,
+   "max_ms": 220
+  },
+  {
+   "src": "dagger/equip_*.wav",
+   "at_ms": [
+    10,
+    30
+   ],
+   "gain_db": [
+    -16,
+    -12
+   ],
+   "pitch": [
+    -3,
+    0
+   ],
+   "hp": 500,
+   "max_ms": 600
+  },
+  {
+   "src": "staff/wood_*.wav",
+   "at_ms": [
+    195,
+    225
+   ],
+   "gain_db": [
+    -6,
+    -3
+   ],
+   "pitch": [
+    4,
+    7
+   ],
+   "hp": 500,
+   "snap": {
+    "hold": [
+     15,
+     25
+    ],
+    "tau": [
+     30,
+     45
+    ]
+   }
+  },
+  {
+   "src": "warmaul/pickup_*.wav",
+   "at_ms": [
+    190,
+    220
+   ],
+   "gain_db": [
+    -4,
+    -1
+   ],
+   "pitch": [
+    3,
+    6
+   ],
+   "hp": 500,
+   "max_ms": 300
+  },
+  {
+   "src": "warmaul/place_*.wav",
+   "at_ms": [
+    270,
+    300
+   ],
+   "gain_db": [
+    -3,
+    0
+   ],
+   "pitch": [
+    4,
+    6
+   ],
+   "hp": 600,
+   "snap": {
+    "hold": [
+     40,
+     60
+    ],
+    "tau": [
+     50,
+     70
+    ]
+   }
+  },
+  {
+   "src": "bow/pickup_*.wav",
+   "at_ms": [
+    340,
+    440
+   ],
+   "gain_db": [
+    -6,
+    -3
+   ],
+   "pitch": [
+    -2,
+    2
+   ],
+   "hp": 600,
+   "max_ms": 350
+  }
+ ]
+}

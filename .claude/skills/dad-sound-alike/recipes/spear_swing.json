@@ -1,0 +1,93 @@
+{
+ "name": "spear_swing",
+ "variants": 12,
+ "about": "A long shaft thrust through the hands: the whoosh of Monsters_SkeletonSpear_Attack_1 (rises over 60 ms, held to 110 ms, -28 dB by 160 ms), DaD's player spear has no whoosh event of its own name. Layers are the project's own CC0-built takes (the _sources packs are no longer on the disk).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "reference": "D:/DaD_Sounds/Monsters_SkeletonSpear_Attack_1",
+ "length_ms": 450,
+ "seed": 80100,
+ "peak_db": -2,
+ "match": 0.8,
+ "fade_ms": 150,
+ "layers": [
+  {
+   "src": "dagger/swing_*.wav",
+   "at_ms": [
+    15,
+    30
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -5,
+    -2
+   ],
+   "snap": {
+    "hold": [
+     90,
+     110
+    ],
+    "tau": [
+     28,
+     36
+    ]
+   }
+  },
+  {
+   "src": "zweihander/swing2_*.wav",
+   "at_ms": [
+    0,
+    10
+   ],
+   "gain_db": [
+    -8,
+    -5
+   ],
+   "pitch": [
+    3,
+    6
+   ],
+   "hp": 250,
+   "fade_in_ms": 50,
+   "snap": {
+    "hold": [
+     100,
+     120
+    ],
+    "tau": [
+     26,
+     34
+    ]
+   }
+  },
+  {
+   "src": "zweihander/swing4_*.wav",
+   "at_ms": [
+    0,
+    15
+   ],
+   "gain_db": [
+    -12,
+    -9
+   ],
+   "pitch": [
+    4,
+    7
+   ],
+   "hp": 500,
+   "fade_in_ms": 50,
+   "snap": {
+    "hold": [
+     100,
+     120
+    ],
+    "tau": [
+     26,
+     34
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "name": "spear_riposte",
+ "variants": 12,
+ "about": "The sweep round into the thrust: a longer pass of the shaft, then the thrust's whoosh; spectrum of Monsters_SkeletonSpear_Attack_2. Layers are the project's own CC0-built takes (the _sources packs are no longer on the disk).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "reference": "D:/DaD_Sounds/Monsters_SkeletonSpear_Attack_2",
+ "length_ms": 650,
+ "seed": 80300,
+ "peak_db": -1,
+ "match": 0.7,
+ "fade_ms": 200,
+ "layers": [
+  {
+   "src": "zweihander/riposte_*.wav",
+   "at_ms": [
+    0,
+    10
+   ],
+   "gain_db": [
+    -3,
+    -1
+   ],
+   "pitch": [
+    2,
+    4
+   ],
+   "fade_in_ms": 60,
+   "snap": {
+    "hold": [
+     190,
+     230
+    ],
+    "tau": [
+     45,
+     60
+    ]
+   }
+  },
+  {
+   "src": "dagger/swing_*.wav",
+   "at_ms": [
+    150,
+    190
+   ],
+   "gain_db": [
+    -3,
+    0
+   ],
+   "pitch": [
+    -6,
+    -3
+   ],
+   "snap": {
+    "hold": [
+     90,
+     120
+    ],
+    "tau": [
+     35,
+     45
+    ]
+   }
+  }
+ ]
+}

@@ -59,7 +59,9 @@ namespace Game.Scripts.Editor.Dungeon
             Transform blockout = ((GameObject)PrefabUtility.InstantiatePrefab(HubBlockoutBuilder.Load())).transform;
             Transform spawns = Child(blockout, HubBlockoutBuilder.Spawns);
             Transform dummies = Child(blockout, HubBlockoutBuilder.Dummies);
-            BuildMirror(Child(blockout, HubBlockoutBuilder.Mirror));
+            Transform cell = Child(blockout, HubBlockoutBuilder.Mirror);
+            BuildMirror("[Mirror]", cell.position, cell.rotation, new Vector2(0.9f, 1.9f), 0.15f, 8f);
+            BuildHallMirror(Child(blockout, HubBlockoutBuilder.FencingHall).GetComponent<BoxCollider>());
 
             so = new SerializedObject(system.AddComponent<HubDirector>());
             BattleEditorUtility.Set(so, "_networkEvents", events);
@@ -109,13 +111,24 @@ namespace Game.Scripts.Editor.Dungeon
             return DungeonSceneBuilder.BuildCamera();
         }
 
-        /// A full-length mirror in the lodger's cell (F) where the mockup hangs it (F5), to look at one's own kit.
-        /// Glass = MirrorComponent's quad (visible side along the root's forward), wooden frame around it.
-        private static void BuildMirror(Transform spot)
+        /// A mirror over half of the fencing hall's right wall, to see one's own swings from the side. The hall's box runs to the
+        /// middle of its walls.
+        private static void BuildHallMirror(BoxCollider hall)
         {
-            const float width = 0.9f, height = 1.9f, bottom = 0.15f, bar = 0.08f, depth = 0.06f;
-            Transform root = new GameObject("[Mirror]").transform;
-            root.SetPositionAndRotation(spot.position, spot.rotation);
+            const float wall = 0.29f, height = 3f, bottom = 0.1f;
+            Transform spot = hall.transform;
+            Vector3 position = spot.TransformPoint(hall.center + new Vector3(hall.size.x * 0.5f - wall, -hall.size.y * 0.5f, 0f));
+            BuildMirror("[Hall Mirror]", position, spot.rotation * Quaternion.Euler(0f, -90f, 0f), new Vector2(hall.size.z * 0.5f, height), bottom, 14f);
+        }
+
+        /// A mirror standing at this spot, facing along the rotation's forward: the one in the lodger's cell (F) hangs where the
+        /// mockup has it (F5). Glass = MirrorComponent's quad (visible side along the root's forward), wooden frame around it.
+        private static void BuildMirror(string name, Vector3 position, Quaternion rotation, Vector2 size, float bottom, float headDistance)
+        {
+            const float bar = 0.08f, depth = 0.06f;
+            float width = size.x, height = size.y;
+            Transform root = new GameObject(name).transform;
+            root.SetPositionAndRotation(position, rotation);
             Material wood = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Materials/Dungeon/Catacomb/CatacombWood.mat");
             float middle = bottom + height * 0.5f;
             Frame("Bottom", new Vector3(0f, bottom - bar * 0.5f, 0f), new Vector3(width + 2f * bar, bar, depth));
@@ -132,15 +145,17 @@ namespace Game.Scripts.Editor.Dungeon
             Renderer surface = glass.GetComponent<Renderer>();
             surface.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Materials/Mirror.mat");
             surface.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            BattleEditorUtility.Set(root.gameObject.AddComponent<MirrorComponent>(), "_surface", surface);
+            MirrorComponent mirror = root.gameObject.AddComponent<MirrorComponent>();
+            BattleEditorUtility.Set(mirror, "_surface", surface);
+            BattleEditorUtility.Set(mirror, "_headDistance", headDistance);
 
-            void Frame(string name, Vector3 position, Vector3 size)
+            void Frame(string part, Vector3 place, Vector3 scale)
             {
                 GameObject piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                piece.name = "Frame " + name;
+                piece.name = "Frame " + part;
                 piece.transform.SetParent(root, false);
-                piece.transform.localPosition = position + Vector3.forward * (depth * 0.5f);
-                piece.transform.localScale = size;
+                piece.transform.localPosition = place + Vector3.forward * (depth * 0.5f);
+                piece.transform.localScale = scale;
                 piece.GetComponent<Renderer>().sharedMaterial = wood;
             }
         }

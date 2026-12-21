@@ -1,0 +1,83 @@
+{
+ "name": "spear_place",
+ "variants": 12,
+ "about": "Item_2D_Spear_Drop (3 takes): the shaft laid down, a knock and a rattle within 150 ms, 500-3000 Hz lead. Layers are the project's own CC0-built takes (the _sources packs are no longer on the disk).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "reference": "D:/DaD_Sounds/Item_2D_Spear_Drop",
+ "length_ms": 800,
+ "seed": 80900,
+ "peak_db": -3,
+ "match": 0.8,
+ "fade_ms": 300,
+ "layers": [
+  {
+   "src": "warmaul/place_*.wav",
+   "at_ms": [
+    10,
+    25
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    2,
+    4
+   ],
+   "hp": 250,
+   "max_ms": 500
+  },
+  {
+   "src": "staff/wood_*.wav",
+   "at_ms": [
+    10,
+    30
+   ],
+   "gain_db": [
+    -6,
+    -3
+   ],
+   "pitch": [
+    3,
+    6
+   ],
+   "hp": 300,
+   "snap": {
+    "hold": [
+     15,
+     25
+    ],
+    "tau": [
+     30,
+     45
+    ]
+   }
+  },
+  {
+   "src": "warmaul/handle_*.wav",
+   "at_ms": [
+    110,
+    160
+   ],
+   "gain_db": [
+    -9,
+    -5
+   ],
+   "pitch": [
+    4,
+    7
+   ],
+   "hp": 300,
+   "snap": {
+    "hold": [
+     12,
+     22
+    ],
+    "tau": [
+     28,
+     40
+    ]
+   }
+  }
+ ]
+}

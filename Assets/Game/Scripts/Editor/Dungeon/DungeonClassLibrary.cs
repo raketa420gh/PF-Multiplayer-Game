@@ -863,7 +863,7 @@ namespace Game.Scripts.Editor.Dungeon
                     Node("quiver", TreeNodeKind.Skill, "Full Quiver", 4, 3, "forest", 3, 2),
                     Node("steadyhand", TreeNodeKind.Perk, "Steady Hand", 8, 2, "exhale", 3, 3),
                     Node("ration", TreeNodeKind.Skill, "Trail Ration", 8, 4, "steadyhand", 3, 2),
-                    Arms("spear", 9, 2, "hdagger", 3, "Spears", "Mastery of spears.", null, Mask(WeaponClass.Spear)),
+                    Arms("spear", 9, 2, "hdagger", 3, "Spears", "Mastery of spears: Spear.", "Spear", Mask(WeaponClass.Spear)),
                     Node("speartraining", TreeNodeKind.Perk, "Spear Training", 9, 3, "spear", 3, 3),
                     Node("skinner", TreeNodeKind.Perk, "Skinner", 3, 2, "hdagger", 3, 3),
                     Node("thrower", TreeNodeKind.Perk, "Thrower", 3, 3, "skinner", 3, 2)

@@ -237,6 +237,23 @@ namespace Game.Scripts.Editor.Dungeon
                 new Vector3(0f, 0f, (WarMaulMotions.HeadFrom + WarMaulMotions.HeadTo) * 0.5f), BattleWeaponPrefabBuilder.SlimHaft("WarMaul", 0.8f, 0.835f, 0.72f));
         }
 
+        /// Dark and Darker's spear, 2.35 m (generated, NewWeaponMeshes.Spear): the right fist 15 cm over the butt.
+        public static GameObject BuildSpear()
+        {
+            return BuildGenerated("Spear", NewWeaponMeshes.Spear);
+        }
+
+        private static GameObject BuildGenerated(string name, System.Action<WeaponMesh> build)
+        {
+            GameObject root = new GameObject(name);
+            WeaponMesh mesh = new WeaponMesh();
+            build(mesh);
+            mesh.Attach(root.transform, name);
+            root.AddComponent<WeaponVisual>();
+
+            return Save(root);
+        }
+
         /// Below the muzzle line, how far the knuckles of the fist on the crossbow's grip point (degrees): the fist holds the
         /// wrist of the stock as a pistol grip, the stock over the thumb and running on past the knuckles, so a level stock
         /// leaves the wrist straight on a forearm that rises to it.

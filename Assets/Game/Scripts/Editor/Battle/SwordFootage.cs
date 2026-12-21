@@ -80,7 +80,7 @@ namespace Game.Scripts.Editor.Battle
         public float Strike;
         public float BladeBase;
         public float BladeTip;
-        /// Two-handed: how far behind the right fist the left one closes on the hilt, metres. 0 = one-handed.
+        /// Two-handed: how far behind the right fist the left one closes on the hilt, metres (negative = ahead of it). 0 = one-handed.
         public float OffHand;
         /// The left hand can take the haft (OffHand), yet the weapon is carried and swung by the right one alone: the rest has it off.
         public bool IsCarriedOneHanded;
@@ -351,7 +351,7 @@ namespace Game.Scripts.Editor.Battle
 
         private static float MaxLean => s_spec.MaxLean;
 
-        private static bool IsTwoHanded => s_spec.OffHand > 0f;
+        private static bool IsTwoHanded => s_spec.OffHand != 0f;
 
         private static bool HasSlide => s_spec.MaxSlide > 0f;
 

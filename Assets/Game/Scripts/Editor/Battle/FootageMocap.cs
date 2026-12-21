@@ -20,6 +20,8 @@ namespace Game.Scripts.Editor.Battle
         private sealed class MocapFile
         {
             public string prefab;
+            /// "none": the main fist slides along the haft too, MocapMotion.hands.r says where it is (MainAt); else it holds the grip.
+            public string hand;
             /// How far the fist is from the butt of the weapon, metres.
             public float grip;
             /// The length of the weapon in the footage, butt to tip: its model here may be another length.
@@ -40,6 +42,9 @@ namespace Game.Scripts.Editor.Battle
             /// The weapon has an edge (weapon.json "edged"): the hand turns about the haft so that it leads the cut.
             [NonSerialized]
             public bool IsEdged;
+            /// The cap of the aim trim, degrees (weapon.json "maxAim", else MaxAim of FootageClips).
+            [NonSerialized]
+            public float AimLimit;
         }
 
         [Serializable]
@@ -47,6 +52,9 @@ namespace Game.Scripts.Editor.Battle
         {
             public bool edged;
             public Lunge[] lunge;
+            public float maxAim;
+            /// Ids of the motions that strike with the point: the crosshair is met by the end of the weapon, not by any part of it.
+            public string[] thrusts;
         }
 
         /// weapon.json "lunge": [{"id": "rip", "deg": 18}] - the trunk of that motion leans this much further forward over its
@@ -86,6 +94,9 @@ namespace Game.Scripts.Editor.Battle
             /// crosshair at the peak (FootageClips: the aim trim); the legs stay.
             [NonSerialized]
             public Vector2 Aim;
+            /// The motion strikes with the point (weapon.json "thrusts").
+            [NonSerialized]
+            public bool IsThrust;
             /// The elbow swing of the frame last posed (Swing), which the next frame starts its search from.
             [NonSerialized]
             public Vector2 Swing;
@@ -357,7 +368,7 @@ namespace Game.Scripts.Editor.Battle
 
                     Vector3 trunk = Position(HumanBodyBones.Neck) - Position(HumanBodyBones.Hips);
                     float on = OffOn(motion, frame);
-                    float offMiss = on > 0f ? Vector3.Distance(rig.Sockets[(int)WeaponSocket.LeftHand].position, OffFist(file, motion, frame, socket.position, socket.forward)) : 0f;
+                    float offMiss = on > 0f ? OffMiss(file, motion, frame, socket.position + socket.forward * (MainAt(file, motion, frame) - file.grip), socket.forward, rig.Sockets[(int)WeaponSocket.LeftHand].position).magnitude : 0f;
                     Vector2 elbows = new Vector2(ElbowTwist(animator, bind, 1), ElbowTwist(animator, bind, 0));
                     int offMuscle = offArm.OrderByDescending(i => Mathf.Abs(muscles[i])).First();
                     int offStep = offArm.OrderByDescending(i => frame > 0 ? Mathf.Abs(muscles[i] - offPrevious[i]) : 0f).First();
@@ -409,12 +420,14 @@ namespace Game.Scripts.Editor.Battle
             string list = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path) ?? "", "motions.json");
             EdgeFile own = File.Exists(weapon) ? JsonUtility.FromJson<EdgeFile>(File.ReadAllText(weapon)) : new EdgeFile();
             file.IsEdged = own.edged;
+            file.AimLimit = own.maxAim > 0f ? own.maxAim : MaxAim;
             MotionEntry[] entries = File.Exists(list) ? JsonUtility.FromJson<MotionList>("{\"items\":" + File.ReadAllText(list) + "}").items : Array.Empty<MotionEntry>();
 
             foreach (MocapMotion motion in file.motions)
             {
                 motion.Hit = Array.Find(entries, entry => entry.id == motion.id)?.hit;
                 motion.Lunge = Array.Find(own.lunge ?? Array.Empty<Lunge>(), lunge => lunge.id == motion.id)?.deg ?? 0f;
+                motion.IsThrust = Array.IndexOf(own.thrusts ?? Array.Empty<string>(), motion.id) >= 0;
             }
 
             return file;
@@ -568,7 +581,7 @@ namespace Game.Scripts.Editor.Battle
         {
             Vector3 butt = Point(file, motion, frame, "wb"), haft = (Point(file, motion, frame, "wt") - butt).normalized;
 
-            return Vector3.ProjectOnPlane(OffFist(file, motion, frame, butt + haft * file.grip, haft) - Point(file, motion, frame, "lwr"), haft).normalized;
+            return Vector3.ProjectOnPlane(OffFist(file, motion, frame, butt + haft * MainAt(file, motion, frame), haft) - Point(file, motion, frame, "lwr"), haft).normalized;
         }
 
         /// How far the off hand is on the haft on a frame, 0 (free) .. 1.
@@ -583,7 +596,24 @@ namespace Game.Scripts.Editor.Battle
         /// rigid in the fist, so the way along it is the weapon's own metres, not the arm's.
         private static Vector3 OffFist(MocapFile file, MocapMotion motion, int frame, Vector3 grip, Vector3 haft)
         {
-            return grip + haft * (motion.hands.l.at[Mathf.Clamp(frame, 0, motion.hands.l.at.Length - 1)] - file.grip);
+            return grip + haft * (motion.hands.l.at[Mathf.Clamp(frame, 0, motion.hands.l.at.Length - 1)] - MainAt(file, motion, frame));
+        }
+
+        /// From the off fist to its place on the haft; through sliding hands the haft runs freely, so only the way across it counts.
+        private static Vector3 OffMiss(MocapFile file, MocapMotion motion, int frame, Vector3 grip, Vector3 haft, Vector3 fist)
+        {
+            Vector3 miss = OffFist(file, motion, frame, grip, haft) - fist;
+
+            return file.hand == "none" ? Vector3.ProjectOnPlane(miss, haft) : miss;
+        }
+
+        /// Where the middle of the main fist is on the haft, metres from the butt: the weapon's grip point, or where the fist
+        /// has slid to when neither hand keeps its place (a spear is thrust through the hands).
+        private static float MainAt(MocapFile file, MocapMotion motion, int frame)
+        {
+            float[] at = file.hand == "none" ? motion.hands?.r?.at : null;
+
+            return at != null && at.Length > 0 ? at[Mathf.Clamp(frame, 0, at.Length - 1)] : file.grip;
         }
 
         /// Where the blade of an edged weapon cuts on each frame while its hitbox is on (and EdgeMargin frames either side): the
@@ -711,7 +741,7 @@ namespace Game.Scripts.Editor.Battle
                 // What is seen is what a clip can hold: the pose goes through the muscles.
                 rig.GetHands(human);
                 Vector3 miss = grip - socket.position;
-                Vector3 offMiss = OffOn(motion, frame) >= 0.99f ? OffFist(file, motion, frame, socket.position, socket.forward) - offSocket.position : Vector3.zero;
+                Vector3 offMiss = OffOn(motion, frame) >= 0.99f ? OffMiss(file, motion, frame, socket.position, socket.forward, offSocket.position) : Vector3.zero;
 
                 if (miss.magnitude < GripMiss && offMiss.magnitude < GripMiss)
                     break;
@@ -719,6 +749,11 @@ namespace Game.Scripts.Editor.Battle
                 shift += miss;
                 offShift += offMiss;
             }
+
+            // The socket is the weapon's grip point: a fist further up the haft has it behind.
+            Vector3 slide = socket.forward * (file.grip - MainAt(file, motion, frame));
+            socket.position += slide;
+            grip += slide;
 
             return human;
         }
@@ -778,7 +813,7 @@ namespace Game.Scripts.Editor.Battle
             // The collar turns toward the hand, which moves the shoulder the hand is counted from: a few passes settle it.
             for (int pass = 0; pass < 3; pass++)
             {
-                grip = rig.GetShoulderPosition(true) + (Joint("wb") + haft * file.grip - Joint("rsh")) * scale;
+                grip = rig.GetShoulderPosition(true) + (Joint("wb") + haft * MainAt(file, motion, frame) - Joint("rsh")) * scale;
                 // The arms themselves are solved in Arms: here the hands only say where the collars turn to.
                 pose.Main = new HandPose(grip, haft, Mathf.Abs(haft.y) < 0.9f ? Vector3.up : Vector3.forward);
                 Vector3 free = rig.GetShoulderPosition(false) + (Joint("lwr") - Joint("lsh")) * scale;

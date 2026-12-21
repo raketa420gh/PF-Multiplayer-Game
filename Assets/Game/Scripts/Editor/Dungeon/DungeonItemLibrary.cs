@@ -401,6 +401,9 @@ namespace Game.Scripts.Editor.Dungeon
             coif.Color = s_leather;
             coif.Sounds = "leather";
             items.Add(coif);
+            // Dark and Darker's spear: model and motions made from footage.
+            items.Add(Weapon("Spear", DungeonWeaponLibrary.Spear, WeaponClass.Spear, 1, 5, 40f, "Sp", s_steel, 45,
+                "A long ash spear with a leaf-shaped head. Three quick thrusts that keep the enemy at the length of the shaft.", twoHanded: true));
 
             return items;
         }

@@ -97,6 +97,7 @@ namespace Game.Scripts.Editor.Battle
             GameObject club = DungeonWeaponPrefabBuilder.BuildClub();
             GameObject flangedMace = DungeonWeaponPrefabBuilder.BuildFlangedMace();
             GameObject warMaul = DungeonWeaponPrefabBuilder.BuildWarMaul();
+            GameObject spear = DungeonWeaponPrefabBuilder.BuildSpear();
             arrow = BattleWeaponPrefabBuilder.BuildArrow();
             magicOrb = DungeonWeaponPrefabBuilder.BuildMagicOrb();
 
@@ -122,6 +123,7 @@ namespace Game.Scripts.Editor.Battle
                 [DungeonWeaponLibrary.Club] = new[] { (club, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.FlangedMace] = new[] { (flangedMace, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.WarMaul] = new[] { (warMaul, WeaponSocket.RightHand) },
+                [DungeonWeaponLibrary.Spear] = new[] { (spear, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.SkeletonSword] = new[] { (sword, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.SkeletonStaff] = new[] { (staff, WeaponSocket.RightHand) },
                 // The torch is the belt item in the hand.

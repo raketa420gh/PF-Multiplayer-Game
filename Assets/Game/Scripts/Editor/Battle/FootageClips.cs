@@ -116,9 +116,13 @@ namespace Game.Scripts.Editor.Battle
         private const float BlendOutShare = 0.6f;
         /// Footage frames on either side of the cut between two attacks of a series over which one take fades into the other.
         private const float Join = 5f;
-        /// The aim trim: at most this many degrees of the upper body, and no trim at all for a blade that passes this close.
+        /// The aim trim: at most this many degrees of the upper body (weapon.json "maxAim" gives a weapon its own), and no trim at all for a blade that passes this close.
         /// What the player aims at is what the swing hits (BattleContentBuilder.CheckPeak allows 1 cm).
         private const float MaxAim = 6f;
+        /// A thrust meets the crosshair with what is past this part of the blade.
+        private const float ThrustPart = 0.8f;
+        /// How far short of its full stretch, metres, a thrust may be at its peak.
+        private const float ThrustSlack = 0.2f;
         private const float AimMiss = 0.003f;
         private const string PeaksFile = "peaks.json";
         /// A muscle step between two frames past which a run of up to MaxSpike frames counts as lost by the solve (Despike).
@@ -413,7 +417,22 @@ namespace Game.Scripts.Editor.Battle
         {
             int[] window = Enumerable.Range(Mathf.CeilToInt(take.HitStart - 1e-3f), Mathf.Max(1, Mathf.FloorToInt(take.HitEnd - 1e-3f) - Mathf.CeilToInt(take.HitStart - 1e-3f) + 1)).ToArray();
             float Footage(int clipFrame) => clipFrame / DungeonWeaponLibrary.FootagePace - take.Lead;
-            Vector2 Off(int clipFrame) => Miss(probe, Own(take, Footage(clipFrame)), weapon, body);
+            Vector2 Off(int clipFrame) => Miss(probe, Own(take, Footage(clipFrame)), weapon, body, take.Motion.IsThrust, out _);
+
+            // A thrust peaks at full stretch: the frames where the point is still on its way do not count.
+            if (take.Motion.IsThrust)
+            {
+                float Reach(int clipFrame)
+                {
+                    Miss(probe, Own(take, Footage(clipFrame)), weapon, body, true, out float reach);
+
+                    return reach;
+                }
+
+                float furthest = window.Max(Reach);
+                window = window.Where(frame => Reach(frame) > furthest - ThrustSlack).ToArray();
+            }
+
             int Closest() => window.OrderBy(frame => Off(frame).magnitude).First();
 
             take.Peak = Closest();
@@ -479,7 +498,7 @@ namespace Game.Scripts.Editor.Battle
             }
 
             take.Wanted = aim;
-            take.Motion.Aim = Vector2.ClampMagnitude(aim, MaxAim);
+            take.Motion.Aim = Vector2.ClampMagnitude(aim, file.AimLimit);
             Plan final = Turned(straight, take.Motion.Aim);
 
             for (int frame = 0; frame < take.Frames; frame++)
@@ -569,7 +588,7 @@ namespace Game.Scripts.Editor.Battle
         /// Where the blade passes the crosshair ray in this sample of the upper clip, as the game's trace sees it (the body
         /// where the legs layer has the pelvis, the weapon in its socket): from the eye to the nearest point of the blade,
         /// across the ray. A humanoid pose places the body by its middle, which the muscles move: the pelvis is put back after.
-        private static Vector2 Miss(BattlePoseRig probe, Sample sample, WeaponDefinition weapon, Sample pelvis)
+        private static Vector2 Miss(BattlePoseRig probe, Sample sample, WeaponDefinition weapon, Sample pelvis, bool isThrust, out float reach)
         {
             probe.GetHands(new HumanPose { bodyPosition = pelvis.Root, bodyRotation = Quaternion.identity, muscles = sample.Upper });
             Transform socket = probe.Sockets[(int)WeaponSocket.RightHand];
@@ -578,7 +597,9 @@ namespace Game.Scripts.Editor.Battle
             Quaternion turn = pelvis.RootRotation * Quaternion.Inverse(hips.rotation);
             Vector3 Place(float along) => pelvis.Root + turn * (socket.TransformPoint(0f, 0f, along) - hips.position);
 
-            return Off(Place(weapon.BladeBase), Place(weapon.BladeTip));
+            reach = Place(weapon.BladeTip).z;
+
+            return Off(Place(isThrust ? Mathf.Lerp(weapon.BladeBase, weapon.BladeTip, ThrustPart) : weapon.BladeBase), Place(weapon.BladeTip));
         }
 
         /// peaks.json for Apply (the peak of every motion: AttackDefinition.PeakAt), the same on the definitions at hand, and
@@ -607,7 +628,7 @@ namespace Game.Scripts.Editor.Battle
             {
                 report.AppendLine(string.Format(CultureInfo.InvariantCulture, "  {0}: peak clip frame {1} (footage {2:F1}, window {3:F1}-{4:F1}), miss {5:F1} -> {6:F1} cm, trim pitch {7:F1} yaw {8:F1} deg{9}",
                     take.Id, take.Peak, take.Peak / DungeonWeaponLibrary.FootagePace - take.Lead, take.HitStart, take.HitEnd, take.MissBefore * 100f, take.MissAfter * 100f,
-                    take.Motion.Aim.x, take.Motion.Aim.y, take.Wanted.magnitude > MaxAim ? $" (wanted {take.Wanted.magnitude:F1}, capped at {MaxAim:F0})" : ""));
+                    take.Motion.Aim.x, take.Motion.Aim.y, take.Wanted.magnitude > take.Motion.Aim.magnitude + 0.01f ? $" (wanted {take.Wanted.magnitude:F1}, capped)" : ""));
             }
         }
 
