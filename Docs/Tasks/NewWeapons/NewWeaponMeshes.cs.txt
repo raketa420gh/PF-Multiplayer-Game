@@ -470,6 +470,59 @@ namespace Game.Scripts.Editor.Dungeon
             mesh.Plate(WeaponMaterials.Steel, outline, half, new Vector2(0f, c), 0.013f);
         }
 
+        /// Ceremonial Staff, 1.85 m: the right fist 1.32 m over the butt (a little over a quarter down from the top), the left fist
+        /// 75 cm behind it; a crown of antler tines 27 cm tall and ~25 cm across over a binding knot, a leather wrap at the fist.
+        public const float CeremonialButt = -1.32f;
+        public const float CeremonialTop = 0.53f;
+        public const float CeremonialOffHand = 0.75f;
+
+        public static void CeremonialStaff(WeaponMesh mesh)
+        {
+            const float root = CeremonialTop - 0.27f;
+            const int steps = 7;
+            Material wood = WeaponMaterials.DarkWood;
+
+            // A dark pole tapering to the crown, a leather wrap round the fist, a cord knot where the antlers are bound on.
+            mesh.Revolve(wood, new[]
+            {
+                new Vector2(CeremonialButt, 0.012f), new Vector2(CeremonialButt + 0.015f, 0.0185f), new Vector2(-0.6f, 0.019f), new Vector2(0f, 0.0175f),
+                new Vector2(0.14f, 0.018f), new Vector2(root - 0.03f, 0.022f), new Vector2(root + 0.02f, 0.025f), new Vector2(root + 0.045f, 0.018f), new Vector2(root + 0.06f, 0.008f)
+            }, 9);
+            WeaponParts.Grip(mesh, WeaponMaterials.DarkLeather, -0.04f, 0.12f, 0.0185f, 0.04f, 1f);
+            WeaponParts.Band(mesh, WeaponMaterials.Leather, root - 0.04f, 0.0185f, 0.012f, 0.002f);
+
+            // Antler tines rising from the knot: each bows out from the pole and curls back in at its point; some fork.
+            foreach ((float angle, float reach, float height, float fork) in new[]
+                     {
+                         (10f, 0.15f, 0.25f, 0.5f), (80f, 0.11f, 0.2f, 0.65f), (150f, 0.15f, 0.24f, 0.45f), (215f, 0.12f, 0.19f, 0f), (285f, 0.14f, 0.23f, 0.55f), (330f, 0.07f, 0.26f, 0f)
+                     })
+            {
+                Vector3 side = Quaternion.AngleAxis(angle, Vector3.forward) * Vector3.up;
+                Vector3 across = Quaternion.AngleAxis(angle + 90f, Vector3.forward) * Vector3.up;
+                List<Vector3> path = new(steps + 1);
+                List<Vector2> radii = new(steps + 1);
+
+                for (int i = 0; i <= steps; i++)
+                {
+                    float t = (float)i / steps;
+                    float r = reach * Mathf.Sin(t * Mathf.PI * 0.65f) / Mathf.Sin(Mathf.PI * 0.65f) * (1f - 0.25f * t * t * t);
+                    path.Add(side * r + Vector3.forward * (root + 0.03f + height * t));
+                    radii.Add(Vector2.one * Mathf.Lerp(0.015f, 0.0035f, t));
+                }
+
+                mesh.Tube(WeaponMaterials.Wood, path, radii, 6, across);
+
+                if (fork <= 0f)
+                    continue;
+
+                // A short tine off the outer side of the bow, pointing up and out.
+                Vector3 from = path[Mathf.RoundToInt(fork * steps)];
+                Vector3 to = from + side * 0.05f + Vector3.forward * 0.07f;
+                mesh.Tube(WeaponMaterials.Wood, new[] { from, Vector3.Lerp(from, to, 0.5f) + side * 0.006f, to },
+                    new[] { Vector2.one * 0.006f, Vector2.one * 0.004f, Vector2.one * 0.0015f }, 5, across);
+            }
+        }
+
         /// The quarterstaff's crooked centre line at z: up to a centimetre off the straight line, through the right fist.
         private static Vector3 StaffAxis(float z)
         {

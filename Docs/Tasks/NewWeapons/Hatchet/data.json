@@ -1,0 +1,211 @@
+{
+ "weapon": "Hatchet",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/hatchet (not marked yet)",
+ "rule": "Game numbers derived as for War Maul / Arming Sword: base = middle of the DaD card's Common damage row (white, 3rd from the top); series = base x the card's combo %; riposte = base x video 1's riposte %; move penalty = -card Movement Speed; attack move multiplier = 1 + card 'Action Movement Speed: Attack'; block move = 1 + card 'Defensemode' where given; Prop Power (s_propPower) = card Impact Power; Impact/Stability (s_force, our 1..10 scale) and staggers by the nearest relative. NOTE: the Flanged Mace took the 2nd (grey) row 31-33 of its card as Common; War Maul (54-58 -> 56) and Arming Sword (27 of 27-29) took the white row, DaD's Common - used here.",
+ "card": {
+  "source": "video 2 frame 51966 -> card_v2.jpg (read 2026-12-20, cards_14.json)",
+  "class": [
+   "Fighter",
+   "Barbarian"
+  ],
+  "slot": "One Handed OFF-HAND",
+  "damage": {
+   "rows_top_to_bottom": [
+    "18-19",
+    "20-21",
+    "21-22",
+    "22-24",
+    "24-26",
+    "26-27",
+    "27-29",
+    "29-31"
+   ],
+   "common_row_white": "21-22"
+  },
+  "movement_speed": -25,
+  "impact_power": 3,
+  "combo": "Slash/Slash/Pierce 100/105/110",
+  "attack_speed_ms": "windup 582, attack 133, combo 789, attack 156, combo 873, attack 146, recover 801",
+  "impact_zones": "100%/80%/60%",
+  "weapon_reach_hitbox_cm": "40.17 x 11.0",
+  "action_movement_speed": "attack -25",
+  "slowdown_on_hit": "-17% 1.0 s",
+  "unique": "None"
+ },
+ "video1": {
+  "zones_overlay": "100/80",
+  "attacks": [
+   [
+    "Attack 1",
+    "100%",
+    90
+   ],
+   [
+    "Attack 2",
+    "105%",
+    84
+   ],
+   [
+    "Attack 3",
+    "110%",
+    96
+   ],
+   [
+    "Riposte",
+    "150%",
+    84
+   ]
+  ],
+  "frames": {
+   "Attack 1": {
+    "front": 39792,
+    "side": 39882,
+    "top": 39972
+   },
+   "Attack 2": {
+    "front": 40326,
+    "side": 40410,
+    "top": 40500
+   },
+   "Attack 3": {
+    "front": 40830,
+    "side": 40926,
+    "top": 41022
+   },
+   "Riposte": {
+    "front": 41340,
+    "side": 41424,
+    "top": 41514
+   }
+  },
+  "showcase": [
+   39288,
+   39792
+  ],
+  "note": "card and video 1 agree on 100/105/110."
+ },
+ "game": {
+  "damage_series": [
+   22,
+   23,
+   24
+  ],
+  "damage_riposte": 33,
+  "damage_why": "Common 21-22 -> 21.5 -> 22; x1.0/1.05/1.1 = 22/23.1/24.2 -> 22/23/24; riposte 22 x 1.5 = 33",
+  "move_penalty": 25,
+  "attack_move_multiplier": 0.75,
+  "block_move": 0.6,
+  "block_move_why": "no Defensemode on the card: Flanged Mace 0.6",
+  "stagger": {
+   "a3": 0.25,
+   "riposte": 0.4,
+   "why": "a3 between Arming Sword 0.2 and Flanged Mace 0.35 (a light axe); riposte 0.4 as Arming Sword / Morning Star"
+  },
+  "force_impact_stability": [
+   5,
+   2
+  ],
+  "force_why": "card Impact 3 (Arming Sword's card says 3 too, ours (4,3)); a small axe bites harder than it parries: Impact 5 as Club, Stability 2 (off-hand, light)",
+  "prop_power": 3,
+  "prop_power_why": "card Impact Power",
+  "reach": 1.2,
+  "reach_why": "bit top 0.62 from the fist + 0.57 = 1.19 -> 1.2 (Flanged Mace 1.3)",
+  "deflect_duration": 0.6,
+  "block_impact": 0.28,
+  "block_recovery": 0.4,
+  "block_numbers_relative": "Flanged Mace / Club",
+  "kind": "WeaponKind.OneHanded",
+  "is_round": false,
+  "is_left_handed": true,
+  "weapon_class": "WeaponClass.Axe",
+  "spec": {
+   "Strike": 0.55,
+   "BladeBase": 0.32,
+   "BladeTip": 0.62,
+   "OffHand": 0.14,
+   "PalmDepth": 0.085,
+   "MaxLean": 55,
+   "LeanEase": 0.6,
+   "MaxSlide": 0.05,
+   "why": "mesh: butt -0.15, eye 0.49-0.62, edge middle ~0.55 (Strike); trace from 0.32 = the green (100%) zone of the showcase, 0.39 of the length from the top; the rest as Flanged Mace"
+  },
+  "catalog_entries": [
+   "Hatchet"
+  ],
+  "shield_pairs": null,
+  "timings_from_capture": "No capture yet (marking not started, Docs/Tasks/WeaponAnimations/<folder>/ to be made by marking_workflow.js): windup/active/recovery come from FootageMocap.Apply on the capture's motions.json (Windup = (lead + hit0) x 0.0125, Active = (hit1 - hit0) x 0.0125, the rest Recovery; in game / (0.525 x Action Speed)). Fill 'timings_from_capture' as Spear/Falchion once handoff.json lands.",
+  "left_handed": "off-hand weapon like the Poniard: WeaponDefinition.IsLeftHanded = true, item offHand: true, NOT in ShieldPairs. Bake route = Docs/Tasks/WeaponAnimations/tools/unity_patches/DESIGN.md 'Left-handed weapon' (weapon.json \"hand\": \"l\" -> FootageMocap.Load mirrors x / swaps l-r joints, bakes right-handed, ClipMirror on every written clip) - NOT implemented yet; keys of the Motions file authored right-handed (BakeLeftHanded mirrors them). Beside a main-hand weapon it strikes on RMB (runtime two-weapon path of the Poniard), alone LMB."
+ },
+ "item": {
+  "name": "Hatchet",
+  "prefix": "DungeonWeaponLibrary.Hatchet",
+  "weapon_class": "WeaponClass.Axe",
+  "width": 1,
+  "height": 3,
+  "move_penalty": 25,
+  "glyph": "Ht",
+  "color": "s_steel",
+  "value": 25,
+  "two_handed": false,
+  "off_hand": true,
+  "classes": null,
+  "description": "A small axe for the left hand. Two chops and a jab of the bit. Beside a main-hand weapon it strikes on the right button (no block); alone it parries.",
+  "why": "1x3 like the Club / Flanged Mace (0.77 m); value as Arming Sword 25; offHand: true as Poniard (no shield pairs)"
+ },
+ "class_access": {
+  "by": "WeaponClass.Axe",
+  "today": "NOBODY by a node: the axe nodes were removed from the trees; only the Mercenary's Anything Sharp perk (PerkEffect.AnyWeapon)",
+  "dad": "Fighter, Barbarian",
+  "proposal": "only Anything Sharp (sleeping-tasks.md line 46) - USER'S OPEN DECISION (an axe node for the Mercenary would cover DaD's Fighter / Barbarian)"
+ },
+ "merchant": "automatic (the Weaponsmith sells every weapon item not in DungeonContentBuilder.s_shelved)",
+ "loot": "not in loot tables (merchant-only like Zweihander / Club / Flanged Mace / War Maul)",
+ "carry": {
+  "place": "back",
+  "why": "0.77 m >= 0.6 m: on the back over the shoulder (CarriedGear rule); an off-hand item still hangs by its length",
+  "check": "the head clears the neck"
+ },
+ "sounds": {
+  "set": "axe (existing, the Battle Axe's); s_weapons[\"Hatchet\"] = \"axe\"",
+  "why": "chops with an iron bit on a wooden haft: the axe set; clash borrows viking (s_fallbacks)",
+  "licence": "existing takes, no new recordings"
+ },
+ "motions_plan": {
+  "attacks": "a1-a3 + rip from the capture (\"game\": \"Hatchet\") via FootageMocap.Apply / Bake; needs the left-hand bake route (game.left_handed)",
+  "motions_file": "HatchetMotions.cs from FlangedMaceMotions.cs (idle / block / blockLower keys only)",
+  "idle": {
+   "base": "Poniard's left-hand rest (mirrored) with the Club's upright haft",
+   "footage_tp_frame0": "video 1 attack 1 frame 0 (front 39792 / side 39882 / top 39972): the LEFT fist before the left of the chest, the haft upright, the head above the head level, bit forward",
+   "footage_fp": "video 2 frame 52130 (fp_rest.jpg, RMB = off hand): the haft upright at the LEFT of the view (~0.25 W), the head past mid-height to ~0.15 H, the fist below the view"
+  },
+  "block": {
+   "base": "the guard above (haft level over the head, like the Falchion's roof guard mirrored)",
+   "footage": "video 1 riposte frame 0 (front 41340 / side 41424 / top 41514): the left fist up at the left of the head, the haft level across over the forehead, the head out to the right"
+  },
+  "block_lower": "the block reversed",
+  "block_impact": "generated",
+  "deflect": "FootageMocap.Bake",
+  "legs": "capture + shared idle",
+  "take_out_put_away": "one-handed: DungeonWeaponLibrary.LiftFromBelow does it for every OneHanded weapon (0.5 s, shown at HoldShown 0.2 s, rises from below the view) - author no equip; it comes up in the LEFT hand (mirrored with the clips)"
+ },
+ "model": {
+  "mesh": "NewWeaponMeshes.Hatchet + BuildHatchet",
+  "length": 0.77,
+  "butt_z": -0.15,
+  "tip_z": 0.62,
+  "grip": "fist 0.15 over the flared butt; the haft 3.3 cm in the fist, 4.4 cm under the head",
+  "conflict": "no capture yet: when the marking lane writes weapon.json, set its length/grip to the mesh (or move the mesh to handoff.json: Butt = -grip, Tip = length - grip)"
+ },
+ "icon": {
+  "route": "Build Content renders it (Icons/Hatchet.png, 128x384)",
+  "preview": "icon_preview.png"
+ },
+ "files": [
+  "card_v2.jpg",
+  "footage_rest_guard.jpg",
+  "fp_rest.jpg",
+  "icon_preview.png",
+  "compare.jpg",
+  "model.json"
+ ]
+}

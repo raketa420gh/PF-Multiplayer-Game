@@ -1,0 +1,30 @@
+{
+ "weapon": "Hatchet",
+ "method": "NewWeaponMeshes.Hatchet",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildHatchet()",
+ "length": 0.77,
+ "two_handed": false,
+ "hand": "left (off hand)",
+ "butt_z": -0.15,
+ "tip_z": 0.62,
+ "grip": "fist 0.15 over the flared butt; the haft 3.3 cm in the fist, 4.4 cm under the head",
+ "head": {
+  "bit_edge": 0.155,
+  "bit_reach": 0.122,
+  "poll": 0.047,
+  "haft_diameter": [
+   0.033,
+   0.044
+  ]
+ },
+ "nearest_in_game": "Poniard's hand rule + Club's size",
+ "measured": "video 1 attack 1 key 0, front 39792 + side 39882 + top 39972 triangulated (mocap.py cameras): butt-top 0.776 (head top residual 11 px), wrist 0.163 from the butt; card hitbox 40.17 / 0.51-0.55 -> 0.73-0.79 agrees. Proportions: video 2 HUD icon (52130), showcase 39540/39624",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = the fist (pivot; the left fist for an off-hand weapon), +Z along the weapon toward the head/point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "tripo": "Docs/06_Art/Tripo_Batch_Weapons.md row Hatchet",
+ "unconfirmed": "length and grip from one still key (or the card hitbox ratio), not from a full solve: take them from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands"
+}
