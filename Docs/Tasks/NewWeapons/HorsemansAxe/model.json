@@ -1,0 +1,28 @@
+{
+ "weapon": "Horseman's Axe",
+ "method": "NewWeaponMeshes.HorsemansAxe",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildHorsemansAxe()",
+ "length": 0.95,
+ "two_handed": false,
+ "hand": "right",
+ "butt_z": -0.25,
+ "tip_z": 0.7,
+ "grip": "fist 0.25 over the butt (low trust: the butt is hidden behind the net in the side view); wrapped grip -0.22..0.10",
+ "head": {
+  "crescent_height": 0.26,
+  "crescent_reach": 0.112,
+  "back_spike": 0.11,
+  "top_spike": 0.07,
+  "haft_diameter": 0.029
+ },
+ "nearest_in_game": "Flanged Mace",
+ "measured": "video 1 attack 1 key 0, side 42432 + top 42522 triangulated (the front view is masked by a spear on the wall): 0.954, wrist 0.27 from the butt (residuals 7-10 px); card hitbox 47.54 / 0.51 -> 0.93 agrees. Proportions: video 2 HUD icon (53984), side view (crescent 0.25 tall, 0.11 out), showcase 41915/42002",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = the fist (pivot; the left fist for an off-hand weapon), +Z along the weapon toward the head/point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "tripo": "Docs/06_Art/Tripo_Batch_Weapons.md row HorsemansAxe",
+ "unconfirmed": "length and grip from one still key (or the card hitbox ratio), not from a full solve: take them from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands"
+}
