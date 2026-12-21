@@ -1,0 +1,279 @@
+{
+ "weapon": "Rapier",
+ "footage_name": "Rapier",
+ "folder": "Docs/Tasks/WeaponAnimations/rapier",
+ "prefab": "Rapier",
+ "game_prefix_note": "weapon.json has no \"game\" field and the game has no Rapier model yet. FootageClips picks a folder up by that field, so setting it is the Unity lane's switch once the weapon exists in DungeonWeaponLibrary.",
+ "grip": "One-handed, right hand only. The fist sits just under the swept hilt (wire rings, knuckle bow); a round pommel is right below the fist (weapon.json grip 0.10 m from wb to the fist centre). The left hand is empty in every motion: forward-up at chest height in the idle guard (a1 key 0), swings back for balance in the lunges, hangs by the hip on the returns.",
+ "weapon_length": 1.12,
+ "weapon_length_source": "No mesh size on disk (prep's 1.10 was a placeholder). Free two-view triangulations of wb-wt, per-motion medians 1.13 / 1.12 / 1.16 / 1.12 / 1.11 (a1..rip), pooled about 1.12; wrist-to-tip where the steel point is visible 1.04-1.15 (median about 1.10 = wrist 0.075 + fist-to-tip 1.02). The card gives a hitbox 56.13 x 13.08 cm, not the length.",
+ "wb": "Pommel end, 0.10 m behind the fist centre. Mostly hidden in the fist and hilt wires, so on most keys it is rule-placed on the blade line (0.10 m behind the fist); where the round pommel knob is visible (a1 26-38, a2 56-79, a4 42-76, rip 28) it is marked. a3-joints-a took a knob that gave 1.22 m: those rule-derived wb marks on a3 keys 0, 8 and the front wb of 16 and 24 were dropped by the solve lead.",
+ "wt": "Blade point. On hitbox-on keys where the steel is not separable it is the far end of the hitbox wireframe's centre line (runs 5-20 cm past the steel; the solve holds 1.12). Where the point leaves the crops it is placed on the two-view blade line.",
+ "motions": [
+  {
+   "id": "a1",
+   "name": "Attack 1: draw back, then a lunge thrust straight forward at chest height, from the idle guard",
+   "frames": 68,
+   "hit": [
+    25,
+    30
+   ],
+   "keys": 16,
+   "marks": 602,
+   "residual_median_px": 4.5,
+   "residual_p90_px": 10.3,
+   "residual_no_knees_px": [
+    4.2,
+    10.38
+   ],
+   "per_view_median_p90": {
+    "front": [
+     3.57,
+     8.51
+    ],
+    "side": [
+     5.72,
+     11.22
+    ],
+    "top": [
+     5.27,
+     11.88
+    ]
+   }
+  },
+  {
+   "id": "a2",
+   "name": "Attack 2: from a1's extended pose, the hand rises over the head, then a downward-forward thrust",
+   "frames": 80,
+   "hit": [
+    39,
+    44
+   ],
+   "keys": 16,
+   "marks": 612,
+   "residual_median_px": 4.55,
+   "residual_p90_px": 10.18,
+   "residual_no_knees_px": [
+    4.35,
+    9.73
+   ],
+   "per_view_median_p90": {
+    "front": [
+     3.38,
+     8.99
+    ],
+    "side": [
+     5.32,
+     11.92
+    ],
+    "top": [
+     5.43,
+     10.24
+    ]
+   }
+  },
+  {
+   "id": "a3",
+   "name": "Attack 3: from a2's extended low pose, blade swept back over the head, whipped over into a forward thrust",
+   "frames": 85,
+   "hit": [
+    37,
+    42
+   ],
+   "keys": 16,
+   "marks": 637,
+   "residual_median_px": 5.33,
+   "residual_p90_px": 11.95,
+   "residual_no_knees_px": [
+    4.66,
+    10.92
+   ],
+   "per_view_median_p90": {
+    "front": [
+     4.34,
+     10.84
+    ],
+    "side": [
+     6.29,
+     18.35
+    ],
+    "top": [
+     5.82,
+     9.72
+    ]
+   }
+  },
+  {
+   "id": "a4",
+   "name": "Attack 4: hand pulled back with a torso turn (blade raised back-up over the right shoulder), then a horizontal sweep around the left into a held lunge thrust forward-right",
+   "frames": 77,
+   "hit": [
+    35,
+    40
+   ],
+   "keys": 16,
+   "marks": 654,
+   "residual_median_px": 5.26,
+   "residual_p90_px": 12.08,
+   "residual_no_knees_px": [
+    4.96,
+    11.75
+   ],
+   "per_view_median_p90": {
+    "front": [
+     3.91,
+     9.68
+    ],
+    "side": [
+     6.2,
+     14.67
+    ],
+    "top": [
+     5.94,
+     12.14
+    ]
+   }
+  },
+  {
+   "id": "rip",
+   "name": "Riposte: from the high hanging block guard, blade swept over the head into a forward thrust; the right (rear) foot slides forward about 9 cm at 22-30",
+   "frames": 73,
+   "hit": [
+    26,
+    36
+   ],
+   "keys": 16,
+   "marks": 628,
+   "residual_median_px": 4.45,
+   "residual_p90_px": 11.46,
+   "residual_no_knees_px": [
+    4.22,
+    10.81
+   ],
+   "per_view_median_p90": {
+    "front": [
+     3.9,
+     9.77
+    ],
+    "side": [
+     5.51,
+     13.43
+    ],
+    "top": [
+     4.53,
+     14.06
+    ]
+   }
+  }
+ ],
+ "hit_note": "hit = [first, last+1] frames with the hitbox on (end-exclusive), synced on the first hitbox frame of each view. A pixel scan of the hitbox colour confirms front/side/top agree on the hit start for a1, a2 and rip and front/top for a4; the a4 side pass leads by 1 frame (its hitbox shows at side start+34).",
+ "commands": {
+  "cwd": "Docs/Tasks/WeaponAnimations/tools",
+  "build": "py build.py ../rapier/mocap.json ../rapier/weapon.json a1=68:../rapier/keys_a1.json+../rapier/keys_a1_b.json+../rapier/keys_a1_feet.json a2=80:../rapier/keys_a2.json+../rapier/keys_a2_b.json+../rapier/keys_a2_feet.json a3=85:../rapier/keys_a3.json+../rapier/keys_a3_b.json+../rapier/keys_a3_feet.json a4=77:../rapier/keys_a4.json+../rapier/keys_a4_b.json+../rapier/keys_a4_feet.json rip=73:../rapier/keys_rip.json+../rapier/keys_rip_b.json+../rapier/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit ../rapier/fp_cam.json ../rapier/mocap.json ../rapier/v2_fp_a1.json ../rapier/v2_fp_a2.json ../rapier/v2_fp_a3.json ../rapier/v2_fp_a4.json",
+  "tp_fit": "py tp.py fit ../rapier/tp_cam.json ../rapier/mocap.json a1:11520,a2:11555,a3:11606,a4:11669 ../rapier/v2_tp_1.json ../rapier/v2_tp_2.json"
+ },
+ "video2": {
+  "block": "card 10371; first person 1.0x 10671-~10960 (then 0.5x to 11519); third person 1.0x 11520-~11745 (then 0.5x to 12164). Combo of 4 attacks (left click); no riposte shown.",
+  "fp": {
+   "frame0": {
+    "a1": 10704.3,
+    "a2": 10740.63,
+    "a3": 10796.73,
+    "a4": 10852.86
+   },
+   "residual_weighted_px": {
+    "median": 18.6,
+    "p90": 108.4,
+    "n": 287
+   },
+   "camera": "fp_72.75_0.006_-0.007_-0.099_-2.79_0.86"
+  },
+  "tp": {
+   "frame0": {
+    "a1": 11520.79,
+    "a2": 11554.41,
+    "a3": 11609.47,
+    "a4": 11670.99
+   },
+   "pace": 1.1333,
+   "residual_weighted_px": {
+    "median": 5.3,
+    "p90": 15.7,
+    "n": 668
+   },
+   "camera": "c_-0.343_1.862_3.935_-0.011_1.252_-0.007_58.7"
+  },
+  "notes": "Prep's tp bounds (11534/11571/11618/11669) fitted starts 13-17 frames earlier than the bounds (a2 11554 vs bound 11571), so keys 11558/11564 were assigned to the wrong attack; with bounds moved to the fitted starts the starts are stable across three bound sets (11521/11554/11609/11670 within 2 frames) and the residual is 5.3 (prep bounds: 5.7/14.7). The tp camera sits 0.34 m to the character's left of the mace's. Mace reference: tp 4.6 weighted, fp about 20."
+ },
+ "card_timings_ms": {
+  "windup": 446,
+  "attack1": 56,
+  "combo1": 822,
+  "attack2": 79,
+  "combo2": 830,
+  "attack3": 81,
+  "combo3": 876,
+  "attack4": 83,
+  "recover": 688,
+  "combo": "Pierce/Pierce/Pierce/Pierce 100%/105%/110%/115%",
+  "impact_zones": "100%",
+  "reach_hitbox": "Height 56.13, Width 13.08",
+  "movement_speed": -13,
+  "impact_power": 2,
+  "action_movement_speed": "Attack -25%",
+  "slowdown_on_hit": "-7.0%, 0.5 s",
+  "note": "a1 hit starts at frame 25 = 417 ms (windup 446). Footage hit windows are 5 frames (83 ms) on a1-a4 against card attacks of 56-83 ms; rip 10 frames."
+ },
+ "combo": "a2 frame 0 is closest to a1 frame 52 (mean joint distance 0.081 m); a3 frame 0 to a2 frame 42 (0.105 m, inside a2's hit window, since a2 ends low and a3 starts from that low pose); a4 frame 0 to a3 frame 58 (0.046 m). No \"chain\" written: the auto-finder (after the hit) is left to pick.",
+ "sanity": {
+  "bones": "Limb bones constant by construction (upper arm 0.335, forearm 0.30, shin 0.43-0.44); only rsh-lsh varies (0.40-0.447 on a1/rip). Rapier 1.120 in every frame of every motion.",
+  "feet": "Left (front) foot planted in every motion: ankle path 0.00-0.01 m. Right (rear) foot: a1 and a3 planted (0.00), a2 0.03 m, a4 0.04 m (creep), rip slides forward 0.09 m at 22-30 (toe path 0.12 m) as the rip-feet marker read. Heel lift at most 0.04 m (a3, rip). No air frames; nothing under the floor (ankle min y 0.09, toe min 0.01). The footage lunges are knee/hip drops, not steps.",
+  "trunk_pitch_deg": {
+   "a1": [
+    -5.2,
+    8.3
+   ],
+   "a2": [
+    0.8,
+    16.4
+   ],
+   "a3": [
+    1.2,
+    16.8
+   ],
+   "a4": [
+    -1.3,
+    3.0
+   ],
+   "rip": [
+    -0.1,
+    8.8
+   ]
+  },
+  "max_step_m_per_frame": "Body joints (trunk, legs, left arm) at most 0.064. Right wrist 0.11-0.16. Point: a1 0.125, a2 0.70 (frame 39), a3 0.95 (frame 35), a4 0.80 (frame 35), rip 0.77 (frame 29) - the blade whips over the head / sweeps around in 2-4 frames on a2-a4 and rip, as the marks show (the arming sword peaks at 0.86). Two left-elbow flips (a1 frame 10, a3 frame 1, 0.13-0.22 m/frame) were removed by dropping weak top-view elbow marks."
+ },
+ "remarks_by_solve_lead": [
+  "Deleted a stray key \"26\" from keys_a2.json written by another agent's helper (a1-like values, 19-35 px residuals).",
+  "a4 key 34: top re-read at 58812 (hitbox-synced; the marker had read 58811 = motion 33): top wt (1414,404) off-crop on the blade line, top rwr (800,690), top wb dropped; front wt and wb dropped (a faint streak on the wrong line; the fitted blade matches front 58653's hitbox direction).",
+  "Dropped out-of-phase strike marks: a2 top rwr/wb/wt at 35, 37, 38 (keys-a's abs top = start+k+1 is one frame late against the hitbox sync); a4 side rel/rwr/wb/wt at 35-37 (side pass leads by 1 frame); a3 side wt 37 and front wt 36 (rule-placed); rip top wt and front wt at 30 (three views 20 deg apart); a1 wt at 27 in all views (hitbox far end, 1.33 m).",
+  "Dropped top-view shoulders read on the shoulder top (17-39 px): a3 lsh 16/24/30, a4 lsh 76, rip lsh 0/18/22/72, rsh 18/22/24, a2 lsh 16.",
+  "Dropped rule-placed wb at a3 0 and 8 (front+side) and front wb at a3 16 and 24 (they encoded the 1.22 m length).",
+  "Dropped top lel at a3 0 and a1 12 (weak depth; caused left-elbow flips).",
+  "weapon.json length 1.10 -> 1.12.",
+  "Every edit is in Docs/Screenshots/2026-12-20_WeaponMarks/rapier/solve/solve_edits.log; the markers' files are backed up in .../solve/backup0 (gitignored)."
+ ],
+ "open_issues": [
+  "Residuals: a1 (4.50/10.30) and a2 (4.55/10.18) meet the mace targets; rip (4.45/11.46) meets the median. a3 (5.33/11.95) and a4 (5.26/12.08) are over by about 0.8 px median / 1.5 px p90. The excess is the side view (median 6.2-6.3): on a3 the side knees sit 20-28 px off the model leg on almost every key (same knee bias as mace/club/arming; without knees a3 is 4.66/10.92), and the a4 side pass leads the front/top by one frame for the whole motion (hitbox check), which the markers read at start+k.",
+  "a4 36 (fastest sweep frame): front rwr 78 px and front wb 29 px off - the blade turns about 90 deg per frame there and the side marks were dropped; treated as the phase effect.",
+  "a3 37-41 and rip 26-28: wt is the hitbox far end; with the length held at 1.12 the top wt at a3 37 is 54 px off along the line.",
+  "a2 keys 8-38: the keys-a marker read the top view one frame late (abs top = start+k+1). The strike keys' top weapon marks were dropped; the slow keys were kept (residuals normal). The abs block in keys_a2.json records the frames actually read.",
+  "a3 side/top hit sync could not be confirmed by the pixel scan (no hitbox colour found in those crops at the hit start).",
+  "The left arm is front+top only on most keys (hidden by the trunk in side): its depth is weak, upper arm reads 0.24-0.41 free.",
+  "Right knee in the side view is half-hidden by the table on all motions; the feet passes say several main side rkn marks sit 15-25 px above the knob (a2 8-31, a3 0-24) - not re-marked.",
+  "tp-1 key 11610: the marker took a 'broad dark sword' for a different weapon; frames 11610/11614 of video 2 show it is the rapier with motion blur (its body marks are used, wt left out).",
+  "tp-2: a3 in video 2 begins with the arm hanging and the blade down to the floor (from a2's low end), and a4 shows no deep lunge (legs barely move); third-person pace 1.13 - another character, so read as a check only.",
+  "fp: first-person marks are weak (fist under the HUD/minimap, guard behind wires); median 18.6 px, p90 108 - use as a rough check only."
+ ],
+ "tool_changes": "None. Scratch helpers (residual list, overlay, mark editor) are in the session scratchpad rapier_solve/."
+}
