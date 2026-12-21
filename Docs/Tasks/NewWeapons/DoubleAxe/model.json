@@ -1,0 +1,31 @@
+{
+ "weapon": "DoubleAxe",
+ "method": "NewWeaponMeshes.DoubleAxe",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildDoubleAxe()",
+ "length": 1.59,
+ "two_handed": true,
+ "butt_z": -0.77,
+ "top_z": 0.82,
+ "grip_from_butt": 0.77,
+ "off_hand_from_butt": 0.14,
+ "off_hand_z": -0.63,
+ "shaft_diameter": 0.036,
+ "head": {
+  "kind": "double bit (labrys): two crescent bits back to back on a narrow neck, horns rising ~9 cm over the haft's capped top",
+  "centre_z": 0.665,
+  "edge_height": 0.31,
+  "span_horn_to_horn": 0.45,
+  "bit_reach_each_side": 0.225,
+  "neck_height": 0.09,
+  "iron_shoe": 0.37
+ },
+ "nearest_in_game": "BattleAxe (the game's Battle Axe is already drawn as a double axe by BuildAxe - the two will look alike until Tripo)",
+ "measured": "video 1 attack 1 key 0 (front 24438 / side 24582; the 'top' pass 24732 is the wide overhead camera, not used): butt (-0.30, 0.91, 0.24) e6.9 px (the side butt sits 20 px off the front's epipolar line), top (0.82, 2.01, 0.44) e2.3 px -> 1.585 m. Rest hands from the butt: right 0.77, left 0.14 (the haft across the body, head over the right shoulder). Head from the HUD icon (video 2 47072) and the showcase 24420: head 0.18-0.2 of the length, 0.24-0.28 of it across; iron shoe 0.23 of the length (icon).",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = right fist (pivot), +Z along the weapon toward the head, +Y one edge (both edges cut), X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "unconfirmed": "right fist 0.77 = the rest key; take grip and length from Docs/Tasks/WeaponAnimations/double_axe/handoff.json when it lands"
+}
