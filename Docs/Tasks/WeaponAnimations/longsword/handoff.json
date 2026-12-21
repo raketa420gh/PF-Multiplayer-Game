@@ -1,0 +1,68 @@
+{
+ "weapon": "Longsword",
+ "footage_name": "Longsword",
+ "folder": "Docs/Tasks/WeaponAnimations/longsword",
+ "prefab": "Longsword",
+ "grip": "Two-handed, the left hand never lets go in any captured motion (all 8 joint workers, both video-2 views). Right fist directly under the crossguard, left fist right below it towards the pommel. Solved: right wrist 0.20-0.34 m up the haft from wb, left wrist (hands.l.at) 0.04-0.24 m.",
+ "weapon_length": 1.48,
+ "weapon_length_source": "Footage, no game mesh yet. Marker medians wb-wt: a1 1.40 / 1.43 (a1 workers placed wb by rule 0.30 m behind the crossguard), a2 1.42 / 1.52, a3 1.52 / 1.45 (set), rip 1.53 / 1.52; clean keys (a2 54/62, a3 98, rip 0/5/46/60) give 1.46-1.54. Solve scan (median/p90 over all motions): 1.42 5.52/14.27, 1.48 5.38/13.75, 1.52 5.33/14.02 - flat; a1 prefers shorter, rip longer (marking habit of the a1 workers). Card: reach/hitbox height 72.75, width 12.87 (game units).",
+ "weapon_grip": 0.30,
+ "weapon_grip_source": "Pommel end -> middle of the right fist. Right wrist sits 0.22-0.27 m up the haft (median) + ~0.04 m wrist->fist; pommel->crossguard ~0.30-0.37 m in the marks. Scan at length 1.48: grip 0.26 5.46/13.65, 0.30 5.38/13.75, 0.34 5.46/13.97 - flat.",
+ "wb": "pommel end of the hilt (red end of the hitbox capsule where it shows); often hidden by the fists - then placed on the blade line (a1: 0.30 m behind the crossguard by rule).",
+ "wt": "blade tip (green end of the capsule on hitbox frames, on the capsule axis at the median length where the steel is blurred). Placed by rule at the median length where the tip leaves the crop / fades on the pale wall (notes per key).",
+ "motions": [
+  {"id": "a1", "name": "Attack 1 (Pierce): two-handed thrust from the stance - sword raised, held level aimed forward (28-52), lunge-thrust with a ~19 cm slide of the front (left) foot (56-69), back to the upright guard", "frames": 126, "hit": [56, 70], "keys": 16, "marks": 611, "residual_median_px": 5.87, "residual_p90_px": 14.80, "per_view_median_p90": "front 5.1/13.5, side 6.4/16.1, top 6.3/15.7", "starts": {"front": 47800, "side": 47928, "top": 48055}},
+  {"id": "a2", "name": "Attack 2 (Slash): horizontal head-height cut from the character's left to its right, the blade sweeps from behind the head (yaw through 180 deg at 34-39, up to 38 deg/frame at 39) forward; right (rear) foot steps ~30 cm forward at 12-28", "frames": 108, "hit": [39, 53], "keys": 16, "marks": 622, "residual_median_px": 5.73, "residual_p90_px": 13.14, "per_view_median_p90": "front 4.7/12.1, side 6.6/14.4, top 6.3/13.6", "starts": {"front": 48472, "side": 48581, "top": 48690}},
+  {"id": "a3", "name": "Attack 3 (Slash): diagonal downward cut from above the right shoulder to the left hip; at frame 0 the sword is horizontal over the head, then up-left and behind (wind-up), left foot pulls back ~13 cm at 0-8", "frames": 115, "hit": [44, 59], "keys": 16, "marks": 625, "residual_median_px": 4.78, "residual_p90_px": 11.15, "per_view_median_p90": "front 4.9/11.5, side 4.8/10.0, top 4.5/10.5", "starts": {"front": 49106, "side": 49222, "top": 49338}},
+  {"id": "rip", "name": "Riposte (video 1 'Riposte 1'): fast horizontal head-height cut from the character's left to its right after a block, the same sweep around the head as a2 (up to 31 deg/frame at 15); feet planted", "frames": 89, "hit": [19, 30], "keys": 16, "marks": 612, "residual_median_px": 4.62, "residual_p90_px": 10.33, "per_view_median_p90": "front 4.1/9.5, side 5.2/10.5, top 4.1/13.7", "starts": {"front": 49740, "side": 49830, "top": 49920}}
+ ],
+ "residual_note": "Unweighted pixel distance of every joint mark (source px) to the fit.py solve with weapon.json (length 1.48, grip 0.30, offhand). marks = joint marks used (shins not counted).",
+ "hit_note": "hit = [first, last+1] frames with the hitbox on (end-exclusive, as motions.json), from green hitbox pixels in the front view: inclusive a1 56-69, a2 39-52, a3 44-58, rip 19-29. Side/top run 1-2 frames ahead on the strike.",
+ "combo_starts": "Skeleton: a2 frame 0 is closest to a1 frame 85 (body median 5 cm, tip 30 cm, wrist 11 cm); a3 frame 0 is closest to a2 frame 75 (body 6 cm, tip 22 cm, wrist 3 cm). Video 2 real time: first person a2 starts 80.6 frames after a1, a3 52.8 after a2; third person 78.0 / 55.3 video frames (x pace 1.095 = 85 / 61 motion frames). No `chain` written: the Unity lane picks (auto should find ~85 / ~75).",
+ "commands": {
+  "cwd": "Docs/Tasks/WeaponAnimations/tools",
+  "build": "py build.py ../longsword/mocap.json ../longsword/weapon.json a1=126:../longsword/keys_a1.json+../longsword/keys_a1_b.json+../longsword/keys_a1_feet.json a2=108:../longsword/keys_a2.json+../longsword/keys_a2_b.json+../longsword/keys_a2_feet.json a3=115:../longsword/keys_a3.json+../longsword/keys_a3_b.json+../longsword/keys_a3_feet.json rip=89:../longsword/keys_rip.json+../longsword/keys_rip_b.json+../longsword/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit ../longsword/fp_cam.json ../longsword/mocap.json ../longsword/v2_fp_a1.json ../longsword/v2_fp_a2.json ../longsword/v2_fp_a3.json",
+  "tp_fit": "py tp.py fit ../longsword/tp_cam.json ../longsword/mocap.json a1:7718,a2:7792,a3:7851 ../longsword/v2_tp_1.json ../longsword/v2_tp_2.json"
+ },
+ "video2": {
+  "block": "card ~6623-6923 -> first person LMB 1.0x 6923-~7203, 0.5x replay to ~7700 -> third person 1.0x 7718-~7937, 0.5x until 8417. Only the LMB combo a1 -> a2 -> a3. The right-click part (2:20-2:52, FP and front view mixed) was not looked at / not captured.",
+  "fp_start": {"a1": 6931.19, "a2": 7011.75, "a3": 7064.53},
+  "fp_view": "fp_78.54_0.004_-0.005_-0.100_-4.95_-1.50",
+  "fp_residual_px": {"median": 31.3, "p90": 151.8, "n": 189, "per_attack_median": {"a1": 20.5, "a2": 45.6, "a3": 33.8}},
+  "fp_note": "a1 matches the mace/zweihander level (20 px). a2/a3 are worse: a2 key 50 (blade across the screen), a3 keys 12/20/60/105 (wind-up and late recovery, 100-1000 px: the video-2 combo poses differ from video 1 there, e.g. a3 key 105 the sword stands upright mid-screen while the capture at frame 99 has it low-left). Start scans are sharp (a1 +-2 frames). eye z sits on its bound (-0.1). Treat FP as a visual reference. v2_fp_a1 keys 0/6 moved to 'dropped' (before the capture's frame 0, idle stance).",
+  "tp_start": {"a1": 7713.12, "a2": 7791.09, "a3": 7846.38},
+  "tp_pace": 1.0951,
+  "tp_view": "c_0.341_1.752_4.256_-0.066_1.450_-0.009_58.7",
+  "tp_residual_px": {"median": 6.3, "p90": 18.5, "n": 712},
+  "tp_note": "Weighted tp.py figure (mace 4.6, zweihander 4.6). Start/pace scans per attack are flat (a1 5.9, a2 6.8-7.2, a3 5.7-6.0 over pace 1.0-1.15 and +-20 frames), so not a timing error. The figure is small here (~490 px tall, far down a dark corridor) and the tp markers flagged most arm/weapon reads as uncertain; residual is mostly shoulders (20-55 px, the trunk yaw of the video-2 actor differs) and the tip on strike frames (45-128 px)."
+ },
+ "card_ms": {"windup": 932, "attack1": 229, "combo1": 1018, "attack2": 233, "combo2": 903, "attack3": 233, "recovery": 976, "riposte": {"windup": 333, "attack": 167, "combo": 767, "attack2": 133, "recovery": 967}, "combo_damage": "Pierce/Slash/Slash 100/105/110 %, riposte Slash/Slash 187.5/187.5 %", "impact_zones": "100/80/60 %", "reach": "height 72.75, width 12.87", "action_speed": "attack -35 %, riposte -30 %"},
+ "card_vs_video1": "a1 hit starts at frame 56 = 933 ms vs card windup 932 ms (exact). Riposte hit at 19 = 317 ms vs card 333 ms. Hit lengths a1 14 / a2 14 / a3 15 / rip 11 frames = 233 / 233 / 250 / 183 ms vs card 229 / 233 / 233 / 167.",
+ "feet": "a1: front (left) foot slides ~19 cm forward in the lunge (52-62) and back by 125 (-0.19 m); rear (right) heel up ~3-4 cm at 62-76, rear foot moves forward ~15 cm at 106-125. a2: right foot steps ~30 cm forward at 12-28, toes pivot out during the cut; left planted, steps back ~7-12 cm at 92-107. a3: left foot pulls back ~8-13 cm at 0-8 then planted; right toes planted, ankle pivots outward 44-56 (heel ~4 cm). rip: both feet planted (left toes pivot ~5 cm at 0-5). build.py ankle travel R/L: a1 0.21/0.36, a2 0.37/0.08, a3 0.25/0.09, rip 0.03/0.02 m. Toes solve 1-4 cm under the floor in places (markers: front-near calibration), clamped by build.",
+ "trunk_pitch_deg": {"a1": [1.9, -7.1, 4.9, -7.1], "a2": [3.2, -6.9, 3.2, -6.9], "a3": [3.2, -0.5, 10.7, 1.7], "rip": [1.5, -3.4, 3.9, -3.3], "order": "first, min, max, last (forward +)"},
+ "off_hand": {
+  "where": "Left fist on the grip below the right one, towards the pommel: hands.l.at 0.09-0.23 (a1), 0.10-0.24 (a2), 0.04-0.17 (a3), 0.09-0.21 (rip) m from wb; slide along the haft 0.28-0.45 m total, <= 1.5 cm/frame. Before the constraint the left wrist sat 4-12 cm off the haft line (median 7.5 = the wrist distance), fist off the haft median 0.7-1.7 cm, max 5.3-6.8 cm -> 0.",
+  "lets_go_frames": "none - offhand l = whole motion in every attack (a1 0-125, a2 0-107, a3 0-114, rip 0-88). Every joint key has hold l; both video-2 views show both fists on the grip.",
+  "how_solved": "weapon.json offhand (wiki: second hand on the haft): fit.py holds the left wrist 7.5 cm from the haft line on every key, build.py onhaft writes mocap.json hands.l.on (all 1.0) / at. Left elbow+wrist marks 7.9/17.3 -> 9.0/20.1 px (a1), 6.1/13.5 -> 7.1/15.3 (a2), 4.8/9.2 -> 6.0/13.8 (a3), 5.7/9.1 -> 7.4/14.3 (rip). Past the arm's reach 0 frames."
+ },
+ "sanity": "Bone and weapon lengths constant in mocap.json (limb ptp 0.0 cm, shins <= 4.3 cm, rsh-lsh 5-11 cm by design). No teleports: largest per-frame steps are the blade tip on the strikes (a2 0.86 m at 39, rip 0.66 at 15, a3 0.43 at 50 - a smooth sweep of 20-38 deg/frame around the head, no flip) and a1 frames 0-4 (tip 0.2 m/frame, the raise from the stance). Planted feet: rip ankles move 2-3 cm total.",
+ "open_issues": [
+  "Residuals above the mace targets for a1 (5.9/14.8) and a2 (5.7/13.1); a3 4.8/11.2 and rip 4.6/10.3 are close. What is left is broad: side lsh/lwr in a1 59-76 (the left shoulder of the strongly turned trunk: front and side marks agree with each other but not with the 0.445 m shoulder width, 30-37 px), knees (side rkn in a3 marked ~24 px low, front rkn a3 68/82), front pelvis/hips in a1 ~10 px high, weapon ends on the fastest frames (a1 52 side wt 47 px - thrust start, top already left out; a2 34/76 top wt 25 px), a2 38 crossed forearms (lwr 25-28 px in front and side). a2-a noted a systematic ~10 px height difference front vs side above the neck (camera, not marks).",
+  "a1 is marked with a shorter sword (wb placed 0.30 m behind the crossguard) than a2/a3/rip (0.37 m): the solve at 1.48 m puts the a1 pommel a few cm past the marks.",
+  "a2 key 41: the marker's wrist labels were swapped (right wrist nearer the pommel, against the grip seen everywhere else); swapped back by the lead - check on the overlay if the a2 strike hands look wrong.",
+  "a3 keys 60/68/82: the left hand is seen only in the top view; its top lwr put the left fist 8-17 cm past the right one towards the blade. Top lwr re-placed by rule on the grip (0.55 of wb->rwr), top lel dropped: the left elbow is solved between shoulder and wrist there.",
+  "Video 2 first person: a2/a3 30-45 px median (combo poses differ from video 1 in wind-up/recovery); third person 6.3 px (small figure, uncertain arm reads, shoulders).",
+  "No game mesh: weapon length/grip are footage values; the Unity lane sets 'game' and compares with the prefab when it exists.",
+  "Riposte 2 (follow-up slash) and the right-click series of video 2 are not captured."
+ ],
+ "remarked_by_lead": [
+  "Dropped (moved to the key's 'dropped' block) odd-one-out marks > 20 px off a solve that fits the other view(s): a1 0 side wt (outside the frame, extrapolated), 24 top wt, 34 top rel, 52 top rel, 62/69/76 front rsh (hidden behind the body), 65/69/76 side rhip, 90 top lsh; a2 0 top wt (by rule), 6 side rsh, 20 top lsh, 38 top rsh/lsh, 41 side rel/lel, 41 top rsh/lsh; a3 26/34 front lhip, 40 front lsh, 44 top wt, 47 side head, 47 top rel/wt, 50/53 top lsh, 53 side neck, 56 top lel/lwr, 60/68/82 top lel and the marker's top lwr; rip 17 front lel, 17 side rsh, 22/24 front rsh, 26 top rsh.",
+  "Side lkn on every key shifted x by the solve's median (knee-cap habit, as on the zweihander): a1 -16, a2 -19, a3 -21, rip -16 crop px (note_lead in each key).",
+  "a2 key 41: rwr/lwr swapped in front and side.",
+  "a3 60/68/82: top lwr placed by rule on the grip (note_lead).",
+  "v2_fp_a1.json: keys 0, 6 moved to 'dropped' (before frame 0 of the capture).",
+  "weapon.json: length 1.2 -> 1.48, grip 0.22 -> 0.30, offhand l over every motion."
+ ],
+ "tool_changes": ["none"]
+}
