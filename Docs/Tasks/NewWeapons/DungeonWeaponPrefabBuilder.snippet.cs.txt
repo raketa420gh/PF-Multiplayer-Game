@@ -27,6 +27,13 @@
             return BuildGenerated("Quarterstaff", NewWeaponMeshes.Quarterstaff);
         }
 
+        /// Dark and Darker's felling axe, 1.21 m (generated, NewWeaponMeshes.FellingAxe): one bearded bit, the right fist 62 cm
+        /// over the butt, the left one toward the butt.
+        public static GameObject BuildFellingAxe()
+        {
+            return BuildGenerated("FellingAxe", NewWeaponMeshes.FellingAxe);
+        }
+
         private static GameObject BuildGenerated(string name, System.Action<WeaponMesh> build)
         {
             GameObject root = new GameObject(name);

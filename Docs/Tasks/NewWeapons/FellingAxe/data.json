@@ -1,0 +1,124 @@
+{
+ "weapon": "FellingAxe",
+ "display_name": "Felling Axe",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/felling_axe (not marked yet)",
+ "rule": "As Spear/data.json 'rule': base = middle of the DaD card's Common damage row (white, 3rd from the top), half-up; series = base x the card's combo %; riposte = base x video 1's riposte %; move penalty = -card Movement Speed; attack move multiplier = 1 + card 'Action Movement Speed: Attack'; block move = 1 + card 'Defensemode' where given, else the nearest relative; Prop Power = card Impact Power; Impact/Stability and staggers by the nearest relative.",
+ "card": {
+  "source": "video 2 frame 50496 -> card_v2.jpg",
+  "class": ["Barbarian"],
+  "slot": "Two Handed Main-Hand",
+  "damage": {
+   "rows_top_to_bottom": ["35-38 dim", "39-42 grey", "42-45 white", "45-48 green", "48-51 blue", "51-54 purple", "54-57 orange", "57-60 gold"],
+   "common_row_white": "42-45"
+  },
+  "movement_speed": -40,
+  "impact_power": 4,
+  "combo": "Slash 100% (ONE attack, no series)",
+  "attack_speed_ms": {"windup": 700, "attack": 156, "recover": 1844},
+  "impact_zones": "100%/60%",
+  "weapon_hitbox_cm": {"height": 56.37, "width": 13.14},
+  "action_movement_speed": {"attack": "-35%"},
+  "slowdown_on_hit": "-30% for 1.0 s",
+  "unique": "None"
+ },
+ "video1": {
+  "zones_overlay": "100/70",
+  "attacks": [["Attack", "100%", 162], ["Riposte", "150%", 120]],
+  "frames": {"show": [30252, 31056], "attack": {"front": [31056, 31218], "side": [31218, 31380], "top_other_camera": [31380, 31542]}, "riposte": {"front": [31872, 31992], "side": [31992, 32112], "top": [32112, 32238]}},
+  "note": "One attack only (the card and video 1 agree). The 'top' pass of the attack is filmed by a wide overhead camera, not the calibrated top one (as Bardiche a1 side/top): mark the attack on front + side only; the riposte's three passes are the standard cameras. Video 1 zones 100/70 vs the card 100/60 - the card is used."
+ },
+ "game": {
+  "damage_series": [44],
+  "damage_riposte": 66,
+  "damage_why": "Common 42-45 -> 43.5 -> 44 (half-up); one attack x1.0 = 44; riposte 44 x 1.5 (video 1) = 66",
+  "move_penalty": 40,
+  "attack_move_multiplier": 0.65,
+  "block_move": 0.5,
+  "block_move_why": "no Defensemode on the card: Battle Axe 0.5",
+  "stagger": {"a1": 0.45, "riposte": 0.45, "why": "Battle Axe's heavy chop (a3 0.45) and riposte 0.45: the single slow overhead chop with -30% slowdown"},
+  "force_impact_stability": [7, 4],
+  "force_why": "two-handed axe = Battle Axe (7,4); card Impact 4",
+  "prop_power": 4,
+  "reach": 1.17,
+  "reach_why": "toe 0.595 + 0.57 (rule of the first four)",
+  "deflect_duration": 0.9,
+  "block_impact": 0.3,
+  "block_recovery": 0.45,
+  "block_numbers_relative": "Battle Axe",
+  "kind": "WeaponKind.TwoHanded",
+  "is_round": false,
+  "weapon_class": "WeaponClass.Axe",
+  "spec": {
+   "Strike": 0.465,
+   "BladeBase": 0.03,
+   "BladeTip": 0.595,
+   "OffHand": 0.36,
+   "PalmDepth": 0.085,
+   "MaxLean": 42,
+   "why": "mesh: butt -0.62, bit 0.335-0.595 reaching 21 cm (Strike = the middle of the edge); trace from 0.595 - DaD hitbox 0.564 = 0.03; the left fist 36 cm behind the right toward the butt (positive OffHand, as Zweihander - no negative-OffHand pitfall)"
+  },
+  "catalog_entries": ["FellingAxe"],
+  "shield_pairs": null,
+  "timings_from_capture": "not marked yet. Card: windup 700 / attack 156 / recover 1844 ms; video 1 attack 162 frames. Recompute from motions.json once marked (FootageMocap.Apply formula in Halberd/data.json)."
+ },
+ "item": {
+  "name": "Felling Axe",
+  "prefix": "DungeonWeaponLibrary.FellingAxe",
+  "weapon_class": "WeaponClass.Axe",
+  "width": 2,
+  "height": 4,
+  "move_penalty": 40,
+  "glyph": "Fa",
+  "color": "s_steel",
+  "value": 45,
+  "two_handed": true,
+  "classes": null,
+  "description": "A woodsman's axe with a broad bearded bit. One slow, heavy chop.",
+  "why": "2x4 like Battle Axe (1.2 m, the bit 21 cm wide); value under Battle Axe 50 (one attack)"
+ },
+ "class_access": {
+  "by": "WeaponClass.Axe",
+  "today": "no playable class has an axe node (removed); Mercenary through the Anything Sharp perk only",
+  "proposal": "Hatchet, Felling, Horseman's, Double Axe - only the Anything Sharp perk of Mercenary (sleeping-tasks line 46)",
+  "status": "user's open decision",
+  "dad": "Barbarian"
+ },
+ "merchant": "automatic (the Weaponsmith sells every weapon item not in s_shelved)",
+ "loot": "not in loot tables (as Zweihander / War Maul)",
+ "carry": {
+  "place": "back",
+  "why": "1.21 m >= 0.6 m: CarriedGear hangs it on the back, butt up over the shoulder (DungeonContentBuilder.SetCarry)",
+  "check": "the bit by the calf: keep it out of the legs while running (TP)"
+ },
+ "sounds": {
+  "set": "axe (existing, id 2): s_weapons[\"FellingAxe\"] = \"axe\"",
+  "why": "the Battle Axe's set: steel axe head on a wooden haft, the same swings, hits and handling; no new takes"
+ },
+ "motions_plan": {
+  "attacks": "ONE attack a1 + rip from the capture (\"game\": \"FellingAxe\"); needs the second hand on the haft (parallel lane). Series of one: see UNITY_STEPS 'One-attack weapon'",
+  "motions_file": "FellingAxeMotions.cs from WarMaulMotions.cs",
+  "idle": {
+   "base": "WarMaulMotions idle",
+   "footage_tp_frame0": "video 1 attack frame 0 (front 31056 / side 31218): the axe on the right shoulder - the butt at the left hip (-0.19, 1.02, 0.49), the head behind-right over the shoulder (toe 0.68, 1.78, 0.13), the bit's edge up; the left fist low near the butt, the right fist high on the haft by the right shoulder",
+   "footage_fp": "video 2 frame 50660 (fp_rest.jpg): the right fist at the bottom centre-right, the haft rising nearly upright and a little right, the bit up-right of the crosshair with the edge to the LEFT (toward the centre), the beard down to the haft",
+   "differs": "first-person keys follow fp_rest.jpg (head up right of the crosshair, as the maul), not the shoulder carry of the TP frame"
+  },
+  "block": {
+   "base": "WarMaulMotions block",
+   "footage": "video 1 riposte frame 0 (front 31872 / side 31992 / top 32112): the haft diagonal before the body, the head up over the right shoulder above head height, both fists before the chest, the butt low to the left",
+   "differs": "the head higher and further right than the maul's; edge forward"
+  },
+  "block_lower": "the block reversed",
+  "block_impact": "generated",
+  "deflect": "FootageMocap.Bake from attack 1",
+  "legs": "capture + shared idle",
+  "take_out_put_away": "s_drawnOverShoulder (generic over-shoulder draw retimed to 0.5 s)",
+  "carry": "back"
+ },
+ "model": {
+  "mesh": "NewWeaponMeshes.FellingAxe + BuildFellingAxe",
+  "conflict": "no capture yet: when felling_axe/handoff.json lands, compare its length/grip with the mesh (1.215 m, right fist 0.62 over the butt)"
+ },
+ "icon": {"route": "Build Content renders it from the prefab (Icons/Felling Axe.png, 256x512)", "preview": "icon_preview.png"},
+ "files": ["card_v2.jpg", "footage_rest_guard.jpg", "fp_rest.jpg", "icon_preview.png", "compare.jpg", "model.json"]
+}

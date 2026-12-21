@@ -83,3 +83,10 @@ second hand on the haft in `FootageMocap.Arms`, parallel lane). Commit after eac
 - [ ] Leave out rebuild noise: other weapons' re-baked clips/configs (ArmingSword / VikingSword / Spellbook hand-edited clips re-bake into a different diff even untouched).
 - [ ] Wiki: `catalog/weapons.md` (new section: card numbers, game numbers, picks), `pipelines/weapon-animations.md` (numbers table like Club / Morning Star), `py Docs/Site/server.py --bundle`; mark the weapon in `plan/sleeping-tasks.md` when all four are in.
 - [ ] `git add -- <paths>` + `git commit -m "..." -- <paths>` (retry on `.git/index.lock`).
+
+## Additions: Felling Axe, Double Axe, Ceremonial Staff, Bardiche
+| | Prefix | Motions file from | Sound set | OffHand (left fist from the right) |
+|---|---|---|---|---|
+| Felling Axe | `FellingAxe` | `WarMaulMotions` | `axe` (existing) | +0.36 (toward the butt) |
+- [ ] **Felling Axe = a series of one** (card + video 1: one Slash 100% + riposte): `motions.json` has only `a1` + `rip`, no `chain` in `handoff.json`; `FootageMocap.Apply(w, new[] { 44 }, 66, 0.65f)` → `Attacks` of length 1. Runtime already copes (`CombatComponent`: `isLast` at index 0, the next click starts a1 again after recovery — as `FistsShield`, which keeps only `Attacks[0]`). Check in Dungeon Test that a held button repeats the chop instead of stalling, and `BotBrainComponent` plans chains of 1.
+- [ ] **Felling Axe, video 1:** the attack's third pass (31380–31542) is a wide overhead camera, not the calibrated top one — the capture uses front + side for the attack (riposte: all three). Same for Bardiche a1 (see `cards_14.json`).

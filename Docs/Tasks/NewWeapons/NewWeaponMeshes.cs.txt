@@ -208,6 +208,213 @@ namespace Game.Scripts.Editor.Dungeon
             mesh.Matrix = Matrix4x4.identity;
         }
 
+        /// Felling Axe, 1.21 m from the flared butt to the toe of the blade: the right fist 62 cm over the butt, the left fist 36 cm
+        /// behind it (toward the butt); one broad bearded bit 26 cm along the edge reaching 21 cm, a short flat poll behind the eye.
+        public const float FellingButt = -0.62f;
+        public const float FellingTop = 0.585f;
+        public const float FellingOffHand = 0.36f;
+
+        public static void FellingAxe(WeaponMesh mesh)
+        {
+            const float eye = FellingTop - 0.14f;
+            Material iron = WeaponMaterials.Iron;
+
+            // A plain ash haft, slim under the fists, swelling a little to the eye and flaring into a hooked butt.
+            mesh.Revolve(WeaponMaterials.Wood, new[]
+            {
+                new Vector2(FellingButt, 0.014f), new Vector2(FellingButt + 0.012f, 0.027f), new Vector2(FellingButt + 0.08f, 0.023f), new Vector2(FellingButt + 0.3f, 0.018f),
+                new Vector2(0f, 0.0165f), new Vector2(eye - 0.05f, 0.0195f), new Vector2(FellingTop, 0.018f), new Vector2(FellingTop + 0.006f, 0.012f)
+            }, 10, 0.8f);
+
+            // The eye round the haft with a flat poll behind it, then the bit: a straight top to an upturned toe, a long curved
+            // edge, and a beard that sweeps back to the eye.
+            WeaponParts.Box(mesh, iron, eye, FellingTop - 0.004f, new Vector2(0.0165f, 0.04f), new Vector2(0.0165f, 0.04f), new Vector2(0f, -0.016f), new Vector2(0f, -0.016f));
+            float t = FellingTop - 0.01f;
+            mesh.Plate(WeaponMaterials.Steel, new[]
+            {
+                new Vector2(0.02f, t), new Vector2(0.08f, t + 0.002f), new Vector2(0.15f, t + 0.008f), new Vector2(0.205f, t + 0.02f), new Vector2(0.215f, t - 0.02f),
+                new Vector2(0.217f, t - 0.1f), new Vector2(0.207f, t - 0.175f), new Vector2(0.185f, t - 0.24f), new Vector2(0.15f, t - 0.215f),
+                new Vector2(0.1f, t - 0.18f), new Vector2(0.055f, t - 0.15f), new Vector2(0.02f, eye + 0.005f)
+            }, new[] { 0.011f, 0.007f, 0.003f, 0f, 0f, 0f, 0f, 0f, 0.002f, 0.004f, 0.007f, 0.011f }, new Vector2(0.06f, t - 0.07f), 0.009f);
+        }
+
+        /// Hatchet, 0.77 m (off hand, held in the left fist): the fist 15 cm over a flared butt, the haft bending a little away
+        /// from the bit toward the butt; a wedge head 15 cm along the edge reaching 12 cm, a short poll behind the eye.
+        public const float HatchetButt = -0.15f;
+        public const float HatchetTop = 0.62f;
+
+        public static void Hatchet(WeaponMesh mesh)
+        {
+            const int steps = 12;
+            const float eye = HatchetTop - 0.13f;
+            List<Vector3> path = new(steps + 1);
+            List<Vector2> radii = new(steps + 1);
+
+            // A plain haft bowed back (-Y) below the fist, slim in the fist, swelling to the eye and to a flared butt.
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = (float)i / steps;
+                float z = Mathf.Lerp(HatchetButt + 0.008f, HatchetTop - 0.004f, t);
+                float below = Mathf.Clamp01(-z / -HatchetButt);
+                float r = Mathf.Lerp(0.0155f, 0.018f, Mathf.Clamp01(z / eye)) + 0.009f * Mathf.Pow(below, 4f);
+                path.Add(new Vector3(0f, -0.022f * below * below, z));
+                radii.Add(new Vector2(r * 0.8f, r));
+            }
+
+            mesh.Tube(WeaponMaterials.Wood, path, radii, 10, Vector3.up);
+
+            // The eye with a short flat poll, then the bit: a straight top rising to the upper horn, a gently curved edge and a
+            // slight beard sweeping back to the eye.
+            Material iron = WeaponMaterials.Iron;
+            WeaponParts.Box(mesh, iron, eye, HatchetTop, new Vector2(0.015f, 0.033f), new Vector2(0.015f, 0.033f), new Vector2(0f, -0.012f), new Vector2(0f, -0.012f));
+            float t0 = HatchetTop - 0.005f;
+            mesh.Plate(WeaponMaterials.Steel, new[]
+            {
+                new Vector2(0.02f, t0), new Vector2(0.07f, t0 + 0.004f), new Vector2(0.112f, t0 + 0.012f), new Vector2(0.12f, t0 - 0.02f),
+                new Vector2(0.123f, t0 - 0.075f), new Vector2(0.118f, t0 - 0.13f), new Vector2(0.105f, t0 - 0.155f), new Vector2(0.075f, t0 - 0.13f),
+                new Vector2(0.045f, t0 - 0.11f), new Vector2(0.02f, eye + 0.004f)
+            }, new[] { 0.01f, 0.006f, 0f, 0f, 0f, 0f, 0f, 0.003f, 0.006f, 0.01f }, new Vector2(0.06f, t0 - 0.065f), 0.008f);
+        }
+
+        /// Horseman's Axe, 0.95 m: the fist 25 cm over the butt on a wrapped grip; a long slim haft, a crescent bit 24 cm tall
+        /// reaching 11 cm, a straight back spike 9 cm, a short top spike and langets 30 cm down the haft.
+        public const float HorsemansButt = -0.25f;
+        public const float HorsemansTip = 0.70f;
+
+        public static void HorsemansAxe(WeaponMesh mesh)
+        {
+            const float shaft = 0.0145f;
+            const float socket = HorsemansTip - 0.07f;
+            const float bit = HorsemansTip - 0.2f;
+            Material iron = WeaponMaterials.Iron;
+
+            mesh.Revolve(WeaponMaterials.Wood, new[]
+            {
+                new Vector2(HorsemansButt + 0.02f, shaft + 0.001f), new Vector2(0.2f, shaft), new Vector2(socket, shaft - 0.0005f)
+            }, 8, 0.9f);
+            mesh.Revolve(iron, WeaponParts.Ball(HorsemansButt + 0.014f, 0.019f, 0.75f), 8);
+            WeaponParts.Grip(mesh, WeaponMaterials.DarkLeather, HorsemansButt + 0.03f, 0.1f, shaft + 0.002f, 0.05f, 0.9f);
+
+            // A square socket with langets down the haft, a four-sided top spike.
+            WeaponParts.Box(mesh, iron, socket - 0.25f, socket, new Vector2(0.0155f, 0.0155f), new Vector2(0.0175f, 0.0175f));
+            Langets(mesh, iron, socket - 0.3f, socket - 0.25f, shaft - 0.002f, 0.008f);
+            WeaponParts.Band(mesh, iron, socket - 0.25f, shaft + 0.004f, 0.006f, 0.0015f);
+            WeaponParts.Spike(mesh, iron, new Vector3(0f, 0f, socket), new Vector3(0f, 0f, HorsemansTip), 0.016f, 4);
+
+            // The crescent bit on a short neck, both horns curling back toward the haft; the straight spike behind.
+            mesh.Plate(WeaponMaterials.Steel, new[]
+            {
+                new Vector2(0.017f, bit - 0.025f), new Vector2(0.045f, bit - 0.035f), new Vector2(0.07f, bit - 0.09f), new Vector2(0.06f, bit - 0.125f),
+                new Vector2(0.09f, bit - 0.1f), new Vector2(0.107f, bit - 0.05f), new Vector2(0.112f, bit), new Vector2(0.107f, bit + 0.05f),
+                new Vector2(0.09f, bit + 0.1f), new Vector2(0.06f, bit + 0.12f), new Vector2(0.07f, bit + 0.085f), new Vector2(0.045f, bit + 0.035f),
+                new Vector2(0.017f, bit + 0.025f)
+            }, new[] { 0.007f, 0.005f, 0.002f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0.002f, 0.005f, 0.007f }, new Vector2(0.06f, bit), 0.005f);
+            WeaponParts.Spike(mesh, iron, new Vector3(0f, -0.015f, bit), new Vector3(0f, -0.105f, bit - 0.015f), 0.011f, 4);
+        }
+
+        /// Warhammer, 0.82 m: the fist 15 cm over the butt on a wrapped grip; a hammer with a round face 9 cm out ahead (+Y), a
+        /// beak 15 cm behind curving down, a short top spike, langets down the haft.
+        public const float WarhammerButt = -0.15f;
+        public const float WarhammerTip = 0.67f;
+
+        public static void Warhammer(WeaponMesh mesh)
+        {
+            const float shaft = 0.016f;
+            const float head = WarhammerTip - 0.06f;
+            Material iron = WeaponMaterials.Iron;
+
+            mesh.Revolve(WeaponMaterials.Wood, new[]
+            {
+                new Vector2(WarhammerButt + 0.02f, shaft + 0.0015f), new Vector2(0.2f, shaft), new Vector2(head - 0.02f, shaft + 0.001f)
+            }, 8, 0.9f);
+            mesh.Revolve(iron, WeaponParts.Ball(WarhammerButt + 0.016f, 0.021f, 0.75f), 8);
+            WeaponParts.Grip(mesh, WeaponMaterials.DarkLeather, WarhammerButt + 0.035f, 0.11f, shaft + 0.002f, 0.05f, 0.9f);
+            Langets(mesh, iron, head - 0.2f, head - 0.02f, shaft, 0.007f);
+
+            // The block on the haft with a top spike, the hammer ahead ending in a round face, the beak behind.
+            WeaponParts.Box(mesh, iron, head - 0.03f, head + 0.025f, new Vector2(0.019f, 0.021f), new Vector2(0.019f, 0.021f));
+            WeaponParts.Spike(mesh, iron, new Vector3(0f, 0f, head + 0.025f), new Vector3(0f, 0f, WarhammerTip), 0.014f, 4);
+            mesh.Rod(iron, new Vector3(0f, 0.02f, head), new Vector3(0f, 0.065f, head), 0.017f, 0.021f, 10);
+            mesh.Rod(iron, new Vector3(0f, 0.065f, head), new Vector3(0f, 0.09f, head), 0.027f, 0.026f, 10, WeaponMesh.Hard);
+            mesh.Tube(iron, new[] { new Vector3(0f, -0.02f, head), new Vector3(0f, -0.08f, head - 0.008f), new Vector3(0f, -0.13f, head - 0.03f), new Vector3(0f, -0.165f, head - 0.06f) },
+                new[] { new Vector2(0.012f, 0.019f), new Vector2(0.009f, 0.013f), new Vector2(0.006f, 0.008f), new Vector2(0.001f, 0.001f) }, 4, Vector3.forward, WeaponMesh.Hard);
+        }
+
+        /// Kris Dagger, 0.50 m: a wavy blade of seven bends 34 cm from the guard, an asymmetric guard flaring to the edge (+Y)
+        /// with a hook, a wooden grip bent back like a pistol's under the fist.
+        public const float KrisGuard = 0.06f;
+        public const float KrisTip = 0.40f;
+
+        public static void KrisDagger(WeaponMesh mesh)
+        {
+            const int steps = 28;
+            List<Vector3[]> rings = new(steps + 1);
+
+            // Seven bends along the blade, each a centimetre side to side, the width tapering from 2.2 cm a side to the point.
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = (float)i / steps;
+                float z = Mathf.Lerp(KrisGuard + 0.008f, KrisTip, t);
+                float c = Mathf.Sin(t * 7f * Mathf.PI) * 0.006f * (1f - t * 0.5f);
+                float w = 0.02f * (1f - Mathf.Pow(t, 2.2f)) + 0.002f * (1f - t);
+                float h = 0.0032f * (1f - t * 0.75f) * (i == steps ? 0f : 1f);
+                rings.Add(new[]
+                {
+                    new Vector3(0f, c + w, z), new Vector3(h, c + w * 0.3f, z), new Vector3(h, c - w * 0.3f, z), new Vector3(0f, c - w, z),
+                    new Vector3(-h, c - w * 0.3f, z), new Vector3(-h, c + w * 0.3f, z)
+                });
+            }
+
+            mesh.Loft(WeaponMaterials.Steel, rings, WeaponMesh.Hard);
+
+            // The guard: long and hooked toward the edge, short at the back.
+            mesh.Plate(WeaponMaterials.Steel, new[]
+            {
+                new Vector2(-0.022f, KrisGuard), new Vector2(0.03f, KrisGuard), new Vector2(0.048f, KrisGuard + 0.006f), new Vector2(0.05f, KrisGuard + 0.018f),
+                new Vector2(0.04f, KrisGuard + 0.012f), new Vector2(0.02f, KrisGuard + 0.014f), new Vector2(-0.018f, KrisGuard + 0.01f)
+            }, new[] { 0.006f, 0.005f, 0.003f, 0.002f, 0.003f, 0.005f, 0.006f }, new Vector2(0.005f, KrisGuard + 0.007f), 0.006f);
+
+            // A brass ring under the guard, then the grip bending back (-Y) below the fist to a rounded end.
+            WeaponParts.Band(mesh, WeaponMaterials.Brass, KrisGuard - 0.008f, 0.0155f, 0.007f, 0.002f, 0.85f);
+            mesh.Tube(WeaponMaterials.DarkWood, new[]
+            {
+                new Vector3(0f, 0f, KrisGuard - 0.015f), new Vector3(0f, 0f, 0.0f), new Vector3(0f, -0.008f, -0.045f), new Vector3(0f, -0.028f, -0.075f),
+                new Vector3(0f, -0.048f, -0.088f)
+            }, new[] { new Vector2(0.012f, 0.0135f), new Vector2(0.0135f, 0.015f), new Vector2(0.014f, 0.016f), new Vector2(0.015f, 0.018f), new Vector2(0.009f, 0.011f) },
+                10, Vector3.up);
+        }
+
+        /// Castillon Dagger, 0.56 m (off hand, held in the left fist): a straight double-edged blade 39 cm, broad at the base and
+        /// narrowing at a step 13 cm up, a slim cross guard with its arms bent toward the blade, a ridged grip and a faceted pommel.
+        public const float CastillonGuard = 0.065f;
+        public const float CastillonTip = 0.455f;
+        public const float CastillonGripBack = 0.07f;
+
+        public static void CastillonDagger(WeaponMesh mesh)
+        {
+            const float step = CastillonGuard + 0.13f;
+            Material iron = WeaponMaterials.Iron;
+
+            WeaponParts.Blade(mesh, WeaponMaterials.Steel, new[]
+            {
+                new Vector3(CastillonGuard + 0.004f, 0.021f, 0.0055f), new Vector3(step - 0.012f, 0.019f, 0.005f), new Vector3(step, 0.013f, 0.0045f),
+                new Vector3(step + 0.12f, 0.0105f, 0.0035f), new Vector3(CastillonTip - 0.06f, 0.0075f, 0.0028f), new Vector3(CastillonTip - 0.02f, 0.0035f, 0.0016f),
+                new Vector3(CastillonTip, 0f, 0f)
+            }, 0.12f);
+
+            WeaponParts.Crossbar(mesh, iron, CastillonGuard, 0.05f, 0.0055f, 0.01f, 1.4f);
+            WeaponParts.Box(mesh, iron, CastillonGuard - 0.006f, CastillonGuard + 0.006f, new Vector2(0.008f, 0.02f), new Vector2(0.007f, 0.022f));
+
+            // A grip of wire-bound rings between two ferrules, then a six-sided pommel.
+            WeaponParts.Grip(mesh, WeaponMaterials.DarkLeather, -CastillonGripBack, CastillonGuard - 0.006f, 0.0135f, 0.1f, 0.88f);
+
+            for (float z = -CastillonGripBack + 0.012f; z < CastillonGuard - 0.012f; z += 0.016f)
+                WeaponParts.Band(mesh, iron, z, 0.0155f, 0.003f, 0.0015f, 0.88f);
+
+            WeaponParts.Band(mesh, iron, CastillonGuard - 0.009f, 0.016f, 0.004f, 0.002f, 0.88f);
+            mesh.Revolve(iron, WeaponParts.Ball(-CastillonGripBack - 0.016f, 0.018f, 0.95f, 4), 6, 1f, WeaponMesh.Hard);
+        }
+
         /// The quarterstaff's crooked centre line at z: up to a centimetre off the straight line, through the right fist.
         private static Vector3 StaffAxis(float z)
         {

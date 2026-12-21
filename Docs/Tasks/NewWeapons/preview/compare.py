@@ -9,6 +9,7 @@ SRC = {"Spear": (("11:39.0", (0, 770, 50, 1080)), (65400, (880, 0, 1040, 1080)))
        "Halberd": (("10:41.5", (0, 0, 70, 320)), (35442, (880, 0, 1040, 1080))),
        "Falchion": (("1:24.5", (0, 0, 90, 320)), (27818, (800, 0, 1100, 1080))),
        "Quarterstaff": (("6:27.0", (0, 0, 50, 320)), (53748, (880, 0, 1040, 1080)))}
+SRC.update({"FellingAxe": ((50660, (0, 0, 90, 320)), (30450, (840, 0, 1160, 1080)))})  # video 2 times as frame numbers work too
 def frame(video, at):
     c = cv2.VideoCapture(video)
     if isinstance(at, str): m, s = at.split(":"); c.set(cv2.CAP_PROP_POS_MSEC, (int(m) * 60 + float(s)) * 1000)
