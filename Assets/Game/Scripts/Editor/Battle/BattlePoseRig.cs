@@ -76,6 +76,8 @@ namespace Game.Scripts.Editor.Battle
 
         public Animator Animator => _animator;
         public Transform[] Sockets => _sockets;
+        /// Where the off hand's socket sits in its palm on the haft of the weapon SetPalm was given.
+        public Vector3 OffPalm => _offPalm;
 
         private struct Arm
         {

@@ -559,7 +559,11 @@ namespace Game.Scripts.Editor.Battle
         {
             Quaternion turn = Quaternion.Euler(aim.x, aim.y, 0f);
 
-            return new Plan { Knuckles = Array.ConvertAll(plan.Knuckles, knuckles => turn * knuckles), Leans = plan.Leans };
+            return new Plan
+            {
+                Knuckles = Array.ConvertAll(plan.Knuckles, knuckles => turn * knuckles), Leans = plan.Leans,
+                OffKnuckles = Array.ConvertAll(plan.OffKnuckles, knuckles => turn * knuckles), OffLeans = plan.OffLeans, OffSwings = plan.OffSwings
+            };
         }
 
         /// Where the blade passes the crosshair ray in this sample of the upper clip, as the game's trace sees it (the body

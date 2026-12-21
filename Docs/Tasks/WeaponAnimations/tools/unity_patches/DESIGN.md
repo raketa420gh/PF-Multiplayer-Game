@@ -1,7 +1,10 @@
 # Off hand on the haft + left-handed weapons — Unity side (DESIGN, NOT APPLIED, NOT COMPILED)
 
 State 2026-12-21 (work paused by the user): Part 1 (data) is done and committed; Part 2 (left-hand contract) is decided
-(below) and the data is complete; Part 3 is this design only — no .patch file yet, nothing compile-checked, nothing run in Unity.
+(below) and the data is complete. "Off hand" items 1–7 are IMPLEMENTED in `FootageMocap.cs` (2026-12-21, measured on Zweihander,
+Battle Axe, War Maul, Staff; departures: the left plan also searches the elbow swing and the lean both ways, Swing takes the
+planned swing on haft frames, the elbow hint keeps the marks' bend side — wiki pipelines/weapon-animations "Вторая рука на древке — Unity").
+Item 8 (Spear) and "Left-handed weapon" are still design only.
 
 ## Data the Unity side reads
 - `mocap.json` motion `"hands": {"l": {"on": [w per frame 0..1], "at": [fist middle, metres from wb]}}` (`"r"` too when `hand` is `"none"`).
