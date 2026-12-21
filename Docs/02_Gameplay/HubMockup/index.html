@@ -42,6 +42,7 @@
   footer { height: 60px; }
   body.full header, body.full main > :not(.views), body.full #planpane, body.full #modes, body.full #livebar, body.full #hint, body.full #pos { display: none; }
   body.full .views { display: block; margin: 0; } body.full #glpane { position: fixed; inset: 0; height: auto; border: 0; border-radius: 0; }
+  #glpane:fullscreen { width: 100vw; height: 100vh; border: 0; border-radius: 0; }
   @media (max-width: 1100px) { .views, .two { grid-template-columns: 1fr; } .cards { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
@@ -56,7 +57,7 @@
     <div class="pane" id="planpane"><svg id="plan" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
     <div class="pane" id="glpane"><canvas id="gl"></canvas>
       <div id="modes"><button data-m="cut">Разрез</button><button data-m="walk">Прогулка</button><button data-m="tour">Облёт</button><button id="idbtn" class="on">ID</button></div>
-      <div id="livebar"><button id="sndbtn">Звук</button><button id="quakebtn" title="X1: толчок Хребта">Толчок</button><button id="livebtn" title="Слой live.js: без него — чистый блокаут, который уходит в игру">Оживление</button></div>
+      <div id="livebar"><button id="sndbtn">Звук</button><button id="quakebtn" title="X1: толчок Хребта">Толчок</button><button id="livebtn" title="Слой live.js: без него — чистый блокаут, который уходит в игру">Оживление</button><button id="fsbtn" title="На весь экран (F)">⛶</button></div>
       <div id="hint"></div><div id="pos"></div></div>
   </div>
 

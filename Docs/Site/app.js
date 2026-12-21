@@ -109,7 +109,7 @@ function route() {
 
 // ---------- embedded tool (manifest page with "frame"): its own hash rides after the page id, #/<id>#<tool hash> ----------
 function frameView(p, anchor) {
-  const main = $('#main'), f = h('iframe', { class: 'frame', src: p.frame + (anchor ? '#' + anchor : '') });
+  const main = $('#main'), f = h('iframe', { class: 'frame', allow: 'fullscreen', src: p.frame + (anchor ? '#' + anchor : '') });
   document.title = p.title + ' — Marrowdeep';
   f.onload = () => {
     try {

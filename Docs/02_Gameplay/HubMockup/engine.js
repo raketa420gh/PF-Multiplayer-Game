@@ -333,7 +333,7 @@ function tick(t) {
 }
 function setMode(m) {
   mode = m; document.querySelectorAll('#modes button[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-  $('#hint').textContent = m === 'cut' ? 'Разрез на 2,7 м: тяните мышью — поворот, колесо — масштаб' : m === 'tour' ? 'Облёт зала: камера идёт сама. Звук — кнопка справа вверху' : 'Прогулка: щёлкните по виду, мышь — взгляд, WASD — ход, Shift — бег, Esc — отпустить мышь';
+  $('#hint').textContent = m === 'cut' ? 'Разрез на 2,7 м: тяните мышью — поворот, колесо — масштаб' : m === 'tour' ? 'Облёт зала: камера идёт сама. Звук — кнопка справа вверху' : 'Прогулка: щёлкните по виду, мышь — взгляд, WASD — ход, Shift — бег, F — на весь экран, Esc — отпустить мышь';
   $('#pos').textContent = ''; build();
 }
 function tables() {
@@ -355,6 +355,9 @@ function init() {
     if (b.id === 'sndbtn' && live) { b.textContent = 'Звук…'; b.classList.toggle('on', await LIVE.sound.toggle()); b.textContent = 'Звук'; }
     if (b.id === 'quakebtn' && live) LIVE.shake(); };
   $('#livebtn').classList.toggle('on', live);
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : $('#glpane').requestFullscreen();
+  $('#fsbtn').onclick = e => { fs(); e.currentTarget.blur(); };
+  document.addEventListener('fullscreenchange', () => $('#fsbtn').classList.toggle('on', !!document.fullscreenElement));
   let drag = null;
   cv.onmousedown = e => { if (mode === 'walk' && cv.requestPointerLock) cv.requestPointerLock(); drag = [e.clientX, e.clientY]; };
   addEventListener('mouseup', () => drag = null);
@@ -364,7 +367,8 @@ function init() {
     if (mode === 'cut') { orbit.yaw -= dx * 0.4; orbit.pitch = Math.max(12, Math.min(89, orbit.pitch + dy * 0.3)); } else { walk.yaw -= dx * 0.18; walk.pitch = Math.max(-80, Math.min(80, walk.pitch - dy * 0.18)); }
   });
   cv.addEventListener('wheel', e => { if (mode === 'cut') { orbit.dist = Math.max(12, Math.min(160, orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9))); e.preventDefault(); } }, { passive: false });
-  addEventListener('keydown', e => { keys[e.code] = 1; if (mode === 'walk' && document.pointerLockElement === cv && /^Arrow|Space/.test(e.code)) e.preventDefault(); });
+  addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
+  addEventListener('keydown', e => { keys[e.code] = 1; if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey) fs(); if (mode === 'walk' && document.pointerLockElement === cv && /^Arrow|Space/.test(e.code)) e.preventDefault(); });
   addEventListener('keyup', e => keys[e.code] = 0);
   if (HASH.full) document.body.classList.add('full');
   $('#idbtn').classList.toggle('on', labelsOn);
