@@ -1,0 +1,296 @@
+{
+ "weapon": "Hatchet",
+ "footage_name": "Hatchet (video 2 card: 'Hatchet', One Handed Off-Hand, Fighter/Barbarian)",
+ "folder": "Docs/Tasks/WeaponAnimations/hatchet",
+ "prefab": "Hatchet",
+ "game_prefix_note": "weapon.json has no \"game\" field. The game has no Hatchet model (AxeStyle.Hatchet exists in DungeonWeaponPrefabBuilder, nothing builds it). Unity lane: build the model, then add \"game\" and \"edged\": true.",
+ "grip": "One-handed, LEFT hand (card: One Handed Off-Hand; video 2 captions '*Right Click*'), normal grip: head up on the thumb side, butt below the little finger. weapon.json \"hand\": \"l\" (build.py rides the weapon on lwr). Right hand empty in a1-a3. Riposte frame 0 is a two-handed horizontal block guard: right hand on the haft near the head, lets go by frame 2-3 (clearly off at 4).",
+ "weapon_length": 0.8,
+ "grip_m": 0.2,
+ "weapon_length_source": "Footage (no mesh). Marker medians wb-wt: a1 0.854 / 0.80, a2 0.70 (a-marker read wt at the eye) / 0.765, a3 0.77 / 0.82, rip 0.80 / 0.80; wrist->wb median ~0.20, wrist->wt ~0.60. Sweep: length 0.80-0.86 and grip 0.12-0.24 move the medians by <= 0.3 px; 0.80/0.20 is the best overall (a1 5.72 -> 5.53). Grip 0.2 (prep placeholder 0.12 was too small: every marker saw the butt 0.2-0.28 m below the wrist). Card hitbox Height 40.17 / Width 11.0 is the capsule.",
+ "wb": "Butt end of the haft, ~0.2 m below the fist middle. Often hidden under the fist/forearm: then placed by the markers on the wt->fist line. On hitbox-on keys the lower end of the red haft capsule.",
+ "wt": "Top of the axe head on the haft axis (end of the haft line). On hitbox-on keys the head end of the green head box. The a2-joints-a marker put wt at the eye (2-8 cm short); the solve holds 0.80 and averages.",
+ "motions": [
+  {
+   "id": "a1",
+   "name": "Attack 1: overhead diagonal chop from the stance (card Slash 100%)",
+   "frames": 90,
+   "hit": [
+    31,
+    40
+   ],
+   "keys": 16,
+   "marks": 664,
+   "residual_median_px": 5.53,
+   "residual_p90_px": 13.27,
+   "residual_no_knees_px": [
+    5.18,
+    11.56
+   ],
+   "per_view_median_p90": {
+    "front": [
+     5.0,
+     11.1
+    ],
+    "side": [
+     6.79,
+     16.2
+    ],
+    "top": [
+     5.12,
+     12.4
+    ]
+   },
+   "starts": {
+    "front": 39790,
+    "side": 39880,
+    "top": 39970
+   }
+  },
+  {
+   "id": "a2",
+   "name": "Attack 2: overhead diagonal chop chained from a1, follow-through held low right (Slash 105%)",
+   "frames": 87,
+   "hit": [
+    33,
+    43
+   ],
+   "keys": 16,
+   "marks": 670,
+   "residual_median_px": 4.75,
+   "residual_p90_px": 13.04,
+   "residual_no_knees_px": [
+    4.59,
+    11.75
+   ],
+   "per_view_median_p90": {
+    "front": [
+     3.78,
+     10.6
+    ],
+    "side": [
+     7.08,
+     18.1
+    ],
+    "top": [
+     4.58,
+     11.0
+    ]
+   },
+   "starts": {
+    "front": 40321,
+    "side": 40408,
+    "top": 40495
+   }
+  },
+  {
+   "id": "a3",
+   "name": "Attack 3: horizontal-to-diagonal sweep left to right after a high side backswing (card says Pierce 110%)",
+   "frames": 92,
+   "hit": [
+    38,
+    47
+   ],
+   "keys": 16,
+   "marks": 700,
+   "residual_median_px": 4.34,
+   "residual_p90_px": 10.66,
+   "residual_no_knees_px": [
+    4.15,
+    9.64
+   ],
+   "per_view_median_p90": {
+    "front": [
+     3.74,
+     10.0
+    ],
+    "side": [
+     5.04,
+     12.6
+    ],
+    "top": [
+     4.37,
+     10.2
+    ]
+   },
+   "starts": {
+    "front": 40830,
+    "side": 40926,
+    "top": 41019
+   }
+  },
+  {
+   "id": "rip",
+   "name": "Riposte: from the two-handed horizontal block guard, downward diagonal chop (150%)",
+   "frames": 85,
+   "hit": [
+    27,
+    37
+   ],
+   "keys": 16,
+   "marks": 673,
+   "residual_median_px": 5.84,
+   "residual_p90_px": 14.03,
+   "residual_no_knees_px": [
+    5.68,
+    13.34
+   ],
+   "per_view_median_p90": {
+    "front": [
+     4.37,
+     12.5
+    ],
+    "side": [
+     6.63,
+     17.6
+    ],
+    "top": [
+     6.65,
+     14.5
+    ]
+   },
+   "starts": {
+    "front": 41335,
+    "side": 41420,
+    "top": 41509
+   }
+  }
+ ],
+ "hit_note": "hit = [first, last+1] frames with the hitbox on in the front pass (side differs by ~1 frame: a1 side 32-40, a2 32-41, rip 28-37). Card at 60 fps: a1 Attack 133 ms = 8 frames vs 9 in video 1; Windup 582 ms = 35 frames vs hit0 31.",
+ "commands": {
+  "cwd": "Docs/Tasks/WeaponAnimations/tools",
+  "build": "py build.py ../hatchet/mocap.json ../hatchet/weapon.json a1=90:../hatchet/keys_a1.json+../hatchet/keys_a1_b.json+../hatchet/keys_a1_feet.json a2=87:../hatchet/keys_a2.json+../hatchet/keys_a2_b.json+../hatchet/keys_a2_feet.json a3=92:../hatchet/keys_a3.json+../hatchet/keys_a3_b.json+../hatchet/keys_a3_feet.json rip=85:../hatchet/keys_rip.json+../hatchet/keys_rip_b.json+../hatchet/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit ../hatchet/fp_cam.json ../hatchet/mocap.json ../hatchet/v2_fp_a1.json ../hatchet/v2_fp_a2.json ../hatchet/v2_fp_a3.json",
+  "tp_fit": "py tp.py fit ../hatchet/tp_cam.json ../hatchet/mocap.json a1:52898,a2:52955,a3:53005 ../hatchet/v2_tp_1.json ../hatchet/v2_tp_2.json"
+ },
+ "video2": {
+  "map": "card ~52000; FP 1.0x 52114-52387 (combo a1-a2-a3), FP 0.5x 52388-52845; front view 1.0x 52846-~53150, 0.5x ~53150-53669. No riposte in video 2. The third-person character is a clothed human with a shield on its back.",
+  "fp": {
+   "frame0": {
+    "a1": 52147.06,
+    "a2": 52202.65,
+    "a3": 52259.32
+   },
+   "residual_weighted_px": {
+    "median": 58.8,
+    "p90": 166.2,
+    "n": 232
+   },
+   "per_attack_alone_px": {
+    "a1": [
+     22.6,
+     63.1
+    ],
+    "a2": [
+     49.7,
+     133.1
+    ],
+    "a3": [
+     65.5,
+     188.8
+    ]
+   },
+   "camera": "fp_73.23_-0.060_0.081_-0.051_1.86_6.25",
+   "note": "Rough only. a1 alone fits like the mace (22.6 px); a2 and a3 do not fit even alone: their rest/return keys sit 60-180 px off (FP a3 82: axe upright vs the capture's tilted return; a3 key 0 at 52255 is already the low a2 recovery), so the FP player's aim or the shape of a2/a3 differs from video 1. A strike-keys-only fit (as the poniard) drives the eye to the bounds (-0.15, +0.21 m), so the all-keys fit is kept."
+  },
+  "tp": {
+   "frame0": {
+    "a1": 52897.34,
+    "a2": 52951.76,
+    "a3": 53011.48
+   },
+   "pace": 1.0257,
+   "residual_weighted_px": {
+    "median": 5.4,
+    "p90": 14.3,
+    "n": 826
+   },
+   "camera": "c_-0.018_1.846_4.029_-0.007_1.458_-0.007_58.7",
+   "note": "Per key median 3-7 px; the worst single marks are the blurred strike frames 52933/52938 (wt, max 74/51 px) and 53036-53053 (max 41-45)."
+  }
+ },
+ "card_timings_ms": {
+  "windup": 582,
+  "attack1": 133,
+  "combo1": 789,
+  "attack2": 156,
+  "combo2": 873,
+  "attack3": 146,
+  "recover": 801,
+  "combo": "Slash/Slash/Pierce 100%/105%/110%",
+  "impact_zones": "100%/80%/60%",
+  "weapon_hitbox": "Height 40.17, Width 11.0",
+  "movement_speed": -25,
+  "impact_power": 3,
+  "action_movement_speed": "Attack -25%",
+  "slowdown_on_hit": "-17.0%, 1.0 s",
+  "damage": "18~19 .. 29~31 by rarity",
+  "slot": "One Handed Off-Hand",
+  "class": "Fighter, Barbarian"
+ },
+ "combo": "a2 frame 0 is closest to a1 frame 59 (mean joint distance 0.040 m; a1 last frame 0.144); a3 frame 0 is closest to a2 frame 57 (0.035 m; last frame 0.147). a3 last frame is 0.030 m from a1 frame 0; rip frame 0 (block guard) 0.192 m from a1 frame 0, rip last 0.048. No chain written: FootageClips finds these by itself.",
+ "off_hand": {
+  "weapon_json": {
+   "r": {
+    "rip": [
+     [
+      0,
+      2
+     ]
+    ]
+   }
+  },
+  "where": "Right fist on the haft 0.59 m from wb (near the head; the left fist is at 0.20).",
+  "lets_go": "rip frames 0-1 fingers on the haft, 2-3 ambiguous, frame 4 first clearly off; on-frames 0-2, eased off over RAMP 5 frames (off from frame 6 in mocap.json hands.r.on). build.py: fist off the haft on those frames median 2.5 / max 5.4 cm -> 0; rel+rwr marks 7.2/15.0 -> 7.3/14.2 px; never past the arm's reach.",
+  "attacks": "a1-a3 one-handed: the right wrist is 0.30-0.97 m from the haft (a3 frame 42 and rip frame 35 pass 4-7 cm from the haft line while the empty hand swings past - not a grip)."
+ },
+ "sanity": {
+  "bones": "Limb bones constant (upper arm 0.335, forearm 0.30, thigh 0.46, shin 0.43-0.46, foot 0.165); neck-pelvis 0.564-0.620 (trunk varies as on the mace); hatchet 0.800 in every frame; the left wrist stays 0.075 m from the fist middle (wrist->haft line 0.004-0.075 m).",
+  "feet": "Right (rear) foot planted in a1/a2/a3 (ankle path 0.00 m, heel lift <= 1 cm). Left (front) foot slides forward ~13 cm in the a1 strike (frames 24-37) and stays (ankle path 0.24 m, max 1.84 m/s); a2 left foot draws back ~12 cm at frames 58-76 (0.10 m); a3 left foot +-4 cm (0.05 m). rip: right foot starts 0.25 m behind rest in the lunge and is dragged forward ~24 cm on the floor at frames 26-40 (max 2.14 m/s), left planted (0.01 m). Toes 2-4 cm under the rug in a2/a3 and rip 30-84 (camera bias, as Poniard; build clamps to the floor).",
+  "trunk_pitch_deg": {
+   "a1": [
+    -1.5,
+    -5.5,
+    3.2,
+    -3.7
+   ],
+   "a2": [
+    1.9,
+    -2.6,
+    5.5,
+    -2.6
+   ],
+   "a3": [
+    1.4,
+    -7.5,
+    5.8,
+    -4.0
+   ],
+   "rip": [
+    -3.7,
+    -6.0,
+    2.3,
+    -5.6
+   ],
+   "order": "first, min, max, last"
+  },
+  "steps": "No teleports: the largest per-frame steps are the axe top on the strike frames (a1 0.35, a2 0.41, a3 0.38, rip 0.29 m/frame = 17-25 m/s), smooth in acceleration; body joints step < 0.1 m/frame."
+ },
+ "remarks_by_solve_lead": [
+  "weapon.json: length 0.8, grip 0.12 -> 0.2 (from the marks), offhand {r: {rip: [[0, 2]]}}.",
+  "a1 side rwr at keys 35, 37, 39, 42, 47 (keys_a1_b): the marker carried one mark (540,745) over from key 42 onto the forearm; re-marked on the wrist at the end of the forearm (598,749 / 577,745 / 568,741 / 567,741 / 568,741). side rwr residuals 42/26/19/18/23 -> 9/9/9/9/11 px.",
+  "a1 side rsh at keys 31, 33 (keys_a1): was 30-40 crop px behind the shoulder head (on the scapula); moved onto the humeral head (588,540 / 583,543): 25/28 -> < 8 px.",
+  "Out-of-phase weapon marks dropped as the brief says: a2 side wt at 31 and 33, side wb at 33 (read on side frame 30/32: 45 and 62 px); a3 top wt at 41 (58 px, the axe moves ~150 px/frame); rip top wt at 20 (a guess above the crop).",
+  "keys_a1.json abs side 33 = 39914 (display only: the marker read that key's side view on k+1).",
+  "Every edit is listed in the keys files' \"solve_lead_edits\"."
+ ],
+ "open_issues": [
+  "Residuals over the mace target in a1 (5.53/13.3), a2 (4.75/13.0) and rip (5.84/14.0); a3 meets it (4.34/10.7). What remains is systematic, not gross: side lkn marks sit +30 crop px ahead of the model knee in every motion (the markers read thigh+shin longer than LEG 0.89 in the deep stance - same knee bias as mace/poniard; residual_no_knees_px gives the numbers without knees); front lhip marks sit on the pelvis rim ~10 px above/inside the femur head the rigid pelvis holds; top shoulders marked ~5 source px narrower than the model's 0.445 m; the side view lags/leads by ~1 frame on the strike (a1 31-39, a2 31-44, rip 25-36) and the markers mixed frames. Battle Axe (5.2/15) was accepted at that level.",
+  "Hatchet head end (wt) definitions differ between markers (a2-a at the eye, others at the top); at rip 84 both front and side read the axe ~0.07 m shorter above the fist than the 0.80/0.20 model (the grip may slide up the haft at the end of the riposte) - wb/wt 20-26 px there.",
+  "a3: the card says Pierce, video 1 and the third-person view show a sweep; the FP marker reads FP a3 as a downward-diagonal chop with the head away from the camera.",
+  "FP camera rough (median 58.8 px): a2/a3 do not fit even alone, see video2.fp.note.",
+  "rip frame 0 is a two-handed block guard and a deep lunge (right foot 0.25 m back) unlike the game's block pose; the right hand's on-frames are only 0-2.",
+  "No game model: length 0.80 / grip 0.20 come from the footage; the Unity lane should build the mesh to that or re-check the fist."
+ ],
+ "tool_changes": "none"
+}
