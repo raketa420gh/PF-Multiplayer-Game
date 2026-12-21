@@ -1,0 +1,27 @@
+{
+ "weapon": "Short Sword",
+ "method": "NewWeaponMeshes.ShortSword",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildShortSword()",
+ "length": 0.77,
+ "two_handed": false,
+ "hand": "LEFT (off hand, like the Poniard): the origin is the left fist",
+ "butt_z": -0.135,
+ "tip_z": 0.63,
+ "grip": "the LEFT fist in the middle of the grip: 0.135 over the pommel end, the guard 0.07 ahead",
+ "head": {
+  "blade_length": 0.56,
+  "blade_width_at_guard": 0.052,
+  "guard_width": 0.15,
+  "pommel": "wheel, 0.056 across"
+ },
+ "nearest_in_game": "Poniard's hand rule (left, off hand) + the Arming Sword's shape",
+ "measured": "hitbox ends triangulated (mocap.py cameras, front + side passes, which run in step; the top pass runs a few frames out of phase in these attacks and was left out) over the held frames of attack 2 f30-31 and riposte 2 f22-23 (front 63246/64716, side 63336/64806): hitbox 0.78-0.82 m end to end; the same measure gives the Arming Sword 1.03-1.04 (a1 f36-37, a3 f37-38) for its 0.98 m -> x0.94 = 0.77 m. Key 0 of attack 1 (the rest) was tried first on the Longsword: the blade lies back over the shoulder and runs out of the side/top crops, the three views disagree on the point by 40+ px. Proportions (guard, grip, pommel) from video 2 HUD icon (frame 12500: blade 0.73 of the length) and showcase 62622",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = the fist (pivot), +Z along the weapon toward the point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "tripo": "Docs/06_Art/Tripo_Batch_Weapons.md row ShortSword",
+ "unconfirmed": "length from the hitbox measure, grip place from one still frame + the icon proportions, not from a full solve: take them from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands (Butt = -grip, Tip = length - grip in NewWeaponMeshes)"
+}

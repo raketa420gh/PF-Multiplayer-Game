@@ -1,0 +1,224 @@
+{
+ "weapon": "ShortSword",
+ "display_name": "Short Sword",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/short_sword (not marked yet)",
+ "rule": "Game numbers derived as for War Maul / Arming Sword: base = middle of the DaD card's Common damage row (white, 3rd from the top); series = base x the card's combo %; riposte = base x video 1's riposte %; move penalty = -card Movement Speed; attack move multiplier = 1 + card 'Action Movement Speed: Attack'; block move = 1 + card 'Defensemode' where given; Prop Power (s_propPower) = card Impact Power; Impact/Stability (s_force, our 1..10 scale) and staggers by the nearest relative. NOTE: the Flanged Mace took the 2nd (grey) row 31-33 of its card as Common; War Maul (54-58 -> 56) and Arming Sword (27 of 27-29) took the white row, DaD's Common - used here.",
+ "card": {
+  "source": "video 2 frame 12318 -> card_v2.jpg (read 2026-12-20, cards_14.json)",
+  "class": [
+   "Fighter",
+   "Rogue",
+   "Ranger",
+   "Bard"
+  ],
+  "slot": "One Handed OFF-HAND",
+  "damage": {
+   "rows_top_to_bottom": [
+    "17-18",
+    "19-20",
+    "20-21",
+    "21-23",
+    "23-25",
+    "25-27",
+    "27-29",
+    "29-30"
+   ],
+   "common_row_white": "20-21"
+  },
+  "movement_speed": -10,
+  "impact_power": 2,
+  "combo": "Slash/Slash/Pierce 100/105/110",
+  "attack_speed_ms": "windup 513, attack 121, combo 600, attack 133, combo 815, attack 172, recover 813",
+  "impact_zones": "100%/80%",
+  "weapon_reach_hitbox_cm": "37.48 x 7.61",
+  "action_movement_speed": "attack -9",
+  "slowdown_on_hit": "-7% 0.5 s; attack 2 -15% 1.0 s",
+  "unique": "None"
+ },
+ "video1": {
+  "zones_overlay": "100/90",
+  "attacks": [
+   [
+    "Attack 1",
+    "100%",
+    84
+   ],
+   [
+    "Attack 2",
+    "105%",
+    90
+   ],
+   [
+    "Attack 3",
+    "110%",
+    90
+   ],
+   [
+    "Riposte 1",
+    "150%",
+    84
+   ],
+   [
+    "Riposte 2",
+    "155%",
+    90
+   ]
+  ],
+  "frames": {
+   "Attack 1": {
+    "front": 62778,
+    "side": 62862,
+    "top": 62946
+   },
+   "Attack 2": {
+    "front": 63246,
+    "side": 63336,
+    "top": 63420
+   },
+   "Attack 3": {
+    "front": 63744,
+    "side": 63834,
+    "top": 63930
+   },
+   "Riposte 1": {
+    "front": 64278,
+    "side": 64362,
+    "top": 64440
+   },
+   "Riposte 2": {
+    "front": 64716,
+    "side": 64806,
+    "top": 64890
+   }
+  },
+  "showcase": [
+   62262,
+   62778
+  ],
+  "note": "card 100/105/110 = video 1; two ripostes in video 1 (150/155): Riposte 1 taken. Video 2's first person is the RIGHT click (off hand)."
+ },
+ "game": {
+  "damage_series": [
+   21,
+   22,
+   23
+  ],
+  "damage_riposte": 32,
+  "damage_why": "Common 20-21 -> 20.5 -> 21 (half up); x1.0/1.05/1.1 = 21/22.05/23.1 -> 21/22/23; riposte 21 x 1.5 = 31.5 -> 32",
+  "move_penalty": 10,
+  "attack_move_multiplier": 0.91,
+  "block_move": 0.7,
+  "block_move_why": "no Defensemode on the card: Poniard 0.7",
+  "stagger": {
+   "a3": 0.2,
+   "riposte": 0.35,
+   "why": "a3 (a thrust) as the Arming Sword's 0.2; riposte between Poniard 0.3 and Arming Sword 0.4"
+  },
+  "force_impact_stability": [
+   3,
+   2
+  ],
+  "force_why": "card Impact 2: a short off-hand blade, (3,2) between Poniard (2,2) and Arming Sword (4,3)",
+  "prop_power": 2,
+  "prop_power_why": "card Impact Power",
+  "reach": 1.2,
+  "reach_why": "tip 0.63 from the fist + 0.57 = 1.2",
+  "deflect_duration": 0.5,
+  "block_impact": 0.25,
+  "block_recovery": 0.35,
+  "block_numbers_relative": "Poniard (off-hand blade)",
+  "kind": "WeaponKind.OneHanded",
+  "is_round": false,
+  "is_left_handed": true,
+  "weapon_class": "WeaponClass.Sword",
+  "spec": {
+   "Strike": 0.45,
+   "BladeBase": 0.09,
+   "BladeTip": 0.63,
+   "OffHand": 0.14,
+   "why": "mesh: pommel -0.135, guard 0.07, point 0.63; BladeBase = guard + 2 cm; Strike at 0.7 of the point; the rest as Flanged Mace (OffHand = the free right arm keyable)",
+   "PalmDepth": 0.085,
+   "MaxLean": 55,
+   "LeanEase": 0.6,
+   "MaxSlide": 0.05
+  },
+  "catalog_entries": [
+   "ShortSword"
+  ],
+  "shield_pairs": null,
+  "timings_from_capture": "No capture yet (marking not started; Docs/Tasks/WeaponAnimations/<folder>/ is made by marking_workflow.js): windup/active/recovery come from FootageMocap.Apply on the capture's motions.json (Windup = (lead + hit0) x 0.0125, Active = (hit1 - hit0) x 0.0125, the rest Recovery; in game / (0.525 x Action Speed)). Fill 'timings_from_capture' as Spear/Falchion once handoff.json lands.",
+  "left_handed": "off-hand weapon like the Poniard: WeaponDefinition.IsLeftHanded = true, item offHand: true, NOT in ShieldPairs. Bake route = Docs/Tasks/WeaponAnimations/tools/unity_patches/DESIGN.md 'Left-handed weapon' (weapon.json \"hand\": \"l\" -> FootageMocap.Load mirrors x / swaps l-r joints, bakes right-handed, ClipMirror on every written clip) - NOT implemented yet; keys of the Motions file authored right-handed. Beside a main-hand weapon it strikes on RMB (runtime two-weapon path of the Poniard), alone LMB."
+ },
+ "item": {
+  "name": "Short Sword",
+  "prefix": "DungeonWeaponLibrary.ShortSword",
+  "weapon_class": "WeaponClass.Sword",
+  "width": 1,
+  "height": 3,
+  "move_penalty": 10,
+  "glyph": "Ss",
+  "color": "s_steel",
+  "value": 25,
+  "two_handed": false,
+  "off_hand": true,
+  "classes": null,
+  "description": "A short broad sword for the left hand. Two cuts and a thrust. Beside a main-hand weapon it strikes on the right button (no block); alone it parries.",
+  "why": "1x3 (0.77 m, the Hatchet's size); value as Arming Sword 25; offHand: true as Poniard (no shield pairs)"
+ },
+ "class_access": {
+  "by": "WeaponClass.Sword",
+  "today": "Mercenary 'sword' node (sleeping-tasks.md line 46 proposal)",
+  "dad": "Fighter, Rogue, Ranger, Bard",
+  "status": "USER'S OPEN DECISION (proposal kept)"
+ },
+ "merchant": "automatic (the Weaponsmith sells every weapon item not in DungeonContentBuilder.s_shelved)",
+ "loot": "not in loot tables (merchant-only like Zweihander / Club / Flanged Mace / War Maul)",
+ "carry": {
+  "place": "back",
+  "why": "0.77 m >= 0.6 m: on the back over the shoulder (CarriedGear rule, SetCarry in Build Content)",
+  "check": "beside a main-hand sword on the back the two must not overlap"
+ },
+ "sounds": {
+  "set": "arming (existing); s_weapons[\"ShortSword\"] = \"arming\"",
+  "why": "a short straight double-edged sword: the Arming Sword's cuts and handling",
+  "licence": "existing takes"
+ },
+ "motions_plan": {
+  "attacks": "a1-a3 + rip (video 1 Riposte 1) from the capture (\"game\": \"ShortSword\") via FootageMocap.Apply / Bake; needs the left-hand bake route (game.left_handed)",
+  "motions_file": "ShortSwordMotions.cs from FlangedMaceMotions.cs (idle / block / blockLower keys only, authored right-handed, mirrored by the left-hand bake)",
+  "idle": {
+   "base": "Poniard's left-hand rest (mirrored) with the Arming Sword's upright blade",
+   "footage_tp_frame0": "video 1 attack 1 frame 0 (front 62778 / side 62862 / top 62946): the LEFT fist before the left of the chest, the elbow bent, the blade upright, point above the head; the right hand loose",
+   "footage_fp": "video 2 frame 12482 (fp_rest.jpg, RMB = off hand): the blade upright at the LEFT of the view (~0.29 W), the point at the top edge (~0.31 W), the hilt below the view"
+  },
+  "block": {
+   "base": "the Falchion's roof guard mirrored",
+   "footage": "video 1 Riposte 1 frame 0 (front 64278 / side 64362 / top 64440): the left fist up by the left shoulder, the blade across before the chest/face to the right, point a little down"
+  },
+  "block_lower": "the block reversed",
+  "block_impact": "generated",
+  "deflect": "FootageMocap.Bake",
+  "legs": "capture + shared idle",
+  "take_out_put_away": "one-handed: LiftFromBelow (automatic) - it comes up in the LEFT hand (mirrored with the clips)"
+ },
+ "model": {
+  "mesh": "NewWeaponMeshes.ShortSword + BuildShortSword",
+  "length": 0.77,
+  "butt_z": -0.135,
+  "tip_z": 0.63,
+  "grip": "left fist 0.135 over the pommel end",
+  "conflict": "no capture yet: weapon.json length 0.77 / grip 0.135, \"hand\": \"l\""
+ },
+ "icon": {
+  "route": "Build Content renders it (Icons/ShortSword.png, 128x384)",
+  "preview": "icon_preview.png"
+ },
+ "files": [
+  "card_v2.jpg",
+  "footage_rest_guard.jpg (top row: attack 1 frame 0, bottom row: riposte frame 0; front | side | top)",
+  "fp_rest.jpg",
+  "icon_preview.png",
+  "compare.jpg",
+  "model.json"
+ ]
+}
