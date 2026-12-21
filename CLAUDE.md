@@ -13,6 +13,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Any question to the user must go through `AskUserQuestion` with options to pick from — never ask open-ended questions that require a typed answer
 - Task lists (`Docs/Site/content/plan/sleeping-tasks.md`, `daily-tasks.md` etc.): when doing a task already written there, mark it done (`[x]`) once finished
 - Always commit at the end of every task (no need to ask — a commit can always be reverted). Leave unrelated rebuild noise out of the commit
+- Commit message, in Russian: `[Раздел] тип: суть` (раздел — Бой/Анимации/Оружие/Мобы/Подземелье/Хаб/Классы/Предметы/UI/Звук/Сеть/Редактор/Доки/…; тип — код/дизайн/контент/фикс/доки); body only when there are several changes: 2–4 bullets `- …`, no "why", no file lists
+- Commits only from `git config` (Andrei Raketa): no `--author`, no `Co-Authored-By` / `Claude-Session` / `Generated with` trailers, no mention of Claude, AI, agents or sessions — in commits, PRs and tags
 - After a task, clean up what it used and no longer needs (temp scripts, stale assets/files, scratch builders). Before deleting anything, tell the user what goes and keep it revertible (git-tracked, or back it up first)
 
 ## Documentation
