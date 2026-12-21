@@ -7,6 +7,8 @@ using Game.Scripts.Editor.Battle;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace Game.Scripts.Editor.Dungeon
@@ -101,12 +103,34 @@ namespace Game.Scripts.Editor.Dungeon
             Debug.Log($"[{nameof(HubSceneBuilder)}] Scene built: {ScenePath}");
         }
 
-        /// No window and no sky: the fill and the grade of the dungeon, a little brighter (nothing is baked here) and with a thinner
-        /// haze, so the far wall of the hall still reads. The fires and the glow of the Shaft come with the blockout.
+        /// No window and no sky: a dim cold fill, so the fires and the light of the Shaft (HubLifeBuilder) model the hall, and a denser
+        /// grade than the dungeon's.
         private static Camera BuildAtmosphere()
         {
-            DungeonSceneBuilder.SetupLighting(0.7f, 0.012f);
-            DungeonSceneBuilder.BuildVolume($"{DungeonContentBuilder.ConfigsFolder}/HubVolume.asset", 0.6f);
+            Light fill = DungeonSceneBuilder.SetupLighting(1f, 0.012f);
+            fill.intensity = 0.1f;
+            RenderSettings.ambientSkyColor = new Color(0.15f, 0.18f, 0.25f);
+            RenderSettings.ambientEquatorColor = new Color(0.13f, 0.15f, 0.21f);
+            RenderSettings.ambientGroundColor = new Color(0.12f, 0.14f, 0.2f);
+            RenderSettings.fogColor = new Color(0.02f, 0.028f, 0.045f);
+            RenderSettings.reflectionIntensity = 0.3f;
+            string path = $"{DungeonContentBuilder.ConfigsFolder}/HubVolume.asset";
+            DungeonSceneBuilder.BuildVolume(path, 0.75f);
+            VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+
+            if (profile.TryGet(out ColorAdjustments color))
+            {
+                color.contrast.value = 14f;
+                color.saturation.value = 12f;
+            }
+
+            if (profile.TryGet(out Bloom bloom))
+            {
+                bloom.threshold.value = 0.9f;
+                bloom.intensity.value = 0.6f;
+            }
+
+            EditorUtility.SetDirty(profile);
 
             return DungeonSceneBuilder.BuildCamera();
         }

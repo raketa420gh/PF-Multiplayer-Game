@@ -1,4 +1,4 @@
-// Слой «Оживление» макета хаба: декор, механизм, свет, частицы и звук поверх блокаута из hub.js. В игру не выгружается (export собирает только блокаут).
+// Слой «Оживление» макета хаба: декор, механизм, свет, частицы и звук поверх блокаута из hub.js. В игру уходит отдельно: #exportlive → dump() → export/live.json.gz → HubLifeBuilder.
 // engine.js зовёт: LIVE.build(kit) после постройки блокаута, LIVE.tick(t, dt) каждый кадр, LIVE.render() вместо простого рендера. Без слоя: #raw или кнопка «Оживление».
 // Тяга Ствола крутит вертушку A5.2 → вал с цевочной шестернёй A5.1 → колесо A5 → нория A5.3.
 'use strict';
@@ -23,12 +23,12 @@ const ITEMS = [
 ];
 const IT = Object.fromEntries(ITEMS.map(i => [i[0], i])), circles = ITEMS.filter(i => i[5]).map(i => [i[3], i[4], i[5]]);
 
-let K, root, cut, L, ML, dyn, lights, flames, parts, quake = -99, nextQuake = 45, amp = 0.012, T = 0, hit = -99, U;
+let DUMP = 0, K, root, cut, L, ML, dyn, lights, flames, parts, quake = -99, nextQuake = 45, amp = 0.012, T = 0, hit = -99, U;
 
 // ───────── материалы ─────────
 const texCache = {};
 function tx(name, tile, srgb, oy) {
-  const t = new THREE.Texture(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / tile, 1 / tile); if (oy) t.offset.y = oy; t.anisotropy = 8; if (srgb) t.encoding = THREE.sRGBEncoding;
+  const t = new THREE.Texture(); t.userData = { name, tile, oy: oy || 0 }; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / tile, 1 / tile); if (oy) t.offset.y = oy; t.anisotropy = 8; if (srgb) t.encoding = THREE.sRGBEncoding;
   const im = texCache[name] || (texCache[name] = Object.assign(new Image(), { src: HUB_ASSETS.tex[name] })), done = () => { t.image = im; t.needsUpdate = true; };
   if (im.complete && im.width) done(); else im.addEventListener('load', done);
 
@@ -53,16 +53,19 @@ function materials(base) {
   m.wood.userData.grain = 1;
   m.eFire = new THREE.MeshBasicMaterial({ color: g(5, 1.5, 0.3), fog: false }); m.eBlue = new THREE.MeshBasicMaterial({ color: g(0.45, 1.25, 2.7), fog: false });
   for (const k in base) if (!m[k]) m[k] = base[k];
+  [m, L].forEach(set => { for (const k in set) set[k].userData.key = k; }); if (DUMP) m.eFire.userData.bake = m.eBlue.userData.bake = 1;
 
   return ML = m;
 }
 
 // ───────── сборка сеток ─────────
 // Свести неподвижные меши в одну сетку на материал; UV — в метрах: у камня по плоскости грани, у дерева волокно вдоль длинной стороны.
+// Для выгрузки сетки корня режутся на куски: комната по граням, зал по четвертям и ярусам, — чтобы игра отсекала невидимое.
+const CB = new THREE.Box3(), CC = new V3(), chunk = o => { CB.setFromObject(o).getCenter(CC); const a = Math.atan2(CC.x, -CC.z) / PI * 180 + 382.5; return o.material.userData.key + (hypot(CC.x, CC.z) > 14.8 ? ' R' + Math.floor(a / 45) % 8 : ' H' + Math.floor(a / 90) % 4 + (CC.y > 4.5 ? 'T' : 'B')); };
 function bake(from, into, keep) {
   const by = new Map(), inv = new THREE.Matrix4().copy(into.matrixWorld).invert(), gone = [];
-  (function walk(o) { if (o.userData.dyn && o !== from) return; if (o.isMesh && !o.isInstancedMesh && o.material.userData.bake && !(keep && keep(o))) { if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(o); gone.push(o); } o.children.forEach(walk); })(from);
-  by.forEach((list, mat) => {
+  (function walk(o) { if (o.userData.dyn && o !== from) return; if (o.isMesh && !o.isInstancedMesh && o.material.userData.bake && !(keep && keep(o))) { const k = DUMP && from === root ? chunk(o) : o.material; if (!by.has(k)) by.set(k, []); by.get(k).push(o); gone.push(o); } o.children.forEach(walk); })(from);
+  by.forEach((list, key) => { const mat = list[0].material;
     const P = [], N = [], W = [], a = new V3(), b = new V3(), c = new V3(), n = new V3(), tu = new V3(), tv = new V3(), m = new THREE.Matrix4(), nm = new THREE.Matrix3(), up = new V3(0, 1, 0);
     list.forEach(o => {
       const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = g.attributes.position, q = g.attributes.normal, flat = o.userData.flat, wood = mat.userData.grain;
@@ -77,7 +80,7 @@ function bake(from, into, keep) {
       }
     });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(W, 2));
-    const o = new THREE.Mesh(g, mat); o.castShadow = o.receiveShadow = true; o.userData.baked = 1; into.add(o);
+    const o = new THREE.Mesh(g, mat); o.castShadow = o.receiveShadow = true; o.userData.baked = 1; o.name = typeof key === 'string' ? key : ''; into.add(o);
   });
   gone.forEach(o => o.parent.remove(o));
 }
@@ -92,6 +95,7 @@ function group(x, y, z, a, kids, isDyn) { const g = M4(x, y, z, 'y', rad(a || 0)
 // группа у грани зала: x — вправо вдоль стены, z — в зал, ноль — середина грани; лицо стены на z = 0.3
 const wallG = (deg, kids) => group(oc(deg, 0, 0)[0], 0, oc(deg, 0, 0)[1], -deg, kids);
 const live = (g, ...on) => { g.userData.dyn = 1; g.updateMatrixWorld(true); bake(g, g); on.forEach(f => dyn.push(f)); return g; };
+const named = (n, o) => { o.name = n; return o; };
 const range = n => [...Array(n).keys()];
 const tag = (id, x, y, z) => { if (!cut) K.label(id, x, y, z); };
 
@@ -116,7 +120,7 @@ function portal(w, h, top, emb, win) {
       cy(0.15, 0.15, h - 0.75, S, x, h / 2 + 0.08, 0.57, 10), bx(0.34, 0.34, 0.34, S, x, y + 0.6, 0.55), cy(0.12, 0.12, 0.36, S, x, y + 0.45, 0.68, 10, 0, PI / 2)); });
   out.push(bx(w + 1.36, 0.42, 0.34, S, 0, y + 0.21, 0.44), bx(w + 1.3, 0.34, 0.24, S, 0, y + 0.59, 0.4), bx(W, 0.12, 0.6, S, 0, y + 0.82, 0.55), bx(W + 0.16, 0.12, 0.74, S, 0, y + 0.94, 0.62));
   for (let x = -w / 2 - 0.45; x <= w / 2 + 0.46; x += 0.3) out.push(bx(0.15, 0.13, 0.16, S, x, y + 0.69, 0.56));
-  out.push(bx(0.42, 0.56, 0.24, S, 0, y + 0.24, 0.62), skull(0, y + 0.3, 0.78, 1.15));
+  if (!win) out.push(bx(0.42, 0.56, 0.24, S, 0, y + 0.24, 0.62), skull(0, y + 0.3, 0.78, 1.15));   // над окном на этом месте висит вывеска торговца
   const yt = y + 1;
   if (top === 'ped') { const hw = W / 2 + 0.05, ph = hw * 0.46, a = Math.atan2(ph, hw), len = hypot(hw, ph), sh = new THREE.Shape([new THREE.Vector2(-hw, 0), new THREE.Vector2(hw, 0), new THREE.Vector2(0, ph)]);
     out.push(mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.18, bevelEnabled: false }), S, 0, yt, 0.28, 0, 0, 0, 1)); [-1, 1].forEach(k => out.push(bx(len + 0.12, 0.16, 0.6, S, k * hw / 2, yt + ph / 2 + 0.06, 0.56, 0, 0, -k * a), sp(0.16, S, k * hw, yt + 0.24, 0.6))); out.push(scaleG(EMB[emb](L.brass), 0, yt + ph * 0.42, 0.52, ph * 0.52), sp(0.2, S, 0, yt + ph + 0.28, 0.58)); }
@@ -140,13 +144,13 @@ const bench = (w = 1.6) => [bx(w, 0.08, 0.38, K.M.wood, 0, 0.46, 0), ...[-1, 1].
 
 // ───────── шейдеры ─────────
 const NOISE = 'float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}float fbm(vec2 p){return vn(p)*.55+vn(p*2.1+3.)*.3+vn(p*4.3+7.)*.15;}';
-const shader = (vs, fs, u) => new THREE.ShaderMaterial({ uniforms: Object.assign({ t: U.t, q: U.q, hit: U.hit }, u), vertexShader: vs, fragmentShader: 'uniform float t,q;' + NOISE + fs, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+const shader = (vs, fs, u, kind) => Object.assign(new THREE.ShaderMaterial({ uniforms: Object.assign({ t: U.t, q: U.q, hit: U.hit }, u), vertexShader: vs, fragmentShader: 'uniform float t,q;' + NOISE + fs, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), { userData: { kind } });
 // пламя: один набор билбордов на группу; f = [x, y, z, ширина, высота, яркость]
 function flameMesh(list, parent) {
   const c = [], s = [], uv = [], ix = []; list.forEach((f, i) => { const sd = random() * 50; [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(k => { c.push(f[0], f[1], f[2]); s.push(f[3], f[4], sd, f[5] || 1); uv.push(...k); }); ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('s', new THREE.Float32BufferAttribute(s, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
   const m = mesh(g, shader('attribute vec4 s;varying vec2 v;varying vec2 k;void main(){v=uv;k=s.zw;vec4 p=modelViewMatrix*vec4(position,1.);vec3 up=(viewMatrix*vec4(0,1,0,0)).xyz;p.xyz+=up*(uv.y-.08)*s.y;p.x+=(uv.x-.5)*s.x;gl_Position=projectionMatrix*p;}',
-    'varying vec2 v;varying vec2 k;void main(){float s=k.x,n=fbm(vec2(v.x*2.4+s,v.y*1.7-t*(1.5+.4*fract(s))+s*3.));vec2 p=vec2(v.x*2.-1.,v.y);p.x+=(n-.5)*(1.1+q)*p.y;float w=mix(.62,.02,pow(p.y,.85))*smoothstep(0.,.16,p.y);float d=smoothstep(w+.02,w*.2,abs(p.x))*smoothstep(1.,.45,p.y+(n-.5)*.75);vec3 c=mix(vec3(1.5,.22,.02),vec3(3.2,1.5,.42),d*d);c=mix(c,vec3(.5,.7,2.),smoothstep(.16,.0,p.y)*.5);gl_FragColor=vec4(c*k.y*(1.-.45*q),d);}'));
+    'varying vec2 v;varying vec2 k;void main(){float s=k.x,n=fbm(vec2(v.x*2.4+s,v.y*1.7-t*(1.5+.4*fract(s))+s*3.));vec2 p=vec2(v.x*2.-1.,v.y);p.x+=(n-.5)*(1.1+q)*p.y;float w=mix(.62,.02,pow(p.y,.85))*smoothstep(0.,.16,p.y);float d=smoothstep(w+.02,w*.2,abs(p.x))*smoothstep(1.,.45,p.y+(n-.5)*.75);vec3 c=mix(vec3(1.5,.22,.02),vec3(3.2,1.5,.42),d*d);c=mix(c,vec3(.5,.7,2.),smoothstep(.16,.0,p.y)*.5);gl_FragColor=vec4(c*k.y*(1.-.45*q),d);}', {}, 'flame')); m.userData.list = list;
   m.frustumCulled = false; m.renderOrder = 5; parent.add(m);
 }
 // частицы без состояния: место считается в шейдере из времени. kind: 0 — обычная, 1 — искры удара (с момента hit), 2 — пыль толчка (видна при q)
@@ -163,12 +167,12 @@ function particles() {
   const h = P_('C2.2'); add(80, () => { const a = R(0, 2 * PI), s = R(0.8, 3.4); return { o: [h.x, 0.86, h.z], v: [cos(a) * s, R(0.8, 3), sin(a) * s], g: -9, life: 0.75, size: R(1.2, 2.6), c: [6, 2.4, 0.6], kind: 1 }; });
   const g = new THREE.BufferGeometry(); [['position', A.o, 3], ['v', A.v, 4], ['p', A.p, 4], ['c', A.c, 4]].forEach(a => g.setAttribute(a[0], new THREE.Float32BufferAttribute(a[1], a[2])));
   parts = new THREE.Points(g, shader('uniform float t,q,hit,px;attribute vec4 v,p,c;varying vec4 k;void main(){float a=p.w==1.?t-hit:mod(t+p.y,p.x),f=clamp(a/p.x,0.,1.);vec3 o=position+v.xyz*a+vec3(0,.5*v.w*a*a,0);o.xz+=c.w*vec2(sin(a*.9+p.y*7.),cos(a*.7+p.y*5.))*(.3+f*.7);float al=smoothstep(0.,.12,f)*smoothstep(1.,.6,f);if(p.w==1.)al=a<p.x?1.-f:0.;if(p.w==2.)al*=q;if(o.y<.02&&p.w>0.)al=0.;vec4 m=modelViewMatrix*vec4(o,1.);k=vec4(c.rgb,al);gl_Position=projectionMatrix*m;gl_PointSize=al<=0.?0.:max(1.2,p.z*px*.012/-m.z);}',
-    'varying vec4 k;void main(){float d=min(.5,length(gl_PointCoord-.5));gl_FragColor=vec4(k.rgb,k.a*smoothstep(.5,.0,d));}', { px: U.px }));
+    'varying vec4 k;void main(){float d=min(.5,length(gl_PointCoord-.5));gl_FragColor=vec4(k.rgb,k.a*smoothstep(.5,.0,d));}', { px: U.px }, 'particles')); parts.userData.list = A;
   parts.frustumCulled = false; parts.renderOrder = 6; root.add(parts);
 }
 // кристалл оссарита: тёмная грань, светлое ребро; пульсирует и вспыхивает при толчке
-const crystalMat = () => { const m = shader('varying vec3 n,e;varying float y;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-p.xyz);y=position.y;gl_Position=projectionMatrix*p;}', 'varying vec3 n,e;varying float y;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(e))),1.6),v=fbm(vec2(n.x*3.+y*5.,n.z*3.-t*.25));vec3 c=mix(vec3(.05,.22,.62),vec3(.55,1.35,2.6),clamp(f+.55*v,0.,1.));gl_FragColor=vec4(c*(.62+.14*sin(t*1.6)+1.6*q),1.);}'); m.blending = THREE.NormalBlending; m.transparent = false; m.depthWrite = true; return m; };
-const smokeMesh = (x, y, z, w, h, c, k) => { const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); const m = mesh(g, shader('varying vec2 v;void main(){v=uv;vec4 p=modelViewMatrix*vec4(0,0,0,1);vec3 up=(viewMatrix*vec4(0,1,0,0)).xyz;p.xyz+=up*position.y;p.x+=position.x;gl_Position=projectionMatrix*p;}', 'uniform vec3 c;uniform float k;varying vec2 v;void main(){float n=fbm(vec2(v.x*2.5+fbm(v*3.+t*.1),v.y*3.-t*.35));float a=smoothstep(.5,.05,abs(v.x-.5+(n-.5)*.5*v.y)/(.25+.75*v.y))*smoothstep(0.,.15,v.y)*smoothstep(1.,.3,v.y)*smoothstep(.3,.75,n);gl_FragColor=vec4(c,a*k);}', { c: { value: new THREE.Color(...c) }, k: { value: k } }), x, y, z); m.renderOrder = 4; return m; };
+const crystalMat = () => { const m = shader('varying vec3 n,e;varying float y;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-p.xyz);y=position.y;gl_Position=projectionMatrix*p;}', 'varying vec3 n,e;varying float y;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(e))),1.6),v=fbm(vec2(n.x*3.+y*5.,n.z*3.-t*.25));vec3 c=mix(vec3(.05,.22,.62),vec3(.55,1.35,2.6),clamp(f+.55*v,0.,1.));gl_FragColor=vec4(c*(.62+.14*sin(t*1.6)+1.6*q),1.);}', {}, 'crystal'); m.blending = THREE.NormalBlending; m.transparent = false; m.depthWrite = true; return m; };
+const smokeMesh = (x, y, z, w, h, c, k) => { const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); const m = mesh(g, shader('varying vec2 v;void main(){v=uv;vec4 p=modelViewMatrix*vec4(0,0,0,1);vec3 up=(viewMatrix*vec4(0,1,0,0)).xyz;p.xyz+=up*position.y;p.x+=position.x;gl_Position=projectionMatrix*p;}', 'uniform vec3 c;uniform float k;varying vec2 v;void main(){float n=fbm(vec2(v.x*2.5+fbm(v*3.+t*.1),v.y*3.-t*.35));float a=smoothstep(.5,.05,abs(v.x-.5+(n-.5)*.5*v.y)/(.25+.75*v.y))*smoothstep(0.,.15,v.y)*smoothstep(1.,.3,v.y)*smoothstep(.3,.75,n);gl_FragColor=vec4(c,a*k);}', { c: { value: new THREE.Color(...c) }, k: { value: k } }, 'smoke'), x, y, z); m.renderOrder = 4; return m; };
 
 // ───────── сборка сцены ─────────
 let V_, P_;
@@ -177,7 +181,7 @@ function build(kit) {
   L.wall.clippingPlanes = null; for (const k in L) L[k].clippingPlanes = cut && k !== 'wall' && k !== 'dome' ? [plane] : null; A.wood.clippingPlanes = cut ? [plane] : null; K.R.localClippingEnabled = true;
   baseChanges(A); hall(A); rooms(A); people(A); if (!cut) mechanism(A);
   flameMesh(flames, root); particles();
-  root.updateMatrixWorld(true); bake(root, root);
+  root.updateMatrixWorld(true); if (DUMP) cols = colliders(); bake(root, root, DUMP && (o => o.userData.t !== undefined));
   root.traverse(o => { if (o.isMesh && o.userData.baked && !o.parent.userData.noCast) o.castShadow = o.receiveShadow = true; });
   setLights();
 }
@@ -215,7 +219,7 @@ function hall(A) {
   put('B16', -315, [bx(1.1, 0.06, 0.3, L.timber, 0, 0.4, 0), ...[-1, 1].map(k => bx(0.07, 1.3, 0.07, L.timber, k * 0.5, 0.65, -0.1)), ...[-0.3, 0.3].map((x, i) => scaleG(EMB.shield(i ? L.red : L.blue), x, 0.85, 0.1, 0.62))]);
   if (cut) return;
   // A4 кристалл якоря
-  const an = V_.A4, cr = group(an[0], 1.95, an[1], 0, [], 1), CR = crystalMat(), core = mesh(new THREE.OctahedronGeometry(0.5), CR); core.scale.y = 1.7; cr.add(core); const shards = range(9).map(i => { const o = mesh(new THREE.OctahedronGeometry(0.07 + 0.03 * (i % 3)), CR); o.scale.y = 1.8; cr.add(o); return o; }), rune = tor(0.95, 0.018, A.eBlue, 0, -0.9, 0, PI / 2, 0, 0, 40); cr.add(rune);
+  const an = V_.A4, cr = named('A4', group(an[0], 1.95, an[1], 0, [], 1)), CR = crystalMat(), core = mesh(new THREE.OctahedronGeometry(0.5), CR); core.scale.y = 1.7; cr.add(core); const shards = range(9).map(i => { const o = mesh(new THREE.OctahedronGeometry(0.07 + 0.03 * (i % 3)), CR); o.scale.y = 1.8; cr.add(o); return o; }), rune = tor(0.95, 0.018, A.eBlue, 0, -0.9, 0, PI / 2, 0, 0, 40); cr.add(rune);
   dyn.push(t => { core.rotation.y = t * 0.5; cr.position.y = 1.95 + 0.08 * sin(t * 0.9); shards.forEach((o, i) => { const a = t * (0.35 + 0.05 * (i % 3)) + i * 0.7, r = 0.85 + 0.2 * sin(t * 0.6 + i); o.position.set(r * cos(a), 0.5 * sin(t * 0.7 + i * 1.7), r * sin(a)); o.rotation.y = a * 2; }); });
   // B7 карниз и тяга, B9 знамёна, B11 статуи
   range(8).forEach(i => { const deg = 45 * i, W = F - 0.7;
@@ -231,18 +235,18 @@ function hall(A) {
   group(0, 0, 0, 0, [cy(1.7, 1.9, 0.5, S, 0, 14.75, 0, 16), tor(1.75, 0.16, L.brass, 0, 14.5, 0, PI / 2), sp(0.5, S, 0, 14.45, 0, 0.7)]);
   // B10 люстры
   range(4).forEach(i => { const t = rad(45 + 90 * i), r = 8.7, top = 12.5, x = r * sin(t), z = -r * cos(t), h = 6.3, g = group(x, top, z, 0, [chain(top - 6.2 - 1.1), range(3).map(k => cy(0.018, 0.018, 1.55, L.iron, 0.55 * cos(k * 2.09), -h + 0.55, 0.55 * sin(k * 2.09), 5, sin(k * 2.09) * -0.78, cos(k * 2.09) * 0.78)), tor(1.1, 0.07, L.timber, 0, -h, 0, PI / 2, 0, 0, 24), tor(1.18, 0.025, L.iron, 0, -h, 0, PI / 2, 0, 0, 24), [0, 1].map(k => bx(k ? 0.09 : 2.2, 0.07, k ? 2.2 : 0.09, L.timber, 0, -h, 0)), range(8).map(k => [cy(0.045, 0.05, 0.24, L.wax, 1.1 * cos(k * PI / 4), -h + 0.2, 1.1 * sin(k * PI / 4), 7), cy(0.11, 0.06, 0.04, L.iron, 1.1 * cos(k * PI / 4), -h + 0.08, 1.1 * sin(k * PI / 4), 8)])]);
-    live(g, tt => { g.rotation.x = amp * sin(tt * 1.25 + i * 1.7); g.rotation.z = amp * 0.8 * sin(tt * 1.13 + i * 2.3); }); flameMesh(range(8).map(k => [1.1 * cos(k * PI / 4), -h + 0.31, 1.1 * sin(k * PI / 4), 0.16, 0.36, 1.3]), g); addLight(x, top - h - 0.25, z, 0xffa860, 16, 13, 0.06); if (!i) tag('B10', x, top - h - 0.7, z); });
+    live(named('B10.' + i, g), tt => { g.rotation.x = amp * sin(tt * 1.25 + i * 1.7); g.rotation.z = amp * 0.8 * sin(tt * 1.13 + i * 2.3); }); flameMesh(range(8).map(k => [1.1 * cos(k * PI / 4), -h + 0.31, 1.1 * sin(k * PI / 4), 0.16, 0.36, 1.3]), g); addLight(x, top - h - 0.25, z, 0xffa860, 16, 13, 0.06); if (!i) tag('B10', x, top - h - 0.7, z); });
   // B17 крысы: бегут отрезками вдоль стены, замирают, возвращаются
-  [[225, 3.4, -5.2, 0], [135, -5, -2, 7]].forEach(([deg, u0, u1, ph]) => { const g = group(0, 0, 0, 0, [sp(0.075, L.fur, 0, 0.07, 0, 0.85), sp(0.05, L.fur, 0, 0.075, 0.11), cy(0.012, 0.004, 0.24, L.apron, 0, 0.05, -0.2, 5, PI / 2)], 1); live(g, t => { const c = (t + ph) % 17, k = c < 8.5 ? smooth(2, 3.6, c) * 0.55 + smooth(5, 6.2, c) * 0.45 : 1 - smooth(10, 11.4, c) * 0.4 - smooth(14, 15.6, c) * 0.6, p = oc(deg, u0 + (u1 - u0) * k, -0.62); g.position.set(p[0], 0.008 * sin(t * 40), p[1]); g.rotation.y = -rad(deg) + (c < 8.5 === u1 > u0 ? PI / 2 : -PI / 2); }); });
+  RATS.forEach(([deg, u0, u1, ph]) => { const g = group(0, 0, 0, 0, [sp(0.075, L.fur, 0, 0.07, 0, 0.85), sp(0.05, L.fur, 0, 0.075, 0.11), cy(0.012, 0.004, 0.24, L.apron, 0, 0.05, -0.2, 5, PI / 2)], 1); live(named('B17.' + (ph ? 1 : 0), g), t => { const c = (t + ph) % 17, k = c < 8.5 ? smooth(2, 3.6, c) * 0.55 + smooth(5, 6.2, c) * 0.45 : 1 - smooth(10, 11.4, c) * 0.4 - smooth(14, 15.6, c) * 0.6, p = oc(deg, u0 + (u1 - u0) * k, -0.62); g.position.set(p[0], 0.008 * sin(t * 40), p[1]); g.rotation.y = -rad(deg) + (c < 8.5 === u1 > u0 ? PI / 2 : -PI / 2); }); });
 }
-const BG = [], BM = {};
+const BG = [], BM = {}, RATS = [[225, 3.4, -5.2, 0], [135, -5, -2, 7]];   // грань, откуда и куда вдоль стены, сдвиг по времени
 function banner(deg, u, holy) {
   const kind = holy ? 'holy' : 'scales';
   if (!BG.length) range(3).forEach(() => { const g = new THREE.PlaneGeometry(1.35, 4.2, 6, 14); g.translate(0, -2.1, 0); g.userData.b = g.attributes.position.array.slice(); BG.push(g); });
   if (!BM[kind]) { const c = document.createElement('canvas'); c.width = 270; c.height = 840; const g = c.getContext('2d'), ink = holy ? '#5b4a2a' : '#b98f3c'; g.beginPath(); g.moveTo(0, 0); g.lineTo(270, 0); g.lineTo(270, 740); g.lineTo(135, 840); g.lineTo(0, 740); g.closePath(); g.clip(); g.fillStyle = holy ? '#a59c86' : '#4b1512'; g.fillRect(0, 0, 270, 840); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(0,0,0,${random() * 0.1})`; g.fillRect(random() * 270, random() * 840, 1 + random() * 3, 8 + random() * 40); } g.strokeStyle = ink; g.lineWidth = 9; g.beginPath(); g.moveTo(16, 0); g.lineTo(16, 732); g.lineTo(135, 818); g.lineTo(254, 732); g.lineTo(254, 0); g.stroke(); g.lineWidth = 13; g.beginPath();
     if (holy) { g.moveTo(135, 200); g.lineTo(135, 560); g.moveTo(60, 310); g.lineTo(210, 310); g.moveTo(195, 310); g.arc(135, 310, 60, 0, 7); } else { g.moveTo(135, 210); g.lineTo(135, 520); g.moveTo(90, 520); g.lineTo(180, 520); g.moveTo(50, 270); g.lineTo(220, 270); [60, 210].forEach(x => { g.moveTo(x, 270); g.lineTo(x - 26, 390); g.moveTo(x, 270); g.lineTo(x + 26, 390); g.moveTo(x + 32, 390); g.arc(x, 390, 32, 0, PI); }); } g.stroke();
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; BM[kind] = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95, envMapIntensity: 0.4 }); }
-  const p = oc(deg, u, -0.52), o = mesh(BG[(Math.abs(deg / 45) + (u > 0)) % 3], BM[kind], p[0], 9.75, p[1], 0, -rad(deg)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; root.add(o);
+  const p = oc(deg, u, -0.52), o = mesh(BG[(Math.abs(deg / 45) + (u > 0)) % 3], BM[kind], p[0], 9.75, p[1], 0, -rad(deg)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.banner = [kind, (Math.abs(deg / 45) + (u > 0)) % 3]; root.add(o);
   group(p[0], 9.78, p[1], -deg, [cy(0.045, 0.045, 1.6, L.iron, 0, 0, 0, 8, 0, PI / 2), ...[-1, 1].map(k => sp(0.09, L.brass, k * 0.82, 0, 0)), ...[-1, 1].map(k => bx(0.05, 0.05, 0.4, L.iron, k * 0.55, 0.02, -0.18))]);
 }
 function rooms(A) {
@@ -252,14 +256,14 @@ function rooms(A) {
   // кузня
   put('C2.5', 0, [bx(0.8, 0.1, 1.7, A.wood, 0, 0.85, 0), ...[-1, 1].flatMap(i => [-1, 1].map(k => bx(0.1, 0.8, 0.1, L.timber, i * 0.3, 0.4, k * 0.7))), ...range(4).map(i => bx(0.6, 0.02, 0.06, L.iron, 0, 0.92, -0.6 + i * 0.22, 0, 0.2 * i, 0)), cy(0.03, 0.03, 0.4, L.timber, 0, 0.95, 0.5, 6, 0, 1.57), bx(0.12, 0.12, 0.2, L.iron, 0.2, 0.96, 0.5)], 1.4);
   put('C2.6', 0, [barrel(0, 0, 0.95), cy(0.27, 0.27, 0.02, A.eMirror, 0, 0.87, 0, 14)], 1.3);
-  const fb = IT['C2.4'], fg = group(fb[3], 0.75, fb[4], 90, [], 1), lid = M4(0, 0, 0.5); [bx(0.7, 0.05, 1, A.wood, 0, 0.18, -0.5), bx(0.62, 0.2, 0.86, L.leather, 0, 0.06, -0.52)].forEach(o => lid.add(o)); fg.add(lid, bx(0.7, 0.05, 1, A.wood, 0, -0.06, 0), bx(0.12, 0.7, 0.12, L.timber, 0, -0.4, 0), cy(0.05, 0.09, 0.5, L.iron, 0, 0, 0.7, 8, PI / 2)); live(lid, t => { lid.rotation.x = 0.16 + 0.16 * sin(t * 1.7); }); live(fg); tag('C2.4', fb[3], 1.4, fb[4]);
+  const fb = IT['C2.4'], fg = group(fb[3], 0.75, fb[4], 90, [], 1), lid = M4(0, 0, 0.5); [bx(0.7, 0.05, 1, A.wood, 0, 0.18, -0.5), bx(0.62, 0.2, 0.86, L.leather, 0, 0.06, -0.52)].forEach(o => lid.add(o)); fg.add(lid, bx(0.7, 0.05, 1, A.wood, 0, -0.06, 0), bx(0.12, 0.7, 0.12, L.timber, 0, -0.4, 0), cy(0.05, 0.09, 0.5, L.iron, 0, 0, 0.7, 8, PI / 2)); live(named('C2.4', lid), t => { lid.rotation.x = 0.16 + 0.16 * sin(t * 1.7); }); live(fg); tag('C2.4', fb[3], 1.4, fb[4]);
   if (!cut) root.add(smokeMesh(P_('C2.1').x, 1.7, P_('C2.1').z, 1.4, 2.4, [0.1, 0.085, 0.075], 0.7));
   room(270, -4.1, 2.2, 180 - 0, [bx(0.06, 0.1, 1.8, L.timber, 0, 1.8, 0), ...range(5).map(i => [bx(0.03, 0.9 - 0.1 * (i % 2), 0.09, L.iron, 0, 1.3, -0.7 + i * 0.35), bx(0.05, 0.05, 0.2, L.brass, 0, 1.7, -0.7 + i * 0.35)])]).rotation.y = PI / 2;
   // капелла
   put('D13.1', -90, bench(2.4), 1); put('D13.2', -90, bench(2.4), 1);
   const al = P_('D1'); [[-1.5, 1.1], [1.5, 1.1], [-1.9, 0.5], [1.9, 0.5]].forEach(([u, h], i) => { const p = oc(90, u, 9.9); group(p[0], 0, p[1], 0, [cy(0.04, 0.04, h, L.brass, 0, h / 2, 0, 8), cy(0.2, 0.24, 0.05, L.brass, 0, 0.03, 0), cy(0.13, 0.04, 0.06, L.brass, 0, h, 0), cy(0.05, 0.05, 0.3, L.wax, 0, h + 0.17, 0, 8)]); flames.push([p[0], h + 0.3, p[1], 0.15, 0.34, 1.3]); });
   range(14).forEach(i => { const p = oc(90, -1.1 + (i * 0.618 % 1) * 2.2, 9.1 + (i % 3) * 0.12), h = 0.1 + (i * 0.37 % 1) * 0.2; group(p[0], 0, p[1], 0, [cy(0.04, 0.05, h, L.wax, 0, h / 2, 0, 7)]); flames.push([p[0], h - 0.01, p[1], 0.12, 0.26, 1.2]); }); [-0.6, 0.6].forEach(u => { const p = oc(90, u, 10); flames.push([p[0], 1.3, p[1], 0.15, 0.32, 1.3]); }); tag('D12', al.x - 0.8, 1.6, al.z);
-  if (!cut) { const c = oc(90, 0, 7.4), g = group(c[0], 6.7, c[1], 0, [chain(4.1), sp(0.17, L.brass, 0, -4.3, 0, 0.8), cy(0.03, 0.17, 0.2, L.brass, 0, -4.14, 0, 8), cy(0.07, 0.1, 0.06, L.brass, 0, -4.46, 0, 8)]), s = smokeMesh(0, -4.2, 0, 0.9, 2.6, [0.16, 0.15, 0.14], 0.8); live(g, t => { g.rotation.x = (0.13 + amp) * sin(t * 1.53); }); g.add(s); tag('D11', c[0], 2, c[1]); }
+  if (!cut) { const c = oc(90, 0, 7.4), g = group(c[0], 6.7, c[1], 0, [chain(4.1), sp(0.17, L.brass, 0, -4.3, 0, 0.8), cy(0.03, 0.17, 0.2, L.brass, 0, -4.14, 0, 8), cy(0.07, 0.1, 0.06, L.brass, 0, -4.46, 0, 8)]), s = smokeMesh(0, -4.2, 0, 0.9, 2.6, [0.16, 0.15, 0.14], 0.8); live(named('D11', g), t => { g.rotation.x = (0.13 + amp) * sin(t * 1.53); }); g.add(s); tag('D11', c[0], 2, c[1]); }
   room(90, 0, 10.62, -90, [scaleG(EMB.cross(L.brass), 0, 4.4, 0.05, 2.4), tor(1.7, 0.1, L.carve, 0, 4.6, 0)]);
   // фехтовальный зал, привратная, келья
   [[-5.4, 90], [5.4, -90]].forEach(([u, a]) => [3, 8].forEach((v, i) => { if (u > 0) return; room(0, u, v, a, [scaleG(EMB.shield(i ? L.red : L.blue), 0, 2.5, 0.05, 1.1), scaleG(EMB.swords(L.iron), 0, 2.45, -0.02, 1.5)]); }));
@@ -268,12 +272,12 @@ function rooms(A) {
   if (!cut) room(180, 0, 6.3, 0, [range(9).map(i => bx(0.07, 1.3, 0.07, L.iron, (i - 4) * 0.42, 3.85, 0)), [3.4, 3.9].map(y => bx(3.6, 0.07, 0.09, L.iron, 0, y, 0)), range(9).map(i => mesh(new THREE.ConeGeometry(0.06, 0.2, 4), L.iron, (i - 4) * 0.42, 3.1, 0, PI))]);
   room(45, 0.5, 3.4, -45, [bx(2.6, 0.02, 1.8, L.red, 0, 0.03, 0), bx(2.3, 0.02, 1.5, L.leather, 0, 0.036, 0), bx(1.9, 0.02, 1.1, L.red, 0, 0.042, 0)]);
   // B1 чаши Больших весов: монеты и покачивание
-  const b = P_('B1'); root.children.filter(g => g.children.some(o => o.userData.t === 'B1')).forEach(g => { const beam = M4(0, 3.4, 0); beam.userData.dyn = 1; const pans = [-1, 1].map(k => { const p = M4(k * 1.35, 0, 0); p.userData.dyn = 1; range(3).forEach(i => p.add(cy(0.012, 0.012, 1.66, L.iron, 0.29 * cos(i * 2.09), -0.8, 0.29 * sin(i * 2.09), 5, -sin(i * 2.09) * 0.36, cos(i * 2.09) * 0.36))); p.add(lat([[0, 0], [0.4, 0.02], [0.58, 0.12], [0.62, 0.2]], L.brass, 0, -1.72, 0, 18)); range(k < 0 ? 26 : 5).forEach(i => p.add(k < 0 ? cy(0.05, 0.05, 0.014, L.brass, 0.3 * sin(i * 2.4) * (i / 26), -1.66 + 0.012 * (26 - i) * 0.6, 0.3 * cos(i * 2.4) * (i / 26), 9, 0.3 * sin(i), 0.3 * cos(i)) : mesh(new THREE.OctahedronGeometry(0.13), L.ore, 0.2 * cos(i * 1.3), -1.6, 0.2 * sin(i * 1.3), i, i, 0, 1))); beam.add(p); return p; });
+  const b = P_('B1'); root.children.filter(g => g.children.some(o => o.userData.t === 'B1')).forEach(g => { const beam = named('B1', M4(0, 3.4, 0)); beam.userData.dyn = 1; const pans = [-1, 1].map(k => { const p = named('pan' + (k > 0 ? 1 : 0), M4(k * 1.35, 0, 0)); p.userData.dyn = 1; range(3).forEach(i => p.add(cy(0.012, 0.012, 1.66, L.iron, 0.29 * cos(i * 2.09), -0.8, 0.29 * sin(i * 2.09), 5, -sin(i * 2.09) * 0.36, cos(i * 2.09) * 0.36))); p.add(lat([[0, 0], [0.4, 0.02], [0.58, 0.12], [0.62, 0.2]], L.brass, 0, -1.72, 0, 18)); range(k < 0 ? 26 : 5).forEach(i => p.add(k < 0 ? cy(0.05, 0.05, 0.014, L.brass, 0.3 * sin(i * 2.4) * (i / 26), -1.66 + 0.012 * (26 - i) * 0.6, 0.3 * cos(i * 2.4) * (i / 26), 9, 0.3 * sin(i), 0.3 * cos(i)) : mesh(new THREE.OctahedronGeometry(0.13), L.ore, 0.2 * cos(i * 1.3), -1.6, 0.2 * sin(i * 1.3), i, i, 0, 1))); beam.add(p); return p; });
     g.children.filter(o => o.position.y > 1.79 && o.position.y !== 1.9).forEach(o => g.remove(o)); beam.add(bx(3, 0.16, 0.16, A.wood, 0, 0, 0), ...[-1, 1].map(k => bx(0.1, 0.22, 0.22, L.brass, k * 1.35, 0, 0)), sp(0.16, L.brass, 0, 0.16, 0), bx(0.05, 0.5, 0.05, L.brass, 0, -0.3, 0.16)); g.add(beam); g.add(bx(0.4, 0.3, 0.4, L.carve, 0, 0.45, 0)); g.updateMatrixWorld(true); pans.forEach(p => bake(p, p)); bake(beam, beam); dyn.push(t => { beam.rotation.z = 0.05 * sin(t * 0.8) + 0.03 * sin(t * 0.37) + amp * sin(t * 3); pans.forEach(p => { p.rotation.z = -beam.rotation.z; p.rotation.x = 0.03 * sin(t * 1.4 + p.position.x); }); }); });
 }
 // Люди: дышат, поворачивают голову к игроку ближе 6 м; подмастерье C2.3 бьёт по наковальне.
 function people(A) {
-  const person = (id, x, z, a, o) => { const m = o.robe, body = M4(), head = M4(0, 1.52, 0.02), arms = [-1, 1].map(k => M4(k * 0.25, 1.36, 0)), g = group(x, 0, z, a, [body], 1); [body, head, ...arms].forEach(p => p.userData.dyn = 1);
+  const person = (id, x, z, a, o) => { const m = o.robe, body = M4(), head = M4(0, 1.52, 0.02), arms = [-1, 1].map(k => M4(k * 0.25, 1.36, 0)), g = group(x, 0, z, a, [body], 1); [body, head, ...arms].forEach((p, i) => { p.userData.dyn = 1; named(['Body', 'Head', 'ArmL', 'ArmR'][i], p); }); named(id, g);
     [lat([[0.33, 0], [0.3, 0.2], [0.23, 0.85], [0.21, 1], [0.27, 1.3], [0.2, 1.43], [0.07, 1.5]], m, 0, 0, 0, 14), tor(0.225, 0.03, L.leather, 0, 0.95, 0, PI / 2), o.apron && bx(0.36, 0.95, 0.05, o.apron, 0, 0.82, 0.22, -0.08), o.badge && scaleG(EMB[o.badge](L.brass), 0, 1.2, 0.27, 0.16)].forEach(p => p && body.add(p));
     [sp(0.125, A.skin, 0, 0.1, 0, 1.22), bx(0.035, 0.06, 0.05, A.skin, 0, 0.09, 0.125), ...[-1, 1].map(k => sp(0.016, L.black, k * 0.045, 0.125, 0.112)), o.hood ? lat([[0.2, -0.14], [0.19, 0.08], [0.13, 0.25], [0, 0.3]], o.hood, 0, 0, -0.05, 12) : sp(0.135, o.hair || L.fur, 0, 0.15, -0.025, 1.05), o.beard && sp(0.09, o.beard, 0, -0.01, 0.07, 1.3)].forEach(p => p && head.add(p));
     arms.forEach((p, i) => { const s = i ? 1 : -1; [cy(0.06, 0.085, 0.36, m, s * 0.03, -0.17, 0, 8), cy(0.05, 0.06, 0.32, m, s * 0.02 - s * 0.05, -0.38, 0.13, 8, -0.95), sp(0.055, A.skin, -s * 0.05, -0.47, 0.27)].forEach(q => p.add(q)); body.add(p); }); body.add(head); [body, head, ...arms].forEach(p => { g.updateMatrixWorld(true); bake(p, p); });
@@ -281,7 +285,7 @@ function people(A) {
     return { arms, body, head }; };
   const st = (id, o) => person(id, V_[id][0], V_[id][1], V_[id][2], o);
   st('M1', { robe: L.red, badge: 'scales', beard: L.fur }); st('M2', { robe: A.robe, apron: L.apron, hair: L.leather }); st('M3', { robe: A.cloth, apron: L.leather, beard: A.nun, hair: A.nun }); st('M4', { robe: A.nun, hood: A.nun, badge: 'cross' }); st('M5', { robe: L.blue, badge: 'scales', hood: L.blue });
-  const s = IT['C2.3'], sm = person('C2.3', s[3], s[4], -270, { robe: A.robe, apron: L.apron, busy: 1 }), h = M4(0.05, -0.47, 0.27); [cy(0.02, 0.02, 0.5, L.timber, 0, 0.02, 0.16, 6, PI / 2), bx(0.1, 0.1, 0.2, L.iron, 0, 0, 0.42, PI / 2)].forEach(o => h.add(o)); sm.arms[0].add(h); live(h); tag('C2.3', s[3], 2.1, s[4]); sm.arms[1].rotation.x = -0.45;
+  const s = IT['C2.3'], sm = person('C2.3', s[3], s[4], -270, { robe: A.robe, apron: L.apron, busy: 1 }), h = M4(0.05, -0.47, 0.27); [cy(0.02, 0.02, 0.5, L.timber, 0, 0.02, 0.16, 6, PI / 2), bx(0.1, 0.1, 0.2, L.iron, 0, 0, 0.42, PI / 2)].forEach(o => h.add(o)); sm.arms[0].add(h); live(named('Hammer', h)); tag('C2.3', s[3], 2.1, s[4]); sm.arms[1].rotation.x = -0.45;
   let last = 0; dyn.push(t => { const c = t % 10.4, n = Math.floor(c / 1.3), f = c % 1.3 / 1.3, on = n < 5, up = on ? (f < 0.62 ? smooth(0, 0.5, f) : 1 - ((f - 0.62) / 0.13) ** 2) : 0; sm.arms[0].rotation.x = -0.35 - 1.5 * clamp(f > 0.75 ? 0 : up, 0, 1); sm.body.rotation.x = 0.1 + 0.06 * (1 - clamp(up, 0, 1)); sm.head.rotation.x = 0.3; const k = Math.floor(t / 10.4) * 8 + n; if (on && f > 0.75 && last !== k) { last = k; hit = t; const an = P_('C2.2'); S.at(n % 2 ? 'hammer1' : 'hammer2', an.x, 1, an.z, 0.8, 0.96 + random() * 0.08); } });
 }
 // Колесо, цевочная шестерня, вертушка и нория; все скорости связаны зацеплением.
@@ -290,25 +294,25 @@ function mechanism(A) {
   // A5.4 балка и опоры
   group(0, 0, 0, 0, [bx(2 * OA - 0.4, 0.55, 0.55, L.timber, 0, Y, 0), ...[-1, 1].flatMap(k => [bx(5.2, 0.34, 0.34, L.timber, k * 11.5, Y - 1.15, 0, 0, 0, k * -0.42), bx(5.2, 0.3, 0.3, L.timber, k * 5.2, Y + 1.5, 0, 0, 0, k * 0.5), bx(1, 0.6, 1.1, C, k * 13.35, 9.2, 0), bx(0.75, 0.6, 0.9, C, k * 13.45, 8.6, 0), bx(0.6, 0.9, 0.7, C, k * 13.5, 7.5 + 0.2, 0), ...[2.8, 6, 9.5].map(x => bx(0.12, 0.64, 0.64, L.iron, k * x, Y, 0)), bx(0.3, 4, 0.3, L.timber, k * 2.9, Y + 2, 0)]), bx(6.4, 0.3, 0.3, L.timber, 0, Y + 3.95, 0)]);
   // A5 колесо
-  const wheel = group(0, Y, 0, 0, [[-0.2, 0.2].map(x => tor(R - 0.12, 0.12, L.timber, x, 0, 0, 0, PI / 2, 0, 48)), tor(R - 0.02, 0.07, L.iron, 0, 0, 0, 0, PI / 2, 0, 48), tor(1.7, 0.1, L.timber, 0, 0, 0, 0, PI / 2, 0, 32), range(12).map(i => { const g = M4(0, 0, 0, 'x', i * PI / 6); [bx(0.2, R - 0.5, 0.24, L.timber, 0, R / 2 + 0.15, 0), bx(0.3, 0.3, 0.32, L.iron, 0, R - 0.18, 0), bx(0.26, 0.14, 0.3, L.iron, 0, 1.7, 0)].forEach(o => g.add(o)); return g; }), range(34).map(i => { const g = M4(0, 0, 0, 'x', i * 2 * PI / 34); g.add(bx(0.34, 0.34, 0.2, L.timber, 0, R + 0.12, 0)); return g; }), cy(0.62, 0.62, 0.7, L.timber, 0, 0, 0, 12, 0, PI / 2), [-0.3, 0.3].map(x => cy(0.66, 0.66, 0.1, L.iron, x, 0, 0, 16, 0, PI / 2)), [-0.36, 0.36].map(x => cy(0.42, 0.42, 0.1, L.brass, x, 0, 0, 16, 0, PI / 2))]); live(wheel, t => { wheel.rotation.x = -w * t; });
+  const wheel = group(0, Y, 0, 0, [[-0.2, 0.2].map(x => tor(R - 0.12, 0.12, L.timber, x, 0, 0, 0, PI / 2, 0, 48)), tor(R - 0.02, 0.07, L.iron, 0, 0, 0, 0, PI / 2, 0, 48), tor(1.7, 0.1, L.timber, 0, 0, 0, 0, PI / 2, 0, 32), range(12).map(i => { const g = M4(0, 0, 0, 'x', i * PI / 6); [bx(0.2, R - 0.5, 0.24, L.timber, 0, R / 2 + 0.15, 0), bx(0.3, 0.3, 0.32, L.iron, 0, R - 0.18, 0), bx(0.26, 0.14, 0.3, L.iron, 0, 1.7, 0)].forEach(o => g.add(o)); return g; }), range(34).map(i => { const g = M4(0, 0, 0, 'x', i * 2 * PI / 34); g.add(bx(0.34, 0.34, 0.2, L.timber, 0, R + 0.12, 0)); return g; }), cy(0.62, 0.62, 0.7, L.timber, 0, 0, 0, 12, 0, PI / 2), [-0.3, 0.3].map(x => cy(0.66, 0.66, 0.1, L.iron, x, 0, 0, 16, 0, PI / 2)), [-0.36, 0.36].map(x => cy(0.42, 0.42, 0.1, L.brass, x, 0, 0, 16, 0, PI / 2))]); live(named('A5', wheel), t => { wheel.rotation.x = -w * t; });
   // A5.1 вал с цевочной шестернёй, A5.2 вертушка
   const shaft = group(X1, 0, 0, 0, [cy(0.14, 0.14, 13.2, L.timber, 0, 3, 0, 10), [6.75, 5.55].map(y => [cy(1.3, 1.3, 0.16, L.timber, 0, y, 0, 20), tor(1.3, 0.05, L.iron, 0, y, 0, PI / 2)]), range(12).map(i => cy(0.07, 0.07, 1.1, L.iron, r1 * cos(i * PI / 6), 6.15, r1 * sin(i * PI / 6), 8)), [4.6, 2.6, 0.6, -1.4].map(y => cy(0.18, 0.18, 0.14, L.iron, 0, y, 0, 10)),
-    cy(0.5, 0.4, 0.5, L.iron, 0, -3.2, 0, 12), tor(2.72, 0.05, L.iron, 0, -3.2, 0, PI / 2, 0, 0, 40), range(6).map(i => { const g = M4(0, -3.2, 0, 'y', i * PI / 3); g.add(bx(2.3, 0.05, 1.05, L.timber, 1.55, 0, 0, 0.42), bx(2.5, 0.09, 0.09, L.iron, 1.5, 0.04, 0)); return g; })]); live(shaft, t => { shaft.rotation.y = w1 * t; });
+    cy(0.5, 0.4, 0.5, L.iron, 0, -3.2, 0, 12), tor(2.72, 0.05, L.iron, 0, -3.2, 0, PI / 2, 0, 0, 40), range(6).map(i => { const g = M4(0, -3.2, 0, 'y', i * PI / 3); g.add(bx(2.3, 0.05, 1.05, L.timber, 1.55, 0, 0, 0.42), bx(2.5, 0.09, 0.09, L.iron, 1.5, 0.04, 0)); return g; })]); live(named('A5.1', shaft), t => { shaft.rotation.y = w1 * t; });
   group(X1, 0, 0, 0, [bx(0.6, 0.4, 0.6, L.iron, 0, Y - 0.42, 0), cy(0.3, 0.3, 0.2, L.brass, 0, Y - 0.7, 0, 12), bx(0.22, 0.22, 8.8, L.timber, 0, -2, 0), cy(0.28, 0.28, 0.3, L.iron, 0, -2, 0, 12)]);
   // A5.3 нория: длина петли — вверх, полукруг, вниз; ковш опрокидывается вместе с цепью
   const deep = -13, str = Y - deep, arc = PI * (R + 0.18), len = 2 * str + arc, RR = R + 0.18, speed = w * RR, O = new THREE.Object3D(), where = s => { s = ((s % len) + len) % len; let z, y, a; if (s < str) { z = RR; y = deep + s; a = 0; } else if (s < str + arc) { a = (s - str) / RR; z = RR * cos(a); y = Y + RR * sin(a); } else { z = -RR; y = Y - (s - str - arc); a = PI; } O.position.set(0, y, z); O.rotation.set(-a, 0, 0); O.updateMatrix(); return O; };
-  const inst = (src, n, step, off) => { const g = M4(); src.forEach(o => g.add(o)); g.updateMatrixWorld(true); bake(g, g); return g.children.map(o => { const m = new THREE.InstancedMesh(o.geometry, o.material, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.dyn = 1; root.add(m); return [m, step, off]; }); };
-  const nb = 22, nl = 2 * Math.round(len / 0.36 / 2), sets = [...inst([bx(0.86, 0.06, 0.42, A.wood, 0, -0.26, 0.2), ...[-1, 1].map(k => bx(0.05, 0.5, 0.42, A.wood, k * 0.42, -0.02, 0.2)), bx(0.86, 0.5, 0.05, A.wood, 0, -0.02, 0), bx(0.86, 0.42, 0.05, A.wood, 0, -0.06, 0.41, 0.2), bx(0.92, 0.05, 0.5, L.iron, 0, -0.12, 0.2)], nb, len / nb, 0), ...[-0.32, 0.32].flatMap(x => inst([tor(0.12, 0.028, L.iron, x, 0, 0, 0, PI / 2, 0, 8)], nl, len / nl, 0))];
+  const inst = (name, src, n, step, off) => { const g = M4(); src.forEach(o => g.add(o)); g.updateMatrixWorld(true); bake(g, g); return g.children.map(o => { const m = new THREE.InstancedMesh(o.geometry, o.material, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.dyn = 1; m.name = name; root.add(m); return [m, step, off]; }); };
+  const nb = 22, nl = 2 * Math.round(len / 0.36 / 2), sets = [...inst('bucket', [bx(0.86, 0.06, 0.42, A.wood, 0, -0.26, 0.2), ...[-1, 1].map(k => bx(0.05, 0.5, 0.42, A.wood, k * 0.42, -0.02, 0.2)), bx(0.86, 0.5, 0.05, A.wood, 0, -0.02, 0), bx(0.86, 0.42, 0.05, A.wood, 0, -0.06, 0.41, 0.2), bx(0.92, 0.05, 0.5, L.iron, 0, -0.12, 0.2)], nb, len / nb, 0), ...[-0.32, 0.32].flatMap(x => inst('link', [tor(0.12, 0.028, L.iron, x, 0, 0, 0, PI / 2, 0, 8)], nl, len / nl, 0))];
   // светящаяся пыль в ковше — отдельный меш без освещения: bake его не берёт
-  const dust = new THREE.InstancedMesh(new THREE.BoxGeometry(0.72, 0.05, 0.3).translate(0, 0.16, 0.2), A.eBlue, nb); dust.frustumCulled = false; dust.userData.dyn = 1; root.add(dust);
+  const dust = new THREE.InstancedMesh(new THREE.BoxGeometry(0.72, 0.05, 0.3).translate(0, 0.16, 0.2), A.eBlue, nb); dust.frustumCulled = false; dust.userData.dyn = 1; dust.name = 'dust'; root.add(dust);
   let step = -1; dyn.push(t => { const s = speed * t; sets.forEach(([m, d, o]) => { for (let i = 0; i < m.count; i++) m.setMatrixAt(i, where(s + i * d + o).matrix); m.instanceMatrix.needsUpdate = true; }); for (let i = 0; i < nb; i++) { const o = where(s + i * len / nb), full = o.rotation.x > -1.5; o.scale.setScalar(full ? 1 : 0.001); o.updateMatrix(); dust.setMatrixAt(i, o.matrix); o.scale.setScalar(1); } dust.instanceMatrix.needsUpdate = true; const k = Math.floor((s - str - arc / 2) / (len / nb)); if (k !== step) { if (step !== -1) S.at('clank' + (1 + (k % 3 + 3) % 3), 0, Y + R, 0, 0.5, 0.85 + random() * 0.15); step = k; } });
   // A11 цепи клети
-  [[-5.9, 0.4, 3.6], [6.6, -0.3, 2.9], [-7.4, 0.2, 2]].forEach(([x, z, l], i) => { const g = group(x, Y - 0.3, z, 0, [chain(l, 0.2), i === 0 ? [bx(1.1, 0.08, 0.08, L.iron, 0.2, -l - 0.05, 0, 0, 0, 0.35), bx(0.08, 0.7, 0.08, L.iron, 0.55, -l - 0.25, 0, 0, 0, 0.2)] : tor(0.12, 0.03, L.iron, 0, -l - 0.05, 0, 0, 0, 4.4)]); live(g, t => { g.rotation.z = (0.025 + amp * 1.6) * sin(t * (1.3 + i * 0.2) + i); g.rotation.x = (0.02 + amp) * sin(t * (1.1 + i * 0.15) + i * 2); }); if (!i) tag('A11', x, Y - l - 1, z); });
+  [[-5.9, 0.4, 3.6], [6.6, -0.3, 2.9], [-7.4, 0.2, 2]].forEach(([x, z, l], i) => { const g = group(x, Y - 0.3, z, 0, [chain(l, 0.2), i === 0 ? [bx(1.1, 0.08, 0.08, L.iron, 0.2, -l - 0.05, 0, 0, 0, 0.35), bx(0.08, 0.7, 0.08, L.iron, 0.55, -l - 0.25, 0, 0, 0, 0.2)] : tor(0.12, 0.03, L.iron, 0, -l - 0.05, 0, 0, 0, 4.4)]); live(named('A11.' + i, g), t => { g.rotation.z = (0.025 + amp * 1.6) * sin(t * (1.3 + i * 0.2) + i); g.rotation.x = (0.02 + amp) * sin(t * (1.1 + i * 0.15) + i * 2); }); if (!i) tag('A11', x, Y - l - 1, z); });
   tag('A5.1', X1 + 1.6, 6.2, 0); tag('A5.3', 0.9, 3.4, R);
   // A10 туман в горле, лучи
-  const disc = (r, y, k, c) => { const m = mesh(new THREE.CircleGeometry(r, 40), shader('varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', 'uniform float k,r;uniform vec3 c;varying vec2 v;void main(){float a=atan(v.y,v.x),d=length(v);float n=fbm(vec2(cos(a+t*.05+d*.25),sin(a+t*.05+d*.25))*d*.55+t*.06);gl_FragColor=vec4(c*(1.+1.3*q),k*smoothstep(.25,.75,n)*smoothstep(r,r*.7,d));}', { k: { value: k }, r: { value: r }, c: { value: new THREE.Color(...c) } }), 0, y, 0, -PI / 2); m.renderOrder = 2; root.add(m); };
+  const disc = (r, y, k, c) => { const m = mesh(new THREE.CircleGeometry(r, 40), shader('varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', 'uniform float k,r;uniform vec3 c;varying vec2 v;void main(){float a=atan(v.y,v.x),d=length(v);float n=fbm(vec2(cos(a+t*.05+d*.25),sin(a+t*.05+d*.25))*d*.55+t*.06);gl_FragColor=vec4(c*(1.+1.3*q),k*smoothstep(.25,.75,n)*smoothstep(r,r*.7,d));}', { k: { value: k }, r: { value: r }, c: { value: new THREE.Color(...c) } }, 'mist'), 0, y, 0, -PI / 2); m.renderOrder = 2; root.add(m); };
   disc(4.6, -0.4, 0.1, [0.15, 0.4, 0.9]); disc(4.6, -2.2, 0.2, [0.15, 0.45, 1]); disc(4.6, -5, 0.45, [0.2, 0.6, 1.4]); disc(4.6, -8, 0.7, [0.3, 0.85, 2]); disc(4.6, -12, 1, [0.5, 1.3, 3]); disc(9.5, 0.22, 0.055, [0.2, 0.4, 0.75]);
-  const cone = (r0, r1, y0, y1, k) => { const m = mesh(new THREE.CylinderGeometry(r1, r0, y1 - y0, 96, 1, true), shader('varying vec3 p;varying vec2 v;varying float f;void main(){p=position;v=uv;vec4 m=modelViewMatrix*vec4(position,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(m.xyz)));gl_Position=projectionMatrix*m;}', 'uniform float w,k;varying vec3 p;varying vec2 v;varying float f;void main(){float a=atan(-p.z,p.x)-w*t,b=.5+.5*cos(a*6.);b=smoothstep(.35,.95,b);float n=fbm(vec2(a*3.,v.y*4.-t*.25));gl_FragColor=vec4(vec3(.15,.36,.8)*(1.+1.6*q),k*b*(.5+n)*pow(clamp(1.-v.y,0.,1.),1.6)*smoothstep(0.,.05,v.y)*f*smoothstep(0.,.35,f));}', { w: { value: w1 }, k: { value: k } }), 0.4, (y0 + y1) / 2, 0); m.renderOrder = 3; root.add(m); };
+  const cone = (r0, r1, y0, y1, k) => { const m = mesh(new THREE.CylinderGeometry(r1, r0, y1 - y0, 96, 1, true), shader('varying vec3 p;varying vec2 v;varying float f;void main(){p=position;v=uv;vec4 m=modelViewMatrix*vec4(position,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(m.xyz)));gl_Position=projectionMatrix*m;}', 'uniform float w,k;varying vec3 p;varying vec2 v;varying float f;void main(){float a=atan(-p.z,p.x)-w*t,b=.5+.5*cos(a*6.);b=smoothstep(.35,.95,b);float n=fbm(vec2(a*3.,v.y*4.-t*.25));gl_FragColor=vec4(vec3(.15,.36,.8)*(1.+1.6*q),k*b*(.5+n)*pow(clamp(1.-v.y,0.,1.),1.6)*smoothstep(0.,.05,v.y)*f*smoothstep(0.,.35,f));}', { w: { value: w1 }, k: { value: k } }, 'rays'), 0.4, (y0 + y1) / 2, 0); m.renderOrder = 3; root.add(m); };
   cone(3.7, 8.6, 0.4, 12.4, 0.3); cone(2.4, 6, 0.4, 13, 0.24); cone(1.2, 3.2, 0.4, 13.6, 0.2);
 }
 
@@ -395,7 +399,44 @@ const S = (() => {
 
   return { at, tick, mute, async toggle() { if (!ac) await start(); if (ac.state === 'suspended') await ac.resume(); mute(on); return on; }, get state() { return { on, loaded: Object.keys(buf).length, ctx: ac && ac.state }; } };
 })();
+// ───────── выгрузка в игру ─────────
+// Координаты Unity (z вывернут, обход треугольников тоже). Узел — то, что движется или рисуется своим шейдером: место в родителе и сетки в своих осях.
+// Сетка: base64 Float32 [место, нормаль, uv в метрах] на вершину и Uint32 индексов. drop — детали блокаута, которые слой заменил; cols — коробки коллизий.
+let cols = [];
+const F4 = v => +v.toFixed(4), PQ = m => { const p = new V3(), q = new THREE.Quaternion(), s = new V3(); m.decompose(p, q, s); return { p: [F4(p.x), F4(p.y), F4(-p.z)], q: [F4(-q.x), F4(-q.y), F4(q.z), F4(q.w)], s: s.toArray().map(F4) }; };
+const b64 = a => { const u = new Uint8Array(a.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+// Коробки: всё неподвижное ниже 3,4 м крупнее прута; мелочь и настил пола тело не задевает.
+function colliders() {
+  const out = [], b = new THREE.Box3(); root.traverse(o => { if (!o.isMesh || o.userData.t !== undefined || !o.material.userData.bake || !/^(Box|Cylinder|Lathe)/.test(o.geometry.type)) return; for (let p = o; p; p = p.parent) if (p.userData.dyn) return;
+    b.setFromObject(o); if (b.min.y > 3.4 || b.max.y < 0.12) return; o.geometry.computeBoundingBox(); const g = o.geometry.boundingBox, c = g.getCenter(new V3()), s = g.getSize(new V3()), t = PQ(o.matrixWorld.clone().multiply(new THREE.Matrix4().makeTranslation(c.x, c.y, c.z))), e = s.toArray().map((v, i) => F4(v * t.s[i])), k = [...e].sort((x, y) => x - y); if (k[2] < 0.3 || k[1] < 0.12) return; out.push({ p: t.p, q: t.q, s: e, wood: +['wood', 'timber'].includes(o.material.userData.key) }); });
+  return out;
+}
+function dump(before) {
+  root.updateMatrixWorld(true); const nodes = [], geos = [], mats = {}, banners = [], here = new Set(); root.traverse(o => here.add(o));
+  const geo = (o, m) => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, nm = new THREE.Matrix3().getNormalMatrix(m), V = [], I = [], seen = new Map(), a = new V3(), b = new V3();
+    for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i).applyMatrix4(m); b.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); const v = [F4(a.x), F4(a.y), F4(-a.z), +b.x.toFixed(2), +b.y.toFixed(2), +(-b.z).toFixed(2), +u.getX(i).toFixed(3), +u.getY(i).toFixed(3)], k = v.join(); if (!seen.has(k)) { seen.set(k, V.length / 8); V.push(...v); } I.push(seen.get(k)); }
+    for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; geos.push({ v: b64(new Float32Array(V)), i: b64(new Uint32Array(I)) }); return geos.length - 1; };
+  const mat = m => { const d = m.userData, u = m.uniforms || {}, k = d.key || d.kind + Object.keys(mats).length; if (!d.id) { d.id = k; const c = d.kind ? (u.c ? u.c.value : { r: 1, g: 1, b: 1 }) : m.color; mats[k] = { n: k, kind: d.kind || (m.isMeshBasicMaterial ? 'glow' : 'lit'), c: [c.r, c.g, c.b].map(F4), rough: m.roughness ?? 1, metal: m.metalness ?? 0, tex: m.map ? m.map.userData.name.split('_')[0] : '', tile: m.map ? m.map.userData.tile : 1, oy: m.map ? m.map.userData.oy : 0, k: u.k ? u.k.value : 0, r: u.r ? u.r.value : 0, w: u.w ? F4(u.w.value) : 0 }; } return d.id; };
+  const node = (n, parent, m, x) => nodes.push({ n, parent, ...PQ(m), meshes: [], flames: [], ...x }) - 1, I4 = () => new THREE.Matrix4(), one = node('Static', -1, I4());
+  (function walk(o, at, inv) {
+    const rel = I4().multiplyMatrices(inv, o.matrixWorld), d = o.userData;
+    if (d.t !== undefined && o.isMesh) return;
+    if (d.banner) { const t = PQ(o.matrixWorld); banners.push({ p: t.p, q: t.q, kind: d.banner[0], phase: d.banner[1] }); return; }
+    if (o === parts) return;
+    if (o.isMesh && d.list) { nodes[at].flames = d.list.flatMap(f => [f[0], f[1], -f[2], f[3], f[4], f[5] || 1]); return; }
+    if (d.dyn && !o.isMesh || (o.isMesh && o.material.userData.kind)) { at = node(o.name || (o.isMesh ? o.material.userData.kind : 'Node'), at, rel); inv = I4().copy(o.matrixWorld).invert(); rel.identity(); }
+    if (o.isInstancedMesh) { at = node(o.name, 0, I4()); rel.identity(); }
+    if (o.isMesh) nodes[at].meshes.push({ m: mat(o.material), g: geo(o, rel), n: o.name });
+    o.children.forEach(c => walk(c, at, inv));
+  })(root, one, I4());
+  const A = parts.userData.list, flip = (a, n) => a.map((v, i) => F4(i % n === 2 ? -v : v));
+  const out = { nodes, geos, mats: Object.values(mats), banners, cols, bannerTex: Object.keys(BM).map(k => ({ n: k, png: BM[k].map.image.toDataURL('image/png').split(',')[1] })),
+    rats: RATS.map(r => ({ from: oc(r[0], r[1], -0.62).map((v, i) => i ? -v : v), to: oc(r[0], r[2], -0.62).map((v, i) => i ? -v : v), phase: r[3] })),
+    drop: before.filter(b => !here.has(b.o)).map(b => ({ t: b.t, p: PQ(b.m).p })), particles: { o: flip(A.o, 3), v: flip(A.v, 4), p: A.p.map(F4), c: A.c.map(F4) },
+    lights: lights.map(o => ({ p: [F4(o.l.position.x), F4(o.l.position.y), F4(-o.l.position.z)], to: o.pit ? [o.l.target.position.x, o.l.target.position.y, -o.l.target.position.z] : [], c: [o.l.color.r, o.l.color.g, o.l.color.b].map(F4), i: o.i, d: o.l.distance, fl: o.fl, angle: o.pit ? o.l.angle : 0 })) };
+  const pre = document.createElement('pre'); pre.id = 'export'; pre.textContent = JSON.stringify(out); document.body.append(pre);
+}
 U = { t: { value: 0 }, q: { value: 0 }, hit: { value: -99 }, px: { value: 800 } };
 
-return { ITEMS, circles, materials, build, tick, render, off, tour, shake, sound: S, set time(v) { T = v; nextQuake = max(nextQuake, v + 20); }, get time() { return T; } };
+return { set dumping(v) { DUMP = v; }, dump, ITEMS, circles, materials, build, tick, render, off, tour, shake, sound: S, set time(v) { T = v; nextQuake = max(nextQuake, v + 20); }, get time() { return T; } };
 })();

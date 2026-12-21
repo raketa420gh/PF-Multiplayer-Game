@@ -36,6 +36,7 @@
 | `Tools/Game/Dungeon/Build Hub Scene` | `HubScene.unity` из `HubBlockout.prefab` как есть | `Dungeon/HubSceneBuilder.cs` |
 | `Tools/Game/Dungeon/Build Character Select Scene` | `CharacterSelectScene.unity` | `Dungeon/CharacterSelectSceneBuilder.cs` |
 | `Tools/Game/Dungeon/Hub/Apply Mockup` | `hub.json` → `Prefabs/Dungeon/Hub/HubBlockout.prefab` (**перезаписывает**) | `Dungeon/HubBlockoutBuilder.cs` |
+| `Tools/Game/Dungeon/Hub/Apply Life` | `live.json.gz` → `HubBlockout/Life`: декор, механизм, свет, звук; остальной префаб не трогает | `Dungeon/HubLifeBuilder.cs` |
 | `Tools/Game/Dungeon/Hub/Rebuild Hub From Mockup` | Hub content → HubBlockout → Hub Scene → Character Select Scene | `Dungeon/DungeonBuildMenu.cs` |
 | `Tools/Game/Dungeon/Build Ability Vfx` | `AbilityVfxConfig` | `Dungeon/AbilityVfxBuilder.cs` |
 | `Tools/Game/Dungeon/Catacombs/Export Mockups` | Префабы комнат → `Docs/LevelMockups/Atlas/data/<Room>.js` (комнаты с `"edited":true` пропускает) | `Dungeon/CatacombRoomBuilder.Mockups.cs` |

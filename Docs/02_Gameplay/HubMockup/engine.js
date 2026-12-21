@@ -1,5 +1,5 @@
 // Макет хаба «Устье»: план (SVG), 3D-разрез и прогулка по данным hub.js, проверка достижимости станций и выгрузка в игру.
-// Хэш: #m=cut|walk|tour & at=x,z,yaw,pitch & full (только 3D) & clean (без меток ID) & raw (без слоя live.js) & t=секунда & quake (толчок сразу) & check (итог проверки в title) & export (JSON в pre#export для tools/export.js).
+// Хэш: #m=cut|walk|tour & at=x,z,yaw,pitch & full (только 3D) & clean (без меток ID) & raw (без слоя live.js) & t=секунда & quake (толчок сразу) & check (итог проверки в title) & export (блокаут) и exportlive (слой «Оживление») — JSON в pre#export для tools/export.js.
 // Каждый меш и огонь несёт userData.t — ID элемента (TAG в момент создания): по нему выгрузка раскладывает их в игре. У реквизита станции свой ID — в игре это модель, на которую наводят перекрестие.
 // Флаги меша для выгрузки: nc — в игре без коллизии, inv — лицевая сторона вывернута (пол, свод и стенки провала смотрят внутрь), flat — гранёные нормали, skip — только для страницы.
 'use strict';
@@ -7,7 +7,7 @@
 const $ = s => document.querySelector(s), V = HUB;
 const HASH = {}; location.hash.slice(1).split('&').forEach(s => { const [k, val] = s.split('='); if (k) HASH[k] = val === undefined ? '1' : val; });
 const EXPORT = 'export' in HASH;
-let live = !EXPORT && !HASH.raw && !!window.LIVE;   // слой «Оживление» (live.js): в выгрузку не идёт
+let live = !EXPORT && !HASH.raw && !!window.LIVE;   // слой «Оживление» (live.js): в выгрузку блокаута не идёт, у него своя — #exportlive
 const GC = { A: '#5fa8ff', B: '#e8a23c', C: '#d4b25e', D: '#e6dfcc', E: '#e0604a', F: '#86c070', G: '#aab3bd', M: '#f4f1e8' };
 const ROUTES = [['G2', 'A3', 'Прибытие → спуск'], ['F1', 'A3', 'Койка → спуск'], ['A4', 'C1.1', 'Из рейда → скупка'], ['A4', 'F2', 'Из рейда → сундук'], ['D2', 'A3', 'Лазарет → спуск']];
 const LOOP = ['A4', 'C1.1', 'F2', 'C3.4', 'M2', 'C4.1', 'M4', 'E7', 'A3'];
@@ -225,7 +225,9 @@ function build() {
   V.props.forEach(o => { TAG = o.id; prop(o); });
   for (const id in V.st) { TAG = id; station(id); }
   TAG = '';
+  const before = HASH.exportlive ? [] : null; if (before) { root.updateMatrixWorld(true); root.traverse(o => o.isMesh && before.push({ o, t: o.userData.t, m: o.matrixWorld.clone() })); }
   if (live) LIVE.build({ root, M, R, cam, mode, label });
+  if (before) LIVE.dump(before);
   frame();
 }
 function station(id) {
@@ -346,6 +348,7 @@ function tables() {
 }
 
 function init() {
+  if (HASH.exportlive) { LIVE.dumping = 1; mode = 'walk'; }
   mats(); MB = M;
   const cv = $('#gl'); R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1);
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x050608); cam = new THREE.PerspectiveCamera(70, 1, 0.08, 500); cam.rotation.order = 'YXZ';

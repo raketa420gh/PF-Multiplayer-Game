@@ -125,6 +125,7 @@ namespace Game.Scripts.Editor.Dungeon
         private const float SignHighest = 3.2f;
         private const float SignReach = 2.8f;
         private const float SignGap = 0.08f;
+        private const float SignLip = 0.1f;
 
         /// Marker of the mockup → what pressing F there opens, and the elements of the mockup that are its model: the crosshair
         /// on any piece of them finds the station. A merchant behind a window or a counter is the figure and the counter.
@@ -147,7 +148,7 @@ namespace Game.Scripts.Editor.Dungeon
         };
 
         /// Figures of the mockup that have a model (MerchantFigureBuilder): its prefab stands in place of their primitives.
-        private static readonly Dictionary<string, string> s_figures = new() { { "M1", "QuartermasterHalvard" } };
+        internal static readonly Dictionary<string, string> s_figures = new() { { "M1", "QuartermasterHalvard" } };
 
         /// Arrival points by the marker they stand at, named after HubArrival (and the gate of the guests).
         private static readonly (string id, string name)[] s_spawns = { ("F1", "Home"), ("A4", "Anchor"), ("D2", "Infirmary"), ("G2", "Gate") };
@@ -256,6 +257,7 @@ namespace Game.Scripts.Editor.Dungeon
 
             // The mirror itself is a part of the scene (HubSceneBuilder): the blockout only keeps where it hangs, glass along the forward.
             BattleEditorUtility.CreateChild(Mirror, root.transform, ToVector(data.mirror.p)).transform.localRotation = Quaternion.Euler(0f, data.mirror.yaw, 0f);
+            HubLifeBuilder.Apply(root.transform, data.markers.ToDictionary(marker => marker.id, marker => ToVector(marker.p)));
             Physics.SyncTransforms();
             HangSigns(root.transform, markers);
 
@@ -265,6 +267,18 @@ namespace Game.Scripts.Editor.Dungeon
             Debug.Log($"[{nameof(HubBlockoutBuilder)}] Blockout built: {data.meshes.Length} pieces, {data.lights.Length} lights, {s_stations.Length} stations");
 
             return prefab;
+        }
+
+        /// Lays the living layer of the mockup (live.js) over the prefab as it is, keeping hand edits of the rest.
+        [MenuItem("Tools/Game/Dungeon/Hub/Apply Life")]
+        public static void ApplyLife()
+        {
+            EditPrefab((root, markers) =>
+            {
+                HubLifeBuilder.Apply(root, markers.ToDictionary(pair => pair.Key, pair => ToVector(pair.Value.p)));
+                Physics.SyncTransforms();
+                HangSigns(root, markers);
+            });
         }
 
         /// Hangs the merchant signs on the prefab as it is, keeping hand edits of the rest.
@@ -337,8 +351,17 @@ namespace Game.Scripts.Editor.Dungeon
                 // The front wall: the lowest height over the head where a ray from the customer's side stops before the merchant.
                 for (float y = SignLowest; y < SignHighest && places.Count == 0; y += 0.05f)
                 {
-                    if (Cast(physics, root, feet + forward * SignReach + Vector3.up * y, -forward, SignReach) is { } hit)
-                        places.Add((hit.point + Vector3.up * SignGap, hit.normal));
+                    if (FrontWall(y) is not { } hit)
+                        continue;
+
+                    // The very edge may belong to the wall behind a portal: what stands a palm higher carries the sign.
+                    Vector3 face = FrontWall(y + SignLip)?.point ?? hit.point;
+                    places.Add((new Vector3(face.x, hit.point.y + SignGap, face.z), hit.normal));
+                }
+
+                RaycastHit? FrontWall(float y)
+                {
+                    return Cast(physics, root, feet + forward * SignReach + Vector3.up * y, -forward, SignReach);
                 }
 
                 // The back wall, straight behind or a step aside, where nothing stands before it.

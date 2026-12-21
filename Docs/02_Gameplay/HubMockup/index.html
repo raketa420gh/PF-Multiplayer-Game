@@ -57,7 +57,7 @@
     <div class="pane" id="planpane"><svg id="plan" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
     <div class="pane" id="glpane"><canvas id="gl"></canvas>
       <div id="modes"><button data-m="cut">Разрез</button><button data-m="walk">Прогулка</button><button data-m="tour">Облёт</button><button id="idbtn" class="on">ID</button></div>
-      <div id="livebar"><button id="sndbtn">Звук</button><button id="quakebtn" title="X1: толчок Хребта">Толчок</button><button id="livebtn" title="Слой live.js: без него — чистый блокаут, который уходит в игру">Оживление</button><button id="fsbtn" title="На весь экран (F)">⛶</button></div>
+      <div id="livebar"><button id="sndbtn">Звук</button><button id="quakebtn" title="X1: толчок Хребта">Толчок</button><button id="livebtn" title="Слой live.js: без него — чистый блокаут">Оживление</button><button id="fsbtn" title="На весь экран (F)">⛶</button></div>
       <div id="hint"></div><div id="pos"></div></div>
   </div>
 
@@ -65,7 +65,7 @@
     <div class="card wide"><h3>Лор</h3>
       <p>Ствол Морнхейма пробили первым и опускались по нему на подъёмниках. Над ним стоит копёр — башня с подъёмным колесом. Печатью была крышка Ствола; Дом Весов её вскрыл. Клеть давно сорвалась, поэтому у края провала стоят якоря — по одному на жилу: спуск только через них. Посёлок Дома Весов остаётся снаружи, в долине, за воротами <b>G1</b>.</p>
       <p class="dim">Great Hall Shaft в подземелье — тот же Ствол, ниже. Натяжка, с которой концепт принят: стоим над Стволом, а якорь уносит не в него, а в жилу.</p></div>
-    <div class="card"><h3>Свет</h3><p>Синее свечение из провала, жаровня <b>B3</b>, факелы в восьми углах зала, горн кузни, свечи в комнатах. Дневного света нет. В игре огни без теней, яркость подобрана под факелы подземелья.</p></div>
+    <div class="card"><h3>Свет</h3><p>Синее свечение из провала, жаровня <b>B3</b>, факелы в восьми углах зала, горн кузни, свечи в комнатах. Дневного света нет. В игре тени отбрасывает только свет Ствола.</p></div>
     <div class="card"><h3>Как устроен круг</h3><p>По часовой стрелке от ворот: привратная <b>G</b> (юг) → каптёрка <b>C4</b> → кузня <b>C2</b> (запад) → бронная <b>C3</b> → фехтовальный зал <b>E</b> (север) → келья <b>F</b> → капелла <b>D</b> (восток) → счётная <b>C1</b>. Торговцы на разных гранях, не в ряд.</p></div>
     <div class="card wide"><h3>Маршруты (считает страница, сетка 0,5 м)</h3><div id="routes"></div></div>
     <div class="card wide"><h3>Что решил сам (не подтверждено)</h3><ul>
@@ -83,10 +83,10 @@
   <div class="two">
     <div><h2>Станции и метки</h2><table><tbody id="stations"></tbody></table></div>
     <div><h2>Комнаты и остальное</h2><table><tbody id="elements"></tbody></table>
-      <h2>Оживление <span class="dim">— только на странице</span></h2><table><tbody id="livelist"></tbody></table>
+      <h2>Оживление</h2><table><tbody id="livelist"></tbody></table>
       <h2>В игру</h2>
-      <div class="card"><p><code>node Docs/02_Gameplay/HubMockup/tools/export.js</code> → <code>export/hub.json</code> → Unity: <code>Tools/Game/Dungeon/Hub/Rebuild Hub From Mockup</code>.</p>
-        <p class="dim">Данные — <code>hub.js</code>, движок — <code>engine.js</code>, оживление — <code>live.js</code> (в игру не выгружается), звуки и текстуры — <code>assets.js</code> (собирает <code>py tools/pack.py</code>). Хэш: <code>#m=walk&amp;at=x,z,yaw,pitch</code>, <code>&amp;full</code> — только 3D, <code>&amp;clean</code> — без меток, <code>&amp;raw</code> — чистый блокаут, <code>#check</code> — итог проверки в заголовке вкладки. Снимок: <code>node tools/shot.js out.png x,z,yaw,pitch</code>.</p></div>
+      <div class="card"><p><code>node Docs/02_Gameplay/HubMockup/tools/export.js</code> → <code>export/hub.json</code> → Unity: <code>Tools/Game/Dungeon/Hub/Rebuild Hub From Mockup</code>. Только оживление: <code>export/live.json.gz</code> → <code>Hub/Apply Life</code>.</p>
+        <p class="dim">Данные — <code>hub.js</code>, движок — <code>engine.js</code>, оживление — <code>live.js</code>, звуки и текстуры — <code>assets.js</code> (собирает <code>py tools/pack.py</code>). Хэш: <code>#m=walk&amp;at=x,z,yaw,pitch</code>, <code>&amp;full</code> — только 3D, <code>&amp;clean</code> — без меток, <code>&amp;raw</code> — чистый блокаут, <code>#check</code> — итог проверки в заголовке вкладки. Снимок: <code>node tools/shot.js out.png x,z,yaw,pitch</code>.</p></div>
     </div>
   </div>
   <footer></footer>
