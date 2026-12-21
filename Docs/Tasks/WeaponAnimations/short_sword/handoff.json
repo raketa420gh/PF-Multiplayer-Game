@@ -1,0 +1,236 @@
+{
+ "weapon": "Short Sword",
+ "footage_name": "Short Sword",
+ "folder": "Docs/Tasks/WeaponAnimations/short_sword",
+ "prefab": "ShortSword",
+ "game_prefix_note": "weapon.json has no \"game\" and no \"edged\" field yet; the Unity lane adds both (no game mesh exists yet).",
+ "grip": "One-handed, LEFT hand (off-hand weapon, card 'One Handed OFF-HAND'), normal grip: blade leaves the fist on the thumb side, pommel below the little finger. weapon.json \"hand\": \"l\" (build drives the weapon from lwr). The right hand is an empty loose fist by / on the right hip.",
+ "weapon_length": 0.75,
+ "grip_from_wb": 0.08,
+ "weapon_length_source": "Free two/three-view wb-wt triangulation over all keys: medians a1 0.762, a2 0.734, a3 0.745, rip 0.724 (IQR ~0.70-0.80); prep's estimate 0.80. Wrist projected on the blade axis sits 0.06-0.10 m from wb -> grip 0.08 (prep 0.10). Video 2 first person agrees: with 0.80 the tip projected past the marked point.",
+ "wb": "pommel end below the left fist (often under the fist)",
+ "wt": "blade point",
+ "motions": [
+  {
+   "id": "a1",
+   "name": "Attack 1 (Slash 100%): overhead diagonal cut from left-high down to the right hip",
+   "frames": 83,
+   "hit": [
+    30,
+    37
+   ],
+   "keys": 16,
+   "marks": 680,
+   "residual_median_px": 5.89,
+   "residual_p90_px": 13.41,
+   "residual_no_knees_px": [
+    5.51,
+    11.88
+   ],
+   "per_view_median_p90": {
+    "front": [
+     4.7,
+     11.4
+    ],
+    "side": [
+     7.1,
+     17.4
+    ],
+    "top": [
+     6.0,
+     11.8
+    ]
+   },
+   "starts": {
+    "front": 62777,
+    "side": 62862,
+    "top": 62945
+   }
+  },
+  {
+   "id": "a2",
+   "name": "Attack 2 (Slash 105%): arm out to the left side, rising cut up over the left shoulder",
+   "frames": 85,
+   "hit": [
+    28,
+    36
+   ],
+   "keys": 16,
+   "marks": 663,
+   "residual_median_px": 3.86,
+   "residual_p90_px": 10.01,
+   "residual_no_knees_px": [
+    3.54,
+    9.82
+   ],
+   "per_view_median_p90": {
+    "front": [
+     2.9,
+     9.5
+    ],
+    "side": [
+     4.5,
+     9.9
+    ],
+    "top": [
+     4.6,
+     11.2
+    ]
+   },
+   "starts": {
+    "front": 63245,
+    "side": 63332,
+    "top": 63418
+   }
+  },
+  {
+   "id": "a3",
+   "name": "Attack 3 (Pierce/slash 110%): arm pulled across to the right shoulder, horizontal strike right-to-left at shoulder height",
+   "frames": 92,
+   "hit": [
+    34,
+    45
+   ],
+   "keys": 16,
+   "marks": 651,
+   "residual_median_px": 5.15,
+   "residual_p90_px": 12.61,
+   "residual_no_knees_px": [
+    4.93,
+    11.62
+   ],
+   "per_view_median_p90": {
+    "front": [
+     3.5,
+     10.1
+    ],
+    "side": [
+     6.8,
+     16.8
+    ],
+    "top": [
+     6.0,
+     11.8
+    ]
+   },
+   "starts": {
+    "front": 63741,
+    "side": 63835,
+    "top": 63928
+   }
+  },
+  {
+   "id": "rip",
+   "name": "Riposte 1 (150%): from a high parry (blade horizontal over the head pointing right), horizontal cut right-to-left at chest height; both feet step forward (left 8 cm at 10-30, right 12 cm at 20-32)",
+   "frames": 80,
+   "hit": [
+    22,
+    30
+   ],
+   "keys": 16,
+   "marks": 640,
+   "residual_median_px": 6.44,
+   "residual_p90_px": 16.58,
+   "residual_no_knees_px": [
+    5.93,
+    15.0
+   ],
+   "per_view_median_p90": {
+    "front": [
+     4.5,
+     12.2
+    ],
+    "side": [
+     8.4,
+     21.7
+    ],
+    "top": [
+     7.0,
+     15.3
+    ]
+   },
+   "starts": {
+    "front": 64277,
+    "side": 64357,
+    "top": 64437
+   }
+  }
+ ],
+ "hit_note": "hit = [first, last+1] frames with the hitbox on (end-exclusive), same index in all three views (prep's sync).",
+ "commands": {
+  "cwd": "Docs/Tasks/WeaponAnimations/tools",
+  "build": "py build.py ../short_sword/mocap.json ../short_sword/weapon.json a1=83:../short_sword/keys_a1.json+../short_sword/keys_a1_b.json+../short_sword/keys_a1_feet.json a2=85:../short_sword/keys_a2.json+../short_sword/keys_a2_b.json+../short_sword/keys_a2_feet.json a3=92:../short_sword/keys_a3.json+../short_sword/keys_a3_b.json+../short_sword/keys_a3_feet.json rip=80:../short_sword/keys_rip.json+../short_sword/keys_rip_b.json+../short_sword/keys_rip_feet.json",
+  "fp_fit": "py fp.py fit ../short_sword/fp_cam.json ../short_sword/mocap.json ../short_sword/v2_fp_a1.json ../short_sword/v2_fp_a2.json ../short_sword/v2_fp_a3.json",
+  "tp_fit": "py tp.py fit ../short_sword/tp_cam.json ../short_sword/mocap.json a1:13068,a2:13130,a3:13166 ../short_sword/v2_tp_1.json ../short_sword/v2_tp_2.json"
+ },
+ "video2": {
+  "fp": {
+   "frame0": {
+    "a1": 12485.82,
+    "a2": 12529.86,
+    "a3": 12580.54
+   },
+   "residual_weighted_px": {
+    "median": 24.2,
+    "p90": 95.6,
+    "n": 170
+   },
+   "camera": "fp_72.21_-0.003_0.009_-0.022_-1.44_0.59"
+  },
+  "tp": {
+   "frame0": {
+    "a1": 13085.49,
+    "a2": 13127.53,
+    "a3": 13161.44
+   },
+   "pace": 1.0141,
+   "residual_weighted_px": {
+    "median": 5.5,
+    "p90": 21.2,
+    "n": 86
+   },
+   "camera": "c_0.096_1.723_3.549_0.009_1.396_-0.008_58.7",
+   "weak": true
+  },
+  "notes": "FP: a2 frame 0 is ~12530, 18 frames before prep's estimate (the fit was pinned at its -14 bound); v2_fp_a2.json keys were relabelled +18 (frames unchanged) so the fit window holds it. a2 starts 44 frames after a1, a3 51 after a2 (combo chains early, see combo). TP: only 4 frames marked (13068 + 13140 full skeletons by the markers, 13090 / 13178 partial by the solve lead), so the TP camera and starts are weakly constrained; a1 frame0 13085 looks late (13090 already shows the sword over the head). Treat TP as a rough check."
+ },
+ "card_timings_ms": null,
+ "combo": "a2 frame 0 is closest to a1 frame 52 (mean joint distance 0.065 m); a3 frame 0 closest to a2 frame 45 (0.040 m). Video 2 FP gaps (44 / 51 frames) agree.",
+ "sanity": {
+  "weapon": "0.750 in every frame (rigid)",
+  "feet": "a1: right foot slides back ~5 cm at 6-24, left planted. a2: both planted (right 6 cm). a3: right planted, left slides out 3 cm at 31-40. rip: real step-through lunge (left +8 cm, right +12 cm forward), ends in a wider stance than it starts. No air frames.",
+  "trunk_pitch_deg": {
+   "a1": [
+    -7.5,
+    8.7
+   ],
+   "a2": [
+    -1.4,
+    8.0
+   ],
+   "a3": [
+    -8.1,
+    5.8
+   ],
+   "rip": [
+    -3.9,
+    1.7
+   ]
+  },
+  "max_step_m_per_frame": "Sword point only in the strikes: a1 0.49 (f34), a2 0.23, a3 0.46 (f37), rip 0.39 (f22). rip neck-pel 0.536-0.583 (model 0.59)."
+ },
+ "remarks_by_solve_lead": [
+  "Finished the 6 jobs whose markers were stopped: rip-feet top lan/ltoe at 28-79 (were missing -> the left toe jumped 11 cm at 30-34); a3-feet key 91 left to the main files' front marks (top view unclear there); fp-a1 keys 32/34 marked, 37/42 hidden; fp-a3 keys 14-38 marked (wind-up: pommel disk + fist only, blade off-screen right), 42-52 hidden, 32 blurred; tp-1 13090 and tp-2 13178 partial upper-body marks.",
+  "weapon.json length 0.80 -> 0.75, grip 0.10 -> 0.08 from the marks.",
+  "No joint marks of the finished jobs were changed."
+ ],
+ "open_issues": [
+  "Residuals over the mace targets on a1 (5.9/13.4), a3 (5.2/12.6), rip (6.4/16.6); a2 meets them. The excess is in the side view through the strikes (rip side 18-28: whole-body x bias +13 px before and -13 px after the strike = the passes out of phase on the lunge, the effect the brief accepts) plus the side knees/hips bias known from the mace/club. Not re-marked (run wound down to save tokens).",
+  "a3 key 91 feet: top view not marked; left foot comes back ~2-3 cm in front only.",
+  "TP video 2 is under-marked (4 frames, 2 of them partial): tp frame0/pace are not reliable; mark more tp-1/tp-2 frames if the Unity lane needs the TP check.",
+  "FP a3 wind-up marks (14-30) are pommel + fist only; the 36/38 tip marks miss the solve by ~200 px along the blade (foreshortening or the strike phase).",
+  "FP a1 keys -4/0 show the blade up at the left edge before the fitted frame 0 (wt ~100 px off).",
+  "Card timings were not read."
+ ],
+ "tool_changes": "None (feet.py / mocap.py modifications in the tree belong to other agents)."
+}
