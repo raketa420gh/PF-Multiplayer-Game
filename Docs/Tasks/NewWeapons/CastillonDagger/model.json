@@ -1,0 +1,32 @@
+{
+ "weapon": "Castillon Dagger",
+ "method": "NewWeaponMeshes.CastillonDagger",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildCastillonDagger()",
+ "length": 0.56,
+ "two_handed": false,
+ "hand": "left (off hand)",
+ "butt_z": -0.105,
+ "tip_z": 0.455,
+ "grip": "fist 0.07 below the guard, pommel end 0.105 behind the fist",
+ "head": {
+  "guard_z": 0.065,
+  "blade_length": 0.39,
+  "blade_width_at_guard": 0.05,
+  "guard_width": 0.12,
+  "grip": [
+   -0.07,
+   0.059
+  ],
+  "pommel": "six-sided, 0.036"
+ },
+ "nearest_in_game": "Poniard (left-hand dagger)",
+ "measured": "length: video 1 attack 1 key 33 (thrust, front/side/top 9219/9309/9393) triangulated 0.595 (residuals 12-17 px, low trust); card hitbox 27.74 cm x the hitbox/length ratio of Arming Sword (54.4/98 = 0.55) and Falchion (0.51) -> 0.53-0.55; picked 0.56. Proportions: video 2 HUD icon (frame 29870) and showcase 8878 (blade 0.67-0.74 of the length, guard ~0.12 m)",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = the fist (pivot; the left fist for an off-hand weapon), +Z along the weapon toward the head/point, +Y leading edge, X across the flat",
+ "units": "metres",
+ "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "tripo": "Docs/06_Art/Tripo_Batch_Weapons.md row CastillonDagger",
+ "unconfirmed": "length and grip from one still key (or the card hitbox ratio), not from a full solve: take them from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands"
+}

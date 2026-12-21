@@ -1,0 +1,222 @@
+{
+ "weapon": "Castillon Dagger",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/castillon_dagger (not marked yet)",
+ "rule": "Game numbers derived as for War Maul / Arming Sword: base = middle of the DaD card's Common damage row (white, 3rd from the top); series = base x the card's combo %; riposte = base x video 1's riposte %; move penalty = -card Movement Speed; attack move multiplier = 1 + card 'Action Movement Speed: Attack'; block move = 1 + card 'Defensemode' where given; Prop Power (s_propPower) = card Impact Power; Impact/Stability (s_force, our 1..10 scale) and staggers by the nearest relative. NOTE: the Flanged Mace took the 2nd (grey) row 31-33 of its card as Common; War Maul (54-58 -> 56) and Arming Sword (27 of 27-29) took the white row, DaD's Common - used here.",
+ "card": {
+  "source": "video 2 frame 29706 -> card_v2.jpg (read 2026-12-20, cards_14.json)",
+  "class": [
+   "Rogue",
+   "Fighter",
+   "Bard"
+  ],
+  "slot": "One Handed OFF-HAND",
+  "damage": {
+   "rows_top_to_bottom": [
+    "19-20",
+    "21-22",
+    "22-24",
+    "24-26",
+    "26-28",
+    "28-30",
+    "30-32",
+    "32-34"
+   ],
+   "common_row_white": "22-24"
+  },
+  "movement_speed": -10,
+  "impact_power": 2,
+  "combo": "Slash/Slash/Pierce 100/100/150",
+  "attack_speed_ms": "windup 579, attack 131, combo 569, attack 180, combo 943, attack 200, recover 1061",
+  "impact_zones": "100%",
+  "weapon_reach_hitbox_cm": "27.74 x 6.19",
+  "action_movement_speed": "attack -15",
+  "slowdown_on_hit": "-7% 0.5 s; combo finisher -15% 1.0 s",
+  "unique": "None"
+ },
+ "video1": {
+  "zones_overlay": "100",
+  "attacks": [
+   [
+    "Attack 1",
+    "100%",
+    90
+   ],
+   [
+    "Attack 2",
+    "100%",
+    84
+   ],
+   [
+    "Attack 3",
+    "140%",
+    126
+   ],
+   [
+    "Riposte 1",
+    "175%",
+    66
+   ],
+   [
+    "Riposte 2",
+    "175%",
+    102
+   ]
+  ],
+  "frames": {
+   "Attack 1": {
+    "front": 9186,
+    "side": 9276,
+    "top": 9360
+   },
+   "Attack 2": {
+    "front": 9660,
+    "side": 9744,
+    "top": 9828
+   },
+   "Attack 3": {
+    "front": 10122,
+    "side": 10248,
+    "top": 10362
+   },
+   "Riposte 1": {
+    "front": 10812,
+    "side": 10878,
+    "top": 10950
+   },
+   "Riposte 2": {
+    "front": 11226,
+    "side": 11328,
+    "top": 11436
+   }
+  },
+  "showcase": [
+   8724,
+   9186
+  ],
+  "note": "video 1's overlay says Attack 3 140%, the card 150%: the card for the series (as Spear), video 1 for the riposte (Riposte 1 = 175%; Riposte 2 not taken)."
+ },
+ "game": {
+  "damage_series": [
+   23,
+   23,
+   35
+  ],
+  "damage_riposte": 40,
+  "damage_why": "Common 22-24 -> 23; x1.0/1.0/1.5 = 23/23/34.5 -> 35; riposte 23 x 1.75 (video 1 Riposte 1 175%) = 40.25 -> 40",
+  "move_penalty": 10,
+  "attack_move_multiplier": 0.85,
+  "block_move": 0.7,
+  "block_move_why": "no Defensemode on the card: Poniard / Misericorde 0.7",
+  "stagger": {
+   "a3": 0.3,
+   "riposte": 0.3,
+   "why": "a3 = the card's combo finisher (150%, its own slowdown -15% 1.0 s): Poniard's riposte stagger 0.3; riposte 0.3 as Poniard / Misericorde"
+  },
+  "force_impact_stability": [
+   2,
+   2
+  ],
+  "force_why": "card Impact 2 = Poniard / Misericorde (2,2)",
+  "prop_power": 2,
+  "prop_power_why": "card Impact Power",
+  "reach": 1.05,
+  "reach_why": "point 0.455 from the fist + 0.57 (Misericorde 1.0)",
+  "deflect_duration": 0.5,
+  "block_impact": 0.25,
+  "block_recovery": 0.35,
+  "block_numbers_relative": "Poniard / Misericorde",
+  "kind": "WeaponKind.OneHanded",
+  "is_round": false,
+  "is_left_handed": true,
+  "weapon_class": "WeaponClass.Dagger",
+  "spec": {
+   "Strike": 0.32,
+   "BladeBase": 0.075,
+   "BladeTip": 0.455,
+   "OffHand": 0.14,
+   "PalmDepth": 0.08,
+   "MaxLean": 55,
+   "LeanEase": 0.6,
+   "MaxSlide": 0.05,
+   "why": "mesh: guard 0.065, point 0.455, pommel end -0.105; BladeBase = guard + 1 cm; Strike ~ 2/3 up the blade; PalmDepth 0.08 as Poniard / Misericorde (grip in the middle of the fist); OffHand/MaxLean/LeanEase/MaxSlide as Flanged Mace (authored right-handed, see left_handed)"
+  },
+  "catalog_entries": [
+   "CastillonDagger"
+  ],
+  "shield_pairs": null,
+  "timings_from_capture": "No capture yet (marking not started, Docs/Tasks/WeaponAnimations/<folder>/ to be made by marking_workflow.js): windup/active/recovery come from FootageMocap.Apply on the capture's motions.json (Windup = (lead + hit0) x 0.0125, Active = (hit1 - hit0) x 0.0125, the rest Recovery; in game / (0.525 x Action Speed)). Fill 'timings_from_capture' as Spear/Falchion once handoff.json lands.",
+  "left_handed": "off-hand weapon like the Poniard: WeaponDefinition.IsLeftHanded = true, item offHand: true, NOT in ShieldPairs. Bake route = Docs/Tasks/WeaponAnimations/tools/unity_patches/DESIGN.md 'Left-handed weapon' (weapon.json \"hand\": \"l\" -> FootageMocap.Load mirrors x / swaps l-r joints, bakes right-handed, ClipMirror on every written clip) - NOT implemented yet; keys of the Motions file authored right-handed (BakeLeftHanded mirrors them). Beside a main-hand weapon it strikes on RMB (runtime two-weapon path of the Poniard), alone LMB."
+ },
+ "item": {
+  "name": "Castillon Dagger",
+  "prefix": "DungeonWeaponLibrary.CastillonDagger",
+  "weapon_class": "WeaponClass.Dagger",
+  "width": 1,
+  "height": 2,
+  "move_penalty": 10,
+  "glyph": "Cd",
+  "color": "s_steel",
+  "value": 30,
+  "two_handed": false,
+  "off_hand": true,
+  "classes": null,
+  "description": "A broad-based dagger for the left hand. Two cuts and a heavy thrust. Beside a main-hand weapon it strikes on the right button (no block); alone it parries.",
+  "why": "1x2 like the Misericorde / Poniard; value as Poniard 30; offHand: true as Poniard (no shield pairs)"
+ },
+ "class_access": {
+  "by": "WeaponClass.Dagger (ClassConfig.WeaponMask)",
+  "today": "Huntsman 'hdagger' node - text 'Mastery of daggers: Misericorde, Poniard, Castillon Dagger, Kris Dagger, for when it comes to that.'",
+  "dad": "Rogue, Fighter, Bard",
+  "proposal": "Huntsman dagger node (sleeping-tasks.md line 46) - USER'S OPEN DECISION"
+ },
+ "merchant": "automatic (the Weaponsmith sells every weapon item not in DungeonContentBuilder.s_shelved)",
+ "loot": "not in loot tables (merchant-only like Zweihander / Club / Flanged Mace / War Maul)",
+ "carry": {
+  "place": "belt (across the hip)",
+  "why": "0.56 m < 0.6 m: weapons under 0.6 m lie across the belt (CarriedGear, DungeonContentBuilder.SetCarry), as the Poniard",
+  "check": "the left-hand item's belt seat like the Poniard's"
+ },
+ "sounds": {
+  "set": "dagger (existing, no new set); s_weapons[\"CastillonDagger\"] = \"dagger\"",
+  "why": "two cuts and a thrust with a short broad blade: the dagger set (rondel, DaD-alike, thrust whooshes, stab hits) fits; the poniard set is the stiletto's needle stabs only (it borrows dagger anyway)",
+  "licence": "existing takes, no new recordings"
+ },
+ "motions_plan": {
+  "attacks": "a1-a3 + rip (video 1 Riposte 1; Riposte 2 not taken) from the capture (\"game\": \"CastillonDagger\") via FootageMocap.Apply / Bake; needs the left-hand bake route (game.left_handed)",
+  "motions_file": "CastillonDaggerMotions.cs from FlangedMaceMotions.cs (idle / block / blockLower keys only)",
+  "idle": {
+   "base": "Poniard idle (left hand, LiftFromBelow) in FlangedMaceMotions' key form, authored right-handed and mirrored",
+   "footage_tp_frame0": "video 1 attack 1 frame 0 (front 9186 / side 9276 / top 9360): the left fist low before the belly at the left, the blade level pointing ahead and in toward the middle, the right hand loose before the right hip",
+   "footage_fp": "video 2 frame 29870 (fp_rest.jpg, RMB = the off hand): the blade low at the bottom right of the view rising to the right (~0.55-0.8 W), the fist below the view"
+  },
+  "block": {
+   "base": "the guard above: blade across the chest (Poniard block holds it over the face)",
+   "footage": "video 1 Riposte 1 frame 0 (front 10812 / side 10878 / top 10950): the left fist up at the left of the chest, the blade level ACROSS the chest pointing right; the right fist up before the right shoulder"
+  },
+  "block_lower": "the block reversed",
+  "block_impact": "generated",
+  "deflect": "FootageMocap.Bake",
+  "legs": "capture + shared idle",
+  "take_out_put_away": "one-handed: DungeonWeaponLibrary.LiftFromBelow does it for every OneHanded weapon (0.5 s, shown at HoldShown 0.2 s, rises from below the view) - author no equip; it comes up in the LEFT hand (mirrored with the clips)"
+ },
+ "model": {
+  "mesh": "NewWeaponMeshes.CastillonDagger + BuildCastillonDagger",
+  "length": 0.56,
+  "butt_z": -0.105,
+  "tip_z": 0.455,
+  "grip": "fist 0.07 below the guard, pommel end 0.105 behind the fist",
+  "conflict": "no capture yet: when the marking lane writes weapon.json, set its length/grip to the mesh (or move the mesh to handoff.json: Butt = -grip, Tip = length - grip)"
+ },
+ "icon": {
+  "route": "Build Content renders it (Icons/Castillon Dagger.png, 128x256)",
+  "preview": "icon_preview.png"
+ },
+ "files": [
+  "card_v2.jpg",
+  "footage_rest_guard.jpg",
+  "fp_rest.jpg",
+  "icon_preview.png",
+  "compare.jpg",
+  "model.json"
+ ]
+}
