@@ -47,7 +47,7 @@ second hand on the haft in `FootageMocap.Arms`, parallel lane). Commit after eac
 
 ## 4. Other motions (check in SwingPreview / FP render, not by eye of the keys)
 - [ ] Idle, block, blockLower from the Motions file; block impact (`BlockHit` = guard −3 cm) and deflect (`_Deflect`, from attack 1) are generated — nothing to author.
-- [ ] Take-out / put-away 0.5 s: one-handed → `LiftFromBelow` (rises from below the view, item shown at 0.2 s) — automatic; two-handed → over-the-shoulder draw retimed to 0.5 s (shown 0.18 s). Spear: at the reach key a 2.4 m point goes ~45 cm into the floor behind the back — if it shows in TP, author an `equip` motion like `WarMaulMotions` with `shown` = 0.4 × frames.
+- [ ] Take-out / put-away 0.5 s: one-handed → `LiftFromBelow` (rises from below the view, item shown at 0.2 s) — automatic; two-handed → over-the-shoulder draw retimed to 0.5 s (shown 0.18 s). Spear / Halberd: at the reach key a 2.2–2.3 m point goes ~40–50 cm into the floor behind the back — if it shows in TP, author an `equip` motion like `WarMaulMotions` with `shown` = 0.4 × frames.
 - [ ] Shield pairs (Falchion): swings = the weapon's clips + the shield arm (Bake writes `FalchionShield_*`, `FalchionEcu_*`), block = the shield's.
 
 ## 5. Sounds (`Editor/Battle/CombatSoundBuilder.cs`, `data.json` → `sounds`)

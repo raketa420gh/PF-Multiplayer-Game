@@ -2,43 +2,45 @@
  "weapon": "Halberd",
  "method": "NewWeaponMeshes.Halberd",
  "builder_call": "DungeonWeaponPrefabBuilder.BuildHalberd()",
- "length": 1.98,
+ "length": 2.5,
  "two_handed": true,
- "butt_z": -0.25,
- "tip_z": 1.73,
- "grip_from_butt": 0.25,
- "off_hand_from_butt": 1.0,
+ "butt_z": -0.22,
+ "tip_z": 2.28,
+ "grip_from_butt": 0.22,
+ "off_hand_from_butt": 0.97,
  "off_hand_z": 0.75,
  "shaft_diameter": 0.032,
  "head": {
-  "top_spike": 0.28,
-  "blade_on_shaft": 0.075,
-  "edge_length": 0.145,
+  "top_spike": 0.35,
+  "blade_on_shaft": 0.094,
+  "edge_length": 0.18,
   "edge_reach": [
-   0.12,
-   0.18
+   0.15,
+   0.225
   ],
-  "fluke_reach": 0.11,
+  "fluke_reach": 0.14,
   "socket_from_tip": [
-   0.26,
-   0.525
+   0.33,
+   0.65
   ],
   "langets_from_tip": [
-   0.525,
-   1.025
+   0.65,
+   1.25
   ],
   "blade_z": [
-   1.375,
-   1.45
-  ]
+   1.846,
+   1.939
+  ],
+  "scale": "axe + fluke drawn at the 1.98 m size, x1.25 (HalberdHead)"
  },
  "nearest_in_game": "BattleAxe (two-handed axe) for swings; Staff for the haft carry",
- "measured": "video 1 attack 1 idle (side 36186 / top 36312): top view with side heights -> 1.96-2.01 m (two-view triangulation 1.95 m, residuals 24-42 px); head proportions from video 2 HUD icon (10:41.5) and showcase 35442/35866; hands from side key 0",
+ "measured": "video 1 attack 1 idle (side 36186 / top 36312): top view with side heights -> 1.96-2.01 m (two-view triangulation 1.95 m, residuals 24-42 px); head proportions from video 2 HUD icon (10:41.5) and showcase 35442/35866; hands from side key 0 - superseded by the capture (reconciled).",
  "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials), like FlangedMace/BuildAxe",
  "source": "../NewWeaponMeshes.cs.txt",
  "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
  "frame": "weapon space: origin = right fist (pivot), +Z along the weapon toward the head/point, +Y leading edge, X across the flat",
  "units": "metres",
  "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
- "unconfirmed": "grip/off-hand places are rough (one still frame, the side camera disagrees with the top one by 15-40 px at the weapon); take grip and length from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands: Butt = -grip, Tip = length - grip in NewWeaponMeshes"
+ "unconfirmed": "grip/off-hand places are rough (one still frame, the side camera disagrees with the top one by 15-40 px at the weapon); take grip and length from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands: Butt = -grip, Tip = length - grip in NewWeaponMeshes",
+ "reconciled": "reconciled 2026-12-21 with the capture (Docs/Tasks/WeaponAnimations/halberd/weapon.json + handoff.json, solved over every motion): length 2.50 (not this file's one-frame 1.96-2.01: the marks' medians 2.43-2.64 over 8 workers, a solve scan 2.4/2.5/2.6 best at 2.5; the DaD card hitbox 119.68 is 0.48 of 2.5 as for every captured weapon - Spear 112.44/2.35, Quarterstaff 86.59/1.83, Bardiche 100.1/2.10 - vs 0.60 of 1.98), grip 0.22 (nominal; the hands slide, a1 right 0.14-0.44). Head scaled x1.25 so it keeps the HUD icon's proportions (spike 0.14 of the length)."
 }

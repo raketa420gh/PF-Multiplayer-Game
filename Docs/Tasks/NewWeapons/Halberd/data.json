@@ -108,8 +108,8 @@
   ],
   "force_why": "a two-handed axe blade = Battle Axe (7,4); card Impact 5",
   "prop_power": 5,
-  "reach": 2.3,
-  "reach_why": "tip 1.73 + 0.57",
+  "reach": 2.85,
+  "reach_why": "tip 2.28 + 0.57 (2.50 m reconciled with the capture)",
   "deflect_duration": 0.9,
   "block_impact": 0.3,
   "block_recovery": 0.45,
@@ -119,13 +119,13 @@
   "weapon_class": "WeaponClass.Spear",
   "weapon_class_why": "WeaponClass has no Polearm; the halberd is a polearm with a thrust in its series -> the Spear group (Huntsman's spear node, Spear Training). Axe would tie it to the shelved Battle Axe that no playable class can use either.",
   "spec": {
-   "Strike": 1.42,
-   "BladeBase": 0.53,
-   "BladeTip": 1.73,
+   "Strike": 1.89,
+   "BladeBase": 1.08,
+   "BladeTip": 2.28,
    "OffHand": -0.75,
    "PalmDepth": 0.085,
    "MaxLean": 42,
-   "why": "mesh: butt -0.25, top spike 1.73, axe on the shaft 1.375-1.45 reaching 12-18 cm (Strike = the edge); trace from 1.73 - DaD hitbox 1.20 = 0.53; the left fist 75 cm ahead of the right (negative OffHand, see the pitfall)"
+   "why": "mesh: butt -0.22, top spike 2.28, axe on the shaft 1.85-1.94 reaching 15-22 cm (Strike = the edge); trace from 2.28 - DaD hitbox 1.20 = 1.08; the left fist 75 cm ahead of the right (negative OffHand, see the pitfall)"
   },
   "catalog_entries": [
    "Halberd"
@@ -196,10 +196,10 @@
  "carry": {
   "place": "back",
   "why": "longer than 0.6 m; the butt (nearer the grip) up over the shoulder, the head down by the calf",
-  "check": "1.98 m centred on the back: the head hangs ~25 cm over the floor; the axe blade must stay out of the legs while running"
+  "check": "2.50 m centred on the back: the head hangs only a few cm over the floor (lift the seat or tilt more if it drags); the axe blade must stay out of the legs while running"
  },
  "sounds": {
-  "set": "halberd - NEW, appended to s_sets (id 16); s_parents[\"halberd\"] = \"zweihander\"; s_handleShares[\"halberd\"] = 0.55; s_weapons[\"Halberd\"] = \"halberd\"",
+  "set": "halberd - NEW, appended to s_sets (id 16); s_parents[\"halberd\"] = \"zweihander\"; s_handleShares[\"halberd\"] = 0.46; s_weapons[\"Halberd\"] = \"halberd\"",
   "why": "A long steel blade swung in two hands that cuts (Slash/Pierce/Slash): the zweihander set (DaD-alike, complete: swing, swing1-4, riposte, blockraise, cutting flesh/head, clash, every surface) fits the swings and hits; a sword's handling (scabbard equip, a sword dropped) does not fit a pole, so the handling and the haft hits are the War Maul's own takes, copied in.",
   "own_takes_copy_into": "Assets/Game/Audio/Battle/Weapons/halberd/",
   "own_takes_copy": [
@@ -233,7 +233,7 @@
    ]
   ],
   "borrowed_from_zweihander": "swing, swing1-4, riposte, blockraise, flesh, head, clash, stone, wood, woodhard, grass, snow; bone/plate/shield through zweihander's fallbacks",
-  "handle_share_why": "trace 0.53-1.73, the iron starts ~1.2: (1.2-0.53)/(1.73-0.53) = 0.56",
+  "handle_share_why": "trace 1.08-2.28, the iron (socket) starts ~1.63: (1.63-1.08)/(2.28-1.08) = 0.46",
   "licence": "no new recordings: the project's own zweihander + warmaul takes (layered CC0, dad-sound-alike recipes)"
  },
  "motions_plan": {
@@ -254,12 +254,12 @@
   "block_impact": "generated",
   "deflect": "FootageMocap.Bake",
   "legs": "capture + shared idle",
-  "take_out_put_away": "s_drawnOverShoulder (generic over-shoulder draw retimed to 0.5 s): 1.73 ahead of the fist, at the reach key the head stays ~5 cm over the floor; if it clips, an 'equip' motion as War Maul's (shown = 0.4 x frames)",
+  "take_out_put_away": "s_drawnOverShoulder (generic over-shoulder draw retimed to 0.5 s): 2.28 ahead of the fist: at the reach key the head will likely clip the floor; if it clips, an 'equip' motion as War Maul's (shown = 0.4 x frames)",
   "carry": "back"
  },
  "model": {
   "mesh": "NewWeaponMeshes.Halberd + BuildHalberd",
-  "conflict": "mesh 1.98 m, fist 0.25 over the butt; capture weapon.json 2.10 m, grip 0.22: reconcile (handoff.json, else the mesh -> weapon.json)"
+  "conflict": "RESOLVED 2026-12-21: mesh = capture, 2.50 m, right fist 0.22 over the butt (was 1.98 / 0.25)"
  },
  "icon": {
   "route": "Build Content renders it from the prefab (Icons/Halberd.png, 256x640)",

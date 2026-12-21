@@ -95,8 +95,8 @@
   ],
   "force_why": "a light two-handed thrust, between Arming Sword (4,3) and Zweihander (7,5); Stability 4 = Magic Staff / Battle Axe (two hands on a haft)",
   "prop_power": 4,
-  "reach": 2.8,
-  "reach_why": "fist-to-tip + ~0.57 like every weapon (Zweihander 1.43 -> 2.0, War Maul 0.96 -> 1.55, Flanged Mace 0.74 -> 1.3): 2.23 + 0.57",
+  "reach": 2.77,
+  "reach_why": "fist-to-tip + ~0.57 like every weapon (Zweihander 1.43 -> 2.0, War Maul 0.96 -> 1.55, Flanged Mace 0.74 -> 1.3): 2.2 + 0.57 (2.35 m reconciled with the capture)",
   "deflect_duration": 0.9,
   "block_impact": 0.3,
   "block_recovery": 0.45,
@@ -105,13 +105,13 @@
   "is_round": true,
   "weapon_class": "WeaponClass.Spear",
   "spec": {
-   "Strike": 2.05,
-   "BladeBase": 1.1,
-   "BladeTip": 2.23,
+   "Strike": 2.0,
+   "BladeBase": 1.08,
+   "BladeTip": 2.2,
    "OffHand": -0.63,
    "PalmDepth": 0.085,
    "MaxLean": 42,
-   "why": "mesh: butt -0.17, point 2.23, leaf 1.82-2.23 (Strike = middle of the leaf); trace from 1.1 = DaD hitbox 1.12 m back from the point; the left fist 63 cm AHEAD of the right one (the right fist holds the butt in the footage) -> negative OffHand, see the pitfall in UNITY_STEPS.md; MaxLean as Zweihander"
+   "why": "mesh: butt -0.15, point 2.2, leaf 1.79-2.2 (Strike = middle of the leaf); trace from 1.08 = DaD hitbox 1.12 m back from the point; the left fist 63 cm AHEAD of the right one (the right fist holds the butt in the footage) -> negative OffHand, see the pitfall in UNITY_STEPS.md; MaxLean as Zweihander"
   },
   "catalog_entries": [
    "Spear"
@@ -170,7 +170,7 @@
   "two_handed": true,
   "classes": null,
   "description": "A long ash spear with a leaf-shaped head. Three quick thrusts that keep the enemy at the length of the shaft.",
-  "why": "1x5: the bag's full height (2.4 m, the longest weapon); value between Flanged Mace 40 and Zweihander 70; classes null = by weapon class like every unrestricted weapon"
+  "why": "1x5: the bag's full height (2.35 m, among the longest); value between Flanged Mace 40 and Zweihander 70; classes null = by weapon class like every unrestricted weapon"
  },
  "class_access": {
   "by": "WeaponClass.Spear (ClassConfig.WeaponMask)",
@@ -219,7 +219,7 @@
    ]
   ],
   "borrowed_from_dagger": "swing, flesh, head, clash, shield, stone, wood, woodhard, grass, snow; bone/plate through dagger's fallbacks (arming)",
-  "handle_share_why": "trace 1.1-2.23 from the fist, the iron starts ~1.67: (1.67-1.1)/(2.23-1.1) = 0.5",
+  "handle_share_why": "trace 1.08-2.2 from the fist, the iron starts ~1.64: (1.64-1.08)/(2.2-1.08) = 0.5",
   "licence": "no new recordings: the copies are the project's own War Maul takes (layered CC0 recordings via dad-sound-alike recipes warmaul_*.json, sources in D:/DaD_Sounds/_sources); nobody has listened to the War Maul takes yet",
   "own_dad_alike_later": "for DaD's own spear sounds: dad-sound-alike skill on the DaD spear events (not extracted yet) -> recipes spear_*.json, replace the copies"
  },
@@ -246,7 +246,7 @@
  },
  "model": {
   "mesh": "Docs/Tasks/NewWeapons/NewWeaponMeshes.cs.txt (Spear) + DungeonWeaponPrefabBuilder.snippet.cs.txt (BuildSpear)",
-  "conflict": "mesh 2.40 m, right fist 0.17 over the butt; capture weapon.json length 2.25, grip 0.15. Reconcile before the bake: handoff.json if the marking lane writes one (Butt = -grip, Tip = length - grip in NewWeaponMeshes), else keep the mesh (calibrated top/side views + showcase) and set weapon.json to it"
+  "conflict": "RESOLVED 2026-12-21: mesh = capture, 2.35 m, right fist 0.15 over the butt (was 2.40 / 0.17)"
  },
  "icon": {
   "route": "rendered by Build Content from the weapon prefab (DungeonIconBuilder.Render -> Assets/Game/Textures/Icons/Spear.png, 128 px a cell): nothing to paint or generate",

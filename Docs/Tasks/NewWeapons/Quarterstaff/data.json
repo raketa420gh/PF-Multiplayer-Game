@@ -107,8 +107,8 @@
   ],
   "force_why": "= Magic Staff (4,4); card Impact 4 = the Magic Staff's prop power",
   "prop_power": 4,
-  "reach": 2.0,
-  "reach_why": "front end 1.45 + 0.57",
+  "reach": 2.1,
+  "reach_why": "front end 1.53 + 0.57 (1.83 m reconciled with the capture)",
   "deflect_duration": 0.9,
   "block_impact": 0.3,
   "block_recovery": 0.45,
@@ -118,13 +118,13 @@
   "weapon_class": "WeaponClass.Staff",
   "is_focus": false,
   "spec": {
-   "Strike": 1.25,
-   "BladeBase": 0.58,
-   "BladeTip": 1.45,
+   "Strike": 1.33,
+   "BladeBase": 0.66,
+   "BladeTip": 1.53,
    "OffHand": -0.6,
    "PalmDepth": 0.085,
    "MaxLean": 42,
-   "why": "mesh: back end -0.35, front end 1.45; trace = the DaD hitbox 0.87 m back from the front end; the left fist 60 cm ahead (negative OffHand). CHECK which end strikes in each of the four attacks: a blow with the back end needs a negative per-attack Strike (as the Poniard's reverse grip) and its own trace - DaD's hitbox is one 87 cm capsule"
+   "why": "mesh: back end -0.3, front end 1.53; trace = the DaD hitbox 0.87 m back from the front end; the left fist 60 cm ahead (negative OffHand). CHECK which end strikes in each of the four attacks: a blow with the back end needs a negative per-attack Strike (as the Poniard's reverse grip) and its own trace - DaD's hitbox is one 87 cm capsule"
   },
   "catalog_entries": [
    "Quarterstaff"
@@ -231,12 +231,12 @@
   "block_impact": "generated",
   "deflect": "FootageMocap.Bake",
   "legs": "capture + shared idle",
-  "take_out_put_away": "s_drawnOverShoulder (generic draw, the Magic Staff does the same): 1.45 ahead of the fist, clears the floor",
+  "take_out_put_away": "s_drawnOverShoulder (generic draw, the Magic Staff does the same): 1.53 ahead of the fist, clears the floor",
   "carry": "back"
  },
  "model": {
   "mesh": "NewWeaponMeshes.Quarterstaff + BuildQuarterstaff",
-  "conflict": "mesh: the fist 0.35 from the back end; capture weapon.json grip 0.30 (length 1.8 in both) - reconcile"
+  "conflict": "RESOLVED 2026-12-21: mesh = capture, 1.83 m, right fist 0.30 from the back end (was 1.80 / 0.35)"
  },
  "icon": {
   "route": "Build Content renders it (Icons/Quarterstaff.png, 128x640)",

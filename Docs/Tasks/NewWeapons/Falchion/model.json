@@ -2,18 +2,18 @@
  "weapon": "Falchion",
  "method": "NewWeaponMeshes.Falchion",
  "builder_call": "DungeonWeaponPrefabBuilder.BuildFalchion()",
- "length": 1.0,
+ "length": 0.99,
  "two_handed": false,
- "pommel_end_z": -0.125,
+ "pommel_end_z": -0.12,
  "guard_z": 0.085,
- "tip_z": 0.875,
+ "tip_z": 0.87,
  "grip": [
-  -0.075,
+  -0.071,
   0.076
  ],
  "grip_diameter": 0.034,
  "head": {
-  "blade_length": 0.79,
+  "blade_length": 0.785,
   "width_at_guard": 0.05,
   "max_width": 0.072,
   "widest_at_fraction": 0.68,
@@ -28,5 +28,6 @@
  "frame": "weapon space: origin = right fist (pivot), +Z along the weapon toward the head/point, +Y leading edge, X across the flat",
  "units": "metres",
  "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
- "unconfirmed": "grip/off-hand places are rough (one still frame, the side camera disagrees with the top one by 15-40 px at the weapon); take grip and length from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands: Butt = -grip, Tip = length - grip in NewWeaponMeshes"
+ "unconfirmed": "grip/off-hand places are rough (one still frame, the side camera disagrees with the top one by 15-40 px at the weapon); take grip and length from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands: Butt = -grip, Tip = length - grip in NewWeaponMeshes",
+ "reconciled": "reconciled 2026-12-21 with the capture (Docs/Tasks/WeaponAnimations/falchion/weapon.json + handoff.json, solved over every motion): length 0.99, grip 0.12 (pommel end to fist; seen tips 0.98-1.01, 0.99 the lowest residual) - 1 cm off the one-frame 1.00 / 0.125"
 }

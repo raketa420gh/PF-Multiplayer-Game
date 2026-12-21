@@ -94,8 +94,8 @@
   ],
   "force_why": "card Impact 4 (Arming Sword's card says 3); ours: the broad heavy blade = Viking Sword (5,3)",
   "prop_power": 4,
-  "reach": 1.45,
-  "reach_why": "tip 0.875 + 0.57 (Arming Sword 1.4)",
+  "reach": 1.44,
+  "reach_why": "tip 0.87 + 0.57 (Arming Sword 1.4)",
   "deflect_duration": 0.6,
   "block_impact": 0.28,
   "block_recovery": 0.4,
@@ -106,13 +106,13 @@
   "spec": {
    "Strike": 0.62,
    "BladeBase": 0.105,
-   "BladeTip": 0.875,
+   "BladeTip": 0.87,
    "OffHand": 0.14,
    "PalmDepth": 0.085,
    "MaxLean": 55,
    "LeanEase": 0.6,
    "MaxSlide": 0.05,
-   "why": "mesh: pommel -0.125, guard 0.085, point 0.875; BladeBase = guard + 2 cm (Zweihander's rule); Strike ~ ArmingStrike 0.627; OffHand 0.14 / MaxLean / LeanEase / MaxSlide as Flanged Mace (left arm keyable, off the hilt)"
+   "why": "mesh: pommel -0.12, guard 0.085, point 0.87; BladeBase = guard + 2 cm (Zweihander's rule); Strike ~ ArmingStrike 0.627; OffHand 0.14 / MaxLean / LeanEase / MaxSlide as Flanged Mace (left arm keyable, off the hilt)"
   },
   "catalog_entries": [
    "Falchion",
@@ -184,7 +184,7 @@
  "loot": "not in loot tables (could join Arming / Viking Sword in the chests later)",
  "carry": {
   "place": "back",
-  "why": "1.0 m >= 0.6 m: on the back over the shoulder like the Arming Sword (only weapons under 0.6 m lie across the belt)",
+  "why": "0.99 m >= 0.6 m: on the back over the shoulder like the Arming Sword (only weapons under 0.6 m lie across the belt)",
   "check": "seat like the Arming Sword"
  },
  "sounds": {
@@ -215,7 +215,7 @@
  },
  "model": {
   "mesh": "NewWeaponMeshes.Falchion + BuildFalchion",
-  "conflict": "mesh 1.0 m, fist 0.125 from the pommel end; capture weapon.json 0.97 m, grip 0.12: 3 cm - set weapon.json to the mesh (1.0 / 0.125) before the bake"
+  "conflict": "RESOLVED 2026-12-21: mesh = capture, 0.99 m, fist 0.12 from the pommel end (was 1.00 / 0.125)"
  },
  "icon": {
   "route": "Build Content renders it (Icons/Falchion.png, 128x384)",

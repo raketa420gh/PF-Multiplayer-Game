@@ -2,12 +2,12 @@
  "weapon": "Spear",
  "method": "NewWeaponMeshes.Spear",
  "builder_call": "DungeonWeaponPrefabBuilder.BuildSpear()",
- "length": 2.4,
+ "length": 2.35,
  "two_handed": true,
- "butt_z": -0.17,
- "tip_z": 2.23,
- "grip_from_butt": 0.17,
- "off_hand_from_butt": 0.8,
+ "butt_z": -0.15,
+ "tip_z": 2.2,
+ "grip_from_butt": 0.15,
+ "off_hand_from_butt": 0.78,
  "off_hand_z": 0.63,
  "shaft_diameter": 0.03,
  "head": {
@@ -26,5 +26,6 @@
  "frame": "weapon space: origin = right fist (pivot), +Z along the weapon toward the head/point, +Y leading edge, X across the flat",
  "units": "metres",
  "preview": "compare.jpg (ours | DaD HUD icon, video 2 | DaD hitbox showcase, video 1)",
+ "reconciled": "reconciled 2026-12-21 with the capture (Docs/Tasks/WeaponAnimations/spear/weapon.json + handoff.json, solved over every motion): length 2.35 (marks' medians 2.33-2.39 per motion; this file's one-frame 2.34-2.41 agrees), grip 0.15 (nominal: the right wrist slides 0.03-0.27 from the butt in a1/a2)",
  "unconfirmed": "grip/off-hand places are rough (one still frame, the side camera disagrees with the top one by 15-40 px at the weapon); take grip and length from Docs/Tasks/WeaponAnimations/<weapon>/handoff.json when it lands: Butt = -grip, Tip = length - grip in NewWeaponMeshes"
 }
