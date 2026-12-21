@@ -1,0 +1,204 @@
+{
+ "weapon": "Cutlass",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/cutlass (not marked yet)",
+ "rule": "Game numbers derived as for War Maul / Arming Sword: base = middle of the DaD card's Common damage row (white, 3rd from the top); series = base x the card's combo %; riposte = base x video 1's riposte %; move penalty = -card Movement Speed; attack move multiplier = 1 + card 'Action Movement Speed: Attack'; block move = 1 + card 'Defensemode' where given; Prop Power (s_propPower) = card Impact Power; Impact/Stability (s_force, our 1..10 scale) and staggers by the nearest relative. NOTE: the Flanged Mace took the 2nd (grey) row 31-33 of its card as Common; War Maul (54-58 -> 56) and Arming Sword (27 of 27-29) took the white row, DaD's Common - used here.",
+ "card": {
+  "source": "NONE: the cutlass is only in video 1 (no card, no first person, no video-2 third person)",
+  "numbers_from": "Arming Sword (the nearest one-handed sword): its card Common 27-29 -> 27, move -20, Attack -25%, Impact 3"
+ },
+ "video1": {
+  "zones_overlay": "100/90",
+  "attacks": [
+   [
+    "Attack 1",
+    "100%",
+    96
+   ],
+   [
+    "Attack 2",
+    "105%",
+    96
+   ],
+   [
+    "Attack 3",
+    "110%",
+    96
+   ],
+   [
+    "Attack 4",
+    "115%",
+    114
+   ],
+   [
+    "Riposte 1",
+    "150%",
+    72
+   ],
+   [
+    "Riposte 2",
+    "155%",
+    78
+   ]
+  ],
+  "frames": {
+   "Attack 1": {
+    "front": 20688,
+    "side": 20784,
+    "top": 21000
+   },
+   "Attack 2": {
+    "front": 21360,
+    "side": 21456,
+    "top": 21552
+   },
+   "Attack 3": {
+    "front": 21906,
+    "side": 22002,
+    "top": 22098
+   },
+   "Attack 4": {
+    "front": 22416,
+    "side": 22530,
+    "top": 22638
+   },
+   "Riposte 1": {
+    "front": 23034,
+    "side": 23106,
+    "top": 23172
+   },
+   "Riposte 2": {
+    "front": 23442,
+    "side": 23520,
+    "top": 23604
+   }
+  },
+  "showcase": [
+   20196,
+   20688
+  ],
+  "note": "FOUR attacks 100/105/110/115 (lengths 96/96/96/114) + two ripostes 150/155: Riposte 1 taken. video1_map's side pass of attack 1 is 216 frames long (20784-21000): check the side start before marking."
+ },
+ "game": {
+  "damage_series": [
+   27,
+   28,
+   30,
+   31
+  ],
+  "damage_riposte": 41,
+  "damage_why": "NO CARD - base = Arming Sword 27; x1.0/1.05/1.1/1.15 (video 1) = 27/28.35/29.7/31.05 -> 27/28/30/31; riposte 27 x 1.5 = 40.5 -> 41",
+  "move_penalty": 20,
+  "attack_move_multiplier": 0.75,
+  "block_move": 0.6,
+  "block_move_why": "Arming Sword's numbers (no card)",
+  "stagger": {
+   "a4": 0.2,
+   "riposte": 0.4,
+   "why": "Arming Sword (last blow 0.2, riposte 0.4)"
+  },
+  "force_impact_stability": [
+   4,
+   3
+  ],
+  "force_why": "Arming Sword (no card)",
+  "prop_power": 3,
+  "prop_power_why": "Arming Sword's card 3 (no card)",
+  "reach": 1.35,
+  "reach_why": "point 0.775 from the fist + 0.57 = 1.35",
+  "deflect_duration": 0.6,
+  "block_impact": 0.28,
+  "block_recovery": 0.4,
+  "block_numbers_relative": "Arming Sword / Flanged Mace",
+  "kind": "WeaponKind.OneHanded",
+  "is_round": false,
+  "weapon_class": "WeaponClass.Sword",
+  "spec": {
+   "Strike": 0.55,
+   "BladeBase": 0.085,
+   "BladeTip": 0.775,
+   "OffHand": 0.14,
+   "why": "mesh: pommel -0.09, guard 0.065, point 0.775 but 0.10 toward the spine (-Y): the trace runs along Z, check the swept tip in SwingPreview; BladeBase = guard + 2 cm; Strike at 0.7 of the point",
+   "PalmDepth": 0.085,
+   "MaxLean": 55,
+   "LeanEase": 0.6,
+   "MaxSlide": 0.05
+  },
+  "catalog_entries": [
+   "Cutlass",
+   "CutlassShield",
+   "CutlassEcu"
+  ],
+  "shield_pairs": "(Cutlass, CreateCutlass, new[] { CutlassShield, CutlassEcu }) in ShieldPairs before the Fists line",
+  "timings_from_capture": "No capture yet (marking not started; Docs/Tasks/WeaponAnimations/<folder>/ is made by marking_workflow.js): windup/active/recovery come from FootageMocap.Apply on the capture's motions.json (Windup = (lead + hit0) x 0.0125, Active = (hit1 - hit0) x 0.0125, the rest Recovery; in game / (0.525 x Action Speed)). Fill 'timings_from_capture' as Spear/Falchion once handoff.json lands."
+ },
+ "item": {
+  "name": "Cutlass",
+  "prefix": "DungeonWeaponLibrary.Cutlass",
+  "weapon_class": "WeaponClass.Sword",
+  "width": 1,
+  "height": 3,
+  "move_penalty": 20,
+  "glyph": "Cu",
+  "color": "s_steel",
+  "value": 30,
+  "two_handed": false,
+  "classes": null,
+  "description": "A broad curved blade. Four slashes in a row; pairs with a shield.",
+  "why": "1x3 like every one-handed sword; value a little over Arming Sword 25 (four attacks)"
+ },
+ "class_access": {
+  "by": "WeaponClass.Sword",
+  "today": "Mercenary 'sword' node (sleeping-tasks.md line 46 proposal)",
+  "dad": "unknown (no card in the videos)",
+  "status": "USER'S OPEN DECISION (proposal kept)"
+ },
+ "merchant": "automatic (the Weaponsmith sells every weapon item not in DungeonContentBuilder.s_shelved)",
+ "loot": "not in loot tables (merchant-only like Zweihander / Club / Flanged Mace / War Maul)",
+ "carry": {
+  "place": "back",
+  "why": "0.87 m >= 0.6 m: on the back over the shoulder (CarriedGear rule, SetCarry in Build Content)",
+  "check": "the curved point stays off the back of the head"
+ },
+ "sounds": {
+  "set": "viking (existing); s_weapons: Cutlass, CutlassShield, CutlassEcu -> \"viking\"",
+  "why": "a broad one-handed cutting blade like the Falchion (viking set)",
+  "licence": "existing takes"
+ },
+ "motions_plan": {
+  "attacks": "a1-a4 + rip (video 1 Riposte 1) from the capture (\"game\": \"Cutlass\"); one-handed; FOUR attacks: FootageMocap.Apply(w, new[] { 27, 28, 30, 31 }, 41, 0.75f), handoff.json chain a2..a4",
+  "motions_file": "CutlassMotions.cs from FlangedMaceMotions.cs (idle / block / blockLower keys only)",
+  "idle": {
+   "base": "Arming Sword rest",
+   "footage_tp_frame0": "video 1 attack 1 frame 0 (front 20688 / side 20784 / top 21000): the right fist before the right of the chest, the blade up, curving back over the head to the left, edge forward",
+   "footage_fp": "NONE (video 1 only): first-person idle keys from the Arming Sword / Falchion idle"
+  },
+  "block": {
+   "base": "Falchion roof guard",
+   "footage": "video 1 Riposte 1 frame 0 (front 23034 / side 23106 / top 23172): the right fist above the right of the head, the blade curving down across before the face to the left"
+  },
+  "block_lower": "the block reversed",
+  "block_impact": "generated",
+  "deflect": "FootageMocap.Bake",
+  "legs": "capture + shared idle",
+  "take_out_put_away": "one-handed: LiftFromBelow (automatic) - author no equip",
+  "shield_pairs": "CutlassShield / CutlassEcu: the weapon's clips + the shield arm (Bake), block = the shield's"
+ },
+ "model": {
+  "mesh": "NewWeaponMeshes.Cutlass + BuildCutlass",
+  "length": 0.87,
+  "butt_z": -0.09,
+  "tip_z": 0.775,
+  "grip": "fist 0.09 over the pommel end",
+  "conflict": "no capture yet: weapon.json length 0.87 / grip 0.09"
+ },
+ "icon": {
+  "route": "Build Content renders it (Icons/Cutlass.png, 128x384)",
+  "preview": "icon_preview.png"
+ },
+ "files": [
+  "footage_rest_guard.jpg (top row: attack 1 frame 0, bottom row: riposte frame 0; front | side | top)",
+  "icon_preview.png",
+  "compare.jpg",
+  "model.json"
+ ]
+}
