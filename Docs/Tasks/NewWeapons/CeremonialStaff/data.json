@@ -1,0 +1,97 @@
+{
+ "weapon": "CeremonialStaff",
+ "display_name": "Ceremonial Staff",
+ "capture_folder": "Docs/Tasks/WeaponAnimations/ceremonial_staff (not marked yet)",
+ "rule": "No DaD card in video 2 (the weapon is only in video 1). Numbers = the game's Magic Staff (the DaD Wizard Staff's numbers): video 1 gives the Ceremonial Staff exactly the Wizard Staff's pattern - two attacks 100%/110% and a riposte 150%, zones 100/70 - and both are caster staves with a crowned head, so the Magic Staff is the nearest relative; the Quarterstaff (4 attacks 100-115%, plain pole, no focus) is not.",
+ "card": null,
+ "video1": {
+  "zones_overlay": "100/70 (70 = a short band 0.22-0.28 of the length under the top; the crown and the rest of the pole are 100)",
+  "attacks": [["Attack 1", "100%", 102], ["Attack 2", "110%", 102], ["Riposte", "150%", 84]],
+  "frames": {"show": [11844, 12600], "a1": {"front": 12600, "side": 12702, "top": 12798}, "a2": {"front": 13224, "side": 13326, "top": 13428}, "rip": {"front": 13866, "side": 13950, "top": 14028}},
+  "note": "The staff sways between the three passes of a1 (front/side/top disagree by 15-40 px at the crown at key 0): the marking lane's whole-motion solve should absorb it."
+ },
+ "game": {
+  "damage_series": [29, 32],
+  "damage_riposte": 44,
+  "damage_why": "= Magic Staff (backhand 29, chop 32, riposte 44): 29 x 1.10 = 31.9 -> 32, 29 x 1.5 = 43.5 -> 44 (half-up) - the same 100/110/150 as video 1",
+  "move_penalty": 20,
+  "attack_move_multiplier": 0.5,
+  "block_move": 0.5,
+  "stagger": {"a1": 0.25, "a2": 0.25, "riposte": 0.4, "why": "Magic Staff"},
+  "force_impact_stability": [4, 4],
+  "force_why": "Magic Staff (4,4)",
+  "prop_power": 4,
+  "reach": 1.1,
+  "reach_why": "top 0.53 + 0.57 (rule of the first four); the Magic Staff's own Reach is 1.3 with its head 0.4-0.5 over the fist - if the capture puts the crown on the target as far as the Magic Staff's, take 1.3",
+  "deflect_duration": 0.8,
+  "block_impact": 0.3,
+  "block_recovery": 0.45,
+  "block_numbers_relative": "Magic Staff",
+  "kind": "WeaponKind.TwoHanded",
+  "is_round": true,
+  "weapon_class": "WeaponClass.Staff",
+  "spec": {
+   "Strike": 0.38,
+   "BladeBase": -1.32,
+   "BladeTip": 0.53,
+   "OffHand": 0.75,
+   "PalmDepth": 0.095,
+   "MaxLean": 60,
+   "why": "mesh: butt -1.32, crown 0.29-0.53 (Strike = the crown's middle); the whole pole traces (zones 100 over all but a band, as the Magic Staff's BladeBase = its butt end); PalmDepth 0.095 = Magic Staff's round haft; the left fist 75 cm behind the right toward the butt in the guard (positive OffHand)"
+  },
+  "catalog_entries": ["CeremonialStaff"],
+  "shield_pairs": null,
+  "timings_from_capture": "not marked yet (video 1 a1/a2 102 frames, rip 84)"
+ },
+ "item": {
+  "name": "Ceremonial Staff",
+  "prefix": "DungeonWeaponLibrary.CeremonialStaff",
+  "weapon_class": "WeaponClass.Staff",
+  "width": 1,
+  "height": 5,
+  "move_penalty": 20,
+  "glyph": "Cs",
+  "color": "s_wood",
+  "value": 45,
+  "two_handed": true,
+  "classes": null,
+  "focus": "open: the Magic Staff is a focus (+4 Magical Power); DaD's Ceremonial Staff is a caster's staff too - not set until the user decides (no Staff node in any tree today)",
+  "description": "A tall staff crowned with antlers. Two sweeping blows.",
+  "why": "1x5 like Quarterstaff (1.85 m); value Magic Staff 50 less the focus"
+ },
+ "class_access": {
+  "by": "WeaponClass.Staff",
+  "today": "no playable class can use it (no Staff node in the trees; Magic Staff is item-restricted to Archivist / Confessor)",
+  "proposal": "nobody, as Quarterstaff (sleeping-tasks line 46)",
+  "status": "user's open decision",
+  "dad": "not on a card in either video"
+ },
+ "merchant": "automatic (the Weaponsmith sells every weapon item not in s_shelved)",
+ "loot": "not in loot tables",
+ "carry": {"place": "back", "why": "1.85 m (SetCarry)", "check": "the crown is 30 cm wide: keep it off the head and shoulders when the butt is up"},
+ "sounds": {"set": "staff (existing, id 5): s_weapons[\"CeremonialStaff\"] = \"staff\"", "why": "a wooden staff (Magic Staff's set)"},
+ "motions_plan": {
+  "attacks": "a1, a2 + rip from the capture (\"game\": \"CeremonialStaff\"); two-handed swings need the second hand on the haft",
+  "motions_file": "CeremonialStaffMotions.cs from WarMaulMotions.cs; rest held in ONE hand (IsCarriedOneHanded as the Magic Staff)",
+  "idle": {
+   "base": "Magic Staff idle (CreateStaff: upright before the right shoulder, carried in one hand)",
+   "footage_tp_frame0": "video 1 a1 frame 0 (front 12600 / side 12702): the staff in the right hand only, planted with its butt on the rug ahead-right of the right foot, the crown up by the right of the head, the fist at chest height ~0.53 under the top; the left arm hangs free",
+   "footage_fp": "none (no video 2): first-person keys as the Magic Staff's (fist at the bottom edge, crown above the crosshair to the right)",
+   "differs": "longer pole (1.32 m under the fist vs the Magic Staff's 1.2), crown wider"
+  },
+  "block": {
+   "base": "Magic Staff parry (both hands, level across)",
+   "footage": "video 1 riposte frame 0 (front 13866 / side 13950 / top 14028): both hands, the staff level across the chest at shoulder height, the crown out to the right, the right fist ~0.3 of the length from the crown, the left fist ~0.7",
+   "differs": "hands farther apart (0.75)"
+  },
+  "block_lower": "the block reversed",
+  "block_impact": "generated",
+  "deflect": "FootageMocap.Bake",
+  "legs": "capture + shared idle",
+  "take_out_put_away": "s_drawnOverShoulder (as Staff)",
+  "carry": "back"
+ },
+ "model": {"mesh": "NewWeaponMeshes.CeremonialStaff + BuildCeremonialStaff", "conflict": "no capture yet: compare ceremonial_staff/handoff.json with the mesh (1.85 m, right fist 1.32 over the butt)"},
+ "icon": {"route": "Build Content renders it from the prefab (Icons/Ceremonial Staff.png, 128x640)", "preview": "icon_preview.png"},
+ "files": ["footage_rest_guard.jpg", "icon_preview.png", "compare.jpg", "model.json"]
+}

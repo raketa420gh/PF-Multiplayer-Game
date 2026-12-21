@@ -1,0 +1,30 @@
+{
+ "weapon": "CeremonialStaff",
+ "method": "NewWeaponMeshes.CeremonialStaff",
+ "builder_call": "DungeonWeaponPrefabBuilder.BuildCeremonialStaff()",
+ "length": 1.85,
+ "two_handed": true,
+ "butt_z": -1.32,
+ "top_z": 0.53,
+ "grip_from_butt": 1.32,
+ "off_hand_from_butt": 0.57,
+ "off_hand_z": -0.75,
+ "shaft_diameter": 0.036,
+ "head": {
+  "kind": "crown of antler tines (6, three forked) bound onto a gnarled top of the pole with a cord knot",
+  "crown_height": 0.27,
+  "crown_across": 0.3,
+  "knot_z": 0.26,
+  "wrap": [-0.04, 0.12],
+  "wrap_why": "the short red (70%) band of the showcase hull sits 0.22-0.28 of the length under the top = right where the rest fist is"
+ },
+ "nearest_in_game": "Staff (Magic Staff: fist a third down from the head, carried in one hand)",
+ "measured": "video 1 key 0 has no consistent second view (front 12600 / side 12702 / top 12798 disagree by 15-40 px at the crown: the staff sways between the passes; front+top put the crown at (0.21, 1.89, 0.58)). Length from the front camera (the measure) with the depth taken from the side view: the butt planted on the rug at z 0.35 (front (913, 890) -> y 0.03), the crown top (865, 274) at z ~0.5 -> y 1.90 => 1.85-1.88 m; two-view triangulation gave 1.87 (residuals 20-34 px). Proportions from the showcase 11900 (crown 0.15 of the length, red band 0.22-0.28 from the top) and 12350/12500 (crown about as wide as tall). Rest fist 0.53 under the top (front 12600 (866, 470)); guard fists from riposte frame 0 (top view: right ~0.3 of the length from the crown, left ~0.7).",
+ "route": "procedural C# mesh (WeaponMesh/WeaponParts, shared WeaponMaterials)",
+ "source": "../NewWeaponMeshes.cs.txt",
+ "builder": "../DungeonWeaponPrefabBuilder.snippet.cs.txt",
+ "frame": "weapon space: origin = right fist (pivot), +Z toward the crown, X/Y across (round)",
+ "units": "metres",
+ "preview": "compare.jpg (ours | video 1 crown close-up 12350 (no video 2 for this weapon) | video 1 hitbox showcase 11900)",
+ "unconfirmed": "length is a one-view (front) measure; the crown is a placeholder bush, the DaD one is denser and more crooked (Tripo row). Take length/grip from ceremonial_staff/handoff.json when marked"
+}

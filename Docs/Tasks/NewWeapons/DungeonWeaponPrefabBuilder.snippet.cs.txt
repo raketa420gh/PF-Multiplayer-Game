@@ -41,6 +41,13 @@
             return BuildGenerated("DoubleAxe", NewWeaponMeshes.DoubleAxe);
         }
 
+        /// Dark and Darker's ceremonial staff, 1.85 m (generated, NewWeaponMeshes.CeremonialStaff): a crown of antlers, the right
+        /// fist 1.32 m over the butt.
+        public static GameObject BuildCeremonialStaff()
+        {
+            return BuildGenerated("CeremonialStaff", NewWeaponMeshes.CeremonialStaff);
+        }
+
         /// Dark and Darker's hatchet, 0.77 m (generated, NewWeaponMeshes.Hatchet; an off-hand weapon, held in the left fist): the fist
         /// 15 cm over the butt, the bit leading (+Y).
         public static GameObject BuildHatchet()

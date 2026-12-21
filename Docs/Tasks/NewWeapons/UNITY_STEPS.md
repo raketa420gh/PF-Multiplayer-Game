@@ -89,8 +89,9 @@ second hand on the haft in `FootageMocap.Arms`, parallel lane). Commit after eac
 |---|---|---|---|---|
 | Felling Axe | `FellingAxe` | `WarMaulMotions` | `axe` (existing) | +0.36 (toward the butt) |
 | Double Axe | `DoubleAxe` | `WarMaulMotions` | `axe` (existing) | +0.63 (by the butt) |
+| Ceremonial Staff | `CeremonialStaff` | `WarMaulMotions` (+ the Magic Staff's one-hand idle, `IsCarriedOneHanded`) | `staff` (existing) | +0.75 (in the guard) |
 - [ ] **Felling Axe = a series of one** (card + video 1: one Slash 100% + riposte): `motions.json` has only `a1` + `rip`, no `chain` in `handoff.json`; `FootageMocap.Apply(w, new[] { 44 }, 66, 0.65f)` → `Attacks` of length 1. Runtime already copes (`CombatComponent`: `isLast` at index 0, the next click starts a1 again after recovery — as `FistsShield`, which keeps only `Attacks[0]`). Check in Dungeon Test that a held button repeats the chop instead of stalling, and `BotBrainComponent` plans chains of 1.
-- [ ] **Felling Axe, video 1:** the attack's third pass (31380–31542) is a wide overhead camera, not the calibrated top one — the capture uses front + side for the attack (riposte: all three). Same for Bardiche a1 (see `cards_14.json`).
+- [ ] **Ceremonial Staff:** rest is held in ONE hand with the butt planted (as the Magic Staff's `IsCarriedOneHanded` idle), only the swings and the guard take both hands; numbers = Magic Staff (no DaD card), see its `data.json`.
 
 ## Additions: Castillon Dagger, Kris Dagger, Hatchet, Horseman's Axe, Warhammer
 | | Prefix / catalog entries | Motions file from | Sound set | Hand |
