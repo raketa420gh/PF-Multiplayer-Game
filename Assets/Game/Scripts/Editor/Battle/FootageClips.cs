@@ -124,6 +124,8 @@ namespace Game.Scripts.Editor.Battle
         /// How far short of its full stretch, metres, a thrust may be at its peak.
         private const float ThrustSlack = 0.2f;
         private const float AimMiss = 0.003f;
+        /// Seconds a swing bounced off a wall goes back for, before it settles into the rest.
+        private const float BounceBack = 0.12f;
         private const string PeaksFile = "peaks.json";
         /// A muscle step between two frames past which a run of up to MaxSpike frames counts as lost by the solve (Despike).
         private const float SpikeStep = 0.6f;
@@ -216,6 +218,7 @@ namespace Game.Scripts.Editor.Battle
             WeaponDefinition weapon = Array.Find(weapons, definition => definition.Prefix == prefix) ?? throw new ArgumentException($"No weapon '{prefix}'");
             string[] pairs = Array.Find(DungeonWeaponLibrary.ShieldPairs, pair => pair.weapon == prefix).withShield ?? Array.Empty<string>();
             List<Take> takes = Takes(folder, file);
+            PathFile rail = Rail(folder);
             StringBuilder report = new StringBuilder($"{prefix} ({folder}):\n");
 
             GameObject model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(BattleEditorUtility.ModelPath));
@@ -232,7 +235,8 @@ namespace Game.Scripts.Editor.Battle
             {
                 AnimationClip legsIdle = Clip("Idle");
                 // The traces are sampled with the upper clip over the legs layer, which places the body.
-                Solve(file, takes, legsIdle, weapon, trace.Hips(prefix + FighterAnimComponent.IdleSuffix));
+                Sample pelvis = trace.Hips(prefix + FighterAnimComponent.IdleSuffix);
+                Solve(file, takes, legsIdle, weapon, pelvis, rail);
                 WritePeaks(folder, takes, weapons, pairs.Prepend(prefix), report);
 
                 foreach (string name in pairs.Prepend(prefix))
@@ -247,6 +251,7 @@ namespace Game.Scripts.Editor.Battle
                     bool isPair = name != prefix;
                     int attack = 0;
                     Dictionary<Take, Sample[]> tracks = new();
+                    Dictionary<Take, Haft[]> ways = new();
 
                     foreach (Take take in takes)
                     {
@@ -255,9 +260,20 @@ namespace Game.Scripts.Editor.Battle
                         attack += take.IsRiposte ? 0 : 1;
                         Sample start = take.IsRiposte ? guard : rest;
                         float duration = (take.Lead + take.Last) * DungeonWeaponLibrary.FootagePace / FrameRate;
-                        Sample[] track = tracks[take] = Track(take, duration, start, rest, stance);
+                        Sample[] track = Track(take, duration, start, rest, stance);
+
+                        if (rail != null)
+                        {
+                            Sample[] raw = track.Select((_, i) => At(take, Mathf.Min(i / FrameRate, duration) * FrameRate / DungeonWeaponLibrary.FootagePace)).ToArray();
+                            (float[] into, float[] outOf) = Blends(take, track.Length, duration);
+                            ways[take] = Hafts(Array.Find(rail.clips, clip => clip.id == take.Id));
+                            track = OnRail(file, ways[take], track, raw, take.Previous != null ? tracks[take.Previous][HitEnd(take.Previous)] : start, rest, into, outOf, pelvis, out string laid);
+                            report.AppendLine($"  {upper} {laid}");
+                        }
+
+                        tracks[take] = track;
                         // A chained attack takes over at the previous one's end of the hit (CombatComponent): that frame of its clip.
-                        Sample from = take.Previous != null ? tracks[take.Previous][Mathf.RoundToInt((take.Previous.Lead + take.Previous.HitTo) * DungeonWeaponLibrary.FootagePace)] : start;
+                        Sample from = take.Previous != null ? tracks[take.Previous][HitEnd(take.Previous)] : start;
                         WriteUpper(upper, track, duration, idle, socketPaths, isPair ? shieldPaths : null);
                         WriteLegs(legs, track, duration);
                         report.AppendLine(string.Format(CultureInfo.InvariantCulture, "  {0}: {1:F2} s, from {2} {3:F2}, into the rest {4:F2}, {5}, trace miss at the peak {6:F1} cm",
@@ -267,7 +283,9 @@ namespace Game.Scripts.Editor.Battle
 
                     Take first = takes.First(take => !take.IsRiposte);
                     float deflect = definition.DeflectDuration;
-                    Sample[] bounce = Bounce(deflect, At(first, first.Lead + first.HitFrom + 2f), At(first, first.Lead + Mathf.Max(first.HitFrom - 12f, 0f)), rest);
+                    Sample[] bounce = rail != null
+                        ? BounceOnRail(file, deflect, first, tracks[first], ways[first], rest, pelvis, out _)
+                        : Bounce(deflect, At(first, first.Lead + first.HitFrom + 2f), At(first, first.Lead + Mathf.Max(first.HitFrom - 12f, 0f)), rest);
                     WriteUpper(name + FighterAnimComponent.DeflectSuffix, bounce, deflect, idle, socketPaths, isPair ? shieldPaths : null);
                 }
             }
@@ -332,9 +350,11 @@ namespace Game.Scripts.Editor.Battle
             return Enumerable.Range(previous.HitTo, previous.Frames - previous.HitTo).OrderBy(Distance).First();
         }
 
+        private static int HitEnd(Take take) => Mathf.RoundToInt(take.HitEnd);
+
         /// Every frame of every motion on the model as the game's two layers take it, each motion's upper body trimmed to put
         /// the weapon on the crosshair at its peak (Aim).
-        private static void Solve(MocapFile file, List<Take> takes, AnimationClip legsIdle, WeaponDefinition weapon, Sample body)
+        private static void Solve(MocapFile file, List<Take> takes, AnimationClip legsIdle, WeaponDefinition weapon, Sample body, PathFile rail)
         {
             using BattlePoseRig rig = new BattlePoseRig();
             using BattlePoseRig probe = new BattlePoseRig();
@@ -367,7 +387,12 @@ namespace Game.Scripts.Editor.Battle
                         ? new Quaternion(-legs.bodyRotation.x, -legs.bodyRotation.y, -legs.bodyRotation.z, -legs.bodyRotation.w) : legs.bodyRotation;
                 }
 
-                Aim(rig, probe, bind, file, take, plan, weapon, body);
+                // A weapon on a way of its own meets the crosshair by it.
+                if (rail != null)
+                    take.Peak = Array.Find(rail.clips, clip => clip.id == take.Id).peak;
+                else
+                    Aim(rig, probe, bind, file, take, plan, weapon, body);
+
                 Despike(take);
             }
         }
@@ -765,7 +790,7 @@ namespace Game.Scripts.Editor.Battle
             for (int i = 0; i < count; i++)
             {
                 float time = Mathf.Min(i / FrameRate, duration);
-                track[i] = time < 0.12f ? Mix(hit, back, Mathf.SmoothStep(0f, 1f, time / 0.12f), rest) : Mix(back, rest, Mathf.SmoothStep(0f, 1f, (time - 0.12f) / (duration - 0.12f)), rest);
+                track[i] = time < BounceBack ? Mix(hit, back, Mathf.SmoothStep(0f, 1f, time / BounceBack), rest) : Mix(back, rest, Mathf.SmoothStep(0f, 1f, (time - BounceBack) / (duration - BounceBack)), rest);
             }
 
             return Continuous(track);
