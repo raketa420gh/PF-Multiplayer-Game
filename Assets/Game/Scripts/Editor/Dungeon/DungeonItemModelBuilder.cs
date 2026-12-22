@@ -97,7 +97,7 @@ namespace Game.Scripts.Editor.Dungeon
                     Transform slim = BattleEditorUtility.CreateChild("Slim", parent, Vector3.zero).transform;
                     slim.localScale = new Vector3(HandTorchSlim, 1f, HandTorchSlim);
                     Transform torch = DungeonMedievalBuilder.Model("Torch", slim).transform;
-                    Bounds bounds = DungeonKitBuilder.Bounds(torch.gameObject);
+                    Bounds bounds = DungeonPropBuilder.Bounds(torch.gameObject);
                     float scale = HandTorchLength / bounds.size.y;
                     torch.localScale *= scale;
                     torch.localPosition = new Vector3(-bounds.center.x, -bounds.min.y - HandTorchLength * 0.3f / scale, -bounds.center.z) * scale;
@@ -162,7 +162,7 @@ namespace Game.Scripts.Editor.Dungeon
             Vector3 size = source.GetComponentInChildren<MeshFilter>().sharedMesh.bounds.size;
             model.localRotation = Quaternion.Euler(euler);
             model.localScale = Vector3.one * length / Mathf.Max(size.x, size.y, size.z);
-            Bounds bounds = DungeonKitBuilder.Bounds(model.gameObject);
+            Bounds bounds = DungeonPropBuilder.Bounds(model.gameObject);
             model.localPosition = new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
 
             return model;

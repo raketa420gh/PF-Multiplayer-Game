@@ -67,7 +67,6 @@ namespace Game.Scripts.Editor.Dungeon
                 BattleEditorUtility.EnsureFolder(folder);
 
             BattleEditorUtility.EnsureLayer(InteractableLayer);
-            DungeonKitBuilder.Build();
             DungeonMedievalBuilder.Build();
             BattleContentBuilder.Loadout[] loadouts = BattleContentBuilder.BuildWeapons(out GameObject arrow, out GameObject orb);
             Dictionary<string, WeaponConfig> weapons = new();
@@ -2359,9 +2358,9 @@ namespace Game.Scripts.Editor.Dungeon
             model.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(CatacombDoorModel + ".mat");
             // The model's hinge pins are on its +X edge: turned round they come to the hinge at the origin.
             model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * model.transform.localRotation;
-            model.transform.localScale *= (CatacombRoomBuilder.DoorHeight - 0.04f) / DungeonKitBuilder.Bounds(model).size.y;
-            fit.localScale = new Vector3(width / (DungeonKitBuilder.Bounds(model).max.x - PanelEdge(model)), 1f, 1f);
-            Bounds bounds = DungeonKitBuilder.Bounds(model);
+            model.transform.localScale *= (CatacombRoomBuilder.DoorHeight - 0.04f) / DungeonPropBuilder.Bounds(model).size.y;
+            fit.localScale = new Vector3(width / (DungeonPropBuilder.Bounds(model).max.x - PanelEdge(model)), 1f, 1f);
+            Bounds bounds = DungeonPropBuilder.Bounds(model);
             fit.localPosition = new Vector3(-PanelEdge(model), -bounds.min.y, -bounds.center.z);
             BoxCollider collider = leaf.AddComponent<BoxCollider>();
             collider.center = new Vector3(width * 0.5f, bounds.size.y * 0.5f, 0f);
@@ -2373,7 +2372,7 @@ namespace Game.Scripts.Editor.Dungeon
         private static float PanelEdge(GameObject model)
         {
             MeshFilter filter = model.GetComponent<MeshFilter>();
-            Bounds bounds = DungeonKitBuilder.Bounds(model);
+            Bounds bounds = DungeonPropBuilder.Bounds(model);
             float[] edges = Enumerable.Repeat(float.MaxValue, 20).ToArray();
 
             foreach (Vector3 vertex in filter.sharedMesh.vertices)

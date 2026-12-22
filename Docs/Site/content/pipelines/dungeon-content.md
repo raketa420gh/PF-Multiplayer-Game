@@ -16,7 +16,7 @@
 | Звуки предметов | `ItemDef.Sounds` (семейство) → `CombatSoundBuilder.LoadItemSet` | `Configs/Battle/Sounds/Items/<family>.asset` |
 | Спавн монстров на этаже | `DungeonSceneBuilder`: массив `kinds` (имя префаба + вес) → `DungeonDirector._monsters` | сцена `DungeonScene.unity` |
 
-Build Content дополнительно собирает кит (`DungeonKitBuilder`, `DungeonMedievalBuilder`), оружие (`BattleContentBuilder.BuildWeapons`), VFX способностей, зону способностей, труп, превью-риг, сессию и матч.
+Build Content дополнительно собирает medieval-пропы (`DungeonMedievalBuilder`), оружие (`BattleContentBuilder.BuildWeapons`), VFX способностей, зону способностей, труп, превью-риг, сессию и матч.
 
 Здесь только пайплайн. Дизайн — [Классы: правила системы](#/gameplay/classes), [Классы, перки и скиллы](#/catalog/classes), [Прогрессия](#/gameplay/progression), [Атрибуты](#/gameplay/attributes); как это устроено в коде — [Генерация контента (Editor)](#/code/editor).
 

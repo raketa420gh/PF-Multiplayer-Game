@@ -189,7 +189,7 @@ namespace Game.Scripts.Editor.Dungeon
             }
 
             material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(textures + "Color.jpg"));
-            material.SetTexture("_BumpMap", DungeonKitBuilder.Normal(textures + "Normal.png"));
+            material.SetTexture("_BumpMap", DungeonPropBuilder.Normal(textures + "Normal.png"));
             material.SetTexture("_MetallicGlossMap", Linear(textures + "MetallicSmoothness.png"));
             material.SetColor("_BaseColor", Color.white);
             material.SetFloat("_Smoothness", 1f);

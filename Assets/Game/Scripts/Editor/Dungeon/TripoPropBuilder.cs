@@ -137,12 +137,12 @@ namespace Game.Scripts.Editor.Dungeon
             GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), root.transform);
             model.name = "Mesh";
             model.transform.localRotation = Quaternion.Euler(spec.Rotation) * model.transform.localRotation;
-            Bounds bounds = DungeonKitBuilder.Bounds(model);
+            Bounds bounds = DungeonPropBuilder.Bounds(model);
 
             if (spec.Source != null)
             {
                 model.transform.localScale *= spec.Size / Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
-                bounds = DungeonKitBuilder.Bounds(model);
+                bounds = DungeonPropBuilder.Bounds(model);
             }
 
             bool isSmall = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z) < ShadowSize;
@@ -178,7 +178,7 @@ namespace Game.Scripts.Editor.Dungeon
         {
             ModelImporter importer = (ModelImporter)AssetImporter.GetAtPath(path);
             GameObject probe = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path));
-            Bounds bounds = DungeonKitBuilder.Bounds(probe);
+            Bounds bounds = DungeonPropBuilder.Bounds(probe);
             Object.DestroyImmediate(probe);
             float raw = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z) / importer.globalScale;
             float scale = spec.Size / raw;

@@ -46,7 +46,6 @@ namespace Game.Scripts.Editor.Dungeon
         [MenuItem("Tools/Game/Dungeon/Build Kit")]
         public static void BuildKit()
         {
-            DungeonKitBuilder.Build();
             DungeonMedievalBuilder.Build();
         }
 

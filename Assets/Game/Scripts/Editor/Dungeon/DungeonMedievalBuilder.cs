@@ -87,7 +87,7 @@ namespace Game.Scripts.Editor.Dungeon
 
                 if (s_centered.Contains(name) || s_grounded.Contains(name))
                 {
-                    Bounds bounds = DungeonKitBuilder.Bounds(model);
+                    Bounds bounds = DungeonPropBuilder.Bounds(model);
                     model.transform.localPosition = new Vector3(-bounds.center.x, s_grounded.Contains(name) ? -bounds.min.y : 0f, -bounds.center.z);
                 }
 
@@ -178,7 +178,7 @@ namespace Game.Scripts.Editor.Dungeon
         {
             GameObject leaf = new GameObject("Leaf");
             Transform model = Model("Trap", leaf.transform).transform;
-            Bounds bounds = DungeonKitBuilder.Bounds(model.gameObject);
+            Bounds bounds = DungeonPropBuilder.Bounds(model.gameObject);
             float scale = CellDoorWidth / bounds.size.x;
             model.localScale *= scale;
             model.localPosition = new Vector3(-bounds.min.x, -bounds.min.y, -bounds.center.z) * scale;
@@ -189,7 +189,7 @@ namespace Game.Scripts.Editor.Dungeon
 
         private static void AddCollider(GameObject root, GameObject model)
         {
-            Bounds bounds = DungeonKitBuilder.Bounds(model);
+            Bounds bounds = DungeonPropBuilder.Bounds(model);
             BoxCollider collider = root.AddComponent<BoxCollider>();
             collider.center = root.transform.InverseTransformPoint(bounds.center);
             collider.size = bounds.size;
@@ -292,7 +292,7 @@ namespace Game.Scripts.Editor.Dungeon
             bool hasAlpha = File.Exists(Map("Alpha"));
             Material material = LoadMaterial(set);
             material.SetTexture("_BaseMap", hasAlpha ? Albedo(set, Map("Base Color"), Map("Alpha")) : AssetDatabase.LoadAssetAtPath<Texture2D>(Map("Base Color")));
-            material.SetTexture("_BumpMap", DungeonKitBuilder.Normal(Map("Normal")));
+            material.SetTexture("_BumpMap", DungeonPropBuilder.Normal(Map("Normal")));
             material.SetTexture("_MetallicGlossMap", Mask(set, Map("Metallic"), Map("Roughness")));
             material.SetColor("_BaseColor", Color.white);
             material.SetFloat("_Metallic", 1f);

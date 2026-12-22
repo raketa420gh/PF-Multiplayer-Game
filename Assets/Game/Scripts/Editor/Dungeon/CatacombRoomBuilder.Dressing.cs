@@ -209,7 +209,7 @@ namespace Game.Scripts.Editor.Dungeon
         /// What a floor piece runs into, or null: walls, stairs, markers, doorway approaches, another solid piece or a platform edge.
         private static string Problem(GameObject piece, List<Bounds> blocks, List<Bounds> grounds, List<Bounds> placed)
         {
-            Bounds bounds = DungeonKitBuilder.Bounds(piece);
+            Bounds bounds = DungeonPropBuilder.Bounds(piece);
             Bounds foot = new Bounds(new Vector3(bounds.center.x, 0f, bounds.center.z), new Vector3(bounds.size.x - 0.04f, 1f, bounds.size.z - 0.04f));
             Vector3 center = foot.center;
 

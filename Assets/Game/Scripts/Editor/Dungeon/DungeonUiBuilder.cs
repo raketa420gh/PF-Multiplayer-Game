@@ -152,7 +152,7 @@ namespace Game.Scripts.Editor.Dungeon
             return canvasObject;
         }
 
-        /// UI of the character select scene: the tavern backdrop with the slot list and the creation page on top.
+        /// UI of the character select scene: the picked character on black with the slot list, and the creation page on top.
         public static GameObject BuildCharacterSelectScene(Inputs inputs, ClassConfig[] classes)
         {
             Vector2 center = new Vector2(0.5f, 0.5f);
@@ -165,10 +165,7 @@ namespace Game.Scripts.Editor.Dungeon
             fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             fitter.aspectRatio = 16f / 9f;
             CharacterPreviewView preview = BuildPreview(backdrop, inputs, 6, 1920, 1080, out Camera camera);
-            BuildTavern(camera);
-            Image vignette = CreateImage("Vignette", root, center, Vector2.zero, Vector2.zero, Color.white);
-            vignette.sprite = DungeonUiSpriteBuilder.Load("Vignette");
-            Stretch(vignette.rectTransform, 0f);
+            FrameOnBlack(camera);
 
             RectTransform selectPage = CharacterPage(root, "Select", "Select Character", "Enter Hub", "Delete",
                 out TMP_Text selectName, out Button enter, out Button delete);
@@ -192,7 +189,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_deleteButton", delete);
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            // Creation is UI only: an opaque page over the tavern render (switched off meanwhile), the classes on the left,
+            // Creation is UI only: an opaque page over the character render (switched off meanwhile), the classes on the left,
             // the class hexagram in the middle with its description under it, the nickname above Create.
             RectTransform createPage = CharacterPage(root, "Create", "Create Character", "Create", "Back",
                 out TMP_Text className, out Button create, out Button back);
@@ -1588,62 +1585,19 @@ namespace Game.Scripts.Editor.Dungeon
             return edges;
         }
 
-        /// Dresses the preview stage as a candle-lit tavern corner and frames the character behind the table.
-        private static void BuildTavern(Camera camera)
+        /// The whole character on plain black, facing the camera.
+        private static void FrameOnBlack(Camera camera)
         {
             Transform root = camera.transform.parent;
-            camera.transform.localPosition = new Vector3(0f, 1.5f, 4f);
-            camera.transform.LookAt(root.position + new Vector3(0f, 1.38f, 0f));
-            camera.fieldOfView = 32f;
-            camera.farClipPlane = 30f;
+            camera.transform.localPosition = new Vector3(0f, 1.05f, 4f);
+            camera.transform.LookAt(root.position + new Vector3(0f, 0.98f, 0f));
+            camera.fieldOfView = 41.5f;
             camera.backgroundColor = Color.black;
             UnityEngine.Rendering.Universal.UniversalAdditionalCameraData data = camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
             data.renderPostProcessing = true;
             data.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             // The rig spawns turned 15 degrees aside; here it faces the camera.
             root.Find("Stage").localRotation = Quaternion.Euler(0f, 15f, 0f);
-
-            Transform set = BattleEditorUtility.CreateChild("Tavern", root).transform;
-            Mesh shell = new DungeonMeshBuilder(0.5f)
-                .Box(new Vector3(0f, 2.2f, -3f), new Vector3(11f, 4.4f, 0.6f))
-                .Box(new Vector3(-5.2f, 2.2f, 0f), new Vector3(0.6f, 4.4f, 6.6f))
-                .Box(new Vector3(5.2f, 2.2f, 0f), new Vector3(0.6f, 4.4f, 6.6f))
-                .Save("TavernShell");
-            Mesh floor = new DungeonMeshBuilder(0.5f).Quad(Vector3.zero, Vector3.up, Vector3.right * 5.5f, Vector3.forward * 4f).Save("TavernFloor");
-            DungeonPropBuilder.MeshObject("Shell", set, shell, DungeonPropBuilder.StoneWall, default, default, false, false);
-            DungeonPropBuilder.MeshObject("Floor", set, floor, DungeonPropBuilder.WoodPlanks, default, default, false, false);
-
-            void Prop(string prefab, Vector3 position, float yaw)
-            {
-                GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(DungeonContentBuilder.Prefab(prefab)), set);
-                instance.transform.localPosition = position;
-                instance.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            }
-
-            // The camera looks down -Z, so +X is the left side of the picture.
-            Prop("Table", new Vector3(0f, 0f, 1.25f), 180f);
-            Prop("CandleCluster", new Vector3(0.8f, 0.82f, 1.2f), 0f);
-            Prop("WallTorch", new Vector3(-1.7f, 2f, -2.7f), 0f);
-            Prop("WallTorch", new Vector3(1.7f, 2f, -2.7f), 0f);
-            Prop("Pillar", new Vector3(-3.6f, 0f, -2.3f), 0f);
-            Prop("Pillar", new Vector3(3.6f, 0f, -2.3f), 0f);
-            Prop("StandRangerMale", new Vector3(-1.8f, 0f, -1.6f), 15f);
-            Prop("StandPeasantFemale", new Vector3(1.8f, 0f, -1.6f), -15f);
-            Prop("SkullPile", new Vector3(-1.1f, 0f, -2.3f), 0f);
-            DimFlames(set);
-            BattleEditorUtility.SetLayerRecursively(set.gameObject, root.gameObject.layer);
-        }
-
-        /// Dungeon props are lit for big rooms; this close to the camera they would burn the picture out.
-        private static void DimFlames(Transform set)
-        {
-            foreach (FlickerLightComponent flicker in set.GetComponentsInChildren<FlickerLightComponent>())
-            {
-                SerializedObject so = new SerializedObject(flicker);
-                so.FindProperty("_baseIntensity").floatValue *= 0.5f;
-                so.FindProperty("_amplitude").floatValue *= 0.5f;
-                so.ApplyModifiedPropertiesWithoutUndo();
-            }
         }
 
         /// "Perks and Skills" page laid out like Dark and Darker: attribute sheet, the doll in an arch with equipped slots, the class pools.

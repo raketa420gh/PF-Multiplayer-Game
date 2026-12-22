@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Game.Scripts.Dungeon
 {
-    /// Renders a dressed copy of the character into a texture for the inventory and tavern screens: empty hands, the equipped
+    /// Renders a dressed copy of the character into a texture for the inventory and character select screens: empty hands, the equipped
     /// weapons on the back, the belt items on the hips. Dragging the picture turns the character.
     public sealed class CharacterPreviewView : MonoBehaviour, IDragHandler
     {

@@ -295,15 +295,6 @@ namespace Game.Scripts.Editor.Dungeon
             return root;
         }
 
-        public static GameObject Table()
-        {
-            GameObject root = Solid("Table", "Table_Large");
-            GameObject candles = (GameObject)PrefabUtility.InstantiatePrefab(DungeonKitBuilder.Load("CandleStick_Triple"), root.transform);
-            candles.transform.localPosition = new Vector3(1f, 0.82f, 0.1f);
-
-            return root;
-        }
-
         public static GameObject Brazier()
         {
             Mesh mesh = new DungeonMeshBuilder(0.6f)
@@ -315,33 +306,6 @@ namespace Game.Scripts.Editor.Dungeon
             MeshObject("Bowl", root.transform, mesh, RustyMetal, default, default, true, false);
             Flame(root.transform, new Vector3(0f, 1.05f, 0f), 1.6f);
             PointLight(root.transform, new Vector3(0f, 1.6f, 0f), new Color(1f, 0.6f, 0.25f), 11f, 3.5f, true);
-
-            return root;
-        }
-
-        public static GameObject WallTorch()
-        {
-            return Wrap("WallTorch", "Torch_Metal", 1f);
-        }
-
-        /// Kit prefab (with its fire and collider) under a root of the project's own name.
-        private static GameObject Wrap(string name, string kit, float scale)
-        {
-            GameObject root = new GameObject(name);
-            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(DungeonKitBuilder.Load(kit), root.transform);
-            instance.transform.localScale = Vector3.one * scale;
-
-            return root;
-        }
-
-        /// Kit model with a box collider, ready to receive container logic.
-        private static GameObject Solid(string name, string kit)
-        {
-            GameObject root = new GameObject(name);
-            Bounds bounds = DungeonKitBuilder.Bounds(DungeonKitBuilder.Model(kit, root.transform));
-            BoxCollider collider = root.AddComponent<BoxCollider>();
-            collider.center = bounds.center;
-            collider.size = bounds.size;
 
             return root;
         }
@@ -571,6 +535,30 @@ namespace Game.Scripts.Editor.Dungeon
             PointLight(root.transform, new Vector3(0f, 0.4f, 0f), new Color(1f, 0.9f, 0.6f), 1.5f, 0.6f, false);
 
             return root;
+        }
+
+        public static Bounds Bounds(GameObject model)
+        {
+            Renderer[] renderers = model.GetComponentsInChildren<Renderer>();
+            Bounds bounds = renderers[0].bounds;
+
+            foreach (Renderer renderer in renderers)
+                bounds.Encapsulate(renderer.bounds);
+
+            return bounds;
+        }
+
+        public static Texture2D Normal(string path)
+        {
+            TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(path);
+
+            if (importer.textureType != TextureImporterType.NormalMap)
+            {
+                importer.textureType = TextureImporterType.NormalMap;
+                importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         public static GameObject SavePrefab(GameObject root, string name)

@@ -178,10 +178,8 @@ namespace Game.Scripts.Editor.Dungeon
         {
             DungeonPropBuilder.SavePrefab(DungeonPropBuilder.Pillar(), "Pillar");
             DungeonPropBuilder.SavePrefab(DungeonPropBuilder.Brazier(), "Brazier");
-            DungeonPropBuilder.SavePrefab(DungeonPropBuilder.WallTorch(), "WallTorch");
             DungeonPropBuilder.SavePrefab(Sconce("HallTorch", "Torch"), "HallTorch");
             DungeonPropBuilder.SavePrefab(Sconce("SanctumTorch", "Ornated Torch"), "SanctumTorch");
-            DungeonPropBuilder.SavePrefab(DungeonPropBuilder.Table(), "Table");
             DungeonPropBuilder.SavePrefab(DungeonPropBuilder.SkullPile(), "SkullPile");
             DungeonPropBuilder.SavePrefab(DungeonPropBuilder.CandleCluster(), "CandleCluster");
         }

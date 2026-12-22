@@ -8,8 +8,8 @@ using UnityEngine.SceneManagement;
 
 namespace Game.Scripts.Editor.Dungeon
 {
-    /// Assembles CharacterSelectScene, where the game starts: the account's character slots and the creation page in front
-    /// of the tavern backdrop. No network session runs here; Enter travels to HubScene with the picked slot.
+    /// Assembles CharacterSelectScene, where the game starts: the account's character slots and the creation page over
+    /// the character on black. No network session runs here; Enter travels to HubScene with the picked slot.
     internal static class CharacterSelectSceneBuilder
     {
         public const string ScenePath = "Assets/Game/Scenes/CharacterSelectScene.unity";

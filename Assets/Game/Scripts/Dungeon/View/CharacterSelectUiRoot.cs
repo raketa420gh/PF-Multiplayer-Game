@@ -15,7 +15,7 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private LoadingView _loading;
 
-        [SerializeField, Tooltip("Tavern render behind the slot list; the creation page shows UI only")]
+        [SerializeField, Tooltip("Character render behind the slot list; the creation page shows UI only")]
         private GameObject _backdrop;
 
         private int _createSlot;
