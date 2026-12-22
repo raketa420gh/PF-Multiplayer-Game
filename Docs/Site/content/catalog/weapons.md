@@ -204,6 +204,28 @@
 
 **Источник:** `DungeonWeaponLibrary.cs` CreateSpear(); `SpearMotions.cs`; `Docs/Tasks/NewWeapons/Spear/data.json`
 
+## Falchion
+**Русское имя: фальшион** · одноручное, меч (`WeaponClass.Sword`)
+
+| Параметр | Значение |
+|---|---|
+| Руки / слот | правая рука; связки Falchion & Round Shield / & Écu |
+| Урон серии | 34 / 36 / 37 (стаггер — / — / 0.2) |
+| Рипост | 51, стаггер 0.4 |
+| Тайминги | длина клипа: A1 1.36 с, A2 1.54 с, A3 1.66 с, рипост 1.20 с |
+| Ход в атаке | ×0.7 |
+| Досягаемость | 1.44 м |
+| Блок | клинок поперёк над бровью, остриё влево и чуть вниз (стойка, из которой в видео начинается рипост); ход ×0.6 |
+| Impact / Stability / Prop Power | 5 / 3 / 4 |
+| Предмет | 1×3, штраф скорости 25, цена 35 (id 88) |
+| Классы | Mercenary через узел Swords |
+| Звуковой набор | `viking` |
+| Модель | меш из кода `NewWeaponMeshes.Falchion`, 0.99 м, кулак 12 см от навершия; заготовка под модель Tripo |
+
+Добавлено 2026-12-22 по футажу DaD: атаки и рипост — захват всего тела (`Docs/Tasks/WeaponAnimations/falchion`), айдл и блок — ключи `FalchionMotions`, доставание — общее для одноручных (снизу, 0.5 с). Урон — белая строка карточки DaD (33–35) × 100/105/110 %, рипост 150 %; цена, стаггеры, сила, досягаемость — выбор агента. Серия (одна, с Round Shield, с Écu) и рипост проверены по манекену.
+
+**Источник:** `DungeonWeaponLibrary.cs` CreateFalchion(); `FalchionMotions.cs`; `Docs/Tasks/NewWeapons/Falchion/data.json`
+
 ## Misericorde
 **Русское имя: не задано** · одноручное, кинжал (`WeaponClass.Dagger`), DaD Rondel Dagger
 

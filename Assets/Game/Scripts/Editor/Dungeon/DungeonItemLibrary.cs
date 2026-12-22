@@ -404,6 +404,8 @@ namespace Game.Scripts.Editor.Dungeon
             // Dark and Darker's spear: model and motions made from footage.
             items.Add(Weapon("Spear", DungeonWeaponLibrary.Spear, WeaponClass.Spear, 1, 5, 40f, "Sp", s_steel, 45,
                 "A long ash spear with a leaf-shaped head. Three quick thrusts that keep the enemy at the length of the shaft.", twoHanded: true));
+            items.Add(Weapon("Falchion", DungeonWeaponLibrary.Falchion, WeaponClass.Sword, 1, 3, 25f, "Fc", s_steel, 35,
+                "A broad single-edged blade that widens toward the point. Heavy cuts in a row; pairs with a shield."));
 
             return items;
         }

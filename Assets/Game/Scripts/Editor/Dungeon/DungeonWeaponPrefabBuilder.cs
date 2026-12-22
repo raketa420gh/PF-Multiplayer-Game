@@ -243,6 +243,12 @@ namespace Game.Scripts.Editor.Dungeon
             return BuildGenerated("Spear", NewWeaponMeshes.Spear);
         }
 
+        /// Dark and Darker's falchion, 0.99 m (generated, NewWeaponMeshes.Falchion): the guard 8.5 cm ahead of the fist, the edge leading.
+        public static GameObject BuildFalchion()
+        {
+            return BuildGenerated("Falchion", NewWeaponMeshes.Falchion);
+        }
+
         private static GameObject BuildGenerated(string name, System.Action<WeaponMesh> build)
         {
             GameObject root = new GameObject(name);

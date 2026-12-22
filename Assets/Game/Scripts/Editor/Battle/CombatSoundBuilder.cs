@@ -88,7 +88,8 @@ namespace Game.Scripts.Editor.Battle
             ["MaceEcu"] = "mace", ["MaceShield"] = "mace", ["MorningStar"] = "morning", ["Staff"] = "staff", ["Fists"] = "fists", ["Bow"] = "bow", ["Crossbow"] = "crossbow", ["SkeletonCrossbow"] = "crossbow", ["SkeletonStaff"] = "staff",
             ["Misericorde"] = "dagger", ["MisericordeShield"] = "dagger", ["MisericordeEcu"] = "dagger", ["Poniard"] = "poniard",
             ["Zweihander"] = "zweihander", ["Club"] = "club", ["ClubShield"] = "club", ["ClubEcu"] = "club",
-            ["FlangedMace"] = "flanged", ["FlangedMaceShield"] = "flanged", ["FlangedMaceEcu"] = "flanged", ["WarMaul"] = "warmaul", ["Spear"] = "spear"
+            ["FlangedMace"] = "flanged", ["FlangedMaceShield"] = "flanged", ["FlangedMaceEcu"] = "flanged", ["WarMaul"] = "warmaul", ["Spear"] = "spear",
+            ["Falchion"] = "viking", ["FalchionShield"] = "viking", ["FalchionEcu"] = "viking"
         };
 
         private static readonly Dictionary<string, (ImpactSurface Body, ImpactSurface Block, Footwear Feet)> s_prefabs = new()

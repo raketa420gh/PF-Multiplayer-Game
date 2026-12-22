@@ -129,6 +129,7 @@ namespace Game.Scripts.Editor.Battle
             PoniardAttacks.Bake();
             WarMaulMotions.Bake();
             SpearMotions.Bake();
+            FalchionMotions.Bake();
             SkeletonSwordMotions.Bake();
             BakeShieldSwings(weapons);
             // Weapons captured whole-body from the footage (Docs/Tasks/WeaponAnimations/<weapon>/weapon.json "game"): their swings,

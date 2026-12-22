@@ -152,7 +152,7 @@ namespace Game.Scripts.Editor.Dungeon
                 Tree = new[]
                 {
                     Arms("shield", 5, 0, null, -1, "Shields", "Mastery of shields: Écu, Round Shield.", "Écu", Mask(WeaponClass.Shield)),
-                    Arms("sword", 6, 0, null, -1, "Swords", "Mastery of swords: Arming Sword, Viking Sword, Zweihander.", "Arming Sword", Mask(WeaponClass.Sword)),
+                    Arms("sword", 6, 0, null, -1, "Swords", "Mastery of swords: Arming Sword, Viking Sword, Falchion, Zweihander.", "Arming Sword", Mask(WeaponClass.Sword)),
                     Node("secondwind", TreeNodeKind.Skill, "Second Wind", 7, 0, null, -1, 1),
                     Node("hardened", TreeNodeKind.Perk, "Hardened", 1, 1, "shield", 0, 3),
                     Node("steady", TreeNodeKind.Perk, "Steady Stance", 1, 2, "hardened", 0, 2),
