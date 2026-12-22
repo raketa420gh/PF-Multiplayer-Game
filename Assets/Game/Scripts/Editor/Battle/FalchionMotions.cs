@@ -45,7 +45,7 @@ idle 12";
             Mock = new[]
             {
                 (new Vector3(0f, 0f, -0.017f), new Vector3(0.03f, 0.034f, 0.2f), s_iron),
-                (new Vector3(0f, 0.012f, (NewWeaponMeshes.FalchionGuard + NewWeaponMeshes.FalchionTip) * 0.5f), new Vector3(0.006f, 0.06f, NewWeaponMeshes.FalchionTip - NewWeaponMeshes.FalchionGuard), s_steel)
+                (new Vector3(0f, -0.012f, (NewWeaponMeshes.FalchionGuard + NewWeaponMeshes.FalchionTip) * 0.5f), new Vector3(0.006f, 0.06f, NewWeaponMeshes.FalchionTip - NewWeaponMeshes.FalchionGuard), s_steel)
             }
         };
 

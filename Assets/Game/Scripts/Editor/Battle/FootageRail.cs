@@ -33,6 +33,8 @@ namespace Game.Scripts.Editor.Battle
             /// Where the fists are on the haft, metres from the butt.
             public float[] right;
             public float[] left;
+            /// The fists keep the places the clip starts and ends with, whatever the capture's do.
+            public bool still;
         }
 
         /// The arms on the weapon in one pose: what a swing is blended by.
@@ -105,15 +107,19 @@ namespace Game.Scripts.Editor.Battle
         private const int EaseStride = 2;
         private const float EaseLimit = 0.8f;
         private const float EaseAnchor = 40f;
-        /// The haft from butt to tip in the capture, how far it may be turned along the line of sight (degrees), and where on it
-        /// the fists may be: from the butt and from each other, metres.
-        private const float MaxHaft = 2.35f;
+        /// How far the haft may be turned along the line of sight (degrees), and where on it the fists may be: from the butt and from
+        /// each other (a take on which they pass each other is let be), metres.
         private const float MaxSettle = 14f;
         private const float MinSlide = 0.06f;
         private const float MaxSlide = 0.6f;
         private const float MinSpread = 0.35f;
-        /// From the off shoulder to the middle of its fist at most.
+        private const float MinUnder = 0.13f;
+        /// From the off shoulder to the middle of its fist at most and at least.
         private const float MaxOffReach = 0.6f;
+        private const float MinOffReach = 0.3f;
+        /// Clip frames either side of the hit on which the leading face already looks where the blow goes.
+        private const int LeadMargin = 3;
+        private const float LeadBell = 2f;
 
         private static PathFile Rail(string folder)
         {
@@ -131,7 +137,7 @@ namespace Game.Scripts.Editor.Battle
 
         /// The track with the weapon on its way. `raw` is the capture on the clip's grid without the blends; `start` and `rest`
         /// are the poses it is blended from and into, by `into` and `outOf` (0..1 on every frame).
-        private static Sample[] OnRail(MocapFile file, Haft[] way, Sample[] track, Sample[] raw, Sample start, Sample rest, float[] into, float[] outOf, Sample pelvis, out string report)
+        private static Sample[] OnRail(MocapFile file, Haft[] way, Sample[] track, Sample[] raw, Sample start, Sample rest, float[] into, float[] outOf, Sample pelvis, bool isStill, (int from, int to)? hit, out string report)
         {
             using BattlePoseRig rig = new BattlePoseRig();
             Bind bind = Read(rig.Animator);
@@ -145,7 +151,7 @@ namespace Game.Scripts.Editor.Battle
             Hold[] holds = Array.ConvertAll(raw, sample => ReadHold(rig, sample, pelvis));
             Haft[] given = way;
             way = Meet(way, from.Haft(file.grip), to.Haft(file.grip), into, outOf);
-            way = Settle(way, holds, Enumerable.Range(0, count).Select(i => into[i] * (1f - outOf[i])).ToArray());
+            way = Settle(way, holds, file.length, isStill, Enumerable.Range(0, count).Select(i => into[i] * (1f - outOf[i])).ToArray());
             Vector3[] ups = Ups(way);
 
             // The haft is round: the footage does not say how the fists are turned about it. They keep the turn they start with,
@@ -153,6 +159,19 @@ namespace Game.Scripts.Editor.Battle
             float Angle(Quaternion weapon, int i) => Vector3.SignedAngle(ups[i], Quaternion.FromToRotation(weapon * Vector3.forward, way[i].Forward) * weapon * Vector3.up, way[i].Forward);
             float kept = Angle(from.Weapon, 0), back = Mathf.DeltaAngle(kept, Angle(to.Weapon, count - 1));
             float[] turned = Array.ConvertAll(outOf, share => kept + back * share);
+
+            // An axe and a hammer's head are not round: they lead the blow, and the haft turns in the fists for it.
+            // They are swung round the body: the turn the fists start with would wring the arms, the capture's planned one does not.
+            bool isRound = !file.IsEdged && file.Faces < 2;
+            float[] led = turned;
+
+            if (!isRound)
+            {
+                float[] followed = Followed(holds.Select((hold, i) => Angle(hold.Weapon, i)).ToArray());
+                turned = Bell(followed.Select((angle, i) => Mathf.LerpUnclamped(kept + Mathf.Round((followed[0] - kept) / 360f) * 360f, angle, into[i]))
+                    .Select((angle, i) => angle + Mathf.DeltaAngle(angle, kept + back) * outOf[i]).ToArray(), hit != null ? HoldBell : 0.01f);
+                led = hit != null ? Lead(file, way, ups, kept, kept + back, hit.Value) : turned;
+            }
 
             Quaternion Unturned(Quaternion off)
             {
@@ -162,7 +181,7 @@ namespace Game.Scripts.Editor.Battle
                 return Quaternion.AngleAxis(-2f * Mathf.Atan2(apart.z, apart.w) * Mathf.Rad2Deg, Vector3.forward) * off;
             }
 
-            Quaternion[] grips = Bell(Array.ConvertAll(holds, hold => hold.Grip)), offs = Bell(Array.ConvertAll(holds, hold => Unturned(hold.Off)));
+            Quaternion[] grips = Bell(Array.ConvertAll(holds, hold => hold.Grip)), offs = Bell(Array.ConvertAll(holds, hold => isRound ? Unturned(hold.Off) : hold.Off));
             Vector3[] palms = Bell(Array.ConvertAll(holds, hold => hold.Palm), HoldBell), elbows = Bell(Array.ConvertAll(holds, hold => hold.Elbow), HoldBell), offElbows = Bell(Array.ConvertAll(holds, hold => hold.OffElbow), HoldBell);
             float[][] bodies = Enumerable.Range(0, HumanTrait.MuscleCount).Select(muscle => Bell(Array.ConvertAll(track, sample => sample.Upper[muscle]), BodyBell)).ToArray();
             (Vector3 main, Vector3 off)[] eased = new (Vector3, Vector3)[count];
@@ -181,8 +200,9 @@ namespace Game.Scripts.Editor.Battle
                 Quaternion Turn(Quaternion a, Quaternion b, Quaternion c) => Quaternion.Slerp(Quaternion.Slerp(a, b, into[i]), c, outOf[i]);
 
                 Vector3 along = way[i].Forward;
-                Quaternion held = Quaternion.AngleAxis(turned[i], along) * Quaternion.LookRotation(along, ups[i]), weapon = Quaternion.AngleAxis(ease.x, along) * held;
-                Quaternion main = weapon * Quaternion.Inverse(Turn(from.Grip, grips[i], to.Grip) * Quaternion.AngleAxis(-ease.z, Vector3.right));
+                Quaternion held = Quaternion.AngleAxis(turned[i], along) * Quaternion.LookRotation(along, ups[i]), fist = Quaternion.AngleAxis(ease.x, along) * held;
+                Quaternion weapon = led == turned ? fist : Quaternion.AngleAxis(led[i], along) * Quaternion.LookRotation(along, ups[i]);
+                Quaternion main = fist * Quaternion.Inverse(Turn(from.Grip, grips[i], to.Grip) * Quaternion.AngleAxis(-ease.z, Vector3.right));
                 Quaternion off = Quaternion.AngleAxis(offEase.x, along) * held * Turn(from.Off, offs[i], to.Off) * offRest * Quaternion.AngleAxis(offEase.z, Vector3.right) * Quaternion.Inverse(offRest);
 
                 return (weapon, main, off, way[i].Butt + along * way[i].Right - main * Mix(from.Palm, palms[i], to.Palm), way[i].Butt + along * way[i].Left - off * rig.OffPalm,
@@ -336,6 +356,50 @@ namespace Game.Scripts.Editor.Battle
             }
         }
 
+        /// The turn of the weapon about its haft (degrees from `ups`) that puts its leading face across the haft where the strike point
+        /// goes while the blow lands, and takes it there from the turn it starts with and on into the one it ends with.
+        private static float[] Lead(MocapFile file, Haft[] way, Vector3[] ups, float start, float end, (int from, int to) hit)
+        {
+            Vector3 Strike(int i) => way[i].Butt + way[i].Forward * (file.grip + (file.length - file.grip) * StrikeShare);
+
+            int from = Mathf.Max(hit.from - LeadMargin, 1), to = Mathf.Min(hit.to + LeadMargin, way.Length - 2);
+            float[] speeds = Enumerable.Range(from, to - from + 1).Select(i => Vector3.ProjectOnPlane(Strike(i + 1) - Strike(i - 1), way[i].Forward).magnitude).ToArray();
+            float fastest = speeds.Max();
+
+            // Where the weapon only gathers way or has spent it, it goes nowhere in particular: those frames are the way there and back.
+            while (speeds[from - Mathf.Max(hit.from - LeadMargin, 1)] < fastest * EdgeUnderWay)
+                from++;
+
+            while (speeds[to - Mathf.Max(hit.from - LeadMargin, 1)] < fastest * EdgeUnderWay)
+                to--;
+
+            float[] wanted = new float[to - from + 1];
+            float before = start;
+
+            for (int i = from; i <= to; i++)
+            {
+                float angle = Vector3.SignedAngle(ups[i], Vector3.ProjectOnPlane(Strike(i + 1) - Strike(i - 1), way[i].Forward), way[i].Forward);
+                // Either face of a two-faced head may lead: the nearer one does.
+                float whole = i == from && file.Faces > 1 ? 360f / file.Faces : 360f;
+                before = wanted[i - from] = angle + Mathf.Round((before - angle) / whole) * whole;
+            }
+
+            wanted = Bell(wanted, LeadBell);
+            end += Mathf.Round((wanted[^1] - end) / 360f) * 360f;
+
+            return Bell(Enumerable.Range(0, way.Length).Select(i => i < from ? Mathf.Lerp(start, wanted[0], Mathf.SmoothStep(0f, 1f, i / (float)from))
+                : i > to ? Mathf.Lerp(wanted[^1], end, Mathf.SmoothStep(0f, 1f, (i - to) / (float)(way.Length - 1 - to))) : wanted[i - from]).ToArray(), LeadBell);
+        }
+
+        /// The turn about the haft as the poses have it, without jumps over the full circle.
+        private static float[] Followed(float[] angles)
+        {
+            for (int i = 1; i < angles.Length; i++)
+                angles[i] = angles[i - 1] + Mathf.DeltaAngle(angles[i - 1], angles[i]);
+
+            return angles;
+        }
+
         private static float Square(float value) => value * value;
 
         private static bool IsArm(int muscle)
@@ -394,12 +458,16 @@ namespace Game.Scripts.Editor.Battle
         /// The way brought to the arms of the model. The player sees on which line the haft lies and where its tip is, not how
         /// steeply it goes away from the eye: it is turned about its tip along the line of sight to pass by the captured fist, and
         /// the fists take the places on it nearest to where the capture has them.
-        private static Haft[] Settle(Haft[] way, Hold[] holds, float[] weights)
+        private static Haft[] Settle(Haft[] way, Hold[] holds, float length, bool isStill, float[] weights)
         {
             float[] turns = new float[way.Length], rights = new float[way.Length], lefts = new float[way.Length];
-            Vector3 Tip(Haft haft) => haft.Butt + haft.Forward * MaxHaft;
+            Vector3 Tip(Haft haft) => haft.Butt + haft.Forward * length;
             Vector3 Normal(Haft haft) => Vector3.Cross(Tip(haft) - BattleAnimationLibrary.Eye, haft.Butt - BattleAnimationLibrary.Eye).normalized;
-            Haft Turned(int i, float angle) => new Haft(Tip(way[i]) - Quaternion.AngleAxis(angle, Normal(way[i])) * way[i].Forward * MaxHaft, Tip(way[i]), way[i].Right, way[i].Left);
+            Haft Turned(int i, float angle) => new Haft(Tip(way[i]) - Quaternion.AngleAxis(angle, Normal(way[i])) * way[i].Forward * length, Tip(way[i]), way[i].Right, way[i].Left);
+
+            // Which fist is further up the haft; 0 where they change places on the way.
+            float[] apart = holds.Select((hold, i) => Vector3.Dot(hold.OffFist - hold.Fist, way[i].Forward)).ToArray();
+            int order = apart.All(gap => gap > 0f) ? 1 : apart.All(gap => gap < 0f) ? -1 : 0;
 
             for (int i = 0; i < way.Length; i++)
                 turns[i] = Mathf.Clamp(Vector3.SignedAngle(way[i].Forward, Vector3.ProjectOnPlane(Tip(way[i]) - holds[i].Fist, Normal(way[i])), Normal(way[i])), -MaxSettle, MaxSettle) * weights[i];
@@ -410,11 +478,21 @@ namespace Game.Scripts.Editor.Battle
             {
                 Haft haft = Turned(i, turns[i] * weights[i]);
                 rights[i] = Mathf.Clamp(Vector3.Dot(holds[i].Fist - haft.Butt, haft.Forward), MinSlide, MaxSlide);
-                lefts[i] = Mathf.Max(Vector3.Dot(holds[i].OffFist - haft.Butt, haft.Forward), rights[i] + MinSpread);
+                float left = Vector3.Dot(holds[i].OffFist - haft.Butt, haft.Forward);
+                lefts[i] = Mathf.Max(order > 0 ? Mathf.Max(left, rights[i] + MinSpread) : order < 0 ? Mathf.Min(left, rights[i] - MinUnder) : left, MinSlide);
                 // Not further than the off arm goes.
-                Vector3 apart = haft.Butt - holds[i].OffShoulder;
-                float along = -Vector3.Dot(apart, haft.Forward), aside = (apart + haft.Forward * along).magnitude;
+                Vector3 off = haft.Butt - holds[i].OffShoulder;
+                float along = -Vector3.Dot(off, haft.Forward), aside = (off + haft.Forward * along).magnitude;
                 lefts[i] = Mathf.Min(lefts[i], along + Mathf.Sqrt(Mathf.Max(0f, MaxOffReach * MaxOffReach - aside * aside)));
+                // Nor, slid past the main one, so near its shoulder that the elbow has nowhere to go.
+                float near = Mathf.Sqrt(Mathf.Max(0f, MinOffReach * MinOffReach - aside * aside));
+                lefts[i] = order == 0 && lefts[i] > rights[i] && lefts[i] > along - near && lefts[i] < along + near ? Mathf.Max(along - near, MinSlide) : lefts[i];
+            }
+
+            if (isStill)
+            {
+                rights = Array.ConvertAll(way, haft => haft.Right);
+                lefts = Array.ConvertAll(way, haft => haft.Left);
             }
 
             rights = Bell(rights, HoldBell);
@@ -509,7 +587,7 @@ namespace Game.Scripts.Editor.Battle
                 path[i] = Haft.Lerp(Haft.Lerp(way[frame], way[frame + 1], at - frame), way[^1], outOf[i]);
             }
 
-            return OnRail(file, path, track, raw, rest, rest, into, outOf, pelvis, out report);
+            return OnRail(file, path, track, raw, rest, rest, into, outOf, pelvis, false, null, out report);
         }
     }
 }

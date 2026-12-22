@@ -42,6 +42,10 @@ namespace Game.Scripts.Editor.Battle
             /// The weapon has an edge (weapon.json "edged"): the hand turns about the haft so that it leads the cut.
             [NonSerialized]
             public bool IsEdged;
+            /// How many faces of the head may lead the blow (weapon.json "faces": 2 for a hammer): only a weapon on a way of its own
+            /// (FootageRail) is turned by it.
+            [NonSerialized]
+            public int Faces;
             /// The cap of the aim trim, degrees (weapon.json "maxAim", else MaxAim of FootageClips).
             [NonSerialized]
             public float AimLimit;
@@ -51,6 +55,7 @@ namespace Game.Scripts.Editor.Battle
         private sealed class EdgeFile
         {
             public bool edged;
+            public int faces;
             public Lunge[] lunge;
             public float maxAim;
             /// Ids of the motions that strike with the point: the crosshair is met by the end of the weapon, not by any part of it.
@@ -420,6 +425,7 @@ namespace Game.Scripts.Editor.Battle
             string list = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path) ?? "", "motions.json");
             EdgeFile own = File.Exists(weapon) ? JsonUtility.FromJson<EdgeFile>(File.ReadAllText(weapon)) : new EdgeFile();
             file.IsEdged = own.edged;
+            file.Faces = own.faces;
             file.AimLimit = own.maxAim > 0f ? own.maxAim : MaxAim;
             MotionEntry[] entries = File.Exists(list) ? JsonUtility.FromJson<MotionList>("{\"items\":" + File.ReadAllText(list) + "}").items : Array.Empty<MotionEntry>();
 

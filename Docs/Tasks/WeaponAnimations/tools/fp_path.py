@@ -13,6 +13,12 @@ capture itself, smoothed the same way; the recovery of a single attack goes into
   slides, guardSlides: metres from the butt to the right and the left fist in those two poses;
   return: {id: {after: frames past the hit, bulge: [x, y, z]}} how a blow that is not followed by the next one goes back into the
   rest: how long it stays in its stop and how far aside the haft passes halfway, metres;
+  phase: {} a weapon that is swung (halberd, hammer): the way is the smoothed capture, shifted in time to where the marks have it and
+  moved by them on the screen, both evenly. Frames without marks (the weapon out of the view, an attack the footage does not show in
+  the first person) are the capture's alone, and so is the way back into the rest. Inside: far: frames of shift at most,
+  slow: weight of the capture away from the hit (less = smoother), marks: how evenly the marks move the way (more = smoother);
+  still: ids of the motions on which the fists do not slide along the haft, whatever the capture's do;
+  strike: [from, to] metres from the butt, the part of the weapon that has to meet the crosshair (default: all of it);
   push: {id: metres} the hit goes this much deeper along the player's line of sight than the capture has it.
 """
 import json, math, os, sys
@@ -65,8 +71,8 @@ def main():
         eye = at('head') + SKULL_EYE
         return np.array([at('wb') - eye + EYE, at('wt') - eye + EYE])
 
-    def seen(k, frame, mark):
-        butt, tip = captured(k, frame)
+    def seen(k, frame, mark, pose=None):
+        butt, tip = captured(k, frame) if pose is None else pose
         hit = entries[k]['hit']
         near = math.exp(-0.5 * (max(hit[0] + 2 - frame, 0, frame - hit[1] - 4) / 4) ** 2)
         nudge = np.array(own['hold'].get(k, [0, 0])) * near
@@ -84,12 +90,87 @@ def main():
         return np.array([tip + (butt - tip) * length / np.linalg.norm(butt - tip), tip])
 
     start = {k: camera['start'][k] - camera['start']['a1'] for k in camera['start']}
-    ids = sorted(start)
+    ids = sorted(k for k in entries if k[0] == 'a')
+    for before, k in zip(ids, ids[1:]):
+        start.setdefault(k, start[before] + chain[k])
     first, last = -12, int(start[ids[-1]] + motions[ids[-1]]['frames'] + 6)
+
+    def lay(a, b, t):
+        """From one pose of the shaft to another: the grip point goes straight, the shaft turns about it."""
+        ways = [(p[1] - p[0]) / np.linalg.norm(p[1] - p[0]) for p in (a, b)]
+        angle = math.acos(np.clip(ways[0] @ ways[1], -1, 1)); held = mocap['grip']
+        along = ways[0] if angle < 1e-4 else (ways[0] * math.sin((1 - t) * angle) + ways[1] * math.sin(t * angle)) / math.sin(angle)
+        fist = (a[0] + ways[0] * held) * (1 - t) + (b[0] + ways[1] * held) * t
+        return np.array([fist - along * held, fist + along * (length - held)])
+
+    def swung(k):
+        """An attack of a swung weapon by its own frames (see `phase`)."""
+        mode, hit, frames = own['phase'], entries[k]['hit'], motions[k]['frames']
+        x = np.arange(frames, dtype=float)
+        weight = [1 if hit[0] - 6 <= f <= hit[1] + 4 else mode.get('slow', 0.1) for f in x]
+        clean = smooth((frames - 1) * STEP + 1, x * STEP, np.array([captured(k, f).ravel() for f in x]), weight, mode.get('stiffness', 2))
+        grid = np.arange(len(clean)) / STEP
+        cap = lambda f: np.array([np.interp(f, grid, clean[:, a]) for a in range(6)]).reshape(2, 3)
+        marks = read(f'v2_fp_{k}.json') if k in camera['start'] else dict(keys={}, frames={})
+        found = [(marks['frames'][f] - camera['start'][k], mark) for f, mark in marks['keys'].items()]
+        found += [(entry['frame'] - camera['start'][k], entry['marks']) for entry in marks.get('excluded_keys', {}).values()]
+        # A mark without two points of the shaft (only a hand is in view) says nothing of the weapon's way.
+        found = sorted(((f, m) for f, m in found if sum(n in m for n in ('wt', 'wc', 'h1', 'h2')) > 1), key=lambda item: item[0])
+        late = lambda f: np.clip(f + shift(f) + max(-shift(0), 0) * math.exp(-max(f, 0) / 6), 0, frames - 1)
+        shift, move = lambda f: 0.0, lambda f: np.zeros((2, 3))
+
+        if found:
+            focal = 540 / math.tan(math.radians(camera['fov'] / 2)); p, y = math.radians(camera['pitch']), math.radians(camera['yaw'])
+            ahead = np.array([math.sin(y) * math.cos(p), -math.sin(p), math.cos(y) * math.cos(p)]); right = np.array([math.cos(y), 0, -math.sin(y)]); up = np.cross(ahead, right)
+            stand = EYE - SKULL_EYE + np.array(camera['eye'])
+
+            def error(f, mark):
+                """How far the capture's shaft on a frame passes by the marks, in the footage's own camera, hundreds of pixels."""
+                pose = cap(np.clip(f, 0, frames - 1)); line = pose[0] + np.linspace(0, 1, 60)[:, None] * (pose[1] - pose[0]) - stand
+                depth = line @ ahead; seen_part = depth > 0.08
+                if seen_part.sum() < 2: return 6.0
+                xy = np.stack([960 + line @ right / np.maximum(depth, 0.08) * focal, 540 - line @ up / np.maximum(depth, 0.08) * focal], -1)
+                out = [np.linalg.norm(xy[seen_part] - np.array(mark[n]), axis=1).min() for n in ('wc', 'h1', 'h2') if n in mark]
+                if 'wt' in mark: out.append(np.linalg.norm(xy[-1] - np.array(mark['wt'])) if seen_part[-1] else 600)
+                return min(float(np.mean(out)) / 100, 6.0)
+            far = mode.get('far', 6); options = np.arange(-far, far + 0.01, 0.5)
+            costs = [[error(f + d, m) + 0.02 * d * d for d in options] for f, m in found]
+            total, back = np.array(costs[0]), []
+            for (f0, _), (f1, _), cost in zip(found, found[1:], costs[1:]):
+                step = total[:, None] + (options[:, None] - options[None]) ** 2 / max(f1 - f0, 1) * 1.0
+                back.append(step.argmin(0)); total = step.min(0) + cost
+            path = [int(total.argmin())]
+            for best in reversed(back): path.append(int(best[path[-1]]))
+            shifts = options[path[::-1]]; at = [f for f, _ in found]
+            print(k, 'shift', dict(zip(np.round(at).astype(int).tolist(), shifts.tolist())))
+            pad = [(-12, 0, 1)] if at[0] > 12 else []; tail = [(min(at[-1] + 25, frames + 5), 0, 1), (frames + 6, 0, 1)]
+            line = pad + [(f, d, 1) for f, d in zip(at, shifts)] + tail
+            even = PchipInterpolator([v[0] for v in line], [v[1] for v in line])
+            span = np.arange(-12, frames + 7, 1.0); raw = even(np.clip(span, line[0][0], frames + 6)); bell = np.exp(-0.5 * (np.arange(-9, 10) / 3) ** 2); bell /= bell.sum()
+            raw = np.convolve(np.pad(raw, 9, 'edge'), bell, 'valid'); shift = lambda f: float(np.interp(f, span, raw))
+            moves = [(f, seen(k, f, m, cap(late(f))) - cap(late(f))) for f, m in found]
+            # A pose whose shaft the mark throws far off is a mark misread or out of phase: it counts for less.
+            power = [1 / (1 + (np.linalg.norm(v, axis=1).max() / 0.35) ** 4) for _, v in moves]
+            print(k, 'moved, cm', {int(round(f)): (np.linalg.norm(v, axis=1) * 100).round().astype(int).tolist() for f, v in moves})
+            free = [f for f in np.arange(-12, frames + 6, 2.0) if min(abs(f - n) for n in at) > 6]
+            field = smooth((frames + 18) * STEP + 1, [(f + 12) * STEP for f in at + free], np.array([v.ravel() for _, v in moves] + [np.zeros(6)] * len(free)), power + [0.05] * len(free), mode.get('marks', 20))
+            place = np.arange(len(field)) / STEP - 12
+            move = lambda f: np.array([np.interp(f, place, field[:, a]) for a in range(6)]).reshape(2, 3)
+
+        def way(f):
+            pose = cap(late(f)) + move(f)
+            return lay(pose, pose, 0)
+        first_pose, begin = way(0), hit[1] + 0.4 * (frames - hit[1])
+
+        def done(f):
+            pose = way(f)
+            if k == 'a1': pose = pose + (rest - first_pose) * (1 - ease(f / 16))
+            return lay(pose, rest, ease((f - begin) / (frames - 1 - begin)))
+        return done
 
     # The whole series on the footage's clock.
     keys = [(-12, rest, 1), (-6, rest, 1), (0, rest, 1)]
-    for k in ids:
+    for k in ids if 'phase' not in own else []:
         marks = read(f'v2_fp_{k}.json')
         for f, mark in marks['keys'].items():
             if int(f) > 0 and mark and (int(f) < 101):
@@ -117,6 +198,7 @@ def main():
     clips = []
 
     def hands(k, frame, side):
+        if side not in motions[k]['hands']: return mocap['grip']
         a = np.array(motions[k]['hands'][side]['at']); kernel = np.exp(-0.5 * (np.arange(-9, 10) / 3) ** 2); kernel /= kernel.sum()
         return float(np.interp(frame, np.arange(len(a)), np.convolve(np.pad(a, 9, 'edge'), kernel, 'valid')))
 
@@ -137,19 +219,22 @@ def main():
         poses, slides = np.array(poses), np.array(slides)
         window = range(math.ceil((lead + hit[0]) * PACE - 1e-3), math.floor((lead + hit[1]) * PACE - 1e-3) + 1)
 
+        def off(i):
+            b, t = poses[i] - EYE; along = (t - b) / length
+            low, high = (length * 0.85, length) if k in mocap_thrusts else own.get('strike', [0, length])
+            b, t = b + along * low, b + along * high; d = (t - b)[:2]
+            return b[:2] + d * np.clip(-b[:2] @ d / max(d @ d, 1e-9), 0, 1)
+
         def miss(i):
-            b, t = poses[i] - EYE; d = (t - b)[:2]
-            if k in mocap_thrusts: b = b + (t - b) * 0.85; d = (t - b)[:2]
-            u = np.clip(-b[:2] @ d / max(d @ d, 1e-9), 0, 1)
-            return float(np.linalg.norm(b[:2] + d * u))
-        deepest = max(poses[i][1][2] for i in window)
+            return float(np.linalg.norm(off(i)))
+        deepest = max(poses[i][1][2] for i in window) if k in mocap_thrusts else -9
         peak = min((i for i in window if poses[i][1][2] > deepest - 0.2), key=miss)
         # What is left there goes out over the frames round the peak.
+        first_miss = miss(peak)
         for _ in range(3):
-            b, t = poses[peak] - EYE; d = (t - b)[:2]; u = np.clip(-b[:2] @ d / max(d @ d, 1e-9), 0, 1); off = np.append(b[:2] + d * u, 0)
-            poses = poses - off * np.exp(-0.5 * ((np.arange(count) - peak) / 5) ** 2)[:, None, None]
-        print(f'{name}: {count} frames, window {window[0]}-{window[-1]}, peak {peak}, corrected {np.linalg.norm(off):.4f}, miss {miss(peak):.4f}, tip z {poses[peak][1][2]:.2f}')
-        clips.append(dict(id=k, frames=count, peak=peak, butt=poses[:, 0].round(5).ravel().tolist(), tip=poses[:, 1].round(5).ravel().tolist(), right=slides[:, 0].round(4).tolist(), left=slides[:, 1].round(4).tolist()))
+            poses = poses - np.append(off(peak), 0) * np.exp(-0.5 * ((np.arange(count) - peak) / 5) ** 2)[:, None, None]
+        print(f'{name}: {count} frames, window {window[0]}-{window[-1]}, peak {peak}, corrected {first_miss:.4f}, miss {miss(peak):.4f}, tip z {poses[peak][1][2]:.2f}')
+        clips.append(dict(id=k, frames=count, peak=peak, butt=poses[:, 0].round(5).ravel().tolist(), tip=poses[:, 1].round(5).ravel().tolist(), right=slides[:, 0].round(4).tolist(), left=slides[:, 1].round(4).tolist(), still=k in own.get('still', [])))
         return poses
 
     mocap_thrusts = read('weapon.json').get('thrusts', [])
@@ -178,7 +263,18 @@ def main():
         return joined
 
     result, previous, prior = {}, None, None
-    for n, k in enumerate(ids):
+    if 'phase' in own:
+        ways = {k: swung(k) for k in ids}
+        for n, k in enumerate(ids):
+            lead = max(chain[k] - entries[previous]['hit'][1], 0) if previous else 0
+
+            def joined(at):
+                f = at - lead
+                return lay(ways[previous](entries[previous]['hit'][1] + at), ways[k](max(f, 0)), ease((f + 4) / 10)) if previous else ways[k](f)
+            result[k] = emit(f'Attack{n}', k, lead, previous, joined)
+            previous = k
+
+    for n, k in enumerate(ids if 'phase' not in own else []):
         hit = entries[k]['hit']; lead = max(chain[k] - entries[previous]['hit'][1], 0) if previous else 0
         way = series if k == ids[-1] else recovery(k)
         begin = start[previous] + entries[previous]['hit'][1] if previous else 0
@@ -197,7 +293,11 @@ def main():
         keys = [(-8, guard, 1), (-4, guard, 1), (0, guard, 1)]
         for f in np.arange(1, frames, 1.0):
             a, b = ease(f / 14), ease((f - 62) / (frames - 62))
-            keys.append((f, (captured('rip', f) + (guard - captured('rip', 0)) * (1 - a)) * (1 - b) + rest * b, 0.25))
+            onward = np.array([0, 0, own['push'].get('rip', 0) * math.exp(-0.5 * (max(entries['rip']['hit'][0] - f, 0, f - entries['rip']['hit'][1]) / 7) ** 2)])
+            if 'phase' in own:
+                keys.append((f, lay(lay(guard, captured('rip', f) + onward, ease(f / (entries['rip']['hit'][0] * 0.6))), rest, b), 0.25))
+                continue
+            keys.append((f, (captured('rip', f) + onward + (guard - captured('rip', 0)) * (1 - a)) * (1 - b) + rest * b, 0.25))
         keys += [(frames - 1, rest, 1), (frames, rest, 1), (frames + 3, rest, 1)]
         result['rip'] = emit('Riposte', 'rip', 0, None, track(keys, -8, frames + 3, own.get('stiffnessRip', 0.5)))
 

@@ -58,8 +58,8 @@ namespace Game.Scripts.Editor.Dungeon
             }, 0.12f);
         }
 
-        /// Falchion, 0.99 m (the capture's solve): a broad single-edged blade 78.5 cm from the guard, widening to a hollow clip that
-        /// runs up to the point on the line of the spine; the guard 19 cm wide, its arms bent toward the blade; a wheel pommel 12 cm
+        /// Falchion, 0.99 m (the capture's solve): a broad single-edged blade 78.5 cm from the guard, its edge straight to
+        /// the point, its back widening to a hollow clip that runs down to the point on the line of the edge; the guard 19 cm wide, its arms bent toward the blade; a wheel pommel 12 cm
         /// behind the fist.
         public const float FalchionGuard = 0.085f;
         public const float FalchionTip = 0.87f;
@@ -68,39 +68,39 @@ namespace Game.Scripts.Editor.Dungeon
         public static void Falchion(WeaponMesh mesh)
         {
             const int steps = 16;
-            const float spine = -0.02f;
-            const float baseEdge = 0.03f;
-            const float wideEdge = 0.052f;
+            const float edge = 0.02f;
+            const float baseBack = -0.03f;
+            const float wideBack = -0.052f;
             const float wide = 0.68f;
             Material iron = WeaponMaterials.Iron;
             List<Vector3[]> rings = new(steps + 1);
 
-            // Spine straight to the point; the edge swells to its widest at WideAt, then a hollow clip sweeps up to the spine.
+            // The edge goes straight to the point; the back swells to its widest, then a hollow clip sweeps down to the edge.
             for (int i = 0; i <= steps; i++)
             {
                 float t = (float)i / steps;
                 float z = Mathf.Lerp(FalchionGuard, FalchionTip, t);
-                float edge = Mathf.Lerp(baseEdge, wideEdge, Mathf.SmoothStep(0f, 1f, t / wide));
+                float back = Mathf.Lerp(baseBack, wideBack, Mathf.SmoothStep(0f, 1f, t / wide));
                 float thickness = Mathf.Lerp(0.0036f, 0.0024f, t);
 
                 if (t > wide)
                 {
                     float s = (t - wide) / (1f - wide);
-                    edge = spine + (wideEdge - spine) * Mathf.Pow(1f - s, 1.35f);
+                    back = edge + (wideBack - edge) * Mathf.Pow(1f - s, 1.35f);
                     thickness *= 1f - s * 0.9f;
                 }
 
-                float bevel = Mathf.Lerp(spine, edge, 0.45f);
+                float bevel = Mathf.Lerp(back, edge, 0.55f);
                 rings.Add(new[]
                 {
-                    new Vector3(0f, edge, z), new Vector3(thickness, bevel, z), new Vector3(thickness, spine, z), new Vector3(-thickness, spine, z), new Vector3(-thickness, bevel, z)
+                    new Vector3(0f, edge, z), new Vector3(thickness, bevel, z), new Vector3(thickness, back, z), new Vector3(-thickness, back, z), new Vector3(-thickness, bevel, z)
                 });
             }
 
             mesh.Loft(WeaponMaterials.Steel, rings, WeaponMesh.Hard);
 
             // Guard bent toward the blade over a block round the ricasso, a leather grip with ferrules and a wheel pommel.
-            WeaponParts.Box(mesh, iron, FalchionGuard - 0.009f, FalchionGuard + 0.009f, new Vector2(0.0085f, 0.032f), new Vector2(0.0065f, 0.03f), new Vector2(0f, 0.005f), new Vector2(0f, 0.005f));
+            WeaponParts.Box(mesh, iron, FalchionGuard - 0.009f, FalchionGuard + 0.009f, new Vector2(0.0085f, 0.032f), new Vector2(0.0065f, 0.03f), new Vector2(0f, -0.005f), new Vector2(0f, -0.005f));
             WeaponParts.Crossbar(mesh, iron, FalchionGuard, 0.095f, 0.007f, 0.03f, 1.5f);
             WeaponParts.Grip(mesh, WeaponMaterials.Leather, -FalchionGripBack, FalchionGuard - 0.009f, 0.0155f);
             WeaponParts.Band(mesh, iron, FalchionGuard - 0.013f, 0.018f, 0.004f, 0.002f, 0.82f);
