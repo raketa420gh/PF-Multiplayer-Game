@@ -58,7 +58,6 @@ namespace Game.Scripts.Editor.Dungeon
             }, 0.12f);
         }
 
-        /// A pair of iron strips nailed down two sides of the shaft.
         /// Falchion, 0.99 m (the capture's solve): a broad single-edged blade 78.5 cm from the guard, widening to a hollow clip that
         /// runs up to the point on the line of the spine; the guard 19 cm wide, its arms bent toward the blade; a wheel pommel 12 cm
         /// behind the fist.
@@ -110,6 +109,68 @@ namespace Game.Scripts.Editor.Dungeon
             mesh.Revolve(iron, WeaponParts.Ball(-FalchionGripBack - 0.024f * 1.85f, 0.005f), 6);
         }
 
+        /// Halberd, 2.50 m (the capture's solve): the butt 22 cm behind the right fist, the left fist ~1 m from the butt; a slender
+        /// axe blade 9.5 cm on the shaft (HalberdBlade..HalberdBladeTop), its edge 18 cm long reaching 15-22 cm out to an upswept
+        /// horn, a hooked fluke behind it, a 35 cm spike on top; the socket and langets clad the shaft 1.25 m down from the tip.
+        public const float HalberdButt = -0.22f;
+        public const float HalberdTip = 2.28f;
+        public const float HalberdBladeTop = HalberdTip - 0.35f;
+        public const float HalberdBlade = HalberdBladeTop - 0.095f;
+        public const float HalberdHead = 1.25f;
+        public const float HalberdOffHand = 0.72f;
+
+        public static void Halberd(WeaponMesh mesh)
+        {
+            const float shaft = 0.016f;
+            const float socket = HalberdTip - 0.65f;
+            const float top = HalberdBladeTop + 0.02f;
+            Material iron = WeaponMaterials.Iron;
+            Material steel = WeaponMaterials.Steel;
+
+            // An eight-sided shaft with an iron shoe; the head sits on a square socket whose langets clad the upper shaft.
+            mesh.Revolve(WeaponMaterials.Wood, new[]
+            {
+                new Vector2(HalberdButt + 0.05f, shaft), new Vector2(0.5f, shaft), new Vector2(socket + 0.01f, shaft - 0.001f)
+            }, 8);
+            mesh.Revolve(iron, new[]
+            {
+                new Vector2(HalberdButt, 0.009f), new Vector2(HalberdButt + 0.008f, 0.0145f), new Vector2(HalberdButt + 0.065f, shaft + 0.0015f),
+                new Vector2(HalberdButt + 0.072f, shaft + 0.0005f)
+            }, 8);
+            WeaponParts.Box(mesh, iron, socket, top, new Vector2(0.0175f, 0.0175f), new Vector2(0.0155f, 0.0155f));
+            Langets(mesh, iron, socket - 0.6f, socket, shaft - 0.003f, 0.011f);
+            WeaponParts.Band(mesh, iron, socket - 0.004f, shaft + 0.004f, 0.006f, 0.0015f);
+
+            // The axe on the leading edge: short on the socket, a hollow edge slanting out and up to a swept horn. Axe and fluke are
+            // drawn at the 1.98 m size and scaled by HalberdHead about the blade's middle.
+            float t = HalberdBladeTop, b = t - 0.075f, mid = (b + t) * 0.5f;
+            mesh.Matrix = Matrix4x4.TRS(new Vector3(0f, 0f, mid * (1f - HalberdHead)), Quaternion.identity, new Vector3(1f, HalberdHead, HalberdHead));
+            mesh.Plate(steel, new[]
+            {
+                new Vector2(0.016f, b - 0.003f), new Vector2(0.07f, b - 0.02f), new Vector2(0.12f, b - 0.05f), new Vector2(0.124f, b - 0.012f),
+                new Vector2(0.14f, b + 0.035f), new Vector2(0.18f, t + 0.02f), new Vector2(0.12f, t - 0.005f), new Vector2(0.06f, t - 0.008f),
+                new Vector2(0.016f, t)
+            }, new[] { 0.006f, 0.004f, 0f, 0f, 0f, 0f, 0.002f, 0.004f, 0.006f }, new Vector2(0.07f, (b + t) * 0.5f), 0.006f);
+            WeaponParts.Rivet(mesh, iron, new Vector3(0.006f, 0.045f, (b + t) * 0.5f), Vector3.right, 0.006f);
+            WeaponParts.Rivet(mesh, iron, new Vector3(-0.006f, 0.045f, (b + t) * 0.5f), Vector3.left, 0.006f);
+
+            // The fluke behind: a hook curving down to a point.
+            mesh.Plate(steel, new[]
+            {
+                new Vector2(-0.016f, b + 0.012f), new Vector2(-0.016f, t + 0.005f), new Vector2(-0.05f, b + 0.035f), new Vector2(-0.085f, b - 0.005f),
+                new Vector2(-0.11f, b - 0.045f), new Vector2(-0.07f, b - 0.012f), new Vector2(-0.035f, b + 0.008f)
+            }, new[] { 0.006f, 0.006f, 0.003f, 0.0015f, 0f, 0.0015f, 0.003f }, new Vector2(-0.04f, b + 0.02f), 0.0055f);
+            mesh.Matrix = Matrix4x4.identity;
+
+            // The top spike, square in section and stood on its corner, a little fuller just above the socket.
+            WeaponParts.Blade(mesh, steel, new[]
+            {
+                new Vector3(top, 0.013f, 0.01f), new Vector3(top + 0.05f, 0.015f, 0.0085f), new Vector3(top + 0.15f, 0.01f, 0.006f),
+                new Vector3(HalberdTip - 0.04f, 0.0045f, 0.0035f), new Vector3(HalberdTip, 0f, 0f)
+            }, 0.3f);
+        }
+
+        /// A pair of iron strips nailed down two sides of the shaft.
         private static void Langets(WeaponMesh mesh, Material material, float from, float to, float offset, float halfWidth = 0.006f)
         {
             for (int side = -1; side <= 1; side += 2)

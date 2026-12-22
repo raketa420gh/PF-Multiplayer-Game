@@ -52,6 +52,7 @@ namespace Game.Scripts.Editor.Dungeon
         public const string Falchion = "Falchion";
         public const string FalchionShield = "FalchionShield";
         public const string FalchionEcu = "FalchionEcu";
+        public const string Halberd = "Halberd";
         /// How much lower than a player a skeleton holds its crossbow.
         private const float SkeletonCrossbowDrop = 0.3f;
         /// The bolt's tip at the front of the tiller groove, in the crossbow's own space (DungeonWeaponPrefabBuilder.BuildCrossbow).
@@ -106,7 +107,7 @@ namespace Game.Scripts.Editor.Dungeon
         public static readonly string[] CatalogOrder =
         {
             SwordShield, Bow, SwordShieldLeft, Fists, ArmingSword, BattleAxe, Crossbow, Staff, MaceShield, Spellbook, RatBite, MorningStar, SwordEcu, MaceEcu, VikingSword, VikingShield, VikingEcu, Torch, Misericorde, MisericordeShield, MisericordeEcu, Poniard,
-            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow, WarMaul, SkeletonStaff, Spear, Falchion, FalchionShield, FalchionEcu
+            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow, WarMaul, SkeletonStaff, Spear, Falchion, FalchionShield, FalchionEcu, Halberd
         };
 
         private static readonly string[] s_drawnOverShoulder = { ArmingSword, BattleAxe, Staff, VikingSword, Misericorde, Poniard };
@@ -151,7 +152,7 @@ namespace Game.Scripts.Editor.Dungeon
             ["Bare Hands"] = (1, 1), ["Spellbook"] = (1, 4), ["Rat Bite"] = (1, 1), ["Arming Sword"] = (4, 3), ["Morning Star"] = (6, 3), ["Magic Staff"] = (4, 4),
             ["Round Shield"] = (1, 7), ["Écu"] = (1, 8), ["Battle Axe"] = (7, 4), ["Bow"] = (3, 1), ["Crossbow"] = (5, 1),
             ["Viking Sword"] = (5, 3), ["Torch"] = (2, 1), ["Misericorde"] = (2, 2), ["Poniard"] = (2, 2),
-            ["Zweihander"] = (7, 5), ["Club"] = (5, 2), ["Skeleton Sword"] = (4, 3), ["Flanged Mace"] = (6, 3), ["Skeleton Crossbow"] = (5, 1), ["War Maul"] = (9, 4), ["Skeleton Staff"] = (4, 4), ["Spear"] = (5, 4), ["Falchion"] = (5, 3)
+            ["Zweihander"] = (7, 5), ["Club"] = (5, 2), ["Skeleton Sword"] = (4, 3), ["Flanged Mace"] = (6, 3), ["Skeleton Crossbow"] = (5, 1), ["War Maul"] = (9, 4), ["Skeleton Staff"] = (4, 4), ["Spear"] = (5, 4), ["Falchion"] = (5, 3), ["Halberd"] = (7, 4)
         };
 
         /// DaD's Impact Power of each weapon's blows against props (Weapons wiki, patch 6.13): hits to break = ceil(endurance / (power - resistance)).
@@ -159,7 +160,7 @@ namespace Game.Scripts.Editor.Dungeon
         {
             ["Bare Hands"] = 1, ["Spellbook"] = 1, ["Rat Bite"] = 1, ["Arming Sword"] = 3, ["Morning Star"] = 5, ["Magic Staff"] = 4, ["Round Shield"] = 1, ["Écu"] = 1,
             ["Battle Axe"] = 4, ["Bow"] = 3, ["Crossbow"] = 4, ["Viking Sword"] = 3, ["Torch"] = 2, ["Misericorde"] = 2, ["Poniard"] = 2, ["Zweihander"] = 4,
-            ["Club"] = 4, ["Skeleton Sword"] = 3, ["Flanged Mace"] = 4, ["Skeleton Crossbow"] = 4, ["War Maul"] = 6, ["Skeleton Staff"] = 4, ["Spear"] = 4, ["Falchion"] = 4
+            ["Club"] = 4, ["Skeleton Sword"] = 3, ["Flanged Mace"] = 4, ["Skeleton Crossbow"] = 4, ["War Maul"] = 6, ["Skeleton Staff"] = 4, ["Spear"] = 4, ["Falchion"] = 4, ["Halberd"] = 5
         };
 
         public static int PropPower(string displayName)
@@ -250,7 +251,8 @@ namespace Game.Scripts.Editor.Dungeon
                 CreateWarMaul(),
                 CreateSkeletonStaff(),
                 CreateSpear(),
-                CreateFalchion()
+                CreateFalchion(),
+                CreateHalberd()
             };
 
             // Every weapon of the hands without a draw of its own is taken out from over the shoulder; belt items come up from the
@@ -476,6 +478,30 @@ namespace Game.Scripts.Editor.Dungeon
             falchion.BlockMove = 0.6f;
 
             return falchion;
+        }
+
+        /// The halberd of Dark and Darker in both hands: the rest, taking out and block keyed (HalberdMotions), the chop, the thrust,
+        /// the chop with the hands changed over and the sweeping riposte captured whole-body from the footage (FootageMocap).
+        private static WeaponDefinition CreateHalberd()
+        {
+            WeaponDefinition halberd = FromFootage(HalberdMotions.Read(), HalberdMotions.Spec, null, 0, 0f);
+            halberd.Prefix = Halberd;
+            FootageMocap.Apply(halberd, new[] { 49, 54, 59 }, 61, 0.65f);
+            halberd.DisplayName = "Halberd";
+            halberd.Kind = WeaponKind.TwoHanded;
+            halberd.Reach = 2.85f;
+            halberd.DeflectDuration = 0.9f;
+            halberd.Attacks[0].Stagger = 0.3f;
+            halberd.Attacks[1].Stagger = 0.3f;
+            halberd.Attacks[2].Stagger = 0.45f;
+            halberd.Riposte.Stagger = 0.45f;
+            halberd.BlockImpact = 0.3f;
+            halberd.BlockRecovery = 0.45f;
+            halberd.BlockMove = 0.5f;
+            halberd.BlockBoxCenter = new Vector3(0f, 0f, 0.55f);
+            halberd.BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.6f);
+
+            return halberd;
         }
 
         /// A weapon whose clips are all written from footage (SwordFootage.Bake) over the generated ones. Its definition gives

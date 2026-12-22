@@ -406,6 +406,8 @@ namespace Game.Scripts.Editor.Dungeon
                 "A long ash spear with a leaf-shaped head. Three quick thrusts that keep the enemy at the length of the shaft.", twoHanded: true));
             items.Add(Weapon("Falchion", DungeonWeaponLibrary.Falchion, WeaponClass.Sword, 1, 3, 25f, "Fc", s_steel, 35,
                 "A broad single-edged blade that widens toward the point. Heavy cuts in a row; pairs with a shield."));
+            items.Add(Weapon("Halberd", DungeonWeaponLibrary.Halberd, WeaponClass.Spear, 2, 5, 50f, "Hb", s_steel, 70,
+                "An axe, a hook and a spike on a long haft. A chop, a thrust and a chop from the other side; slow and heavy.", twoHanded: true));
 
             return items;
         }
