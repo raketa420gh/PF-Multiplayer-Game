@@ -56,7 +56,7 @@ def main():
     folder = sys.argv[1]
     read = lambda name: json.load(open(os.path.join(folder, name), encoding='utf8'))
     mocap, camera, entries, own = read('mocap.json'), read('fp_cam.json'), {e['id']: e for e in read('motions.json')}, read('fp_rail.json')
-    chain = read('handoff.json').get('chain', {})
+    chain = dict(read('handoff.json').get('chain', {})) if os.path.exists(os.path.join(folder, 'handoff.json')) else {}
     length, joints = mocap['length'], mocap['joints']
     motions = {m['id']: m for m in mocap['motions']}
     points = {k: np.array(m['data']).reshape(m['frames'], len(joints), 3) for k, m in motions.items()}
@@ -92,6 +92,9 @@ def main():
     start = {k: camera['start'][k] - camera['start']['a1'] for k in camera['start']}
     ids = sorted(k for k in entries if k[0] == 'a')
     for before, k in zip(ids, ids[1:]):
+        # Not said: the frame after the hit before whose skeleton is nearest the next motion's first (as FootageMocap.Chain).
+        after = entries[before]['hit'][1]
+        chain.setdefault(k, after + int(((points[before][after:] - points[k][0]) ** 2).sum((1, 2)).argmin()))
         start.setdefault(k, start[before] + chain[k])
     first, last = -12, int(start[ids[-1]] + motions[ids[-1]]['frames'] + 6)
 
@@ -143,7 +146,7 @@ def main():
             for best in reversed(back): path.append(int(best[path[-1]]))
             shifts = options[path[::-1]]; at = [f for f, _ in found]
             print(k, 'shift', dict(zip(np.round(at).astype(int).tolist(), shifts.tolist())))
-            pad = [(-12, 0, 1)] if at[0] > 12 else []; tail = [(min(at[-1] + 25, frames + 5), 0, 1), (frames + 6, 0, 1)]
+            pad = [(-12, 0, 1)] if at[0] > 12 else []; tail = [(f, 0, 1) for f in (min(at[-1] + 25, frames + 5), frames + 6) if f > at[-1]]
             line = pad + [(f, d, 1) for f, d in zip(at, shifts)] + tail
             even = PchipInterpolator([v[0] for v in line], [v[1] for v in line])
             span = np.arange(-12, frames + 7, 1.0); raw = even(np.clip(span, line[0][0], frames + 6)); bell = np.exp(-0.5 * (np.arange(-9, 10) / 3) ** 2); bell /= bell.sum()
@@ -198,7 +201,7 @@ def main():
     clips = []
 
     def hands(k, frame, side):
-        if side not in motions[k]['hands']: return mocap['grip']
+        if side not in motions[k].get('hands', {}): return mocap['grip']
         a = np.array(motions[k]['hands'][side]['at']); kernel = np.exp(-0.5 * (np.arange(-9, 10) / 3) ** 2); kernel /= kernel.sum()
         return float(np.interp(frame, np.arange(len(a)), np.convolve(np.pad(a, 9, 'edge'), kernel, 'valid')))
 

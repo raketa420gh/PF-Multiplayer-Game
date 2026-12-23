@@ -1,6 +1,6 @@
 # Анимации
 
-Все боевые клипы генерируются кодом: позы и тайминги лежат в `BattleAnimationLibrary` / `DungeonWeaponLibrary` и в файлах атак (`ArmingSwordAttacks.cs`, `ClubMotions.cs`, `ZweihanderMotions.cs`, `MorningStarAttacks.cs`, `StaffAttacks.cs`, `MisericordeAttacks.cs`, `PoniardAttacks.cs`, `FlangedMaceMotions.cs`, `WarMaulMotions.cs`, `SkeletonSwordMotions.cs` в `Assets/Game/Scripts/Editor/Battle/`). Battle rebuild запекает их в `Assets/Game/Animations/Battle`. Подробный журнал процесса «видео → анимация» — технический документ [Видео → анимация](#/pipelines/video-to-anim). Здесь короткая выжимка.
+Все боевые клипы генерируются кодом: позы и тайминги лежат в `BattleAnimationLibrary` / `DungeonWeaponLibrary` и в файлах атак (`ClubMotions.cs`, `ZweihanderMotions.cs`, `MorningStarAttacks.cs`, `StaffAttacks.cs`, `MisericordeAttacks.cs`, `PoniardAttacks.cs`, `FlangedMaceMotions.cs`, `WarMaulMotions.cs`, `SkeletonSwordMotions.cs` в `Assets/Game/Scripts/Editor/Battle/`). Battle rebuild запекает их в `Assets/Game/Animations/Battle`. Подробный журнал процесса «видео → анимация» — технический документ [Видео → анимация](#/pipelines/video-to-anim). Здесь короткая выжимка.
 
 ## Видео → анимация оружия
 

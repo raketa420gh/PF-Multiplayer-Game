@@ -17,30 +17,27 @@ namespace Game.Scripts.Editor.Dungeon
     /// Extra weapon visuals for the dungeon catalog, generated meshes like the battle weapons.
     internal static class DungeonWeaponPrefabBuilder
     {
-        /// The écu's frame in the shield socket: the fist takes the grip like a handle, its palm to the board and its back to
-        /// the bearer; the forearm slants up across the board from the lower left and comes in to it from behind.
+        /// The écu's frame in the shield socket: the forearm lies in the two straps, slanting up across the board from the lower
+        /// left, the back of the hand to the board and the fingers closed over the upper strap toward the bearer.
         public static readonly Quaternion EcuTurn = EcuSocket();
-        /// The fist on the écu's grip from the middle of its face, in the écu's frame.
-        public static readonly Vector3 EcuFist = new(-EcuCenter, EcuHeight * 0.5f - EcuTop, -EcuGap - EcuBend - EcuThickness);
+        /// The shield socket from the middle of the écu's face, in the écu's frame.
+        public static readonly Vector3 EcuFist = new Vector3(0f, EcuHeight * 0.5f, -EcuThickness) + EcuStrap + Quaternion.Inverse(EcuTurn) * EcuSocketOffset;
         /// How far the thumb on the shut book points up from across it, in degrees: the hands pinch its sides with the
         /// thumbs slanting up and in over the front cover.
         public const float BookThumb = 45f;
         /// The staff's crystal ahead of the fist along the haft, metres: where a caster's spell leaves it.
         public const float StaffCrystal = 0.33f;
 
-        /// The écu in its own frame, the fist at the origin: 48 by 60 cm, the top rim 13 cm above the fist, the middle
-        /// 5 cm to its left.
-        private const float EcuTop = 0.13f;
         private const float EcuHeight = 0.6f;
-        private const float EcuCenter = -0.05f;
-        private const float EcuBend = 0.045f;
         private const float EcuThickness = 0.014f;
-        /// From the shield socket, 7 cm off the back of the hand, through the fist to the board behind the edges.
-        private const float EcuGap = 0.07f;
-        /// The forearm across the board, in degrees up from its level, and in from behind it: an arm long enough to lie
-        /// flat on a board held before the eyes would not reach the grip.
-        private const float EcuSlant = 62f;
-        private const float EcuRise = 38f;
+        /// The middle of the upper strap from the middle of the écu's top rim (+x the bearer's right, +z the face), read off the model.
+        private static Vector3 EcuStrap => new(-0.009f, -0.142f, -0.045f);
+        /// The shield socket (7 cm off the back of the hand, at the wrist) from the strap in the closed fist, in the socket's frame.
+        private static Vector3 EcuSocketOffset => new(-0.065f, 0f, 0.095f);
+        /// The forearm across the board, in degrees up from its level (the straps' own slant), and in from behind it: an arm
+        /// long enough to lie flat on a board held before the chest would not reach the strap.
+        private const float EcuSlant = 59f;
+        private const float EcuRise = 32f;
 
         public static GameObject BuildAxe(string name, float handleLength, float headSize, AxeStyle style)
         {
@@ -415,12 +412,11 @@ namespace Game.Scripts.Editor.Dungeon
             return Save(root);
         }
 
-        /// The Tripo écu, 48 cm across: in its own frame (+Z the face, +Y the top, the fist at the origin) its top rim
-        /// 13 cm above the fist and its middle 5 cm to the left, the back of the board's middle 11.5 cm off the hand; turned
-        /// in the shield socket (+X along the forearm, +Y the thumb) as the forearm lies in it slanting up to the fist.
+        /// The Tripo écu, 48 cm across, its upper strap in the fist: turned in the shield socket (+X along the forearm, +Y the
+        /// thumb, +Z the back of the hand) as the forearm lies in it slanting up to the fist.
         public static GameObject BuildEcu()
         {
-            return BattleWeaponPrefabBuilder.BuildTripo("Ecu", "Ecu", EcuTurn, 0.664f, new Vector3(0f, 0.977f, 0.03f), EcuTurn * new Vector3(EcuCenter, EcuTop, EcuGap + EcuBend));
+            return BattleWeaponPrefabBuilder.BuildTripo("Ecu", "Ecu", EcuTurn, 0.664f, new Vector3(0f, 0.977f, 0.03f), -(EcuTurn * EcuStrap + EcuSocketOffset));
         }
 
         public static GameObject BuildMagicOrb()
@@ -458,12 +454,12 @@ namespace Game.Scripts.Editor.Dungeon
         }
 
         /// The shield socket in the écu's frame, turned into the écu's frame in the socket: +x along the forearm toward the
-        /// fingers, +z the back of the hand, toward the bearer.
+        /// fingers, +z the back of the hand, toward the board.
         private static Quaternion EcuSocket()
         {
             Vector3 slant = Quaternion.Euler(0f, 0f, EcuSlant) * Vector3.right;
             Vector3 forearm = slant * Mathf.Cos(EcuRise * Mathf.Deg2Rad) + Vector3.forward * Mathf.Sin(EcuRise * Mathf.Deg2Rad);
-            Vector3 back = Vector3.ProjectOnPlane(Vector3.back, forearm).normalized;
+            Vector3 back = Vector3.ProjectOnPlane(Vector3.forward, forearm).normalized;
 
             return Quaternion.Inverse(Quaternion.LookRotation(back, Vector3.Cross(back, forearm)));
         }

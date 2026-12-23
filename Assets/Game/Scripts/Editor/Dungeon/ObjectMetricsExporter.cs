@@ -38,7 +38,7 @@ namespace Game.Scripts.Editor.Dungeon
         private static readonly Dictionary<string, Quaternion> s_turns = new()
         {
             { "Crossbow", Quaternion.Euler(36f, 0f, 0f) },
-            { "Ecu", Quaternion.Euler(-90f, 0f, 0f) * Quaternion.Inverse(Quaternion.Euler(28f, 52f, 90f)) },
+            { "Ecu", Quaternion.Euler(-90f, 0f, 0f) * Quaternion.Inverse(DungeonWeaponPrefabBuilder.EcuTurn) },
             { "RoundShield", Quaternion.identity },
             { "Spellbook", Quaternion.Euler(0f, 90f, 0f) }
         };

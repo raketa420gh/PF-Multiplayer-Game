@@ -88,6 +88,8 @@ namespace Game.Scripts.Editor.Battle
             }
         }
 
+        /// Clip frames either side of the peak over which a one-handed weapon comes onto its exact way.
+        private const float PeakHold = 5f;
         private const string PathName = "fp_path.json";
         /// How smooth the tracks of the hold and of the trunk are kept, clip frames (the sigma of a bell).
         private const float HoldBell = 3f;
@@ -137,7 +139,7 @@ namespace Game.Scripts.Editor.Battle
 
         /// The track with the weapon on its way. `raw` is the capture on the clip's grid without the blends; `start` and `rest`
         /// are the poses it is blended from and into, by `into` and `outOf` (0..1 on every frame).
-        private static Sample[] OnRail(MocapFile file, Haft[] way, Sample[] track, Sample[] raw, Sample start, Sample rest, float[] into, float[] outOf, Sample pelvis, bool isStill, (int from, int to)? hit, out string report)
+        private static Sample[] OnRail(MocapFile file, Haft[] way, Sample[] track, Sample[] raw, Sample start, Sample rest, float[] into, float[] outOf, Sample pelvis, bool isStill, (int from, int to)? hit, int peak, out string report)
         {
             using BattlePoseRig rig = new BattlePoseRig();
             Bind bind = Read(rig.Animator);
@@ -150,8 +152,12 @@ namespace Game.Scripts.Editor.Battle
             Hold from = ReadHold(rig, start, pelvis), to = ReadHold(rig, rest, pelvis);
             Hold[] holds = Array.ConvertAll(raw, sample => ReadHold(rig, sample, pelvis));
             Haft[] given = way;
+            // The empty hand of a one-handed weapon is on no haft: that arm stays as the capture has it.
+            bool isOneHanded = file.motions.All(motion => motion.hands?.l?.on == null || motion.hands.l.on.Length == 0);
+            // At the peak the haft is exactly on its way: nothing done for the arm's sake moves it there.
+            float Free(int i) => isOneHanded && peak >= 0 ? Mathf.SmoothStep(0f, 1f, (Mathf.Abs(i - peak) - 1f) / PeakHold) : 1f;
             way = Meet(way, from.Haft(file.grip), to.Haft(file.grip), into, outOf);
-            way = Settle(way, holds, file.length, isStill, Enumerable.Range(0, count).Select(i => into[i] * (1f - outOf[i])).ToArray());
+            way = Settle(way, holds, file.length, isStill, Enumerable.Range(0, count).Select(i => into[i] * (1f - outOf[i]) * Free(i)).ToArray());
             Vector3[] ups = Ups(way);
 
             // The haft is round: the footage does not say how the fists are turned about it. They keep the turn they start with,
@@ -184,6 +190,21 @@ namespace Game.Scripts.Editor.Battle
             Quaternion[] grips = Bell(Array.ConvertAll(holds, hold => hold.Grip)), offs = Bell(Array.ConvertAll(holds, hold => isRound ? Unturned(hold.Off) : hold.Off));
             Vector3[] palms = Bell(Array.ConvertAll(holds, hold => hold.Palm), HoldBell), elbows = Bell(Array.ConvertAll(holds, hold => hold.Elbow), HoldBell), offElbows = Bell(Array.ConvertAll(holds, hold => hold.OffElbow), HoldBell);
             float[][] bodies = Enumerable.Range(0, HumanTrait.MuscleCount).Select(muscle => Bell(Array.ConvertAll(track, sample => sample.Upper[muscle]), BodyBell)).ToArray();
+
+            if (isOneHanded)
+            {
+                Quaternion[] held = grips.Select((grip, i) => Quaternion.Slerp(Quaternion.Slerp(from.Grip, grip, into[i]), to.Grip, outOf[i])).ToArray();
+                Vector3[] fists = palms.Select((palm, i) => Vector3.Lerp(Vector3.Lerp(from.Palm, palm, into[i]), to.Palm, outOf[i])).ToArray();
+
+                // The capture's body leaves the pose the clip starts from as the weapon does.
+                float[] first = Array.ConvertAll(bodies, body => body[0]);
+
+                for (int muscle = 0; muscle < bodies.Length; muscle++)
+                    bodies[muscle] = bodies[muscle].Select((value, i) => value + (start.Upper[muscle] - first[muscle]) * (1f - into[i])).ToArray();
+
+                return FitMain(rig, file, way, ups, led, hit, track, bodies, held, fists, i => into[i] * (1f - outOf[i]), Free, pelvis, out report);
+            }
+
             (Vector3 main, Vector3 off)[] eased = new (Vector3, Vector3)[count];
             Transform socket = rig.Sockets[(int)WeaponSocket.RightHand], hand = rig.Animator.GetBoneTransform(HumanBodyBones.RightHand), offHand = rig.Animator.GetBoneTransform(HumanBodyBones.LeftHand);
             Sample[] result = (Sample[])track.Clone();
@@ -587,7 +608,7 @@ namespace Game.Scripts.Editor.Battle
                 path[i] = Haft.Lerp(Haft.Lerp(way[frame], way[frame + 1], at - frame), way[^1], outOf[i]);
             }
 
-            return OnRail(file, path, track, raw, rest, rest, into, outOf, pelvis, false, null, out report);
+            return OnRail(file, path, track, raw, rest, rest, into, outOf, pelvis, false, null, -1, out report);
         }
     }
 }

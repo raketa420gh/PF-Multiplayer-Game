@@ -120,7 +120,6 @@ namespace Game.Scripts.Editor.Battle
             BakeLeftHanded(controller, weapons, false);
             BakeEdits();
             // Authored outside the pose library: written last, on the idle's finished grip (the content build samples its traces).
-            ArmingSwordAttacks.Bake(false);
             ZweihanderMotions.Bake();
             ClubMotions.Bake();
             FlangedMaceMotions.Bake();
@@ -136,6 +135,8 @@ namespace Game.Scripts.Editor.Battle
             // Weapons captured whole-body from the footage (Docs/Tasks/WeaponAnimations/<weapon>/weapon.json "game"): their swings,
             // footwork and deflect, the shield pairs' too, over whatever was made of them above.
             FootageMocap.BakeAll(weapons);
+            // Over all of them: how the shield is carried through the pairs' swings.
+            Debug.Log($"[{nameof(FootageMocap)}] {FootageMocap.BakeShields(weapons)}");
             StoreMarkers(weapons);
 
             EditorUtility.SetDirty(controller);
