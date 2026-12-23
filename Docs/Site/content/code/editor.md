@@ -51,7 +51,7 @@ dcfg -> scene
 
 | Библиотека | Файл (`Editor/…`) | Что определяет | Что зависит от порядка записей |
 |---|---|---|---|
-| `DungeonWeaponLibrary` | `Dungeon/DungeonWeaponLibrary.cs` | Оружие: `CreateAll()`, `CatalogOrder`, пары со щитом `ShieldPairs`, сила удара, `s_propPower` | `CatalogOrder` = индекс в `CombatComponent._loadout` и `MonsterConfig.WeaponIndex` |
+| `DungeonWeaponLibrary` | `Dungeon/DungeonWeaponLibrary.cs` | Оружие: `CreateAll()`, `CatalogOrder`, пары со щитом `ShieldPairs`, сила удара, `s_chains` | `CatalogOrder` = индекс в `CombatComponent._loadout` и `MonsterConfig.WeaponIndex` |
 | `BattleAnimationLibrary` + `*Motions.cs`, `*Attacks.cs` | `Battle/` | Позы (`PoseKey`), атаки (`AttackDefinition`), движения из футажа (`SwordFootage`) | — |
 | `DungeonItemLibrary` | `Dungeon/DungeonItemLibrary.cs` | `CreateItems()`: все предметы; типы `ItemDef`, `AbilityDef`, `PerkDef`, `ClassDef` | **id предмета = позиция + 1**, лежит в сохранениях |
 | `DungeonClassLibrary` | `Dungeon/DungeonClassLibrary.cs` | `CreateClasses()`: 6 классов, скиллы, заклинания, перки, подклассы | индексы скиллов, биты перков, слоты заклинаний в сохранённом билде |

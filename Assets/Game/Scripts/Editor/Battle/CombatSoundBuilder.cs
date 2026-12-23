@@ -60,7 +60,7 @@ namespace Game.Scripts.Editor.Battle
         private static readonly (string Category, string Field)[] s_categories =
         {
             ("swing", "_swing"), ("swing1", "_swing1"), ("swing2", "_swing2"), ("swing3", "_swing3"), ("swing4", "_swing4"), ("riposte", "_riposte"),
-            ("flesh", "_flesh"), ("bone", "_bone"), ("plate", "_plate"), ("shield", "_shield"), ("clash", "_clash"), ("stone", "_stone"), ("wood", "_wood"),
+            ("flesh", "_flesh"), ("bone", "_bone"), ("plate", "_plate"), ("shield", "_shield"), ("clash", "_clash"), ("parry", "_parry"), ("stone", "_stone"), ("wood", "_wood"),
             ("head", "_head"), ("handle", "_handle"), ("grass", "_grass"), ("snow", "_snow"), ("woodhard", "_woodHard"),
             ("equip", "_equip"), ("unequip", "_unequip"), ("blockraise", "_blockRaise"), ("drop", "_drop"), ("pickup", "_pickup"), ("drag", "_drag"), ("place", "_place"),
             ("draw", "_draw"), ("creak", "_creak"), ("hold", "_hold"), ("fire", "_fire"), ("firefar", "_fireFar"), ("flight", "_flight"),
@@ -73,6 +73,8 @@ namespace Game.Scripts.Editor.Battle
         /// Categories where the user kept no take borrow the nearest family's.
         private static readonly Dictionary<string, string> s_fallbacks = new()
         {
+            ["viking/parry"] = "arming/parry", ["axe/parry"] = "arming/parry", ["mace/parry"] = "arming/parry", ["morning/parry"] = "arming/parry",
+            ["dagger/parry"] = "arming/parry", ["zweihander/parry"] = "arming/parry",
             ["arming/clash"] = "viking/clash", ["arming/shield"] = "viking/shield", ["axe/clash"] = "viking/clash",
             ["mace/clash"] = "mace/plate", ["morning/clash"] = "morning/plate", ["staff/stone"] = "staff/wood", ["fists/clash"] = "fists/flesh",
             ["bow/bone"] = "bow/woodhard", ["bow/clash"] = "bow/plate", ["bow/shield"] = "bow/woodhard",

@@ -71,7 +71,7 @@ namespace Game.Scripts.Battle
         {
             // Taken damage does not jolt the view (the health bar flashes instead), only a blocked blow does.
             if (hit.Result == HitResult.Blocked)
-                _punch = _hitPunch * 0.5f;
+                _punch = _hitPunch * hit.Reaction switch { BlockReaction.Heavy => 1f, BlockReaction.Mid => 0.5f, _ => 0.25f };
         }
     }
 }

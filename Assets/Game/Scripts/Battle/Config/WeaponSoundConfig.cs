@@ -18,7 +18,9 @@ namespace Game.Scripts.Battle
         Handle,
         Grass,
         Snow,
-        WoodHard
+        WoodHard,
+        /// The clash of a blow that drives the blocking weapon away.
+        Parry
     }
 
     /// Handling of the weapon as an item: drawn into the hands, dropped, picked up, moved in the inventory; consumables also
@@ -99,6 +101,9 @@ namespace Game.Scripts.Battle
 
         [SerializeField]
         private AudioClip[] _clash = Array.Empty<AudioClip>();
+
+        [SerializeField, Tooltip("A blow that drives the blocking weapon away and leaves time for a riposte; empty = the clash")]
+        private AudioClip[] _parry = Array.Empty<AudioClip>();
 
         [SerializeField]
         private AudioClip[] _stone = Array.Empty<AudioClip>();
@@ -241,6 +246,7 @@ namespace Game.Scripts.Battle
                 ImpactSurface.Plate => _plate,
                 ImpactSurface.Shield => _shield,
                 ImpactSurface.Clash => _clash,
+                ImpactSurface.Parry => Or(_parry, _clash),
                 ImpactSurface.Stone => _stone,
                 ImpactSurface.Wood => _wood,
                 ImpactSurface.Head => Or(_head, _flesh),

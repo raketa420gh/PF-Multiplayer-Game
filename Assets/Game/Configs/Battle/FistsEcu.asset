@@ -37,6 +37,7 @@ MonoBehaviour:
     _recoveryTime: 0.50000006
     _comboWindowStart: 0.71250004
     _comboWindowEnd: 1.1125001
+    _chainDelay: 0
     _damage: 8
     _moveMultiplier: 0.8
     _staggerDuration: 0
@@ -209,6 +210,7 @@ MonoBehaviour:
     _recoveryTime: 0.4
     _comboWindowStart: 0.4
     _comboWindowEnd: 0.75
+    _chainDelay: 0
     _damage: 20
     _moveMultiplier: 0.6
     _staggerDuration: 0
@@ -220,8 +222,10 @@ MonoBehaviour:
     _raiseTime: 0.15
     _impactDuration: 0.25
     _recoveryDuration: 0.35
-    _stability: 8
-    _breakDuration: 0.8
+    _stability: 5
+    _weakReaction: 0.45
+    _midReaction: 0.9
+    _heavyReaction: 1.3
     _angleTolerance: 100
     _moveMultiplier: 0.6
     _lowerTime: 0.37500003
@@ -244,4 +248,3 @@ MonoBehaviour:
   _sounds: {fileID: 0}
   _damageType: 0
   _impact: 1
-  _propPower: 1

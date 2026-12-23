@@ -1,0 +1,20 @@
+{
+ "name": "sword_parry",
+ "variants": 8,
+ "about": "FX_Hit_Parry_TwohandedSword (3 media): a heavy blow driving the blocking blade away - steel clank swelling to a ring held near -7 dB to ~180 ms, then a slow fall to -22 dB by 380 ms and a tail to 1.5 s. Layered from the game's own CC0 clash takes",
+ "reference": "D:/DaD_Sounds/FX_Hit_Parry_TwohandedSword",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "length_ms": 1450,
+ "seed": 51200,
+ "peak_db": -1,
+ "match": 0.8,
+ "fade_ms": 500,
+ "layers": [
+  {"src": "zweihander/clash_*.wav", "at_ms": [0, 3], "gain_db": [-3, -1], "pitch": [-4, -1]},
+  {"src": "dagger/clash_*.wav", "at_ms": [0, 5], "gain_db": [-1, 0], "pitch": [-7, -4]},
+  {"src": "zweihander/clash_*.wav", "at_ms": [70, 95], "gain_db": [0, 2], "pitch": [-6, -3], "fade_in_ms": 25},
+  {"src": "dagger/clash_*.wav", "at_ms": [110, 140], "gain_db": [1, 3], "pitch": [-9, -6], "fade_in_ms": 30},
+  {"src": "morning/clash_*.wav", "at_ms": [0, 4], "gain_db": [-8, -5], "pitch": [-3, 0], "lp": 900}
+ ],
+ "room": {"db": -20, "decay_ms": 260, "len_ms": 1200, "band": [500, 12000]}
+}

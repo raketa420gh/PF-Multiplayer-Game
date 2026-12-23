@@ -46,7 +46,12 @@ namespace Game.Scripts.Battle
         private ImpactSurface GetSurface(HitEventData hit)
         {
             if (hit.Result != HitResult.Hit)
-                return _combat != null ? _combat.Weapon.HasShield ? ImpactSurface.Shield : ImpactSurface.Clash : _blockSurface;
+            {
+                if (_combat == null)
+                    return _blockSurface;
+
+                return _combat.Weapon.HasShield ? ImpactSurface.Shield : hit.Reaction == BlockReaction.Heavy && _combat.Weapon.HasRiposte ? ImpactSurface.Parry : ImpactSurface.Clash;
+            }
 
             if (hit.IsHandle)
                 return ImpactSurface.Handle;

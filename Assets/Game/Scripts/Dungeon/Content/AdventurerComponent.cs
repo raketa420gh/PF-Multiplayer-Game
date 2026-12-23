@@ -504,7 +504,7 @@ namespace Game.Scripts.Dungeon
             _fighter.Combat.SetAttackSuppressed((HasBeltItemInHand && !IsTorchInHand) || IsInSeat);
             _fighter.Combat.SetBlockSlowRelief(_effects.Has(StatusEffectKind.Brace) ? 1f : Perk(PerkEffect.SteadyBlock));
             _fighter.Combat.SetBlockRaiseSpeed(1f + Perk(PerkEffect.ShieldTraining));
-            _fighter.Combat.SetGuardUnbreakable(_effects.Has(StatusEffectKind.Brace));
+            _fighter.Combat.SetGuardSteady(_effects.Has(StatusEffectKind.Brace));
 
             if (!HasStateAuthority)
                 return;

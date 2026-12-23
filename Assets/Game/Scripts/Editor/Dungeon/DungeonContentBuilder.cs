@@ -1884,7 +1884,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_animationPrefix", name);
             BattleEditorUtility.Set(so, "_deflectDuration", 1.2f);
             BattleEditorUtility.Set(so, "_reach", reach);
-            BattleEditorUtility.Set(so, "_impact", 6);
+            BattleEditorUtility.Set(so, "_impact", 4);
             so.FindProperty("_attacks").arraySize = 1;
             BattleEditorUtility.Set(so, attack + "_windupTime", windup);
             BattleEditorUtility.Set(so, attack + "_activeTime", active);

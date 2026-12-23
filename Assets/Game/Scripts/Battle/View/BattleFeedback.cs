@@ -67,6 +67,9 @@ namespace Game.Scripts.Battle
         [SerializeField, Tooltip("Weapon reach that maps onto the swing pitch range")]
         private Vector2 _swingReach = new(1f, 2f);
 
+        /// A blow the guard barely feels rings higher.
+        private const float WeakBlockPitch = 1.12f;
+
         private TextMeshPro[] _popups;
         private float[] _popupTimes;
         private int _nextPopup;
@@ -140,7 +143,8 @@ namespace Game.Scripts.Battle
                 hit.Normal == Vector3.zero ? Quaternion.identity : Quaternion.LookRotation(hit.Normal));
             vfx.Play();
 
-            PlayClip(GetClips(GetSounds(hit.Sound), surface) ?? (hit.Result == HitResult.Hit ? _hitClips : _blockClips), hit.Point);
+            PlayClip(GetClips(GetSounds(hit.Sound), surface) ?? (hit.Result == HitResult.Hit ? _hitClips : _blockClips), hit.Point,
+                hit.Reaction == BlockReaction.Weak ? WeakBlockPitch : 1f);
         }
 
         /// A number over the point of a hit, for targets that show what they take.

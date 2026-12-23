@@ -38,7 +38,8 @@ MonoBehaviour:
     _activeTime: 0.125
     _recoveryTime: 0.75
     _comboWindowStart: 0.55
-    _comboWindowEnd: 1.1
+    _comboWindowEnd: 1.20575
+    _chainDelay: 0.288
     _damage: 34
     _moveMultiplier: 0.7
     _staggerDuration: 0
@@ -215,7 +216,8 @@ MonoBehaviour:
     _activeTime: 0.1
     _recoveryTime: 0.725
     _comboWindowStart: 0.76250005
-    _comboWindowEnd: 1.28375
+    _comboWindowEnd: 1.3855
+    _chainDelay: 0.303
     _damage: 36
     _moveMultiplier: 0.7
     _staggerDuration: 0
@@ -415,6 +417,7 @@ MonoBehaviour:
     _recoveryTime: 0.7875
     _comboWindowStart: 0.83125
     _comboWindowEnd: 1.386875
+    _chainDelay: 0
     _damage: 37
     _moveMultiplier: 0.7
     _staggerDuration: 0.2
@@ -630,7 +633,8 @@ MonoBehaviour:
     _activeTime: 0.1
     _recoveryTime: 0.77500004
     _comboWindowStart: 0.37500003
-    _comboWindowEnd: 0.92875004
+    _comboWindowEnd: 1.01825
+    _chainDelay: 0.288
     _damage: 51
     _moveMultiplier: 0.7
     _staggerDuration: 0.4
@@ -788,8 +792,10 @@ MonoBehaviour:
     _raiseTime: 0.18
     _impactDuration: 0.25
     _recoveryDuration: 0.35
-    _stability: 7
-    _breakDuration: 0.8
+    _stability: 4
+    _weakReaction: 0.4
+    _midReaction: 0.8
+    _heavyReaction: 1.2
     _angleTolerance: 100
     _moveMultiplier: 0.6
     _lowerTime: 0
@@ -811,5 +817,4 @@ MonoBehaviour:
     _staggerDuration: 0.15
   _sounds: {fileID: 11400000, guid: fe9261aada8fc3f40b9bf35b79453297, type: 2}
   _damageType: 0
-  _impact: 5
-  _propPower: 4
+  _impact: 4

@@ -60,6 +60,8 @@ namespace Game.Scripts.Battle
         /// Flat unit direction the blow drove the victim (from the attacker through the hit point), zero when unknown.
         public Vector3 Push;
         public HitResult Result;
+        /// How the guard took a blocked blow; None for a hit.
+        public BlockReaction Reaction;
         public HitZone Zone;
         public short Damage;
         public byte Sound;
@@ -73,7 +75,8 @@ namespace Game.Scripts.Battle
         {
             BlockConfig ActiveBlock { get; }
             Vector3 BlockDirection { get; }
-            void OnHitReceived(HitResult result, float staggerDuration, int impact);
+            BlockReaction GetBlockReaction(int impact);
+            void OnHitReceived(BlockReaction reaction, float staggerDuration);
         }
 
         /// Optional second interface: outgoing hit bonuses and incoming armor and resistances of the receiver.
@@ -187,6 +190,11 @@ namespace Game.Scripts.Battle
 
         public HitResult ApplyHit(in HitRequest request)
         {
+            return ApplyHit(request, out _);
+        }
+
+        public HitResult ApplyHit(in HitRequest request, out BlockReaction reaction)
+        {
             HitRequest hit = request;
             BlockConfig block = _owner?.ActiveBlock;
             int blockRays = hit.BlockRays;
@@ -204,6 +212,7 @@ namespace Game.Scripts.Battle
             if (hit.Attacker != null && hit.Attacker._modifier != null)
                 hit.Attacker._modifier.ModifyOutgoingHit(this, ref hit);
 
+            reaction = result == HitResult.Blocked ? _owner.GetBlockReaction(hit.Impact) : BlockReaction.None;
             int damage = result == HitResult.Blocked ? 0 : Mathf.RoundToInt(hit.BaseDamage * _zoneConfig.GetMultiplier(hit.Zone));
 
             if (_modifier != null && damage > 0)
@@ -223,6 +232,7 @@ namespace Game.Scripts.Battle
                 Normal = hit.Normal,
                 Push = _lastHitPush,
                 Result = result,
+                Reaction = reaction,
                 Zone = result == HitResult.Blocked ? HitZone.Block : hit.Zone,
                 Damage = (short)damage,
                 Sound = hit.Sound,
@@ -231,7 +241,7 @@ namespace Game.Scripts.Battle
             });
             _eventCount++;
 
-            _owner?.OnHitReceived(result, hit.StaggerDuration, hit.Impact);
+            _owner?.OnHitReceived(reaction, hit.StaggerDuration);
             OnHitTaken?.Invoke(result, damage, hit);
 
             if (hit.Attacker != null)

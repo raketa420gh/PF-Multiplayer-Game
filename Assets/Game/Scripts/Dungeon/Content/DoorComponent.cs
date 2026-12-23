@@ -178,7 +178,7 @@ namespace Game.Scripts.Dungeon
         void IWorldHitReceiver.OnWorldHit(WeaponConfig weapon, bool isHandle)
         {
             if (!isHandle && !IsBroken)
-                _damage = (byte)Mathf.Min(_endurance, _damage + Mathf.Max(0, weapon.PropPower - _resistance));
+                _damage = (byte)Mathf.Min(_endurance, _damage + Mathf.Max(0, weapon.Impact - _resistance));
         }
 
         private void SwingAwayFrom(Vector3 position) => _isOpenBackward = Vector3.Dot(position - transform.position, transform.forward) < 0f;

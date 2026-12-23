@@ -8,12 +8,13 @@
 ## Attack Chain
 | Параметр | Значение | Где |
 |---|---|---|
-| Базовая скорость действий | ×0,525: удар, импакт блока и натяжение лука длятся `клип / (0,525 × Action Speed)` — примерно вдвое дольше клипа | `CombatConfig._baseActionSpeed` (`Configs/Battle/Combat.asset`) |
+| Базовая скорость действий | ×0,525: удар и натяжение лука длятся `клип / (0,525 × Action Speed)` — примерно вдвое дольше клипа | `CombatConfig._baseActionSpeed` (`Configs/Battle/Combat.asset`) |
 | Темп клипов из футажа DaD | 0,75 с клипа на 1 с футажа (0,0125 с на кадр 60 fps) | `DungeonWeaponLibrary.FootagePace` |
-| Окно продолжения серии | от середины активной фазы до 65% восстановления | `ComboStart` / `ComboEnd` |
+| Окно продолжения серии | от середины активной фазы до `ComboWindow.Close` из DaD × 0,75; у оружия без данных DaD — до 65% восстановления | `DungeonWeaponLibrary.s_chains` |
+| Старт следующего удара | конец активной фазы + (`Attack.Transition` из DaD × 0,75), 0,03–0,43 с клипа; бленд 0,25 с | `MeleeAttackConfig._chainDelay`, `FighterAnimComponent.SwingFadeTime` |
 | Пауза после последнего удара серии | 1 с | `WeaponConfig._comboCooldown` |
 | Блок из удара | после половины восстановления | `CombatComponent.SimulateAttack` |
-| Рипост | ≈ ×1,5 урона первого удара серии; только после блока самим оружием, не щитом | `Create…` в библиотеке, `CombatComponent.Simulate` |
+| Рипост | ≈ ×1,5 урона первого удара серии, Impact 4; ПКМ во время реакции блока, только после блока самим оружием | `Create…` в библиотеке, `CombatComponent.Simulate` |
 | Смена оружия | доставание 0,5 с; перезарядка и смена идут по Handling Speed, не по Action Speed | `FighterAnimComponent.EquipDuration` |
 
 ## Block
@@ -23,11 +24,10 @@
 |---|---|
 | Угол блока (между направлением блока и направлением на атакующего, по горизонтали) | щиты 100°; оружие 80°; кинжалы, лук, арбалет 70° |
 | Подъём блока | 0,15–0,25 с клипа (Écu 0,15; Round Shield 0,18; лук 0,25) |
-| Импакт / возврат после принятого удара | щиты и кинжалы 0,25 / 0,35 с; мечи и булавы в одной руке 0,28 / 0,4 с; двуручное 0,3 / 0,45 с |
-| Стан при пробитом блоке (Impact > Stability) | 0,8 с |
+| Реакция блока Weak / Mid / Heavy (окно рипоста) | 0,45 / 0,90 / 1,30 с реального времени; Round Shield 0,4 / 0,8 / 1,2 |
 | Стамина блока | нет — стамины в игре нет |
 
-Шкала Impact / Stability — 1..10 (`DungeonWeaponLibrary.s_force`); пара со щитом бьёт Impact оружия и блокирует Stability щита (Round Shield 7, Écu 8).
+Шкала Impact / Stability — Impact Power / Impact Resistance из DaD (`DungeonWeaponLibrary.s_force`); пара со щитом бьёт Impact оружия и блокирует Stability щита (Round Shield 4, Écu 5).
 
 ## Damage
 | Параметр | Значение | Где |

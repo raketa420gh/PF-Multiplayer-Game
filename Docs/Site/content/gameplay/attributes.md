@@ -94,7 +94,7 @@
 - Physical Healing и Magical Healing (с DD-044): `1 + бонусы%`, только экипировка и перки. Physical — бинты, сыворотка мозга, костёр, регенерация во время отдыха; Magical — зелья лечения, лечащие заклинания (`AdventurerComponent.HealScale`).
 - Cooldown Recovery: `1 + бонусы% / 100` (`StatType.CooldownRecovery`, только экипировка и перки); откат навыков и восстановление зарядов у костра делятся на это значение (`GetCooldownDuration`, `SimulateSpellRecovery`).
 - Стаггер: длительность задаёт только атака (`MeleeAttackConfig.StaggerDuration`), статы на неё не влияют.
-- Сбитие блока: у оружия `Impact` 1–10, у блока `Stability` 1–10 (`WeaponConfig`, таблица `DungeonWeaponLibrary.s_force`; у пары «оружие + щит» Impact берётся от оружия, Stability — от щита). Impact > Stability — блок сбит, защитник в стаггере `BlockConfig.BreakDuration`; иначе обычная отдача блока. Урон гасится `Mitigation` блока без модификаторов.
+- Отдача блока: у оружия `Impact` 1–10, у блока `Stability` 1–10 (`WeaponConfig`, таблица `DungeonWeaponLibrary.s_force`; у пары «оружие + щит» Impact берётся от оружия, Stability — от щита). Их сравнение даёт реакцию блока Weak / Mid / Heavy — см. [Бой](#/gameplay/combat). Урон гасится `Mitigation` блока без модификаторов.
 - Штрафы к скорости от брони и оружия применяются без множителей.
 
 ## Классы (голые)

@@ -880,7 +880,7 @@ namespace Game.Scripts.Dungeon
 
             return item switch
             {
-                WeaponItemConfig weapon => weapon.Fits(config, WeaponMask),
+                WeaponItemConfig weapon => weapon.Fits(config, WeaponMask) || config.HasPerkEffect(PerkMask, PerkEffect.AnyWeapon),
                 ArmorItemConfig armor => armor.Fits(config, config.HasPerkEffect(PerkMask, PerkEffect.PlateWear)),
                 _ => true
             };

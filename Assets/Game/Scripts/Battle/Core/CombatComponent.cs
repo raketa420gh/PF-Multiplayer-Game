@@ -113,7 +113,7 @@ namespace Game.Scripts.Battle
         public float TimeScale => State switch
         {
             CombatState.BlockRaise => ActionSpeed * _blockRaiseSpeed,
-            CombatState.Attack or CombatState.BlockImpact or CombatState.Draw => ActionSpeed,
+            CombatState.Attack or CombatState.Draw => ActionSpeed,
             CombatState.Equip or CombatState.Reload or CombatState.Restock => _stats?.HandlingSpeed ?? 1f,
             CombatState.Busy => _busySpeed,
             _ => 1f
@@ -156,7 +156,7 @@ namespace Game.Scripts.Battle
                     CombatState.BlockRaise or CombatState.Block or CombatState.BlockImpact => Mathf.Lerp(Weapon.Block.MoveMultiplier, 1f, _blockSlowRelief),
                     CombatState.Draw => Weapon.Ranged.DrawMoveMultiplier,
                     CombatState.Deflected => _config.DeflectedMoveMultiplier,
-                    // Taken damage does not slow: only a broken guard or a stun does.
+                    // Taken damage does not slow: only a stun does.
                     CombatState.Stagger => IsHitStagger ? 1f : _config.StaggerMoveMultiplier,
                     // Taking a weapon out does not slow: the pace changes once, to the new weapon's.
                     CombatState.Busy => _config.BusyMoveMultiplier,
@@ -178,6 +178,10 @@ namespace Game.Scripts.Battle
         [Networked]
         public NetworkBool IsRiposte { get; private set; }
 
+        /// How the guard took the blow of the BlockImpact under way; its length is the riposte window.
+        [Networked]
+        public BlockReaction Reaction { get; private set; }
+
         [Networked]
         public byte WeaponSlot { get; private set; }
 
@@ -185,7 +189,7 @@ namespace Game.Scripts.Battle
         [Networked]
         public NetworkBool IsOffAttack { get; private set; }
 
-        /// The stagger under way comes from a taken hit, not a broken guard or a stun.
+        /// The stagger under way comes from a taken hit, not a stun.
         [Networked]
         private NetworkBool IsHitStagger { get; set; }
 
@@ -301,7 +305,7 @@ namespace Game.Scripts.Battle
         private bool _isBlockSuppressed;
         private float _blockSlowRelief;
         private float _blockRaiseSpeed = 1f;
-        private bool _isGuardUnbreakable;
+        private bool _isGuardSteady;
         private bool _isAttackSuppressed;
         private bool _isPeaceful;
         private int _seriesStart;
@@ -366,10 +370,10 @@ namespace Game.Scripts.Battle
             _blockRaiseSpeed = speed;
         }
 
-        /// No impact breaks the raised block (a class skill).
-        public void SetGuardUnbreakable(bool isUnbreakable)
+        /// Every blow meets the raised block as a weak one (a class skill).
+        public void SetGuardSteady(bool isSteady)
         {
-            _isGuardUnbreakable = isUnbreakable;
+            _isGuardSteady = isSteady;
         }
 
         /// While a belt item is in hand the primary button uses it instead of attacking.
@@ -574,11 +578,10 @@ namespace Game.Scripts.Battle
                     break;
 
                 case CombatState.BlockImpact:
-                    // Only a block taken on the weapon itself opens the riposte; a shield block goes on to a plain swing.
-                    if (isAttackPressed && weapon.HasRiposte && !weapon.HasShield)
+                    // The block button pressed once more strikes back while the guard is still driven away, so a heavy blow leaves
+                    // more time for it than a light one; only a block taken on the weapon itself opens the riposte, not a shield's.
+                    if (isBlockPressed && weapon.HasRiposte && !weapon.HasShield)
                         StartRiposte();
-                    else if (isAttackPressed && IsSeriesReady)
-                        StartAttack(0);
                     else if (time >= _stateDuration)
                         SetState(isBlockHeld ? CombatState.Block : CombatState.Idle);
                     break;
@@ -785,6 +788,7 @@ namespace Game.Scripts.Battle
             IsOffAttack = false;
             _comboQueued = false;
             IsHitStagger = false;
+            Reaction = BlockReaction.None;
             _stateDuration = duration;
         }
 
@@ -978,15 +982,16 @@ namespace Game.Scripts.Battle
                     Normal = tally.Normal,
                     AttackerPosition = transform.position,
                     StaggerDuration = attack.StaggerDuration,
-                    Impact = weapon.Impact,
+                    Impact = IsRiposte ? WeaponConfig.RiposteImpact : weapon.Impact,
                     DamageType = weapon.DamageType,
                     Attacker = _receiver,
                     Sound = weapon.SoundId,
                     IsHandle = weapon.Sounds != null && tally.Reach < weapon.Sounds.HandleShare,
                     Tag = DamageTag.Melee
-                });
+                }, out BlockReaction reaction);
 
-                isDeflected |= result == HitResult.Blocked || receiver.IsRigid && weapon.IsStoppedByWorld;
+                // A blow heavier than the guard drives it away and swings on, so the series goes on too.
+                isDeflected |= result == HitResult.Blocked && reaction != BlockReaction.Heavy || receiver.IsRigid && weapon.IsStoppedByWorld;
             }
 
             if (_hasWorldHit && weapon.IsStoppedByWorld)
@@ -1009,17 +1014,17 @@ namespace Game.Scripts.Battle
 
         Vector3 DamageReceiverComponent.IOwner.BlockDirection => transform.forward;
 
-        void DamageReceiverComponent.IOwner.OnHitReceived(HitResult result, float staggerDuration, int impact)
+        BlockReaction DamageReceiverComponent.IOwner.GetBlockReaction(int impact)
         {
-            BlockConfig block = Weapon.Block;
+            return _isGuardSteady ? BlockReaction.Weak : Weapon.Block.GetReaction(impact);
+        }
 
-            if (result != HitResult.Hit && impact > block.Stability && !_isGuardUnbreakable)
+        void DamageReceiverComponent.IOwner.OnHitReceived(BlockReaction reaction, float staggerDuration)
+        {
+            if (reaction != BlockReaction.None)
             {
-                SetState(CombatState.Stagger, block.BreakDuration);
-            }
-            else if (result != HitResult.Hit)
-            {
-                SetState(CombatState.BlockImpact, block.ImpactDuration + block.RecoveryDuration);
+                SetState(CombatState.BlockImpact, Weapon.Block.GetReactionTime(reaction));
+                Reaction = reaction;
             }
             // A hit does not cut a swing short: the attack plays out, as in Dark and Darker.
             else if (staggerDuration > 0f && State != CombatState.Attack)

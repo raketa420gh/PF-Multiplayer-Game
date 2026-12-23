@@ -149,10 +149,10 @@ namespace Game.Scripts.Battle
         private FeelGroup BuildTempo()
         {
             return new FeelGroup("Tempo and slows", _combat,
-                FeelParameter.Field("Combat/Tempo", _combat, "_baseActionSpeed", "Combat tempo", "Speed of every attack, block and draw, before the stats of the fighter", 0.2f, 1.5f, 0.005f),
+                FeelParameter.Field("Combat/Tempo", _combat, "_baseActionSpeed", "Combat tempo", "Speed of every attack, guard raise and draw, before the stats of the fighter", 0.2f, 1.5f, 0.005f),
                 FeelParameter.Field("Combat/Equip", _combat, "_equipTime", "Plain equip time", "Seconds to swap weapons that have no draw clip of their own", 0f, 1.5f),
                 FeelParameter.Field("Combat/DeflectedMove", _combat, "_deflectedMoveMultiplier", "Move while deflected", "Share of the run speed after the blade bounced off a wall or a shield", 0f, 1f),
-                FeelParameter.Field("Combat/StaggerMove", _combat, "_staggerMoveMultiplier", "Move while staggered", "Share of the run speed with a broken guard or a stun", 0f, 1f),
+                FeelParameter.Field("Combat/StaggerMove", _combat, "_staggerMoveMultiplier", "Move while staggered", "Share of the run speed while stunned", 0f, 1f),
                 FeelParameter.Field("Combat/BusyMove", _combat, "_busyMoveMultiplier", "Move while busy", "Share of the run speed while casting, drinking or bandaging", 0f, 1f));
         }
 
@@ -201,9 +201,9 @@ namespace Game.Scripts.Battle
         {
             yield return FeelParameter.Field(key + "Move", block, "_moveMultiplier", "Move while blocking", "Share of the run speed with the guard up", 0f, 1f);
             yield return FeelParameter.Field(key + "Raise", block, "_raiseTime", "Guard up", "Seconds before the raised guard starts to block", 0f, 1f);
-            yield return FeelParameter.Field(key + "Impact", block, "_impactDuration", "Block impact", "Seconds the guard shakes after a blocked hit: the riposte window", 0f, 1.5f);
-            yield return FeelParameter.Field(key + "Recovery", block, "_recoveryDuration", "Block recovery", "Seconds after the impact before the guard is steady again", 0f, 1.5f);
-            yield return FeelParameter.Field(key + "Break", block, "_breakDuration", "Guard break", "Real seconds of reeling after a hit too heavy for the guard", 0f, 3f);
+            yield return FeelParameter.Field(key + "Weak", block, "_weakReaction", "Weak block reaction", "Real seconds the guard is driven away by a blow lighter than it; the riposte window", 0.1f, 3f);
+            yield return FeelParameter.Field(key + "Mid", block, "_midReaction", "Mid block reaction", "The same for a blow as heavy as the guard", 0.1f, 3f);
+            yield return FeelParameter.Field(key + "Heavy", block, "_heavyReaction", "Heavy block reaction", "The same for a blow heavier than the guard; the attacker is not deflected", 0.1f, 3f);
         }
 
         private static IEnumerable<FeelParameter> BuildRanged(string key, RangedConfig ranged)

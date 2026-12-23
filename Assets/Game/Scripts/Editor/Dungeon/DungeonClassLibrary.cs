@@ -72,7 +72,7 @@ namespace Game.Scripts.Editor.Dungeon
                     },
                     new AbilityDef
                     {
-                        Name = "Brace", Description = Text("For 6s no blow breaks your block and blocking does not slow you; every melee hit you block throws the attacker back. Needs a shield.", "Not one step."), Kind = AbilityKind.Buff,
+                        Name = "Brace", Description = Text("For 6s any blow barely shakes your block and blocking does not slow you; every melee hit you block throws the attacker back. Needs a shield.", "Not one step."), Kind = AbilityKind.Buff,
                         Effect = StatusEffectKind.Brace, Magnitude = 4f, Duration = 6f, Flags = AbilityFlags.RequiresShield, Cooldown = 30f, CastTime = 0.15f, Glyph = "Br", Color = shield, Subclass = 0, Vfx = VfxStyle.Holy,
                         Art = "a lone shieldbearer planted in a narrow stone corridor, arrows broken against his raised shield"
                     },

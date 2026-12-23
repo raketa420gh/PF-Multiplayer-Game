@@ -98,6 +98,15 @@ namespace Game.Scripts.Battle
         public const float IdleDrop = 0.03f;
         /// Base layer timings, shared with the animation test scene so its jump chain runs as in the game.
         public const float FadeTime = 0.1f;
+        /// One swing of a series flows into the next over this long, and a riposte out of the block, as in Dark and Darker.
+        private const float SwingFadeTime = 0.25f;
+        private const float RiposteFadeTime = 0.15f;
+        /// A weak block is taken softly: the slower fade leaves little of the knock in the clip.
+        private const float WeakBlockFadeTime = 0.2f;
+        /// A blocked blow throws the arms up this far (degrees) by its BlockReaction and this fast; they come back with the reaction.
+        private static readonly float[] s_knockAngles = { 0f, 2f, 7f, 15f };
+        private const float KnockTime = 0.08f;
+        private const float KnockReturn = 60f;
         public const float AirDelay = 0.15f;
         public const float LandTime = 0.35f;
         public const float LandFadeTime = 0.2f;
@@ -256,6 +265,8 @@ namespace Game.Scripts.Battle
         private float _mainArmLeft;
         private Transform[] _upperArms;
         private float _sway;
+        private float _knock;
+        private CombatState _upperCombatState;
 
         private void Awake()
         {
@@ -380,6 +391,7 @@ namespace Game.Scripts.Battle
                 _headBone.localScale = MirrorComponent.IsLocalReflected ? Vector3.one : Vector3.zero;
 
             SwayWeaponArm();
+            KnockArms();
             HoldUpperBody();
         }
 
@@ -506,6 +518,7 @@ namespace Game.Scripts.Battle
                     state = combat.IsRiposte ? states.RiposteLegs : states.AttackLegs[Mathf.Min(combat.AttackIndex, states.AttackLegs.Length - 1)];
                     time = combat.Attack.ToClipTime(combat.StateTime);
                     token = combat.StateTick;
+                    fadeTime = _baseToken != 0 ? SwingFadeTime : FadeTime;
                 }
             }
 
@@ -616,7 +629,13 @@ namespace Game.Scripts.Battle
             }
 
             _animator.SetBool(s_mirror, weapon.IsMirrored);
-            _animator.SetFloat(s_actionSpeed, combat.TimeScale * (combat.State == CombatState.Attack ? combat.Attack.GetClipPace(combat.StateTime) : 1f));
+            float pace = combat.State == CombatState.Attack ? combat.Attack.GetClipPace(combat.StateTime)
+                : combat.State == CombatState.BlockImpact ? weapon.Block.GetClipPace(combat.Reaction, combat.StateTime) : 1f;
+            _animator.SetFloat(s_actionSpeed, combat.TimeScale * pace);
+            float fadeTime = combat.State == CombatState.Attack && _upperCombatState == CombatState.Attack ? SwingFadeTime
+                : combat.State == CombatState.Attack && combat.IsRiposte ? RiposteFadeTime
+                : combat.State == CombatState.BlockImpact && combat.Reaction == BlockReaction.Weak ? WeakBlockFadeTime : FadeTime;
+            _upperCombatState = combat.State;
 
             if (state == _upperState && token == _upperToken)
                 return;
@@ -631,7 +650,7 @@ namespace Game.Scripts.Battle
 
             _upperState = state;
             _upperToken = token;
-            _animator.CrossFadeInFixedTime(state, FadeTime, UpperLayer, time);
+            _animator.CrossFadeInFixedTime(state, fadeTime, UpperLayer, time);
         }
 
         private float UpdatePickUp(bool isAlive)
@@ -680,9 +699,10 @@ namespace Game.Scripts.Battle
 
             if (offState != _offArmState || offToken != _offArmToken)
             {
+                float fadeTime = hasSwing && _offArmToken != 0 ? SwingFadeTime : FadeTime;
                 _offArmState = offState;
                 _offArmToken = offToken;
-                _animator.CrossFadeInFixedTime(offState, FadeTime, _offArmLayer, hasSwing ? combat.Attack.ToClipTime(combat.StateTime) : 0f);
+                _animator.CrossFadeInFixedTime(offState, fadeTime, _offArmLayer, hasSwing ? combat.Attack.ToClipTime(combat.StateTime) : 0f);
             }
 
             if (mainIdle != _mainArmState)
@@ -723,6 +743,34 @@ namespace Game.Scripts.Battle
             float angle = weapon.IdleSway * _sway;
             arm.rotation = Quaternion.AngleAxis(Mathf.Sin(stride) * angle, transform.forward) *
                            Quaternion.AngleAxis(Mathf.Sin(stride * 2f) * angle * 0.5f, transform.right) * arm.rotation;
+        }
+
+        /// A blocked blow throws the weapon back: both arms turn up about the line through the shoulders, so a grip of two hands holds.
+        private void KnockArms()
+        {
+            if (Object == null || !Object.IsValid || _upperArms[0] == null || _upperArms[1] == null)
+                return;
+
+            CombatComponent combat = _fighter.Combat;
+
+            if (combat.State == CombatState.BlockImpact)
+            {
+                float time = combat.StateTime;
+                float back = Mathf.InverseLerp(KnockTime, combat.Weapon.Block.GetReactionTime(combat.Reaction), time);
+                _knock = s_knockAngles[(int)combat.Reaction] * Mathf.Clamp01(time / KnockTime) * Mathf.SmoothStep(1f, 0f, back);
+            }
+            else
+            {
+                _knock = Mathf.MoveTowards(_knock, 0f, KnockReturn * Time.deltaTime);
+            }
+
+            if (_knock <= 0f)
+                return;
+
+            Quaternion turn = Quaternion.AngleAxis(-_knock * _upperWeight, _upperArms[0].position - _upperArms[1].position);
+
+            foreach (Transform arm in _upperArms)
+                arm.rotation = turn * arm.rotation;
         }
 
         private void HoldUpperBody()

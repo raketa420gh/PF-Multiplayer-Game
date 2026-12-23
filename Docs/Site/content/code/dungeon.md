@@ -91,7 +91,7 @@ pop -> net
 
 | Объект | Сетевое состояние | Поведение |
 |---|---|---|
-| `DoorComponent` | `IsOpen`, `IsLocked`, тик конца открытия, направление, `_damage` | Удержание F открывает; запертая требует порог Dexterity или отмычку; мобы открывают сами (`ForceOpen`); ломается ударами: `IWorldHitReceiver.OnWorldHit` копит `max(0, weapon.PropPower − _resistance)` до `_endurance` |
+| `DoorComponent` | `IsOpen`, `IsLocked`, тик конца открытия, направление, `_damage` | Удержание F открывает; запертая требует порог Dexterity или отмычку; мобы открывают сами (`ForceOpen`); ломается ударами: `IWorldHitReceiver.OnWorldHit` копит `max(0, weapon.Impact − _resistance)` до `_endurance` |
 | `ContainerComponent` | `IsOpen` + инвентарь | См. [Предметы → лут и контейнеры](#/code/items#лут-и-контейнеры) |
 | `PortalComponent` | `IsActive`, `IsOpened`, `Passes` | Выход: постамент поднимается по `Activate`, открывается удержанием; спуск: открывается сам. Хост в `FixedUpdateNetwork` пропускает живых искателей в зоне → `adventurer.Extract()` / `Descend()` |
 | `TrapComponent` (не `Interactable`) | `IsArmed`, `TriggerTick`, владелец, кулдаун | Шипы, маятник, чеснок, вентиль: хост делает `OverlapBox` → `ApplyHit` с `DamageTag.Trap` |

@@ -45,6 +45,8 @@ namespace Game.Scripts.Battle
 
         private const int ModeCount = 4;
         private const float HomeRadius = 1f;
+        /// Longer than the reaction to a weak blow: a bot does not parry daggers.
+        private const float RiposteDelay = 0.5f;
 
         private Vector3 _home;
         private Vector2 _look;
@@ -181,6 +183,14 @@ namespace Game.Scripts.Battle
             else
             {
                 input.MoveDirection = new Vector2(_strafe, 0f);
+            }
+
+            // A blow that drove the guard far enough is answered: the block button is let go and pressed again.
+            if (Mode == BotMode.Spar && combat.State == CombatState.BlockImpact)
+            {
+                isBlockDown = weapon.HasRiposte && !weapon.HasShield && combat.StateTime > RiposteDelay;
+
+                return;
             }
 
             if (Mode == BotMode.Spar && ShouldBlock(target, combat, distance))

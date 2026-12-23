@@ -146,26 +146,67 @@ namespace Game.Scripts.Editor.Dungeon
             (RatBite, Fists, "Rat Bite")
         };
 
-        /// Impact of the weapon's hits and Stability of its block, 1..10: a hit with more Impact than the Stability breaks the block.
+        /// DaD's Impact Power of the weapon's blows and Impact Resistance of its guard (Weapons wiki, patch 6.13): a blow lighter than the
+        /// guard, as heavy or heavier gives a weak, mid or heavy block reaction. Props are broken by the same power:
+        /// hits to break = ceil(endurance / (power - resistance)).
         private static readonly Dictionary<string, (int impact, int stability)> s_force = new()
         {
-            ["Bare Hands"] = (1, 1), ["Spellbook"] = (1, 4), ["Rat Bite"] = (1, 1), ["Arming Sword"] = (4, 3), ["Morning Star"] = (6, 3), ["Magic Staff"] = (4, 4),
-            ["Round Shield"] = (1, 7), ["Écu"] = (1, 8), ["Battle Axe"] = (7, 4), ["Bow"] = (3, 1), ["Crossbow"] = (5, 1),
-            ["Viking Sword"] = (5, 3), ["Torch"] = (2, 1), ["Misericorde"] = (2, 2), ["Poniard"] = (2, 2),
-            ["Zweihander"] = (7, 5), ["Club"] = (5, 2), ["Skeleton Sword"] = (4, 3), ["Flanged Mace"] = (6, 3), ["Skeleton Crossbow"] = (5, 1), ["War Maul"] = (9, 4), ["Skeleton Staff"] = (4, 4), ["Spear"] = (5, 4), ["Falchion"] = (5, 3), ["Halberd"] = (7, 4)
+            ["Bare Hands"] = (1, 1), ["Spellbook"] = (1, 3), ["Rat Bite"] = (1, 1), ["Arming Sword"] = (3, 3), ["Morning Star"] = (5, 3), ["Magic Staff"] = (4, 3),
+            ["Round Shield"] = (1, 4), ["Écu"] = (1, 5), ["Battle Axe"] = (4, 4), ["Bow"] = (3, 3), ["Crossbow"] = (4, 4),
+            ["Viking Sword"] = (3, 3), ["Torch"] = (2, 1), ["Misericorde"] = (2, 3), ["Poniard"] = (2, 3), ["Zweihander"] = (4, 4), ["Club"] = (4, 3),
+            ["Skeleton Sword"] = (3, 3), ["Flanged Mace"] = (4, 3), ["Skeleton Crossbow"] = (4, 4), ["War Maul"] = (6, 4), ["Skeleton Staff"] = (4, 3),
+            ["Spear"] = (4, 4), ["Falchion"] = (4, 3), ["Halberd"] = (5, 4)
         };
 
-        /// DaD's Impact Power of each weapon's blows against props (Weapons wiki, patch 6.13): hits to break = ceil(endurance / (power - resistance)).
-        private static readonly Dictionary<string, int> s_propPower = new()
+        /// Our swings run the clips of Dark and Darker at this share of their length, so its gaps between events are cut the same way.
+        private const float ClipShare = 0.75f;
+        /// The index of the riposte in the chain table.
+        public const int RiposteChain = -1;
+
+        /// Seconds of the DaD montages from the end of the hit window to Attack.Transition, when the next swing takes over, and to
+        /// ComboWindow.Close. The last swing of a series has none; weapons DaD does not have take the nearest one's.
+        private static readonly Dictionary<string, (float transition, float close)[]> s_chains = new()
         {
-            ["Bare Hands"] = 1, ["Spellbook"] = 1, ["Rat Bite"] = 1, ["Arming Sword"] = 3, ["Morning Star"] = 5, ["Magic Staff"] = 4, ["Round Shield"] = 1, ["Écu"] = 1,
-            ["Battle Axe"] = 4, ["Bow"] = 3, ["Crossbow"] = 4, ["Viking Sword"] = 3, ["Torch"] = 2, ["Misericorde"] = 2, ["Poniard"] = 2, ["Zweihander"] = 4,
-            ["Club"] = 4, ["Skeleton Sword"] = 3, ["Flanged Mace"] = 4, ["Skeleton Crossbow"] = 4, ["War Maul"] = 6, ["Skeleton Staff"] = 4, ["Spear"] = 4, ["Falchion"] = 4, ["Halberd"] = 5
+            ["Arming Sword"] = new[] { (0.234f, 0.527f), (0.376f, 0.703f) },
+            ["Viking Sword"] = new[] { (0.234f, 0.527f), (0.376f, 0.703f) },
+            ["Falchion"] = new[] { (0.384f, 0.791f), (0.404f, 0.764f) },
+            ["Flanged Mace"] = new[] { (0.140f, 0.492f), (0.146f, 0.519f) },
+            ["Club"] = new[] { (0.237f, 0.560f), (0.262f, 0.649f) },
+            ["Morning Star"] = new[] { (0.200f, 0.482f), (0.200f, 0.482f) },
+            ["Halberd"] = new[] { (0.179f, 0.616f), (0.267f, 0.687f) },
+            ["Battle Axe"] = new[] { (0.293f, 0.743f), (0.293f, 0.743f) },
+            ["Zweihander"] = new[] { (0.334f, 0.768f), (0.567f, 0.840f) },
+            ["War Maul"] = new[] { (0.034f, 0.484f), (0.267f, 0.717f) },
+            ["Spear"] = new[] { (0.278f, 0.486f), (0.319f, 0.727f) },
+            ["Misericorde"] = new[] { (0.115f, 0.322f), (0.230f, 0.450f) },
+            ["Poniard"] = new[] { (0.115f, 0.322f), (0.230f, 0.450f) },
+            ["Magic Staff"] = new[] { (0.286f, 0.600f) }
         };
 
-        public static int PropPower(string displayName)
+        private static readonly Dictionary<string, (float transition, float close)> s_riposteChains = new()
         {
-            return s_propPower.TryGetValue(displayName.Split(" & ")[0], out int power) ? power : 3;
+            ["Spear"] = (0.355f, 0.697f), ["Magic Staff"] = (0.465f, 0.573f), ["Misericorde"] = (0.077f, 0.294f), ["Poniard"] = (0.077f, 0.294f)
+        };
+
+        /// Clip seconds after the hit window before a queued swing takes over and until the button no longer queues it; close 0 = as authored.
+        /// A riposte DaD chains nothing to goes on like the first swing.
+        public static (float delay, float close) Chain(string displayName, int index)
+        {
+            string weapon = displayName.Split(" & ")[0];
+
+            if (!s_chains.TryGetValue(weapon, out (float transition, float close)[] chains) || index >= chains.Length)
+                return default;
+
+            (float transition, float close) = index != RiposteChain ? chains[index]
+                : s_riposteChains.TryGetValue(weapon, out (float, float) riposte) ? riposte : chains[0];
+
+            return (transition * ClipShare, close * ClipShare);
+        }
+
+        /// Real seconds of the weak, mid and heavy block reactions of DaD: a round shield recovers a little sooner than the rest.
+        public static Vector3 BlockReactions(string displayName)
+        {
+            return displayName.EndsWith("Round Shield") ? new Vector3(0.4f, 0.8f, 1.2f) : new Vector3(0.45f, 0.9f, 1.3f);
         }
 
         /// A weapon with a shield hits with the weapon's Impact and blocks with the shield's Stability.

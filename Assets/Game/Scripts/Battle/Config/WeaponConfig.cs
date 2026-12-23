@@ -24,6 +24,15 @@ namespace Game.Scripts.Battle
         LeftShield
     }
 
+    /// How a guard takes a blow, by the Impact of the blow against the Stability of the block: less, equal, more.
+    public enum BlockReaction : byte
+    {
+        None,
+        Weak,
+        Mid,
+        Heavy
+    }
+
     [Serializable]
     public sealed class WeaponAttachment
     {
@@ -175,10 +184,7 @@ namespace Game.Scripts.Battle
     {
         public bool CanBlock => _canBlock;
         public float RaiseTime => _raiseTime;
-        public float ImpactDuration => _impactDuration;
-        public float RecoveryDuration => _recoveryDuration;
         public int Stability => _stability;
-        public float BreakDuration => _breakDuration;
         public float AngleTolerance => _angleTolerance;
         public float MoveMultiplier => _moveMultiplier;
         /// Seconds of the clip that brings the guard down after the block is let go; 0 = none, a crossfade does it.
@@ -190,18 +196,25 @@ namespace Game.Scripts.Battle
         [SerializeField]
         private float _raiseTime = 0.2f;
 
-        [SerializeField]
+        [SerializeField, Tooltip("Clip seconds the weapon is knocked aside for; the reaction plays them at their own pace")]
         private float _impactDuration = 0.25f;
 
-        [SerializeField]
+        [SerializeField, Tooltip("Clip seconds of the way back to the guard, stretched to the rest of the reaction")]
         private float _recoveryDuration = 0.35f;
 
-        /// A hit whose Impact is higher than this breaks the block: the defender reels for BreakDuration.
+        /// Impact Resistance of Dark and Darker, on the scale of WeaponConfig.Impact: it sets the reaction to a blocked blow.
         [SerializeField, Range(1, 10)]
         private int _stability = 3;
 
+        [Header("Real seconds a blocked blow drives the guard away: the riposte window")]
         [SerializeField]
-        private float _breakDuration = 0.8f;
+        private float _weakReaction = 0.45f;
+
+        [SerializeField]
+        private float _midReaction = 0.9f;
+
+        [SerializeField]
+        private float _heavyReaction = 1.3f;
 
         [SerializeField, Range(0f, 180f)]
         private float _angleTolerance = 100f;
@@ -211,6 +224,28 @@ namespace Game.Scripts.Battle
 
         [SerializeField]
         private float _lowerTime;
+
+        public BlockReaction GetReaction(int impact)
+        {
+            return impact < _stability ? BlockReaction.Weak : impact == _stability ? BlockReaction.Mid : BlockReaction.Heavy;
+        }
+
+        public float GetReactionTime(BlockReaction reaction)
+        {
+            return reaction switch
+            {
+                BlockReaction.Weak => _weakReaction,
+                BlockReaction.Mid => _midReaction,
+                BlockReaction.Heavy => _heavyReaction,
+                _ => 0f
+            };
+        }
+
+        /// How fast the block impact clip runs at this time of the reaction.
+        public float GetClipPace(BlockReaction reaction, float time)
+        {
+            return time < _impactDuration ? 1f : _recoveryDuration / Mathf.Max(GetReactionTime(reaction) - _impactDuration, 0.05f);
+        }
     }
 
     [Serializable]
@@ -287,6 +322,9 @@ namespace Game.Scripts.Battle
     [CreateAssetMenu(menuName = "Game/Battle/Weapon Config")]
     public sealed class WeaponConfig : ScriptableObject
     {
+        /// Every riposte strikes with this Impact, as in Dark and Darker.
+        public const int RiposteImpact = 4;
+
         public string DisplayName => _displayName;
         public WeaponKind Kind => _kind;
         public HandSide MainHand => _mainHand;
@@ -317,7 +355,6 @@ namespace Game.Scripts.Battle
         public RangedConfig Ranged => _ranged;
         public DamageType DamageType => _damageType;
         public int Impact => _impact;
-        public int PropPower => _propPower;
         public WeaponSoundConfig Sounds => _sounds;
         public byte SoundId => _sounds != null ? _sounds.Id : (byte)0;
         public bool HasShield => Array.Exists(_attachments, attachment => attachment.Socket is WeaponSocket.RightShield or WeaponSocket.LeftShield);
@@ -407,12 +444,9 @@ namespace Game.Scripts.Battle
         [SerializeField]
         private DamageType _damageType = DamageType.Physical;
 
-        /// How hard the weapon knocks a block, compared with BlockConfig.Stability of the defender.
+        /// DaD's Impact Power: how hard a blow knocks a block, compared with BlockConfig.Stability of the defender, and what it takes
+        /// off a breakable prop's endurance, less the prop's resistance (a spider pot is 4/0).
         [SerializeField, Range(1, 10)]
         private int _impact = 3;
-
-        /// DaD's Impact Power: what one blow takes off a breakable prop's endurance, less the prop's resistance (a spider pot is 4/0).
-        [SerializeField, Range(0, 10)]
-        private int _propPower = 3;
     }
 }

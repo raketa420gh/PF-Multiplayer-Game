@@ -8,7 +8,7 @@
 2. Состояние = `State` + `StateTick`; время внутри состояния `StateTime = SecondsSince(StateTick) × TimeScale`. Все тайминги — секунды клипа из `WeaponConfig`; скорость действий масштабирует часы, а не конфиг.
 3. В активной фазе хост трассирует **запечённую траекторию клинка** лучами с lag compensation.
 4. По каждой цели за взмах собирается один `HitRequest` → `DamageReceiverComponent.ApplyHit`: блок, зона, модификаторы, здоровье.
-5. Блок, жёсткий предмет или стена отправляют атакующего в `Deflected`; защитник уходит в `BlockImpact` (окно рипоста) или `Stagger` (блок пробит).
+5. Блок, жёсткий предмет или стена отправляют атакующего в `Deflected`; защитник уходит в `BlockImpact` (окно рипоста). Удар тяжелее блока (`BlockReaction.Heavy`) атакующего не отбивает.
 6. Никаких RPC: результат уходит сетевыми полями и кольцом событий, вью проигрывают его в `Render`.
 
 ## Машина состояний
@@ -20,7 +20,7 @@ Draw = Draw | натяжение лука
 Reload = Reload | Recoil, Restock
 Attack = Attack | Windup → Active | → Recovery @ember
 Deflected = Deflected | клинок отбит
-Stagger = Stagger | блок пробит, стан
+Stagger = Stagger | удар, стан
 BlockRaise = BlockRaise
 Block = Block | хитбокс блока
 BlockImpact = BlockImpact | окно рипоста
@@ -46,19 +46,18 @@ BlockImpact -> Attack : рипост
 | Переход | Условие (метод) |
 |---|---|
 | Idle → Attack | нажата атака, серия не на кулдауне (`SimulateIdle` → `StartAttack(0)`; мобы выбирают первый удар через `SetSeriesStart`) |
-| Attack → Attack (комбо) | атака зажата внутри `[ComboWindowStart, ComboWindowEnd]` → `_comboQueued`; на `ActiveEnd` стартует `StartAttack(AttackIndex + 1)` (`SimulateAttack`) |
+| Attack → Attack (комбо) | атака зажата внутри `[ComboWindowStart, ComboWindowEnd]` → `_comboQueued`; на `ActiveEnd + ChainDelay` стартует `StartAttack(AttackIndex + 1)` (`SimulateAttack`) |
 | Attack → Idle | прошла `Duration`; после последнего удара серии — кулдаун `ComboCooldown` |
 | Attack → BlockRaise | блок зажат: восстановление обрезается с `ActiveEnd + RecoveryTime × 0.5` |
 | Attack → Deflected | удар заблокирован, цель жёсткая (`IsRigid`) или задета геометрия при `weapon.IsStoppedByWorld` (`ResolveTallies`) |
 | BlockRaise → Block | прошло `Block.RaiseTime` |
-| Block → BlockImpact | принят удар в блок: `ImpactDuration + RecoveryDuration` (`IOwner.OnHitReceived`) |
-| Block → Stagger | сила удара `impact > Block.Stability` и нет `_isGuardUnbreakable`: `BreakDuration` |
-| BlockImpact → Attack (рипост) | нажата атака, `weapon.HasRiposte && !weapon.HasShield` → `StartRiposte`, данные из `WeaponConfig.Riposte` |
+| Block → BlockImpact | принят удар в блок: `BlockConfig.GetReaction(impact)` → `Reaction` (Weak / Mid / Heavy), длина `GetReactionTime` (`IOwner.OnHitReceived`) |
+| BlockImpact → Attack (рипост) | заново нажат `weapon.BlockButton`, `weapon.HasRiposte && !weapon.HasShield` → `StartRiposte`, данные из `WeaponConfig.Riposte` |
 | любое → Stagger | пропущенный удар со `staggerDuration > 0`, но **не** во время своей атаки |
 | Idle / Block → Equip | клавиша слота; `StartEquip`: убрать старое, затем достать новое за `GetEquipTime` |
 | Idle → Busy | `StartBusy(duration, kind)` из слоя Dungeon; отказ во время Attack, Stagger, Busy |
 
-Скорость (`TimeScale`): Attack, BlockImpact, Draw — `stats.ActionSpeed × CombatConfig.BaseActionSpeed` (0,525: удар длится примерно вдвое дольше клипа); BlockRaise — ещё и `× _blockRaiseSpeed`; Equip, Reload, Restock — `stats.HandlingSpeed`; Busy — своя `_busySpeed`.
+Скорость (`TimeScale`): Attack, Draw — `stats.ActionSpeed × CombatConfig.BaseActionSpeed` (0,525: удар длится примерно вдвое дольше клипа); BlockRaise — ещё и `× _blockRaiseSpeed`; Equip, Reload, Restock — `stats.HandlingSpeed`; Busy — своя `_busySpeed`; BlockImpact — реальное время, клип подгоняется под реакцию (`BlockConfig.GetClipPace`).
 
 Длины фаз удара можно растянуть (`MeleeAttackConfig.Stretch`): время состояния переводится во время клипа через `ToClipTime`, клип и трасса идут за ним. Следующий удар серии стартует через `ChainDelay` после активной фазы. Крутится вживую в [Workbench](#/pipelines/workbench).
 
@@ -117,15 +116,15 @@ all : FighterAnim: CrossFade по StateTick | HitFeedback → BattleFeedback: з
 
 ## Данные оружия
 
-`WeaponConfig` (`Battle/Config/WeaponConfig.cs`): `Kind`, `MainHand`, `AnimationPrefix`, `Attachments` (префабы с `WeaponVisual`), `Attacks[]` (`MeleeAttackConfig`: тайминги, окно комбо, урон, трассы), `Riposte`, `Block` (`RaiseTime`, `Stability`, `AngleTolerance`, длительности), `Ranged`, `Sounds`, `Impact`, `PropPower`, `EquipTime`. Ассеты `Configs/Battle/*.asset` генерирует `BattleContentBuilder.BuildWeapons` из `DungeonWeaponLibrary`; порядок каталога (`CatalogOrder`) = индекс оружия в `CombatComponent._loadout`, им же пользуются мобы.
+`WeaponConfig` (`Battle/Config/WeaponConfig.cs`): `Kind`, `MainHand`, `AnimationPrefix`, `Attachments` (префабы с `WeaponVisual`), `Attacks[]` (`MeleeAttackConfig`: тайминги, окно комбо, урон, трассы), `Riposte`, `Block` (`RaiseTime`, `Stability`, `AngleTolerance`, длительности), `Ranged`, `Sounds`, `Impact` (блок, пропы, двери), `EquipTime`. Ассеты `Configs/Battle/*.asset` генерирует `BattleContentBuilder.BuildWeapons` из `DungeonWeaponLibrary`; порядок каталога (`CatalogOrder`) = индекс оружия в `CombatComponent._loadout`, им же пользуются мобы.
 
 ## Точки расширения
 
-- **Новое оружие:** определение в `DungeonWeaponLibrary` (константа, `Create…`, запись в `CreateAll`, `CatalogOrder` — в конец, `s_force`, `s_propPower`; одноручному — строка в `ShieldPairs`), вложение в словаре `attachments` (`BattleContentBuilder.BuildWeapons`), набор звуков в `CombatSoundBuilder`, предмет в `DungeonItemLibrary`. Состояния аниматора `<Prefix>_*` и хитбокс блока создаются билдерами. Полный порядок — [Контент подземелья → новое оружие](#/pipelines/dungeon-content).
+- **Новое оружие:** определение в `DungeonWeaponLibrary` (константа, `Create…`, запись в `CreateAll`, `CatalogOrder` — в конец, `s_force`, `s_chains`; одноручному — строка в `ShieldPairs`), вложение в словаре `attachments` (`BattleContentBuilder.BuildWeapons`), набор звуков в `CombatSoundBuilder`, предмет в `DungeonItemLibrary`. Состояния аниматора `<Prefix>_*` и хитбокс блока создаются билдерами. Полный порядок — [Контент подземелья → новое оружие](#/pipelines/dungeon-content).
 - **Новая атака в серии:** `AttackDefinition` в библиотеке → клипы `<Prefix>_Attack{n}` и `_AttackLegs{n}` → пересборка контента (трассы). Звук взмаха знает только индексы 0–3 (`WeaponSoundConfig.GetSwing`).
 - **Новая зона попадания:** `HitZone`, `HitZoneConfig.GetMultiplier`, `CombatComponent.GetPriority`, `HitFeedbackComponent.GetSurface`, новый `ZoneHitbox` под `HitboxRoot`.
 - **Новый ломаемый или бьющийся предмет:** `HealthComponent` + `HitboxRoot` с хитбоксами + `DamageReceiverComponent` (`_isRigid` — клинок отскакивает); при желании `SetModifier(IHitModifier)` и `HitFeedbackComponent`. Геометрия без здоровья — `IWorldHitReceiver`.
-- **Новый модификатор боя от класса:** сеттер в `CombatComponent` по образцу `SetGuardUnbreakable` и вызов из `AdventurerComponent.FixedUpdateNetwork` (на каждом симулирующем пире).
+- **Новый модификатор боя от класса:** сеттер в `CombatComponent` по образцу `SetGuardSteady` и вызов из `AdventurerComponent.FixedUpdateNetwork` (на каждом симулирующем пире).
 - **Новое состояние:** значение в `CombatState` → ветка в `Simulate` → длительность в `SetState` → маппинг в `FighterAnimComponent.UpdateUpperBody` → `TimeScale`.
 
 ## Грабли
@@ -134,7 +133,7 @@ all : FighterAnim: CrossFade по StateTick | HitFeedback → BattleFeedback: з
 - Правка позы или тайминга без пересборки контента оставляет старые трассы: клип машет одно, урон идёт по другому.
 - Слоты оружия хранят индекс каталога **+ 1** (ноль — «пусто»). `SetSlotWeapon` с оружием, которого нет в каталоге, молча ставит запись 0.
 - Кольца событий по 8: больше восьми попаданий по одной цели между двумя кадрами клиента или больше восьми живых снарядов стрелка — часть потеряется или перезапишется. Урон в событиях — `short`.
-- Удар не обрывает чужой взмах и не замедляет: прервать атаку можно только блоком с отбитием, пробитием блока или станом.
+- Удар не обрывает чужой взмах и не замедляет: прервать атаку можно только блоком с отбитием или станом.
 - Хитбокс блока активен только в `State == Block` и только у текущего оружия; в `BlockRaise` блока ещё нет.
 - Комментарий у `FighterComponent.OnDied` обещает вызов на хосте до обработки ввода — по коду событие поднимается только в `Render`.
 - Команды (`DamageReceiverComponent.CanBeHitBy`): 0 — бьют все; одинаковая ненулевая команда — свои, урон не проходит, кроме спарринга. Искатель получает команду из `DungeonAdmission.TeamOf` (пати — id пати, одиночка — `-1 - PlayerId`), у мобов одна общая.

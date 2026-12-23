@@ -73,7 +73,7 @@ Build Content дополнительно собирает medieval-пропы (`
 - **Одноручное оружие со щитом:** одна строка в `DungeonWeaponLibrary.ShieldPairs`, пары генерирует `WithShield`, атаки пар запекает `BakeShieldSwings`. Пары руками не авторить. Riposte не копируется.
 - **Левая рука / зеркальное оружие** меняет местами ЛКМ/ПКМ, кроме `WeaponKind.TwoHanded`. `IsLeftHanded` запекает зеркало в `.anim` (`BakeLeftHanded` → `ClipMirror`).
 - **Обратный хват** (Poniard): отрицательные `BladeBase/BladeTip`, отрицательный `Strike` на атаку, `IsReverseGrip` на меше.
-- **Ломание пропсов** (DaD: удары = ceil(Endurance / (Impact Power − Impact Resistance))) идёт через отдельное поле `PropPower` (`DungeonWeaponLibrary.s_propPower`), а не через `WeaponConfig.Impact`.
+- **Ломание пропсов** (DaD: удары = ceil(Endurance / (Impact Power − Impact Resistance))) идёт через `WeaponConfig.Impact` (`DungeonWeaponLibrary.s_force`) — тот же Impact, что и у блока.
 - Что откатывать после ребилдов (шум `RebuildFirstPerson` и т. п.): [Сборка и пересборка](#/pipelines/build).
 
 **Источники:** `Assets/Game/Scripts/Editor/Dungeon/DungeonContentBuilder.cs`, `DungeonSceneBuilder.cs`, `Assets/Game/Scripts/Dungeon/System/DungeonDirector.cs`, `StashService.cs`, `Dungeon/View/DungeonTestView.cs`; memory: `dungeon-prototype.md`, `new-weapon-pipeline-quirks.md`, `battle-asset-pipeline.md`, `class-system.md`, `equipment-rework-task.md`, `skeleton-mage-task.md`, `spider-nest-task.md`, `fusion-quirks.md`, `sound-pipeline.md`, `ui-screens-page.md`, `carried-gear.md`, `tripo-workflow.md`.

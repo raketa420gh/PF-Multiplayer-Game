@@ -36,6 +36,7 @@ MonoBehaviour:
     _recoveryTime: 0.4
     _comboWindowStart: 0.4
     _comboWindowEnd: 0.75
+    _chainDelay: 0
     _damage: 20
     _moveMultiplier: 0.6
     _staggerDuration: 0
@@ -47,8 +48,10 @@ MonoBehaviour:
     _raiseTime: 0.20000002
     _impactDuration: 0.25
     _recoveryDuration: 0.3
-    _stability: 4
-    _breakDuration: 0.8
+    _stability: 3
+    _weakReaction: 0.45
+    _midReaction: 0.9
+    _heavyReaction: 1.3
     _angleTolerance: 80
     _moveMultiplier: 0.6
     _lowerTime: 0.22500002
@@ -70,4 +73,3 @@ MonoBehaviour:
   _sounds: {fileID: 0}
   _damageType: 0
   _impact: 1
-  _propPower: 1

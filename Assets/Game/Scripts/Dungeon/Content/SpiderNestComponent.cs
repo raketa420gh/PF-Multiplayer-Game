@@ -143,7 +143,7 @@ namespace Game.Scripts.Dungeon
                 return _health.MaxHealth;
 
             WeaponConfig weapon = request.Attacker != null && request.Attacker.TryGetComponent(out FighterComponent fighter) ? fighter.Combat.Weapon : null;
-            int power = (request.Tag & DamageTag.Thrown) != 0 || weapon == null ? 2 : weapon.PropPower;
+            int power = (request.Tag & DamageTag.Thrown) != 0 || weapon == null ? 2 : weapon.Impact;
 
             return Mathf.Max(0, power - _resistance);
         }

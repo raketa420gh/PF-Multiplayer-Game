@@ -204,7 +204,10 @@ namespace Game.Scripts.Editor.Battle
             (int impact, int stability) = DungeonWeaponLibrary.Force(definition.DisplayName);
             BattleEditorUtility.Set(so, "_impact", impact);
             BattleEditorUtility.Set(so, "_block._stability", stability);
-            BattleEditorUtility.Set(so, "_propPower", DungeonWeaponLibrary.PropPower(definition.DisplayName));
+            Vector3 reactions = DungeonWeaponLibrary.BlockReactions(definition.DisplayName);
+            BattleEditorUtility.Set(so, "_block._weakReaction", reactions.x);
+            BattleEditorUtility.Set(so, "_block._midReaction", reactions.y);
+            BattleEditorUtility.Set(so, "_block._heavyReaction", reactions.z);
 
             so.FindProperty("_attachments").arraySize = attachments.Length;
 
@@ -217,12 +220,12 @@ namespace Game.Scripts.Editor.Battle
             so.FindProperty("_attacks").arraySize = definition.Attacks.Length;
 
             for (int i = 0; i < definition.Attacks.Length; i++)
-                SetAttack(sampler, so, $"_attacks.Array.data[{i}].", assetName, definition, definition.Attacks[i], FighterAnimComponent.AttackSuffix + i);
+                SetAttack(sampler, so, $"_attacks.Array.data[{i}].", assetName, definition, definition.Attacks[i], FighterAnimComponent.AttackSuffix + i, i);
 
             BattleEditorUtility.Set(so, "_hasRiposte", definition.Riposte != null);
 
             if (definition.Riposte != null)
-                SetAttack(sampler, so, "_riposte.", assetName, definition, definition.Riposte, FighterAnimComponent.RiposteSuffix);
+                SetAttack(sampler, so, "_riposte.", assetName, definition, definition.Riposte, FighterAnimComponent.RiposteSuffix, DungeonWeaponLibrary.RiposteChain);
 
             BattleEditorUtility.Set(so, "_block._canBlock", definition.CanBlock);
 
@@ -264,7 +267,7 @@ namespace Game.Scripts.Editor.Battle
         }
 
         private static void SetAttack(TraceSampler sampler, SerializedObject so, string path, string assetName, WeaponDefinition definition,
-            AttackDefinition attack, string suffix)
+            AttackDefinition attack, string suffix, int index)
         {
             sampler.SampleTrace(definition, attack, definition.Prefix + suffix, out List<Vector3> traceBase, out List<Vector3> traceTip);
             CheckPeak(assetName + suffix, attack, traceBase, traceTip);
@@ -273,7 +276,10 @@ namespace Game.Scripts.Editor.Battle
             BattleEditorUtility.Set(so, path + "_activeTime", attack.Active);
             BattleEditorUtility.Set(so, path + "_recoveryTime", attack.Recovery);
             BattleEditorUtility.Set(so, path + "_comboWindowStart", attack.ComboStart);
-            BattleEditorUtility.Set(so, path + "_comboWindowEnd", attack.ComboEnd);
+            (float delay, float close) = DungeonWeaponLibrary.Chain(definition.DisplayName, index);
+            float end = attack.Windup + attack.Active;
+            BattleEditorUtility.Set(so, path + "_comboWindowEnd", close > 0f ? Mathf.Min(end + close, end + attack.Recovery) : attack.ComboEnd);
+            BattleEditorUtility.Set(so, path + "_chainDelay", delay);
             BattleEditorUtility.Set(so, path + "_damage", attack.Damage);
             BattleEditorUtility.Set(so, path + "_moveMultiplier", attack.MoveMultiplier);
             BattleEditorUtility.Set(so, path + "_staggerDuration", attack.Stagger);
