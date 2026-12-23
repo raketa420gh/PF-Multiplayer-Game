@@ -72,10 +72,7 @@ namespace Game.Scripts.Battle
             if (_blocker != null)
                 Physics.IgnoreCollision(_collider, _blocker);
 
-            _controller.acceleration = _config.Acceleration;
-            _controller.braking = _config.Braking;
-            _controller.gravity = _config.Gravity;
-            _controller.jumpImpulse = _config.JumpImpulse;
+            ApplyConfig();
             _controller.rotationSpeed = 0f;
 
             if (HasStateAuthority)
@@ -86,6 +83,7 @@ namespace Game.Scripts.Battle
         public void Simulate(Vector2 move, Vector2 look, bool isWalk, bool isCrouch, bool isJump, float speedMultiplier, bool isSeated = false, bool isInSeat = false)
         {
             _isSettled = false;
+            ApplyConfig();
             SetBodyActive(true);
             Pitch = Mathf.Clamp(look.x, -MaxPitch, MaxPitch);
             transform.rotation = Quaternion.Euler(0f, look.y, 0f);
@@ -178,6 +176,15 @@ namespace Game.Scripts.Battle
         public void AddImpulse(Vector3 impulse)
         {
             _controller.Velocity += impulse;
+        }
+
+        /// Every tick: the config may be tuned while the game runs.
+        private void ApplyConfig()
+        {
+            _controller.acceleration = _config.Acceleration;
+            _controller.braking = _config.Braking;
+            _controller.gravity = _config.Gravity;
+            _controller.jumpImpulse = _config.JumpImpulse;
         }
 
         private void SimulateDash()

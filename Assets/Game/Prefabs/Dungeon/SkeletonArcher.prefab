@@ -410,6 +410,7 @@ GameObject:
   - component: {fileID: 8444458802610377163}
   - component: {fileID: 4045129841216363464}
   - component: {fileID: 7771868889249206973}
+  - component: {fileID: 668908813407871323}
   m_Layer: 3
   m_Name: SkeletonArcher
   m_TagString: Untagged
@@ -501,6 +502,7 @@ MonoBehaviour:
   - {fileID: 8444458802610377163}
   - {fileID: 4045129841216363464}
   - {fileID: 7771868889249206973}
+  - {fileID: 668908813407871323}
   - {fileID: 3155521219816535174}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &6952371147597784606
@@ -684,6 +686,7 @@ MonoBehaviour:
   _WeaponSlot: 0
   _IsOffAttack:
     RawValue: 0
+  _config: {fileID: 11400000, guid: 763c453643fe47d6a658a4005106cfc0, type: 2}
   _body: {fileID: 8348232371196827125}
   _projectiles: {fileID: 2228885330639434597}
   _receiver: {fileID: 2303386262424084140}
@@ -774,11 +777,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 257
   _slotCount: 1
-  _equipTime: 0.35
-  _baseActionSpeed: 0.525
-  _deflectedMoveMultiplier: 0.5
-  _staggerMoveMultiplier: 0.3
-  _busyMoveMultiplier: 0.65
   _drawTraces: 0
 --- !u!114 &2077429757272414015
 MonoBehaviour:
@@ -1173,6 +1171,25 @@ MonoBehaviour:
   _footwear: 1
   _inventory: {fileID: 0}
   _ownSteps: []
+--- !u!114 &668908813407871323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 684760198009549810}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e549f0e9040f244479c01337f56afaff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.BoneBurstComponent
+  _monster: {fileID: 8231138332330745838}
+  _model: {fileID: 1258385097773515186}
+  _avatar: {fileID: 9000000, guid: bc5a4464ab9f98247ac9654c344a78af, type: 3}
+  _rig: {fileID: 3524785511729183560}
+  _material: {fileID: 13400000, guid: ee11e28a38583cf4599965ef1aec87dc, type: 2}
+  _layer: 11
+  _speed: {x: 1, y: 2.2}
 --- !u!1 &785811347672840654
 GameObject:
   m_ObjectHideFlags: 0

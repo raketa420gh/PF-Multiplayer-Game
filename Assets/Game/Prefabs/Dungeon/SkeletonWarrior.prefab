@@ -4937,6 +4937,7 @@ GameObject:
   - component: {fileID: 1102175109911221118}
   - component: {fileID: 9138762306797395139}
   - component: {fileID: 371690887359497255}
+  - component: {fileID: 4393590238717351968}
   m_Layer: 3
   m_Name: SkeletonWarrior
   m_TagString: Untagged
@@ -5028,6 +5029,7 @@ MonoBehaviour:
   - {fileID: 1102175109911221118}
   - {fileID: 9138762306797395139}
   - {fileID: 371690887359497255}
+  - {fileID: 4393590238717351968}
   - {fileID: 4430539527464221349}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &3402983603853267769
@@ -5211,6 +5213,7 @@ MonoBehaviour:
   _WeaponSlot: 0
   _IsOffAttack:
     RawValue: 0
+  _config: {fileID: 11400000, guid: 763c453643fe47d6a658a4005106cfc0, type: 2}
   _body: {fileID: 7868104842574222234}
   _projectiles: {fileID: 4455570913608805159}
   _receiver: {fileID: 5764135376420335347}
@@ -5301,11 +5304,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 257
   _slotCount: 1
-  _equipTime: 0.35
-  _baseActionSpeed: 0.525
-  _deflectedMoveMultiplier: 0.5
-  _staggerMoveMultiplier: 0.3
-  _busyMoveMultiplier: 0.65
   _drawTraces: 0
 --- !u!114 &1223876200443837376
 MonoBehaviour:
@@ -5700,6 +5698,25 @@ MonoBehaviour:
   _footwear: 1
   _inventory: {fileID: 0}
   _ownSteps: []
+--- !u!114 &4393590238717351968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9068025197106564086}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e549f0e9040f244479c01337f56afaff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.BoneBurstComponent
+  _monster: {fileID: 1023200778104450000}
+  _model: {fileID: 3890124368840716895}
+  _avatar: {fileID: 9000000, guid: bc5a4464ab9f98247ac9654c344a78af, type: 3}
+  _rig: {fileID: 7938016497096091475}
+  _material: {fileID: 13400000, guid: ee11e28a38583cf4599965ef1aec87dc, type: 2}
+  _layer: 11
+  _speed: {x: 1, y: 2.2}
 --- !u!1 &9112265355501413247
 GameObject:
   m_ObjectHideFlags: 0

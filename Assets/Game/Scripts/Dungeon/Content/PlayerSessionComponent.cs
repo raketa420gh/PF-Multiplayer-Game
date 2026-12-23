@@ -19,7 +19,7 @@ namespace Game.Scripts.Dungeon
 
     /// Per-player object of a scene session: class, level, kit and stash. The hub edits them, the dungeon takes the kit
     /// in and hands the run result back; the owner's PlayerPrefs carry everything between the scenes.
-    public sealed class PlayerSessionComponent : NetworkBehaviour, InventoryActionsComponent.IOwner
+    public sealed partial class PlayerSessionComponent : NetworkBehaviour, InventoryActionsComponent.IOwner
     {
         public const byte LoadKit = 0;
         /// Stash pages load as kinds LoadStash … LoadStash + StashPages - 1.
@@ -369,6 +369,7 @@ namespace Game.Scripts.Dungeon
             AdventurerId = adventurer.Id;
             Team = adventurer.Team;
             State = SessionState.InDungeon;
+            ApplyImmortality(adventurer);
         }
 
         public void AddExperience(int amount)

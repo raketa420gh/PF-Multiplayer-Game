@@ -98,7 +98,7 @@ namespace Game.Scripts.Battle
             {
                 visual.SetTrailActive(isActivePhase && striking == slot);
                 visual.SetDraw(isDrawn, drawHand, hasArrow);
-                visual.SetClosed(isClosed || isAttack && visual.IsShutInAttack(_combat.StateTime) ||
+                visual.SetClosed(isClosed || isAttack && visual.IsShutInAttack(_combat.Attack.ToClipTime(_combat.StateTime)) ||
                                  isEquip && visual.IsShutInEquip(_combat.IsUnequipping, _combat.EquipClipTime));
             }
 

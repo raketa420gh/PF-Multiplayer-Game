@@ -58,7 +58,9 @@ BlockImpact -> Attack : рипост
 | Idle / Block → Equip | клавиша слота; `StartEquip`: убрать старое, затем достать новое за `GetEquipTime` |
 | Idle → Busy | `StartBusy(duration, kind)` из слоя Dungeon; отказ во время Attack, Stagger, Busy |
 
-Скорость (`TimeScale`): Attack, BlockImpact, Draw — `stats.ActionSpeed × _baseActionSpeed` (0,525: удар длится примерно вдвое дольше клипа); BlockRaise — ещё и `× _blockRaiseSpeed`; Equip, Reload, Restock — `stats.HandlingSpeed`; Busy — своя `_busySpeed`.
+Скорость (`TimeScale`): Attack, BlockImpact, Draw — `stats.ActionSpeed × CombatConfig.BaseActionSpeed` (0,525: удар длится примерно вдвое дольше клипа); BlockRaise — ещё и `× _blockRaiseSpeed`; Equip, Reload, Restock — `stats.HandlingSpeed`; Busy — своя `_busySpeed`.
+
+Длины фаз удара можно растянуть (`MeleeAttackConfig.Stretch`): время состояния переводится во время клипа через `ToClipTime`, клип и трасса идут за ним. Следующий удар серии стартует через `ChainDelay` после активной фазы. Крутится вживую в [Workbench](#/pipelines/workbench).
 
 Чего нет: отмены и финтов (взмах всегда доигрывается), хит-стопа, замедления от полученного урона. Парное оружие: кнопка блока запускает серию второй руки (`IsOffAttack`), блокировать таким набором нельзя.
 

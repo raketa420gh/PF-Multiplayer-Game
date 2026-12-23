@@ -43,14 +43,14 @@ root -> map
 
 - Подписан на `DungeonContext.OnLocalSessionChanged / OnLocalAdventurerChanged`; при появлении тела привязывает HUD, инвентарь и колёса заклинаний.
 - `ApplyState()` выбирает экран по `session.State`: `Lobby` и `Descending` — загрузка, `InDungeon` — HUD, остальное (Dead, Extracted…) — `ResultView`. Экран смерти ждёт, пока `CorpseComponent.IsDeathCamActive`.
-- Клавиши в `Update`: H — помощь, Esc — закрыть верхнее или пауза, Tab / I — инвентарь, M — карта, F2 — список тестовых мобов (только `Match.IsTest`).
+- Клавиши в `Update`: H — помощь, Esc — закрыть верхнее или пауза, Tab / I — инвентарь, M — карта, F2 — [Workbench](#/pipelines/workbench).
 - Курсор и блокировка боевого ввода — одна точка: `BattleContext.Input.SetUiOpen(bool)`.
 - `UpdateContainer()` следит за `adventurer.OpenedContainer`: открылся — показать инвентарь со второй сеткой (`InventoryView.SetOther`), закрыли инвентарь — `RpcCloseContainer`.
 - Колёса заклинаний ведёт `SpellWheelDriver` (не `MonoBehaviour`, обновляется из корня).
 
 ### Экраны
 
-Все наследуют `DisplayableView` (`Dungeon/View/`): `DungeonHudView`, `InventoryView`, `MapView`, `ResultView`, `RunDetailsView`, `LoadingView`, `PauseMenuView`, `HelpView`, `SpellWheelView`, `SpellMarkerView`, `AimCrosshairView`, `DungeonTestView` (IMGUI), хаб — `HubPagesView`, `HubBoardView`, `SkillsView`, `MerchantsView`, выбор персонажа — `CharacterSelectView`, `CharacterCreateView`. Части экранов без `Show / Hide`: `ItemGridView`, `ItemView`, `EquipSlotView`, `ItemDropZone`, `StashPagesView`, `SpellsView`, `StatsView`, `MinimapView`, `MapFogView`, `CompassView`, `AbilityIconView`; свои `Graphic` — `WheelGraphic`, `ArcGraphic`, `HexChartGraphic`, `SwarmZoneGraphic`.
+Все наследуют `DisplayableView` (`Dungeon/View/`): `DungeonHudView`, `InventoryView`, `MapView`, `ResultView`, `RunDetailsView`, `LoadingView`, `PauseMenuView`, `HelpView`, `SpellWheelView`, `SpellMarkerView`, `AimCrosshairView`, `WorkbenchView` (UI Toolkit), хаб — `HubPagesView`, `HubBoardView`, `SkillsView`, `MerchantsView`, выбор персонажа — `CharacterSelectView`, `CharacterCreateView`. Части экранов без `Show / Hide`: `ItemGridView`, `ItemView`, `EquipSlotView`, `ItemDropZone`, `StashPagesView`, `SpellsView`, `StatsView`, `MinimapView`, `MapFogView`, `CompassView`, `AbilityIconView`; свои `Graphic` — `WheelGraphic`, `ArcGraphic`, `HexChartGraphic`, `SwarmZoneGraphic`.
 
 | Экран | Что читает | Что отправляет |
 |---|---|---|
@@ -126,5 +126,5 @@ is -> da
 - Любой экран с курсором обязан пройти через `SetUiOpen`: иначе курсор остаётся захваченным, а клики уходят в атаку.
 - HUD и вью исполняются и у хоста, и у клиента: поля без `[Networked]` (хост-только кеши в `AdventurerComponent`) на клиенте пусты — HUD по ним покажет ноль.
 - Звук и частицы — только из `Render`: `FixedUpdateNetwork` у владельца повторяется при ресимуляции.
-- `DungeonTestView` и `EquipmentFitView` — IMGUI: это инструменты разработчика, а не образец для игровых экранов.
+- `WorkbenchView` (UI Toolkit) и `EquipmentFitView` (IMGUI) — инструменты разработчика, а не образец для игровых экранов.
 - В билде сервера UI и звук есть (обычный Win64-плеер), просто никем не видимы: логика не должна зависеть от того, что вью «отработали».

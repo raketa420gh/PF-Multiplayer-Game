@@ -416,6 +416,7 @@ namespace Game.Scripts.Editor.Battle
             so.ApplyModifiedPropertiesWithoutUndo();
 
             so = new SerializedObject(combat);
+            BattleEditorUtility.Set(so, "_config", BattleEditorUtility.LoadOrCreate<CombatConfig>($"{BattleEditorUtility.ConfigsFolder}/Combat.asset"));
             BattleEditorUtility.Set(so, "_body", body);
             BattleEditorUtility.Set(so, "_projectiles", projectiles);
             BattleEditorUtility.Set(so, "_receiver", receiver);

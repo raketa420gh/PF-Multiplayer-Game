@@ -30,7 +30,7 @@ namespace Game.Scripts.Dungeon
         private PauseMenuView _pause;
 
         [SerializeField]
-        private DungeonTestView _test;
+        private WorkbenchView _workbench;
 
         [SerializeField]
         private TMP_Text _promptText;
@@ -76,7 +76,7 @@ namespace Game.Scripts.Dungeon
             _hud.Hide();
             _pages.Hide();
             _pause.Hide();
-            _test.Hide();
+            _workbench.Hide();
             _loading.Show();
             _loading.SetStatus("Entering the hub...", 1f);
             _context.Battle.Input.SetUiOpen(true);
@@ -87,7 +87,7 @@ namespace Game.Scripts.Dungeon
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.H))
+            if (Input.GetKeyDown(KeyCode.H) && !_workbench.IsTyping)
                 _help.SetShown(!_help.IsShown);
 
             if (Time.timeSinceLevelLoad > _noticeTime)
@@ -107,13 +107,13 @@ namespace Game.Scripts.Dungeon
             if (!_isReady)
                 return;
 
-            if (Input.GetKeyDown(KeyCode.F2) && !_pages.IsShown && !_pause.IsShown)
-                SetTestOpen(!_test.IsShown);
+            if (!_pages.IsShown && !_pause.IsShown)
+                UpdateWorkbench();
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (_test.IsShown)
-                    SetTestOpen(false);
+                if (_workbench.IsShown)
+                    _workbench.Escape();
                 else if (_pages.IsShown)
                     SetPageOpen(false);
                 else
@@ -126,7 +126,7 @@ namespace Game.Scripts.Dungeon
                 return;
             }
 
-            if (_pause.IsShown || _pages.IsShown || _test.IsShown || !hasBody)
+            if (_pause.IsShown || _pages.IsShown || _workbench.IsFocused || !hasBody)
             {
                 if (hasBody)
                     _wheels.Close(_adventurer, false);
@@ -209,16 +209,22 @@ namespace Game.Scripts.Dungeon
         private void SetPageOpen(bool isOpen)
         {
             InteractOutline.SetStation(null);
+            _workbench.Hide();
             _pages.SetShown(isOpen);
             _hud.SetShown(!isOpen);
             _promptText.text = string.Empty;
             _context.Battle.Input.SetUiOpen(isOpen);
         }
 
-        private void SetTestOpen(bool isOpen)
+        private void UpdateWorkbench()
         {
-            _test.SetShown(isOpen);
-            _context.Battle.Input.SetUiOpen(isOpen);
+            if (Input.GetKeyDown(KeyCode.F2))
+                _workbench.Toggle();
+
+            _workbench.ReleaseOnClick();
+
+            if (_context.Battle.Input.IsUiOpen != _workbench.IsFocused)
+                _context.Battle.Input.SetUiOpen(_workbench.IsFocused);
         }
 
         private static bool IsTyping()
@@ -230,6 +236,7 @@ namespace Game.Scripts.Dungeon
 
         private void SetPauseOpen(bool isOpen)
         {
+            _workbench.Hide();
             _pause.SetShown(isOpen);
             _context.Battle.Input.SetUiOpen(isOpen);
         }

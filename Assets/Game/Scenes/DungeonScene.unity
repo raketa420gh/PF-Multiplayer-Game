@@ -11392,6 +11392,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 62fa0e1cca79e9f439d35c3bbabf2dd3, type: 2}
   - {fileID: 11400000, guid: cf0183e31ebb56843a4209b0d88b1dad, type: 2}
   _config: {fileID: 11400000, guid: 4eea3c4f06f7cba43af380465076db35, type: 2}
+  _feel: {fileID: 11400000, guid: 40760aab900a480fbdb6fe224005ca8a, type: 2}
   _director: {fileID: 306502467}
   _catacombs: {fileID: 33244918}
 --- !u!114 &306502467
@@ -62362,7 +62363,7 @@ MonoBehaviour:
   _map: {fileID: 1076521622}
   _inventoryPreview: {fileID: 1559323579}
   _pause: {fileID: 429039302}
-  _test: {fileID: 1628948116}
+  _workbench: {fileID: 1628948116}
 --- !u!114 &1554074954
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65535,7 +65536,7 @@ GameObject:
   - component: {fileID: 1628948117}
   - component: {fileID: 1628948116}
   m_Layer: 5
-  m_Name: DungeonTest
+  m_Name: Workbench
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65552,15 +65553,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1edae9ad8087168409897489b6f44387, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.DungeonTestView
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.WorkbenchView
   _context: {fileID: 306502466}
-  _area:
-    serializedVersion: 2
-    x: 20
-    y: 120
-    width: 260
-    height: 600
-  _isHub: 0
+  _panel: {fileID: 11400000, guid: e9a09db5323bc2648b20afe53e5fa8b9, type: 2}
 --- !u!4 &1628948117
 Transform:
   m_ObjectHideFlags: 0

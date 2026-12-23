@@ -36,7 +36,7 @@ namespace Game.Scripts.Dungeon
         private PauseMenuView _pause;
 
         [SerializeField]
-        private DungeonTestView _test;
+        private WorkbenchView _workbench;
 
         private PlayerSessionComponent _session;
         private AdventurerComponent _adventurer;
@@ -71,7 +71,7 @@ namespace Game.Scripts.Dungeon
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.H))
+            if (Input.GetKeyDown(KeyCode.H) && !_workbench.IsTyping)
                 _help.SetShown(!_help.IsShown);
 
             if (_session == null || _session.Object == null || !_session.Object.IsValid)
@@ -94,17 +94,25 @@ namespace Game.Scripts.Dungeon
                 return;
             }
 
+            if (Input.GetKeyDown(KeyCode.F2) && _session.IsWorkbenchAllowed)
+                _workbench.Toggle();
+
+            if (!_isInventoryOpen)
+                _workbench.ReleaseOnClick();
+
+            RefreshCursor();
+
+            if (_workbench.IsTyping)
+                return;
+
             if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.I))
                 SetInventoryOpen(!_isInventoryOpen);
 
             if (Input.GetKeyDown(KeyCode.M) && _map.HasFloors)
                 _map.SetShown(!_map.IsShown);
 
-            if (Input.GetKeyDown(KeyCode.F2) && _context.Match != null && _context.Match.IsTest)
-                SetTestOpen(!_test.IsShown);
-
             UpdateContainer();
-            _wheels.Update(_adventurer, _isInventoryOpen);
+            _wheels.Update(_adventurer, _isInventoryOpen || _workbench.IsFocused);
         }
 
         /// Escape closes the inventory or the map first; otherwise it toggles the menu.
@@ -112,18 +120,21 @@ namespace Game.Scripts.Dungeon
         {
             if (_isInventoryOpen)
                 SetInventoryOpen(false);
-            else if (_test.IsShown)
-                SetTestOpen(false);
+            else if (_workbench.IsShown)
+                _workbench.Escape();
             else if (_map.IsShown)
                 _map.Hide();
             else
                 SetPauseOpen(!_pause.IsShown);
         }
 
-        private void SetTestOpen(bool isOpen)
+        /// The cursor is free while the inventory is open or the workbench holds it.
+        private void RefreshCursor()
         {
-            _test.SetShown(isOpen);
-            _context.Battle.Input.SetUiOpen(isOpen || _isInventoryOpen);
+            bool isUiOpen = _isInventoryOpen || _workbench.IsFocused;
+
+            if (_context.Battle.Input.IsUiOpen != isUiOpen)
+                _context.Battle.Input.SetUiOpen(isUiOpen);
         }
 
         private void SetPauseOpen(bool isOpen)
@@ -176,7 +187,7 @@ namespace Game.Scripts.Dungeon
                     break;
                 default:
                     _result.Bind(_session);
-                    _test.Hide();
+                    _workbench.Hide();
                     _hud.Hide();
                     _inventory.Hide();
                     _map.Hide();
@@ -191,7 +202,7 @@ namespace Game.Scripts.Dungeon
         /// The session waits for its kit and the adventurer spawn: the loading screen stays up until the body exists.
         private void ShowLoading()
         {
-            _test.Hide();
+            _workbench.Hide();
             _hud.Hide();
             _result.Hide();
             _inventory.Hide();
@@ -206,7 +217,7 @@ namespace Game.Scripts.Dungeon
         {
             _isInventoryOpen = isOpen;
             _inventory.SetShown(isOpen);
-            _context.Battle.Input.SetUiOpen(isOpen || _test.IsShown);
+            RefreshCursor();
 
             if (isOpen)
                 _map.Hide();

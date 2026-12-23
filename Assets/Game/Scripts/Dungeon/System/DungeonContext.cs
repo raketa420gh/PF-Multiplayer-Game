@@ -21,6 +21,8 @@ namespace Game.Scripts.Dungeon
         public ItemDatabase Items => _items;
         public ClassConfig[] Classes => _classes;
         public DungeonConfig Config => _config;
+        /// Hand tuning of the battle configs (the workbench turns it).
+        public GameFeelConfig Feel => _feel;
         public PlayerSessionComponent LocalSession => _localSession;
         public AdventurerComponent LocalAdventurer => _localAdventurer;
         public MatchComponent Match => _match;
@@ -41,6 +43,9 @@ namespace Game.Scripts.Dungeon
         private DungeonConfig _config;
 
         [SerializeField]
+        private GameFeelConfig _feel;
+
+        [SerializeField]
         private DungeonDirector _director;
 
         [SerializeField]
@@ -54,6 +59,10 @@ namespace Game.Scripts.Dungeon
         private void Awake()
         {
             s_instance = this;
+
+            // The character select screen has no fight to tune.
+            if (_feel != null)
+                _feel.Apply();
         }
 
         private void OnDestroy()

@@ -81,7 +81,7 @@ Return -> Idle
 
 ## Смерть и лут
 
-Хост: `MonsterComponent.Reward()` — опыт и убийство уходят `LastAttacker`, встроенный `ContainerComponent` трупа (`_corpse`) наполняется из `config.LootTable` (нет контейнера — обыскивать нечего). Тело лежит до `ResetDungeon`. Вид смерти локальный: рэгдолл или `BoneBurstComponent` (меш разлетается на куски, лежит и уходит в пол).
+Хост: `MonsterComponent.Reward()` — опыт и убийство уходят `LastAttacker`, встроенный `ContainerComponent` трупа (`_corpse`) наполняется из `config.LootTable` (нет контейнера — обыскивать нечего). Тело лежит до `ResetDungeon`. Вид смерти локальный: рэгдолл или `BoneBurstComponent` (`IsBursting`: все скелеты, кроме мага) — меш разлетается на куски, лежит и уходит в пол. Кости с лутом лежат, пока их не обыщут до конца.
 
 `Battle/AI/BotBrainComponent.cs` — не моб, а спарринг-бот арены и хаба: тоже `IInputSource`, сетевой `Mode` (Passive / Block / Attack / Spar), без NavMesh.
 

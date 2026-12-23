@@ -419,6 +419,7 @@ namespace Game.Scripts.Dungeon
         private readonly AdventurerStats _stats = new();
         private ClassConfig _class;
         private PlayerSessionComponent _session;
+        private int _appliedPerks;
         private static readonly RaycastHit[] s_lookHits = new RaycastHit[16];
         private InteractableComponent _lookTarget;
         private float _swarmAccumulator;
@@ -576,6 +577,13 @@ namespace Game.Scripts.Dungeon
             Floor = floor;
             State = AdventurerState.Alive;
             IsLoadingIn = true;
+        }
+
+        /// Workbench: another set of perks on the living body; every peer recounts the stats once it sees the new mask.
+        public void SetPerks(int mask, long ranks)
+        {
+            PerkMask = mask;
+            PerkRanks = ranks;
         }
 
         /// Spawn callback of an adventurer coming down from the floor above.
@@ -938,12 +946,13 @@ namespace Game.Scripts.Dungeon
         }
 
         private bool IsStatsChanged => _appliedVersion != _inventory.Version || _appliedBelt != BeltSlot || _appliedWeaponSet != HeldWeaponSet
-            || _appliedEffects != _effects.GetSignature() || _appliedResource != Resource;
+            || _appliedEffects != _effects.GetSignature() || _appliedResource != Resource || _appliedPerks != PerkMask;
 
         private void RefreshStats(bool fillHealth)
         {
             _appliedVersion = _inventory.Version;
             _appliedResource = Resource;
+            _appliedPerks = PerkMask;
             _appliedEffects = _effects.GetSignature();
             int level = _session != null ? _session.Level : 1;
             _appliedForm = Form;

@@ -92,7 +92,7 @@ namespace Game.Scripts.Battle
         public WeaponConfig AttackWeapon => IsOffAttack && OffWeapon != null ? OffWeapon : Weapon;
         public MeleeAttackConfig Attack => IsRiposte ? AttackWeapon.Riposte : AttackWeapon.Attacks[Mathf.Min(AttackIndex, AttackWeapon.Attacks.Length - 1)];
         public float StateTime => Runner.SecondsSince(StateTick) * TimeScale;
-        public float EquipTime => _equipTime;
+        public float EquipTime => _config.EquipTime;
         /// The first part of an Equip: the weapon in the hand is being put away, the chosen one is taken out after it.
         public bool IsUnequipping => State == CombatState.Equip && StateTime < _stateDuration;
         /// Seconds into the clip of the part of an Equip under way.
@@ -118,7 +118,7 @@ namespace Game.Scripts.Battle
             CombatState.Busy => _busySpeed,
             _ => 1f
         };
-        public float ActionSpeed => (_stats?.ActionSpeed ?? 1f) * _baseActionSpeed;
+        public float ActionSpeed => (_stats?.ActionSpeed ?? 1f) * _config.BaseActionSpeed;
         public Hitbox[] BlockHitboxes => _blockHitboxes;
         public DamageReceiverComponent Receiver => _receiver;
         public ProjectileComponent Projectiles => _projectiles;
@@ -155,11 +155,11 @@ namespace Game.Scripts.Battle
                     CombatState.Attack => Attack.MoveMultiplier,
                     CombatState.BlockRaise or CombatState.Block or CombatState.BlockImpact => Mathf.Lerp(Weapon.Block.MoveMultiplier, 1f, _blockSlowRelief),
                     CombatState.Draw => Weapon.Ranged.DrawMoveMultiplier,
-                    CombatState.Deflected => _deflectedMoveMultiplier,
+                    CombatState.Deflected => _config.DeflectedMoveMultiplier,
                     // Taken damage does not slow: only a broken guard or a stun does.
-                    CombatState.Stagger => IsHitStagger ? 1f : _staggerMoveMultiplier,
+                    CombatState.Stagger => IsHitStagger ? 1f : _config.StaggerMoveMultiplier,
                     // Taking a weapon out does not slow: the pace changes once, to the new weapon's.
-                    CombatState.Busy => _busyMoveMultiplier,
+                    CombatState.Busy => _config.BusyMoveMultiplier,
                     _ => 1f
                 };
             }
@@ -190,6 +190,9 @@ namespace Game.Scripts.Battle
         private NetworkBool IsHitStagger { get; set; }
 
         [SerializeField]
+        private CombatConfig _config;
+
+        [SerializeField]
         private FighterBodyComponent _body;
 
         [SerializeField]
@@ -212,21 +215,6 @@ namespace Game.Scripts.Battle
 
         [SerializeField]
         private int _slotCount = 4;
-
-        [SerializeField]
-        private float _equipTime = 0.35f;
-
-        [SerializeField, Tooltip("Global tempo of attacks and blocks: clips and timings play at this speed before stats")]
-        private float _baseActionSpeed = 0.525f;
-
-        [SerializeField]
-        private float _deflectedMoveMultiplier = 0.5f;
-
-        [SerializeField]
-        private float _staggerMoveMultiplier = 0.3f;
-
-        [SerializeField]
-        private float _busyMoveMultiplier = 0.65f;
 
         [SerializeField]
         private bool _drawTraces;
@@ -659,7 +647,7 @@ namespace Game.Scripts.Battle
             if (State != CombatState.Attack)
                 return;
 
-            if (_comboQueued && time >= attack.ActiveEnd)
+            if (_comboQueued && time >= Mathf.Min(attack.ActiveEnd + attack.ChainDelay, attack.Duration))
                 StartAttack(IsRiposte ? 0 : AttackIndex + 1, IsOffAttack);
             else if (time >= attack.Duration)
                 EndAttack(weapon, isLast, CombatState.Idle);
@@ -813,7 +801,7 @@ namespace Game.Scripts.Battle
 
         private float GetEquipTime(float clipTime)
         {
-            return clipTime > 0f ? clipTime : _equipTime * 0.5f;
+            return clipTime > 0f ? clipTime : _config.EquipTime * 0.5f;
         }
 
         private int GetRequestedSlot(NetworkButtons buttons, NetworkButtons previous)

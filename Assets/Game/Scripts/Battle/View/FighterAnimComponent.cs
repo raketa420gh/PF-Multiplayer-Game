@@ -504,7 +504,7 @@ namespace Game.Scripts.Battle
                 {
                     WeaponStates states = _weaponStates[combat.IsOffAttack ? combat.OffWeaponIndex : combat.WeaponIndex];
                     state = combat.IsRiposte ? states.RiposteLegs : states.AttackLegs[Mathf.Min(combat.AttackIndex, states.AttackLegs.Length - 1)];
-                    time = combat.StateTime;
+                    time = combat.Attack.ToClipTime(combat.StateTime);
                     token = combat.StateTick;
                 }
             }
@@ -537,6 +537,7 @@ namespace Game.Scripts.Battle
                 case CombatState.Attack:
                     WeaponStates swing = combat.IsOffAttack ? _weaponStates[combat.OffWeaponIndex] : states;
                     state = combat.IsRiposte ? swing.Riposte : swing.Attacks[Mathf.Min(combat.AttackIndex, swing.Attacks.Length - 1)];
+                    time = combat.Attack.ToClipTime(time);
                     token = combat.StateTick;
                     break;
                 case CombatState.BlockRaise:
@@ -615,7 +616,7 @@ namespace Game.Scripts.Battle
             }
 
             _animator.SetBool(s_mirror, weapon.IsMirrored);
-            _animator.SetFloat(s_actionSpeed, combat.TimeScale);
+            _animator.SetFloat(s_actionSpeed, combat.TimeScale * (combat.State == CombatState.Attack ? combat.Attack.GetClipPace(combat.StateTime) : 1f));
 
             if (state == _upperState && token == _upperToken)
                 return;
@@ -681,7 +682,7 @@ namespace Game.Scripts.Battle
             {
                 _offArmState = offState;
                 _offArmToken = offToken;
-                _animator.CrossFadeInFixedTime(offState, FadeTime, _offArmLayer, hasSwing ? combat.StateTime : 0f);
+                _animator.CrossFadeInFixedTime(offState, FadeTime, _offArmLayer, hasSwing ? combat.Attack.ToClipTime(combat.StateTime) : 0f);
             }
 
             if (mainIdle != _mainArmState)

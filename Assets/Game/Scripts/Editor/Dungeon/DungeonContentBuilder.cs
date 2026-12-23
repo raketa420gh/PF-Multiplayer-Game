@@ -94,12 +94,12 @@ namespace Game.Scripts.Editor.Dungeon
             BuildAdventurer(loadouts, arrow, orb, database, classes, config, weapons, worldItem, corpse, campfire, pieceSet, zone, vfx);
             BuildMonster(new MonsterDef { Name = "SkeletonSwordsman", IsDormant = true, DisplayName = "Skeleton Swordsman", Health = 117, Damage = 1.5f, MoveSpeed = 220f, ActionSpeed = 1f, Aggro = 10f, PicksAttack = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonSword), Experience = 25, Scale = 1f, Limp = 0.8f, IsBursting = true, IsDirect = true },
                 loadouts, arrow, orb, database, pieceSet);
-            BuildMonster(new MonsterDef { Name = "SkeletonArcher", IsDormant = true, DisplayName = "Skeleton Archer", Health = 70, Damage = 1f, MoveSpeed = 210f, ActionSpeed = 0.85f, Aggro = 14f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.Bow), Experience = 25, Loot = loot["Monster"], Scale = 1f },
+            BuildMonster(new MonsterDef { Name = "SkeletonArcher", IsDormant = true, DisplayName = "Skeleton Archer", Health = 70, Damage = 1f, MoveSpeed = 210f, ActionSpeed = 0.85f, Aggro = 14f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.Bow), Experience = 25, Loot = loot["Monster"], Scale = 1f, IsBursting = true },
                 loadouts, arrow, orb, database, pieceSet);
-            BuildMonster(new MonsterDef { Name = "SkeletonCrossbowman", IsDormant = true, DisplayName = "Skeleton Crossbowman", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 0.8f, Aggro = 15f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonCrossbow), Experience = 30, Loot = loot["Monster"], Scale = 1f },
+            BuildMonster(new MonsterDef { Name = "SkeletonCrossbowman", IsDormant = true, DisplayName = "Skeleton Crossbowman", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 0.8f, Aggro = 15f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonCrossbow), Experience = 30, Loot = loot["Monster"], Scale = 1f, IsBursting = true },
                 loadouts, arrow, orb, database, pieceSet);
             BuildMonster(new MonsterDef { Name = "SkeletonWarrior", IsDormant = true, DisplayName = "Skeleton Warrior", Health = 165, Damage = 1.3f, MoveSpeed = 200f, ActionSpeed = 0.65f, Aggro = 10f, CanBlock = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SwordEcu), Experience = 40, Loot = loot["Warrior"], Scale = 1f,
-                Armor = 0.15f }, loadouts, arrow, orb, database, pieceSet);
+                Armor = 0.15f, IsBursting = true }, loadouts, arrow, orb, database, pieceSet);
             // Caster: patrols a small area at a walk, turns to the target, casts for 3 s, then holds a dark beam on its chest (MonsterSpellComponent).
             BuildMonster(new MonsterDef { Name = "SkeletonMage", Model = "SkeletonMage", DisplayName = "Skeleton Mage", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 1f, Aggro = 13f,
                 WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonStaff), Experience = 35, Loot = loot["Mage"], Scale = 1f, IsDirect = true, Patrol = 3.5f,
@@ -1299,7 +1299,7 @@ namespace Game.Scripts.Editor.Dungeon
             public bool PicksAttack;
             public bool IsDirect;
             public bool IsDormant;
-            /// Falls apart into flying bones when it dies (BoneBurstComponent) instead of folding into a heap.
+            /// Falls apart into flying bones when it dies (BoneBurstComponent) instead of folding into a heap: every bare skeleton, a robe would be torn.
             public bool IsBursting;
             /// Its Tripo body: Models/Monsters/{Model}.
             public string Model = "Skeleton";

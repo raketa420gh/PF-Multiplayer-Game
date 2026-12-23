@@ -19,10 +19,13 @@ namespace Game.Scripts.Battle
         private bool _resetButtons;
         private bool _isUiOpen;
         private bool _isLookFrozen;
+        private bool _isTyping;
+        private bool _isAttackHeld;
+        private int _attackPulse;
         private float _yawCenter;
         private float _yawLimit = -1f;
 
-        private bool IsMoving => Cursor.lockState == CursorLockMode.Locked || _isUiOpen;
+        private bool IsMoving => (Cursor.lockState == CursorLockMode.Locked || _isUiOpen) && !_isTyping;
 
         private void OnEnable()
         {
@@ -101,6 +104,18 @@ namespace Game.Scripts.Battle
             _isLookFrozen = isFrozen;
         }
 
+        /// Letters go into a text field, not into the walk.
+        public void SetTyping(bool isTyping)
+        {
+            _isTyping = isTyping;
+        }
+
+        /// The body swings by itself, series after series, while the hands are busy with a menu (the workbench).
+        public void SetAttackHeld(bool isHeld)
+        {
+            _isAttackHeld = isHeld;
+        }
+
         /// While a menu is open the cursor is free and no gameplay input is produced.
         public void SetUiOpen(bool isOpen)
         {
@@ -142,6 +157,15 @@ namespace Game.Scripts.Battle
             Vector2 move = IsMoving
                 ? new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"))
                 : Vector2.zero;
+
+            if (_isAttackHeld && _isUiOpen && BattleContext.Instance.LocalFighter is { } fighter && fighter != null)
+            {
+                CombatComponent combat = fighter.Combat;
+                // A series starts on a press and goes on while the button is held.
+                _attackPulse = combat.State is CombatState.Attack or CombatState.Draw ? 0 : _attackPulse + 1;
+                bool isDrawn = combat.State == CombatState.Draw && combat.DrawPower >= 1f;
+                _buttons.Set(combat.Weapon.AttackButton, !isDrawn && _attackPulse % 4 < 2);
+            }
 
             input.Set(new PlayerInputData
             {

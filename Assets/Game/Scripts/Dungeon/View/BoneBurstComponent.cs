@@ -6,7 +6,7 @@ namespace Game.Scripts.Dungeon
 {
     /// A skeleton that falls apart when it dies: its model is cut along its bones into loose pieces (skull, ribs, pelvis, limb bones) that
     /// fly apart with the weapon and lie where they land. Local on every client and read off health; a body met already dead (late join)
-    /// only drops its bones where it stood.
+    /// only drops its bones where it stood. Bones with loot among them lie until it is taken.
     public sealed class BoneBurstComponent : NetworkBehaviour
     {
         private const float SettleTime = 6f;
@@ -58,6 +58,13 @@ namespace Game.Scripts.Dungeon
             // After lying a minute the bones sink into the floor and are gone.
             if (_pile != null && Time.time >= _sinkTime && _bodies.Count == 0)
             {
+                if (HasLoot())
+                {
+                    _sinkTime = Time.time + SettleTime;
+
+                    return;
+                }
+
                 _pile.position += Vector3.down * (SinkDepth / SinkTime * Time.deltaTime);
 
                 if (Time.time >= _sinkTime + SinkTime)
@@ -75,6 +82,8 @@ namespace Game.Scripts.Dungeon
             }
 
             _bodies.Clear();
+            // Part of the body again: the rim of a corpse to search is drawn around its renderers.
+            _pile.SetParent(transform, true);
         }
 
         private void OnDestroy()
@@ -99,6 +108,11 @@ namespace Game.Scripts.Dungeon
                 Burst(_wasAlive);
 
             _wasAlive = isAlive;
+        }
+
+        private bool HasLoot()
+        {
+            return _monster.Corpse != null && _monster.Corpse.Inventory.CountItems() > 0;
         }
 
         private void Burst(bool isFlying)

@@ -40,15 +40,19 @@ namespace Game.Scripts.Battle
     [Serializable]
     public sealed class MeleeAttackConfig
     {
-        public float ActiveStart => _windupTime;
-        public float ActiveEnd => _windupTime + _activeTime;
-        public float Duration => _windupTime + _activeTime + _recoveryTime;
+        public float ActiveStart => _windupTime * _stretch.x;
+        public float ActiveEnd => ActiveStart + _activeTime * _stretch.y;
+        public float Duration => ActiveEnd + RecoveryTime;
         public float ComboWindowStart => _comboWindowStart;
         public float ComboWindowEnd => _comboWindowEnd;
         public int Damage => _damage;
         public float MoveMultiplier => _moveMultiplier;
         public float StaggerDuration => _staggerDuration;
-        public float RecoveryTime => _recoveryTime;
+        public float RecoveryTime => _recoveryTime * _stretch.z;
+        /// Seconds of the recovery a queued swing waits out before it takes over from this one.
+        public float ChainDelay => _chainDelay;
+        /// How many times longer than in the clip the windup, the active phase and the recovery last.
+        public Vector3 Stretch => _stretch;
 
         [SerializeField]
         private float _windupTime = 0.3f;
@@ -64,6 +68,9 @@ namespace Game.Scripts.Battle
 
         [SerializeField]
         private float _comboWindowEnd = 0.75f;
+
+        [SerializeField]
+        private float _chainDelay;
 
         [SerializeField]
         private int _damage = 20;
@@ -84,9 +91,42 @@ namespace Game.Scripts.Battle
         [SerializeField]
         private Vector3[] _traceTip = Array.Empty<Vector3>();
 
+        [NonSerialized]
+        private Vector3 _stretch = Vector3.one;
+
+        /// Tuning of the phases: the clip and the baked trace are played slower or faster along with them.
+        public void SetStretch(Vector3 stretch)
+        {
+            _stretch = Vector3.Max(stretch, Vector3.one * 0.01f);
+        }
+
+        /// The moment of the attack clip shown at this time of the attack.
+        public float ToClipTime(float time)
+        {
+            return time < ActiveStart ? time / _stretch.x
+                : time < ActiveEnd ? _windupTime + (time - ActiveStart) / _stretch.y
+                : _windupTime + _activeTime + (time - ActiveEnd) / _stretch.z;
+        }
+
+        /// The time of the attack at which the moment of its clip is shown.
+        public float FromClipTime(float clipTime)
+        {
+            return clipTime < _windupTime ? clipTime * _stretch.x
+                : clipTime < _windupTime + _activeTime ? ActiveStart + (clipTime - _windupTime) * _stretch.y
+                : ActiveEnd + (clipTime - _windupTime - _activeTime) * _stretch.z;
+        }
+
+        /// How fast the clip runs at this time of the attack.
+        public float GetClipPace(float time)
+        {
+            return 1f / (time < ActiveStart ? _stretch.x : time < ActiveEnd ? _stretch.y : _stretch.z);
+        }
+
         public bool IsComboWindow(float time)
         {
-            return time >= _comboWindowStart && time <= _comboWindowEnd;
+            float clipTime = ToClipTime(time);
+
+            return clipTime >= _comboWindowStart && clipTime <= _comboWindowEnd;
         }
 
         /// Screen-plane travel of the blade tip during the active phase (x right, y up), scaled by its share of the full
@@ -112,7 +152,7 @@ namespace Game.Scripts.Battle
                 return false;
             }
 
-            float sample = Mathf.Clamp(time * _traceSampleRate, 0f, count - 1);
+            float sample = Mathf.Clamp(ToClipTime(time) * _traceSampleRate, 0f, count - 1);
             int index = Mathf.Min((int)sample, Mathf.Max(count - 2, 0));
             int next = Mathf.Min(index + 1, count - 1);
             float alpha = sample - index;
