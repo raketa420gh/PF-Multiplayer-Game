@@ -23,6 +23,7 @@ namespace Game.Scripts.Editor.Battle
         private const float RunDrop = 0.06f;
         private const float BandageCycle = 0.9f;
         private const float IdleDrop = FighterAnimComponent.IdleDrop;
+        private const float IdleTime = 2.5f;
         private const float FootworkStride = 0.5f;
         private const float FootworkBob = 0.25f;
         /// A cut whose grip ends less than this far to the side of where it was raised comes down from above.
@@ -331,7 +332,7 @@ namespace Game.Scripts.Editor.Battle
             float crouchSpeed = walkSpeed * movement.CrouchMultiplier;
             float backpedal = movement.BackpedalMultiplier;
 
-            AnimationClip idle = RecordLegs(rig, "Idle", "Idle_Loop", IdleDrop);
+            AnimationClip idle = Record(rig, "Idle", IdleTime, true, _ => BattleAnimationLibrary.Stand(IdleDrop));
             AnimationClip walkForward = RecordLegs(rig, "WalkForward", "Walk_Loop", 0.08f, walkSpeed);
             AnimationClip walkBack = RecordLegs(rig, "WalkBack", "Walk_Loop", 0.08f, -walkSpeed * backpedal);
             AnimationClip walkLeft = RecordWalk(rig, "WalkLeft", 0.4f, Vector2.left, 0.34f, 0.1f, 0.06f);

@@ -1406,14 +1406,6 @@ namespace Game.Scripts.Editor.Dungeon
                 Idle = idle,
                 IdleBreath = breath,
                 IdleCycle = 94 * Frame,
-                // The feet of the same footage: the left one a foot ahead and turned in a little, the right one behind and turned
-                // out with its heel just off the floor, shoulder width and a half apart, the knees bent.
-                Stance = new BodyPose
-                {
-                    Hips = new Vector3(0f, -0.046f, 0f), ArmDrop = 70f,
-                    LeftFoot = new Vector3(-0.112f, 0f, 0.224f), LeftFootEuler = new Vector3(0f, -8f, 0f),
-                    RightFoot = new Vector3(0.107f, 0.012f, -0.092f), RightFootEuler = new Vector3(6f, 22f, 0f)
-                },
                 // The left hook is authored as a right one and played mirrored, so its screen positions are mirrored too.
                 Attacks = new[]
                 {
@@ -1688,9 +1680,6 @@ namespace Game.Scripts.Editor.Dungeon
             // Bare hands keep the right hook only: the left arm carries the shield.
             if (weapon.IsUnarmed)
                 weapon.Attacks = new[] { weapon.Attacks[0] };
-
-            // The legs under a shield wait for its own footage: the stance of the weapon alone is not taken over.
-            weapon.Stance = null;
 
             List<AttackDefinition> attacks = new(weapon.Attacks);
             // Both are taken out at once, the weapon over the right shoulder and the shield over the left.

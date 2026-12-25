@@ -1144,6 +1144,19 @@ namespace Game.Scripts.Editor.Battle
             return pose;
         }
 
+        /// The still legs of every fighter at rest, in the game and in the character window: the left foot ahead and turned in a
+        /// little, the right one behind and turned out with its heel just off the floor (the bare hands' footage, drawn closer).
+        public static BodyPose Stand(float drop)
+        {
+            BodyPose pose = Standing(drop);
+            pose.LeftFoot = new Vector3(-0.078f, 0f, 0.2f);
+            pose.LeftFootEuler = new Vector3(0f, -8f, 0f);
+            pose.RightFoot = new Vector3(0.07f, 0.012f, -0.08f);
+            pose.RightFootEuler = new Vector3(6f, 22f, 0f);
+
+            return pose;
+        }
+
         /// The legs of a jump, `tuck` 0..1: both knees come up a little side by side and the feet go back under the hips, one just
         /// behind the other.
         public static BodyPose Tuck(float tuck, float drop)
