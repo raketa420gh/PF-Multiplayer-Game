@@ -317,7 +317,6 @@ namespace Game.Scripts.Battle
             if (!_isFirstPerson)
                 return;
 
-            _headRenderers = FindHeadRenderers();
             RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
         }
 
@@ -826,13 +825,23 @@ namespace Game.Scripts.Battle
             foot.rotation = footRotation;
         }
 
-        /// Face, eyes, hair, beard, hood: renderers whose vertices mostly follow the head.
+        /// Everything worn on the head bone (helmets, coifs) and the skin that mostly follows it: face, eyes, hair, beard, hood.
         private Renderer[] FindHeadRenderers()
         {
-            List<Renderer> result = new();
+            List<Renderer> result = new(_headBone.GetComponentsInChildren<Renderer>(true));
+
+            // The GPU Resident Drawer ignores the per-camera switch; a property block keeps a rigid mesh out of it.
+            MaterialPropertyBlock block = new();
+            block.SetFloat("_KeepOutOfResidentDrawer", 1f);
+
+            foreach (Renderer renderer in result)
+                renderer.SetPropertyBlock(block);
 
             foreach (SkinnedMeshRenderer renderer in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
+                if (renderer.transform.IsChildOf(_headBone))
+                    continue;
+
                 Transform[] bones = renderer.bones;
                 BoneWeight[] weights = renderer.sharedMesh.boneWeights;
                 int count = 0;
@@ -859,6 +868,9 @@ namespace Game.Scripts.Battle
         private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
         {
             bool isHidden = MirrorComponent.IsLocalReflected && BattleContext.Instance != null && camera == BattleContext.Instance.Camera;
+
+            // Found on the first frame: armor pieces are put on the bones by another component's Spawned.
+            _headRenderers ??= FindHeadRenderers();
 
             foreach (Renderer renderer in _headRenderers)
                 renderer.forceRenderingOff = isHidden;
