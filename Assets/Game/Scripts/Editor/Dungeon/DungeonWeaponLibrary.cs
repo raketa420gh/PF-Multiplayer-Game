@@ -314,6 +314,10 @@ namespace Game.Scripts.Editor.Dungeon
                     all.Add(WithShield(create(), s_shields[i].create(), withShield[i], s_shields[i].name));
             }
 
+            // What a fighter carries rocks with the run and breathes at rest; monsters have idles of their own.
+            foreach (WeaponDefinition weapon in all.Where(weapon => weapon.IdleSway == 0f && weapon.Prefix != RatBite && !weapon.Prefix.StartsWith("Skeleton")))
+                weapon.IdleSway = weapon.Kind == WeaponKind.Ranged ? 1.5f : 2.5f;
+
             // Every take-out lasts FighterAnimComponent.EquipDuration (the user, 2026-12-07). A one-handed weapon comes straight up
             // from below the view instead of over the shoulder; the rest keep their draw, retimed. The book keeps its own: its
             // opening is timed to its clip.
@@ -434,7 +438,7 @@ namespace Game.Scripts.Editor.Dungeon
             return club;
         }
 
-        /// The flanged mace of Dark and Darker, swung by the right hand alone: the rest, taking out and block keyed (FlangedMaceMotions),
+        /// The flanged mace of Dark and Darker, swung by the right hand alone: the rest and taking out keyed (FlangedMaceMotions),
         /// the series and the riposte captured whole-body from the footage (FootageMocap); the third blow of the series staggers.
         private static WeaponDefinition CreateFlangedMace()
         {
@@ -447,16 +451,14 @@ namespace Game.Scripts.Editor.Dungeon
             mace.Reach = 1.3f;
             mace.DeflectDuration = 0.6f;
             mace.Attacks[^1].Stagger = 0.35f;
-            mace.BlockImpact = 0.28f;
-            mace.BlockRecovery = 0.4f;
-            mace.BlockMove = 0.6f;
+            HaftGuard(mace, 0.15f, 0.44f);
 
             return mace;
         }
 
-        /// The war maul of Dark and Darker in both hands, the slowest and heaviest blows of all: the rest, taking out and block
+        /// The war maul of Dark and Darker in both hands, the slowest and heaviest blows of all: the rest and taking out
         /// keyed (WarMaulMotions), the series and the riposte (the overhead smash) captured whole-body from the footage
-        /// (FootageMocap); the second and the third blow stagger, the block is the haft held upright.
+        /// (FootageMocap); the second and the third blow stagger.
         private static WeaponDefinition CreateWarMaul()
         {
             WeaponDefinition maul = FromFootage(WarMaulMotions.Read(), WarMaulMotions.Spec, null, 0, 0f);
@@ -470,9 +472,7 @@ namespace Game.Scripts.Editor.Dungeon
             maul.Attacks[1].Stagger = 0.35f;
             maul.Attacks[2].Stagger = 0.4f;
             maul.Riposte.Stagger = 0.5f;
-            maul.BlockImpact = 0.3f;
-            maul.BlockRecovery = 0.45f;
-            maul.BlockMove = 0.5f;
+            MaulGuard(maul);
 
             return maul;
         }
@@ -736,7 +736,6 @@ namespace Game.Scripts.Editor.Dungeon
             const int damage = 34;
 
             BodyPose idle = At(Cm(22f, 1.2f, 35f), 0f, 82f, 0f, 0f, Cm(30f, 1f, 5f), Cm(-30f, 1f, 15f));
-            BodyPose guard = At(Cm(15f, 1.72f, 28f), -50f, -20f, 0f, 0f, Cm(40f, 1.6f, 5f), Cm(-30f, 1f, 10f), 45f);
             WeaponDefinition star = new WeaponDefinition
             {
                 Prefix = MorningStar,
@@ -752,20 +751,10 @@ namespace Game.Scripts.Editor.Dungeon
                 Idle = idle,
                 EquipVia = OverShoulder(idle),
                 EquipShown = DrawReach,
-                CanBlock = true,
-                BlockRaise = 0.2f,
-                BlockImpact = 0.28f,
-                BlockRecovery = 0.4f,
-                BlockAngle = 80f,
-                BlockMove = 0.6f,
-                // The first frame of the riposte in the footage: the haft slanting down to the left before the forehead.
-                Block = guard,
-                BlockHit = At(Cm(14f, 1.64f, 21f), -55f, -14f, 0f, -5f, Cm(40f, 1.5f, 3f), Cm(-30f, 1f, 8f), 45f),
-                BlockLowered = At(Cm(14f, 1.6f, 25f), -50f, -18f, 0f, 0f, Cm(40f, 1.45f, 5f), Cm(-30f, 1f, 10f), 45f),
-                BlockSocket = WeaponSocket.RightHand,
                 BlockBoxCenter = new Vector3(0f, 0f, 0.3f),
                 BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.35f)
             };
+            HaftGuard(star, 0.2f, 0.39f);
             FootageMocap.Apply(star, new[] { damage, Mathf.RoundToInt(damage * 1.05f), Mathf.RoundToInt(damage * 1.1f) }, Mathf.RoundToInt(damage * 1.5f), 0.7f);
             star.Attacks[2].MoveMultiplier = 0.6f;
             star.Attacks[2].Stagger = 0.35f;
@@ -773,6 +762,112 @@ namespace Game.Scripts.Editor.Dungeon
             star.Riposte.Stagger = 0.4f;
 
             return star;
+        }
+
+        /// The block of a one-handed mace, from the first-person footage (morgenstern_block.mp4, 60 fps: up at 54-66, down at
+        /// 148-164): the head tips over to the left as the fist goes up to the top right of the view, the open left hand comes up from
+        /// below and takes the haft under the head, `offHand` metres from the fist. Let go, the left hand opens and drops while the
+        /// head swings ahead and up into the rest.
+        private static void HaftGuard(WeaponDefinition weapon, float raise, float offHand)
+        {
+            Vector3 thumb = new(0.91f, 0.39f, -0.15f), fingers = new(0.35f, 0.75f, 0.5f);
+
+            BodyPose Haft(Vector3 fist, Vector3 haft, Vector3 elbow, Vector3 left, float open)
+            {
+                BodyPose pose = BattleAnimationLibrary.Elbows(BattleAnimationLibrary.Upper(0f, 0f), elbow, left + new Vector3(-0.16f, -0.24f, -0.17f));
+                pose.Main.Position = fist;
+                pose.Main.Forward = haft.normalized;
+                pose.Off.Position = left;
+                pose.Off.Forward = thumb.normalized;
+                pose.Off.Up = Vector3.ProjectOnPlane(fingers, thumb).normalized;
+                pose.OffSocket = WeaponSocket.LeftHand;
+                pose.OffOpen = open;
+
+                return pose;
+            }
+
+            BodyPose Held(Vector3 fist, Vector3 haft) => Haft(fist, haft, fist + new Vector3(0.2f, -0.2f, -0.21f), fist + haft.normalized * offHand, 0f);
+
+            float lower = 16 * Footage;
+            PoseKey Up(float share, BodyPose pose) => PoseKey.Flow(raise * share, pose, 1f);
+            PoseKey Down(float share, BodyPose pose) => PoseKey.Flow(lower * share, pose, 1f);
+
+            SetGuard(weapon, raise, Held(new(0.2f, 1.78f, 0.415f), new(-0.909f, -0.393f, 0.147f)), lower);
+            weapon.BlockImpact = 0.28f;
+            weapon.BlockRecovery = 0.4f;
+            weapon.BlockMove = 0.6f;
+            weapon.BlockVia = new()
+            {
+                Up(0.33f, Haft(new(0.24f, 1.36f, 0.4f), new(-0.55f, 0.8f, 0.2f), new(0.36f, 1.16f, 0.12f), new(-0.24f, 1.26f, 0.34f), 0.8f)),
+                Up(0.5f, Haft(new(0.24f, 1.5f, 0.42f), new(-0.85f, 0.42f, 0.3f), new(0.38f, 1.28f, 0.16f), new(-0.2f, 1.38f, 0.42f), 1f)),
+                Up(0.67f, Haft(new(0.23f, 1.63f, 0.43f), new(-0.96f, -0.02f, 0.28f), new(0.4f, 1.42f, 0.19f), new(-0.19f, 1.5f, 0.47f), 1f)),
+                Up(0.85f, Held(new(0.21f, 1.74f, 0.42f), new(-0.95f, -0.27f, 0.18f)))
+            };
+            weapon.BlockLowerVia = new()
+            {
+                Down(0.13f, Held(new(0.21f, 1.71f, 0.42f), new(-0.97f, -0.14f, 0.2f))),
+                Down(0.26f, Haft(new(0.24f, 1.58f, 0.42f), new(-0.9f, 0.18f, 0.4f), new(0.36f, 1.28f, 0.2f), new(-0.13f, 1.53f, 0.46f), 1f)),
+                Down(0.38f, Haft(new(0.24f, 1.45f, 0.41f), new(-0.78f, 0.48f, 0.4f), new(0.34f, 1.18f, 0.17f), new(-0.17f, 1.41f, 0.44f), 1f)),
+                Down(0.5f, Haft(new(0.235f, 1.34f, 0.4f), new(-0.56f, 0.7f, 0.42f), new(0.31f, 1.13f, 0.13f), new(-0.2f, 1.27f, 0.38f), 0.9f)),
+                Down(0.65f, Haft(new(0.23f, 1.26f, 0.38f), new(-0.28f, 0.88f, 0.36f), new(0.28f, 1.12f, 0.1f), new(-0.24f, 1.13f, 0.28f), 0.7f))
+            };
+        }
+
+        /// The block of the war maul, from the first-person footage (warmaul_block.mp4, 60 fps: up at 39-54, down at 156-174): the
+        /// right fist slides up under the head as the haft comes up across the view, from the left fist at the lower left to the head
+        /// at the top right; let go, it slides back down to its place.
+        private static void MaulGuard(WeaponDefinition weapon)
+        {
+            // The right fist, the haft toward the head, how far up it the fist has slid; the left fist's place on the haft; the elbows.
+            BodyPose Haft(Vector3 fist, Vector3 haft, float slide, float left, Vector3 elbow, Vector3 offElbow)
+            {
+                haft.Normalize();
+                BodyPose pose = BattleAnimationLibrary.Elbows(BattleAnimationLibrary.TwoHanded(fist - haft * slide, haft, left), elbow, offElbow);
+                pose.Slide = slide;
+
+                return pose;
+            }
+
+            float raise = 14 * Footage, lower = 20 * Footage;
+            PoseKey Up(float share, BodyPose pose) => PoseKey.Flow(raise * share, pose, 1f);
+            PoseKey Down(float share, BodyPose pose) => PoseKey.Flow(lower * share, pose, 1f);
+
+            // The elbows as the finished idle has them: the block starts and ends there.
+            weapon.Idle = BattleAnimationLibrary.Elbows(weapon.Idle, new(0.174f, 1.3f, 0.213f), new(-0.091f, 1.203f, 0.085f));
+            SetGuard(weapon, raise, Haft(new(0.22f, 1.785f, 0.46f), new(0.93f, 0.366f, 0f), 0.58f, -0.06f, new(0.27f, 1.45f, 0.26f), new(-0.37f, 1.3f, 0.15f)), lower);
+            weapon.BlockImpact = 0.3f;
+            weapon.BlockRecovery = 0.45f;
+            weapon.BlockMove = 0.5f;
+            weapon.BlockVia = new()
+            {
+                Up(0.3f, Haft(new(0.17f, 1.55f, 0.49f), new(0.75f, 0.42f, 0.5f), 0.14f, -0.21f, new(0.2f, 1.33f, 0.22f), new(-0.17f, 1.21f, 0.1f))),
+                Up(0.6f, Haft(new(0.21f, 1.68f, 0.47f), new(0.85f, 0.46f, 0.25f), 0.42f, -0.13f, new(0.24f, 1.39f, 0.24f), new(-0.28f, 1.25f, 0.13f)))
+            };
+            weapon.BlockLowerVia = new()
+            {
+                Down(0.3f, Haft(new(0.215f, 1.7f, 0.465f), new(0.92f, 0.36f, 0.14f), 0.47f, -0.12f, new(0.25f, 1.4f, 0.25f), new(-0.3f, 1.26f, 0.13f))),
+                Down(0.6f, Haft(new(0.19f, 1.57f, 0.49f), new(0.82f, 0.36f, 0.42f), 0.2f, -0.2f, new(0.21f, 1.34f, 0.23f), new(-0.18f, 1.21f, 0.1f)))
+            };
+        }
+
+        /// What the two blocks with both hands on the haft share: the blow drives the guard back toward the face and down.
+        private static void SetGuard(WeaponDefinition weapon, float raise, BodyPose guard, float lower)
+        {
+            weapon.CanBlock = true;
+            weapon.BlockAngle = 80f;
+            weapon.BlockSocket = WeaponSocket.RightHand;
+            weapon.BlockPalm = 0.085f;
+            weapon.BlockRaise = raise;
+            weapon.BlockLower = lower;
+            weapon.Block = guard;
+            weapon.BlockHit = Shifted(guard, new(0f, -0.03f, -0.04f));
+            weapon.BlockLowered = Shifted(guard, new(0f, -0.03f, -0.01f));
+
+            if (weapon.BlockBoxExtents != Vector3.zero)
+                return;
+
+            weapon.BlockBoxCenter = new Vector3(0f, 0f, (weapon.BladeBase + weapon.BladeTip) * 0.5f);
+            weapon.BlockBoxExtents = new Vector3(0.08f, 0.08f, (weapon.BladeTip - weapon.BladeBase) * 0.5f);
         }
 
         /// A burning torch from the belt, struck with LMB in the left hand that carries it (RMB throws it): two short vertical

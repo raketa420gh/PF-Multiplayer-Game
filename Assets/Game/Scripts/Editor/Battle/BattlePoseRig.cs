@@ -67,6 +67,8 @@ namespace Game.Scripts.Editor.Battle
         /// How the weapon is turned in the main fist off the way it is mounted there (euler angles in the fist's own space, see
         /// BattlePoseRig.TurnGrip): a hand that wraps the same stock from the side. The weapon stays where the pose has it.
         public Vector3 GripTurn;
+        /// How far up the weapon the main fist has slid from the grip, in metres: Main stays the place of the grip itself.
+        public float Slide;
     }
 
     /// Poses a model instance with FK/IK in root space and converts the result to humanoid muscle curves.
@@ -171,6 +173,7 @@ namespace Game.Scripts.Editor.Battle
         private bool _isGripTurned;
         private Vector3 _palm;
         private Vector3 _offPalm;
+        private bool _isPalmShared;
 
         public BattlePoseRig()
         {
@@ -234,13 +237,22 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// WeaponDefinition.PalmLean and PalmDepth of the weapon being posed.
-        public void SetPalm(float palmLean, float palmDepth)
+        /// Shared = the off hand closes that deep all the way, not only while it is on the haft: it takes the haft in the motion.
+        public void SetPalm(float palmLean, float palmDepth, bool isShared = false)
         {
+            _isPalmShared = isShared;
             _palmLean = palmLean;
             // The socket's up runs along the forearm out of the wrist. An off hand on the same haft closes as deep.
             float depth = palmDepth > 0f ? palmDepth - PalmOffset : 0f;
             _palm = _palmRest + _socketRests[(int)WeaponSocket.RightHand] * Vector3.up * depth;
             _offPalm = _offPalmRest + _socketRests[(int)WeaponSocket.LeftHand] * Vector3.up * depth;
+        }
+
+        /// The place of the weapon in a main fist that slides along it.
+        public void SlideGrip(in BodyPose pose)
+        {
+            Transform socket = _sockets[(int)WeaponSocket.RightHand];
+            socket.localPosition = _palm - socket.localRotation * Vector3.forward * pose.Slide;
         }
 
         /// Where the main grip ends up once every muscle is inside the avatar's range: metres off the weapon and degrees the
@@ -298,9 +310,10 @@ namespace Game.Scripts.Editor.Battle
                 _isGripTurned = pose.GripTurn != Vector3.zero;
                 float lean = _palmLean > 0f ? Mathf.Clamp(pose.Lean, -_palmLean, _palmLean) : pose.Lean;
                 _sockets[(int)WeaponSocket.RightHand].SetLocalPositionAndRotation(_palm, GetSocketRotation(WeaponSocket.RightHand, lean) * Quaternion.Euler(pose.GripTurn));
-                SolveArm(_rightArm, _sockets[(int)WeaponSocket.RightHand], pose.Main, pose.Edge, false, lean * Mathf.Deg2Rad);
+                SlideGrip(pose);
+                SolveArm(_rightArm, _sockets[(int)WeaponSocket.RightHand], pose.Main, pose.Edge, false, lean * Mathf.Deg2Rad, pose.Slide);
                 _offSocket = pose.OffSocket;
-                _sockets[(int)WeaponSocket.LeftHand].localPosition = IsShared(pose) ? _offPalm : _offPalmRest;
+                _sockets[(int)WeaponSocket.LeftHand].localPosition = _isPalmShared || IsShared(pose) ? _offPalm : _offPalmRest;
                 SolveArm(_leftArm, _sockets[(int)pose.OffSocket], pose.Off, Vector3.zero, IsShared(pose), 0f);
             }
             else
@@ -507,12 +520,12 @@ namespace Game.Scripts.Editor.Battle
             leg.Foot.rotation = rotation * leg.FootRotation;
         }
 
-        private void SolveArm(in Arm arm, Transform socket, in HandPose pose, Vector3 edge, bool isOnHaft, float lean)
+        private void SolveArm(in Arm arm, Transform socket, in HandPose pose, Vector3 edge, bool isOnHaft, float lean, float slide = 0f)
         {
             Quaternion socketInverse = Quaternion.Inverse(socket.localRotation);
             Vector3 shoulderPosition = arm.Shoulder.position;
             Vector3 collar = arm.Upper.position - shoulderPosition;
-            Vector3 reach = pose.Position - shoulderPosition;
+            Vector3 reach = pose.Position + pose.Forward * slide - shoulderPosition;
             float turn = Vector3.Angle(collar, reach);
 
             // A hand across the body, behind the shoulder, gives it no side to turn to: the assist fades out toward there.

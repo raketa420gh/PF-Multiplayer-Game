@@ -345,9 +345,7 @@ namespace Game.Scripts.Editor.Battle
             AnimationClip crouchRight = RecordWalk(rig, "CrouchRight", 0.44f, Vector2.right, 0.26f, 0.08f, crouch);
             // Starts as the crouched idle, edited apart from it: the legs tucked in a crouch jump.
             AnimationClip airTuck = RecordLegs(rig, "AirTuck", "Crouch_Idle_Loop", crouch);
-            AnimationClip air = RecordLegs(rig, "Air", "Jump_Loop", 0f);
-            AnimationClip jump = RecordLegs(rig, "Jump", "Jump_Rise", 0f);
-            AnimationClip land = RecordLegs(rig, "Land", "Jump_Land", 0f, anchor: 1f);
+            (AnimationClip jump, AnimationClip air, AnimationClip land) = RecordJump(rig);
             AnimationClip rest = Record(rig, "Rest", 1f, true, _ => BattleAnimationLibrary.Sit(crouch * FighterMoveComponent.SitCrouch));
 
             AnimatorState locomotion = controller.CreateBlendTreeInController(FighterAnimComponent.LocomotionState, out BlendTree root, 0);
@@ -404,6 +402,54 @@ namespace Game.Scripts.Editor.Battle
             }
 
             return motion;
+        }
+
+        /// The legs are tucked up a little by the top of the jump, come down under the body on the way to the ground (and hang there
+        /// through a longer fall), and give softly on landing.
+        private static (AnimationClip jump, AnimationClip air, AnimationClip land) RecordJump(BattlePoseRig rig)
+        {
+            const float hang = 0.15f, dip = 0.08f;
+            BodyPose Legs(float tuck, float drop = 0f) => BattleAnimationLibrary.Tuck(tuck, IdleDrop + drop);
+
+            return (Record(rig, FighterAnimComponent.JumpState, 0.35f, false, time => Legs(Mathf.SmoothStep(0f, 1f, time / 0.3f))),
+                Record(rig, FighterAnimComponent.AirState, 0.4f, false, time => Legs(Mathf.SmoothStep(1f, hang, (time - 0.05f) / 0.3f))),
+                Record(rig, FighterAnimComponent.LandState, FighterAnimComponent.LandTime, false, time => Legs(Mathf.SmoothStep(hang, 0f, time / 0.08f),
+                    dip * (time < 0.1f ? Mathf.SmoothStep(0f, 1f, time / 0.1f) : Mathf.SmoothStep(1f, 0f, (time - 0.1f) / 0.25f)))));
+        }
+
+        /// Only the jump, onto the clips as they are.
+        public static void RebuildJump()
+        {
+            using BattlePoseRig rig = new BattlePoseRig();
+            RecordJump(rig);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// Only the blocks of these weapons (raise, hit, lowering), onto the controller as it is: seconds instead of a full build.
+        /// Weapons with a block from the pose library only (no SwordFootage block, not left-handed); hand edits are not re-applied.
+        public static void RebuildBlocks(params string[] prefixes)
+        {
+            AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(BattleEditorUtility.ControllerPath);
+            AnimatorStateMachine upper = controller.layers[1].stateMachine;
+            using BattlePoseRig rig = new BattlePoseRig();
+            s_held.Clear();
+            s_hands.Clear();
+
+            foreach (WeaponDefinition weapon in Game.Scripts.Editor.Dungeon.DungeonWeaponLibrary.CreateAll().Where(weapon => prefixes.Contains(weapon.Prefix)))
+            {
+                string[] names = { weapon.Prefix + FighterAnimComponent.BlockSuffix, weapon.Prefix + FighterAnimComponent.BlockImpactSuffix, weapon.Prefix + FighterAnimComponent.BlockLowerSuffix };
+
+                foreach (ChildAnimatorState child in upper.states.Where(child => names.Contains(child.state.name)).ToArray())
+                    upper.RemoveState(child.state);
+
+                Settle(rig, weapon);
+                BuildBlock(rig, upper, weapon);
+            }
+
+            BakeSockets(controller);
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            ReloadUsers();
         }
 
         /// A crouch in the air lifts the feet (FighterMoveComponent), not the held hips: the legs blend into the crouched pose.
@@ -577,16 +623,7 @@ namespace Game.Scripts.Editor.Battle
                     prefix + FighterAnimComponent.RiposteSuffix, prefix + FighterAnimComponent.RiposteLegsSuffix);
 
             if (weapon.CanBlock)
-            {
-                AddKeyed(rig, stateMachine, prefix + FighterAnimComponent.BlockSuffix, weapon.BlockRaise + 0.1f,
-                    BattleAnimationLibrary.BlockKeys(weapon));
-                AddKeyed(rig, stateMachine, prefix + FighterAnimComponent.BlockImpactSuffix, weapon.BlockImpact + weapon.BlockRecovery,
-                    BattleAnimationLibrary.BlockImpactKeys(weapon));
-
-                if (weapon.BlockLower > 0f)
-                    AddKeyed(rig, stateMachine, prefix + FighterAnimComponent.BlockLowerSuffix, weapon.BlockLower,
-                        BattleAnimationLibrary.BlockLowerKeys(weapon));
-            }
+                BuildBlock(rig, stateMachine, weapon);
 
             if (weapon.Attacks.Length > 0)
             {
@@ -608,6 +645,25 @@ namespace Game.Scripts.Editor.Battle
                 if (weapon.ReloadVia.Count > 0)
                     AddKeyed(rig, stateMachine, prefix + FighterAnimComponent.ReloadSuffix, weapon.ReloadVia[^1].Time, SettleRoll(rig, weapon.ReloadVia));
             }
+        }
+
+        private static void BuildBlock(BattlePoseRig rig, AnimatorStateMachine stateMachine, WeaponDefinition weapon)
+        {
+            SetBlockPalm(rig, weapon);
+            AddKeyed(rig, stateMachine, weapon.Prefix + FighterAnimComponent.BlockSuffix, weapon.BlockRaise + 0.1f, BattleAnimationLibrary.BlockKeys(weapon));
+            AddKeyed(rig, stateMachine, weapon.Prefix + FighterAnimComponent.BlockImpactSuffix, weapon.BlockImpact + weapon.BlockRecovery,
+                BattleAnimationLibrary.BlockImpactKeys(weapon));
+
+            if (weapon.BlockLower > 0f)
+                AddKeyed(rig, stateMachine, weapon.Prefix + FighterAnimComponent.BlockLowerSuffix, weapon.BlockLower, BattleAnimationLibrary.BlockLowerKeys(weapon));
+
+            rig.SetPalm(weapon.PalmLean, weapon.PalmDepth);
+        }
+
+        private static void SetBlockPalm(BattlePoseRig rig, WeaponDefinition weapon)
+        {
+            if (weapon.BlockPalm > 0f)
+                rig.SetPalm(weapon.PalmLean, weapon.BlockPalm, true);
         }
 
         /// The weapon's own first-person actions: its cast, taking it out and putting it away.
@@ -654,9 +710,6 @@ namespace Game.Scripts.Editor.Battle
             rig.SetPalm(weapon.PalmLean, weapon.PalmDepth);
             SettleRoll(rig, ref weapon.Idle);
             SettleRoll(rig, ref weapon.IdleBreath);
-            SettleRoll(rig, ref weapon.Block);
-            SettleRoll(rig, ref weapon.BlockHit);
-            SettleRoll(rig, ref weapon.BlockLowered);
             SettleRoll(rig, ref weapon.DeflectPose);
             SettleRoll(rig, ref weapon.DrawPose);
             SettleRoll(rig, ref weapon.ReleasePose);
@@ -667,9 +720,14 @@ namespace Game.Scripts.Editor.Battle
                 SettleRoll(rig, attack.Return);
             }
 
+            SettleRoll(rig, weapon.DrawVia);
+            SetBlockPalm(rig, weapon);
+            SettleRoll(rig, ref weapon.Block);
+            SettleRoll(rig, ref weapon.BlockHit);
+            SettleRoll(rig, ref weapon.BlockLowered);
             SettleRoll(rig, weapon.BlockVia);
             SettleRoll(rig, weapon.BlockLowerVia);
-            SettleRoll(rig, weapon.DrawVia);
+            rig.SetPalm(weapon.PalmLean, weapon.PalmDepth);
         }
 
         private static void SettleRoll(BattlePoseRig rig, ref BodyPose pose)
@@ -958,6 +1016,7 @@ namespace Game.Scripts.Editor.Battle
         {
             Steady(muscles);
             Transform model = rig.Animator.transform;
+            bool isSliding = Array.Exists(poses, pose => pose.Slide != 0f);
 
             // The steadied wrists and twists moved the hands: the shoulders and elbows take the grips back where they can.
             for (int frame = 0; frame < bodies.Length; frame++)
@@ -968,6 +1027,10 @@ namespace Game.Scripts.Editor.Battle
                     pose.muscles[i] = muscles[frame, i];
 
                 WeaponSocket off = poses[frame].OffSocket;
+
+                if (isSliding)
+                    rig.SlideGrip(poses[frame]);
+
                 pose = rig.ReachGrips(pose, model.TransformPoint(held[frame, (int)WeaponSocket.RightHand].position), model.TransformPoint(held[frame, (int)off].position), off,
                     BodyMuscleCount);
 

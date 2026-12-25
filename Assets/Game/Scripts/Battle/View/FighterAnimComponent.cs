@@ -159,6 +159,9 @@ namespace Game.Scripts.Battle
         private const float RestSpeed = 0.3f;
         /// The rocking of a carried weapon comes in and goes out with the run this fast, per second.
         private const float SwayRise = 4f;
+        /// The weapon at rest while its owner stands: the share of its run sway and the seconds of one slow swing.
+        private const float RestSway = 0.3f;
+        private const float RestSwayCycle = 4.2f;
         /// The busy kind whose clip is the follow-through of a thrown spell.
         private const int ReleaseBusy = 7;
 
@@ -265,6 +268,8 @@ namespace Game.Scripts.Battle
         private float _mainArmLeft;
         private Transform[] _upperArms;
         private float _sway;
+        private float _restSway;
+        private Vector3[] _armRests;
         private float _knock;
         private CombatState _upperCombatState;
 
@@ -276,6 +281,7 @@ namespace Game.Scripts.Battle
             _hips = _animator.GetBoneTransform(HumanBodyBones.Hips);
             _hipsRest = Quaternion.Inverse(transform.rotation) * _hips.rotation;
             _upperArms = new[] { _animator.GetBoneTransform(HumanBodyBones.RightUpperArm), _animator.GetBoneTransform(HumanBodyBones.LeftUpperArm) };
+            _armRests = _upperArms.Select(arm => arm != null ? arm.localPosition : Vector3.zero).ToArray();
             _pickUpLayer = _animator.GetLayerIndex(PickUpLayerName);
             _offArmLayer = _animator.GetLayerIndex(OffArmLayerName);
             _mainArmLayer = _animator.GetLayerIndex(MainArmLayerName);
@@ -390,7 +396,7 @@ namespace Game.Scripts.Battle
             if (_isFirstPerson)
                 _headBone.localScale = MirrorComponent.IsLocalReflected ? Vector3.one : Vector3.zero;
 
-            SwayWeaponArm();
+            SwayWeapon();
             KnockArms();
             HoldUpperBody();
         }
@@ -718,31 +724,37 @@ namespace Game.Scripts.Battle
                 : new NetworkBehaviourBufferInterpolator(_fighter.Move).Float(nameof(FighterMoveComponent.Pitch));
         }
 
-        /// The legs clips bob the hips (breath, crouch, push-off, landing), the eye follows the body model and does not:
-        /// the upper body is held at the model's height, so the arms stay put on the screen and others see the same motion.
-        /// The whole pelvis is moved (moving the spine alone stretches the skin between them), the feet stay planted by leg IK.
-        /// A weapon carried at rest (a staff held upright) rocks with the run: its arm swings from the shoulder, side to side once a
-        /// stride and a little up and down with each step, by the weapon's own angle.
-        private void SwayWeaponArm()
+        /// A weapon carried at rest rocks with the run, side to side once a stride and a little up and down with each step, and drifts
+        /// slowly while its owner stands, by the weapon's own angle. Both arms turn as one piece about the middle of the
+        /// shoulders, so whatever the two hands hold together stays in them.
+        private void SwayWeapon()
         {
-            if (Object == null || !Object.IsValid || _weaponStates == null)
+            if (Object == null || !Object.IsValid || _weaponStates == null || _upperArms[0] == null || _upperArms[1] == null)
                 return;
 
             CombatComponent combat = _fighter.Combat;
             WeaponConfig weapon = combat.Weapon;
             FighterMoveComponent move = _fighter.Move;
-            bool isAtRest = weapon.IdleSway > 0f && combat.State == CombatState.Idle && _upperState == _weaponStates[combat.WeaponIndex].Idle && move.IsGrounded;
-            float pace = isAtRest ? Mathf.Clamp01(Vector3.ProjectOnPlane(move.Velocity, Vector3.up).magnitude / move.Config.RunSpeed) : 0f;
+            bool isAtRest = weapon.IdleSway > 0f && combat.State == CombatState.Idle && _upperState == _weaponStates[combat.WeaponIndex].Idle;
+            float pace = isAtRest && move.IsGrounded ? Mathf.Clamp01(Vector3.ProjectOnPlane(move.Velocity, Vector3.up).magnitude / move.Config.RunSpeed) : 0f;
             _sway = Mathf.MoveTowards(_sway, pace, Time.deltaTime * SwayRise);
-            Transform arm = _upperArms[weapon.IsMirrored ? 1 : 0];
+            _restSway = Mathf.MoveTowards(_restSway, isAtRest ? RestSway * (1f - pace) : 0f, Time.deltaTime * SwayRise * RestSway);
 
-            if (_sway <= 0f || arm == null)
+            for (int i = 0; i < _upperArms.Length; i++)
+                _upperArms[i].localPosition = _armRests[i];
+
+            if (_sway <= 0f && _restSway <= 0f)
                 return;
 
             float stride = _animator.GetCurrentAnimatorStateInfo(BaseLayer).normalizedTime * Mathf.PI * 2f;
-            float angle = weapon.IdleSway * _sway;
-            arm.rotation = Quaternion.AngleAxis(Mathf.Sin(stride) * angle, transform.forward) *
-                           Quaternion.AngleAxis(Mathf.Sin(stride * 2f) * angle * 0.5f, transform.right) * arm.rotation;
+            float drift = Time.time * Mathf.PI * 2f / RestSwayCycle;
+            float roll = Mathf.Sin(stride) * _sway + Mathf.Sin(drift) * _restSway;
+            float pitch = Mathf.Sin(stride * 2f) * 0.5f * _sway + Mathf.Sin(drift * 2f + 0.8f) * 0.5f * _restSway;
+            Quaternion turn = Quaternion.AngleAxis(roll * weapon.IdleSway, transform.forward) * Quaternion.AngleAxis(pitch * weapon.IdleSway, transform.right);
+            Vector3 pivot = (_upperArms[0].position + _upperArms[1].position) * 0.5f;
+
+            foreach (Transform arm in _upperArms)
+                arm.SetPositionAndRotation(pivot + turn * (arm.position - pivot), turn * arm.rotation);
         }
 
         /// A blocked blow throws the weapon back: both arms turn up about the line through the shoulders, so a grip of two hands holds.
@@ -773,6 +785,9 @@ namespace Game.Scripts.Battle
                 arm.rotation = turn * arm.rotation;
         }
 
+        /// The legs clips bob the hips (breath, crouch, push-off, landing), the eye follows the body model and does not:
+        /// the upper body is held at the model's height, so the arms stay put on the screen and others see the same motion.
+        /// The whole pelvis is moved (moving the spine alone stretches the skin between them), the feet stay planted by leg IK.
         private void HoldUpperBody()
         {
             Transform spine = _spineBones[0];

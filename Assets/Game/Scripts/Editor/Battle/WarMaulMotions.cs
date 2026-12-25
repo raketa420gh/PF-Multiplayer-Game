@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace Game.Scripts.Editor.Battle
 {
-    /// The War Maul's keyed motions: the rest pose (as the first-person footage has it), taking it out and the block up and down
-    /// (Dark and Darker's maul has no block, the footage no taking out). Its attacks and riposte are captured whole-body from the
+    /// The War Maul's keyed motions: the rest pose (as the first-person footage has it), taking it out (not in the footage;
+    /// the block: DungeonWeaponLibrary.MaulGuard). Its attacks and riposte are captured whole-body from the
     /// footage (Docs/Tasks/WeaponAnimations/war_maul, FootageMocap.Bake).
     internal static class WarMaulMotions
     {
@@ -44,18 +44,7 @@ key 23  0.22 1.66 0.40   0.50 0.72 -0.48   to 0 10 0    lh -0.12 1.24 0.34
 key 27  0.20 1.61 0.45   0.56 0.83 -0.02   to 0 6 0     lh -0.07 1.33 0.36
 key 32  0.15 1.52 0.50   0.66 0.45 0.60    to 0 2 0
 key 40  0.14 1.48 0.52   0.68 0.27 0.68    to 0 1 0
-idle 54
-
-# Block (not in the footage): the haft stands up before the face, the fists before the chest, the head over the view.
-motion block thrust frames 14 title Block
-idle 0
-key 7   0.06 1.45 0.47   0.52 0.70 0.49    to 0 1 0
-key 14  -0.02 1.40 0.42  0.30 0.92 0.25    to 0 0 0
-
-motion blockLower after block end thrust frames 20 title Block_Lower
-idle 0
-key 8   0.05 1.44 0.46   0.50 0.72 0.48    to 0 1 0
-idle 20";
+idle 54";
 
         private static readonly Color s_iron = new Color(0.3f, 0.3f, 0.32f);
         private static readonly Color s_wood = new Color(0.3f, 0.2f, 0.14f);

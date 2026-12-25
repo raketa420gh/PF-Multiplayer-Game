@@ -124,6 +124,8 @@ namespace Game.Scripts.Editor.Battle
         public float BlockAngle;
         public float BlockMove;
         public BodyPose Block;
+        /// How deep both fists close on the haft in the block (see PalmDepth), the off hand's on its way there too; 0 = as in every other pose.
+        public float BlockPalm;
         /// Poses the block passes on its way up, at seconds from its start; none = straight from idle with an ease-out.
         public List<PoseKey> BlockVia = new();
         /// Seconds the guard takes to come down when the block is let go, through BlockLowerVia (seconds from the release); 0 = a crossfade.
@@ -534,7 +536,7 @@ namespace Game.Scripts.Editor.Battle
         {
             List<PoseKey> keys = new() { new(0f, weapon.Idle) };
             keys.AddRange(weapon.BlockVia);
-            keys.Add(new(weapon.BlockRaise, weapon.Block, Ease.Out));
+            keys.Add(IsHaftBlock(weapon) ? PoseKey.Flow(weapon.BlockRaise, weapon.Block, 0f) : new(weapon.BlockRaise, weapon.Block, Ease.Out));
             keys.Add(new(weapon.BlockRaise + 0.1f, weapon.Block));
 
             return keys;
@@ -544,9 +546,15 @@ namespace Game.Scripts.Editor.Battle
         {
             List<PoseKey> keys = new() { new(0f, weapon.Block) };
             keys.AddRange(weapon.BlockLowerVia);
-            keys.Add(new(weapon.BlockLower, weapon.Idle, Ease.Out));
+            keys.Add(IsHaftBlock(weapon) ? PoseKey.Flow(weapon.BlockLower, weapon.Idle, 0f) : new(weapon.BlockLower, weapon.Idle, Ease.Out));
 
             return keys;
+        }
+
+        /// A block with both hands on the haft is keyed whole: its last key flows too, so the hands keep their places on the haft.
+        private static bool IsHaftBlock(WeaponDefinition weapon)
+        {
+            return weapon.BlockPalm > 0f;
         }
 
         public static List<PoseKey> BlockImpactKeys(WeaponDefinition weapon)
@@ -663,6 +671,7 @@ namespace Game.Scripts.Editor.Battle
             pose.MainOpen = Mathf.Lerp(a.MainOpen, b.MainOpen, alpha);
             pose.OffOpen = Mathf.Lerp(a.OffOpen, b.OffOpen, alpha);
             pose.Lean = Mathf.Lerp(a.Lean, b.Lean, alpha);
+            pose.Slide = Mathf.Lerp(a.Slide, b.Slide, alpha);
             pose.GripTurn = a.GripTurn == b.GripTurn ? a.GripTurn : Quaternion.Slerp(Quaternion.Euler(a.GripTurn), Quaternion.Euler(b.GripTurn), alpha).eulerAngles;
 
             // A cut keeps its edge on the path of the strike point itself, not only on the keys.
@@ -1131,6 +1140,19 @@ namespace Game.Scripts.Editor.Battle
             pose.HipsEuler = new Vector3(lean, 0f, 0f);
             Step(phase, direction, stride, lift, out pose.LeftFoot, out pose.LeftFootEuler);
             Step(Mathf.Repeat(phase + 0.5f, 1f), direction, stride, lift, out pose.RightFoot, out pose.RightFootEuler);
+
+            return pose;
+        }
+
+        /// The legs of a jump, `tuck` 0..1: both knees come up a little side by side and the feet go back under the hips, one just
+        /// behind the other.
+        public static BodyPose Tuck(float tuck, float drop)
+        {
+            BodyPose pose = Standing(drop);
+            pose.LeftFoot = new Vector3(0.02f, 0.2f, -0.17f) * tuck;
+            pose.RightFoot = new Vector3(-0.02f, 0.15f, -0.1f) * tuck;
+            pose.LeftFootEuler = new Vector3(38f * tuck, 0f, 0f);
+            pose.RightFootEuler = new Vector3(30f * tuck, 0f, 0f);
 
             return pose;
         }

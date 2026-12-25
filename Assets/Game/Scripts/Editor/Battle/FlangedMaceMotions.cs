@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Game.Scripts.Editor.Battle
 {
-    /// The Flanged Mace's keyed motions: the rest pose, taking it out and the block up and down. Its attacks and riposte are
+    /// The Flanged Mace's keyed motions: the rest pose and taking it out (the block: DungeonWeaponLibrary.HaftGuard). Its attacks and riposte are
     /// captured whole-body from the footage (Docs/Tasks/WeaponAnimations/flanged_mace, FootageMocap.Bake). The right hand
     /// swings it alone; the left one hangs free.
     internal static class FlangedMaceMotions
@@ -37,20 +37,7 @@ key 0   0.32 0.98 0.18   0.15 -0.75 0.64   to 0 4 0   lh -0.26 0.94 0.08
 key 7   0.34 1.06 0.32   0.05 0.10 0.99    to 0 6 0   lh -0.26 0.94 0.08
 key 13  0.34 1.20 0.44  -0.30 0.70 0.65    to 0 8 0   lh -0.26 0.94 0.08
 key 20  0.28 1.24 0.49  -0.12 0.94 0.32    to 0 8 0   lh -0.26 0.94 0.08
-idle 28
-
-# Block: the fist by the right temple, the forearm across the brow, the mace across before the face with its head ahead to the left and down.
-motion block thrust frames 12 title Block
-idle 0
-key 4   0.30 1.46 0.36  -0.45 0.80 0.40   to 0 8 0    lh -0.26 0.95 0.08
-key 8   0.28 1.60 0.22  -0.72 0.30 0.62   to 0 10 0   lh -0.26 0.96 0.08
-key 12  0.25 1.68 0.12  -0.77 -0.33 0.55  to 0 11 0   lh -0.26 0.97 0.08
-
-motion blockLower after block end thrust frames 12 title Block_Lower
-idle 0
-key 4   0.28 1.60 0.22  -0.72 0.30 0.62   to 0 10 0   lh -0.26 0.96 0.08
-key 8   0.30 1.46 0.36  -0.45 0.80 0.40   to 0 8 0    lh -0.26 0.95 0.08
-idle 12";
+idle 28";
 
         private static readonly Color s_iron = new Color(0.3f, 0.3f, 0.32f);
         private static readonly Color s_wood = new Color(0.3f, 0.2f, 0.14f);
