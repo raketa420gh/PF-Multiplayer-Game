@@ -86,10 +86,20 @@ void DungeonRockSurface(float2 uv, float3 positionWS, half3x3 tangentToWorld, ou
     albedo = lerp(albedo, deposit, settle);
     normal = normalize(lerp(normal, half3(depositTS.x + n.x, depositTS.z * n.y, depositTS.y + n.z), settle * 0.85));
 
+    // Lime runs down upright faces: a scan stretched along the fall of the water.
+    UNITY_BRANCH
+    if (_Streaks > 0.0)
+    {
+        half run = Luminance(SAMPLE_TEXTURE2D(_RockB, sampler_RockA, float2((positionWS.x + positionWS.z) * 0.9, positionWS.y * 0.035)).rgb);
+        half lime = saturate((run * 2.0 + macroTone * 0.8 - 1.25) * 3.0) * saturate(1.0 - abs(n.y) * 1.6) * saturate(height * 3.0) * _Streaks;
+        albedo = lerp(albedo, half3(0.42, 0.40, 0.36), lime);
+    }
+
     half wet = _Wetness * saturate(0.45 + macroTone * 0.7 + crevice * 0.4) * (1.0 - settle * 0.6);
 
     surface = (SurfaceData)0;
     surface.albedo = saturate(albedo * _BaseColor.rgb) * lerp(1.0, 0.55, wet);
+    surface.metallic = _Metallic * (1.0 - blend) * (1.0 - settle);
     surface.smoothness = lerp(_Smoothness * (0.5 + height) * (1.0 - settle * 0.7), 0.78, wet * (1.0 - 0.4 * height));
     surface.occlusion = lerp(1.0, mask.r, _OcclusionStrength);
     surface.normalTS = TransformWorldToTangentDir(normal, tangentToWorld, true);

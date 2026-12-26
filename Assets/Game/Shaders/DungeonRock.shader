@@ -41,6 +41,8 @@ Shader "Game/DungeonRock"
         _DetailNormal("Scan Normal Scale", Range(0.0, 2.0)) = 1.0
         _Smoothness("Smoothness", Range(0.0, 1.0)) = 0.3
         _Wetness("Wetness", Range(0.0, 1.0)) = 0.0
+        _Metallic("Metallic of A (B is its rust)", Range(0.0, 1.0)) = 0.0
+        _Streaks("Lime Streaks", Range(0.0, 1.0)) = 0.0
         [HideInInspector] _BaseMap("Albedo", 2D) = "white" {}
         [HideInInspector] _Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
         [HideInInspector] _Surface("__surface", Float) = 0.0

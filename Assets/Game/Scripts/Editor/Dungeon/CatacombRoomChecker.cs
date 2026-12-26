@@ -56,6 +56,7 @@ namespace Game.Scripts.Editor.Dungeon
                 Object.Instantiate(isCorner ? blind : open, s_site + Vector3.left * SideOffset, Quaternion.Euler(0f, -90f, 0f), root.transform);
             }
 
+            DoorwayPortalComponent.FitAll(root.transform);
             NavMeshDataInstance instance = NavMesh.AddNavMeshData(Bake(root.transform));
             List<string> problems = new();
             List<Vector3> doors = Doors(isCorner, isHall).Select(door => s_site + door).ToList();

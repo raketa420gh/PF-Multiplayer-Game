@@ -33,6 +33,8 @@ half _DetailNormal;
 half _OcclusionStrength;
 half _Smoothness;
 half _Wetness;
+half _Metallic;
+half _Streaks;
 half _BumpScale;
 half _Cutoff;
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;

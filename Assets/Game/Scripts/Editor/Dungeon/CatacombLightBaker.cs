@@ -193,6 +193,8 @@ namespace Game.Scripts.Editor.Dungeon
                 Object.Instantiate(side, turn * Vector3.forward * Half, turn, shell);
             }
 
+            DoorwayPortalComponent.FitAll(shell, true);
+
             foreach (MeshRenderer renderer in shell.GetComponentsInChildren<MeshRenderer>(true))
                 MarkOccluder(renderer);
 

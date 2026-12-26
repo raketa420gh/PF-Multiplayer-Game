@@ -41,6 +41,8 @@ namespace Game.Scripts.Editor.Dungeon
         private const float Height = DungeonMapBuilder.Height;
         private const float Thickness = DungeonPropBuilder.WallThickness;
         private const float Half = DungeonMapBuilder.RoomSize * 0.5f;
+        private const string FrameBlock = "Wall Jamb";
+        private const string ArchBlock = "Arch";
         private const float PostGap = 0.01f;
         private const float ArchHeight = 0.4f;
         private const float TorchHeight = 2.6f;
@@ -853,6 +855,7 @@ namespace Game.Scripts.Editor.Dungeon
             }
 
             Wall(root.transform, from, end);
+            DungeonPortalBuilder.Dress(root.transform, doorways, end);
 
             return root;
         }
@@ -872,9 +875,18 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonStructureBuilder.Block(root, "Lintel", new Vector3(middle, (TunnelHeight + Height) * 0.5f, 0f), new Vector3(TunnelWidth, Height - TunnelHeight, SideThickness), CatacombSurfaceBuilder.Wall);
 
             foreach (float sign in new[] { -1f, 1f })
-                DungeonStructureBuilder.Block(root, "Wall Jamb", new Vector3(middle + sign * (DoorWidth + jamb) * 0.5f, DoorHeight * 0.5f, 0f), new Vector3(jamb, DoorHeight, FrameDepth), CatacombSurfaceBuilder.Block);
+                Frame(root, FrameBlock, new Vector3(middle + sign * (DoorWidth + jamb) * 0.5f, DoorHeight * 0.5f, 0f), new Vector3(jamb, DoorHeight, FrameDepth));
 
-            DungeonStructureBuilder.Block(root, "Arch", new Vector3(middle, (DoorHeight + TunnelHeight) * 0.5f, 0f), new Vector3(TunnelWidth, ArchHeight, FrameDepth), CatacombSurfaceBuilder.Block);
+            Frame(root, ArchBlock, new Vector3(middle, (DoorHeight + TunnelHeight) * 0.5f, 0f), new Vector3(TunnelWidth, ArchHeight, FrameDepth));
+        }
+
+        /// The door's frame is seen as PortalDoorFrame, its blocks only stop bodies.
+        private static void Frame(Transform root, string name, Vector3 center, Vector3 size)
+        {
+            GameObject block = new GameObject(name);
+            block.transform.SetParent(root, false);
+            block.transform.localPosition = center;
+            block.AddComponent<BoxCollider>().size = size;
         }
 
         /// The kit's doorway frame in a 0.6 m wall: walls end inside the jambs and the lintel inside the arch, no two faces share a plane.

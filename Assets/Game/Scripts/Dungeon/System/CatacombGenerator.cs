@@ -204,6 +204,7 @@ namespace Game.Scripts.Dungeon
                 }
             }
 
+            DoorwayPortalComponent.FitAll(_content);
             StaticBatchingUtility.Combine(StaticParts(), _content.gameObject);
 
             if (_map != null)

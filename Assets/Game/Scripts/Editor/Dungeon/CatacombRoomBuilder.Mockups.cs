@@ -86,7 +86,8 @@ namespace Game.Scripts.Editor.Dungeon
 
         private static void Walk(Transform part, string group, Matrix4x4 toRoot, List<string> objects, Dictionary<string, int> counters)
         {
-            if (!part.gameObject.activeSelf)
+            // The dressing of the sides is a look over their blocks: the page draws the blocks.
+            if (!part.gameObject.activeSelf || group == DungeonPortalBuilder.Dressing)
                 return;
 
             string cat = Category(group);
@@ -107,7 +108,9 @@ namespace Game.Scripts.Editor.Dungeon
             }
             else
             {
-                if (part.TryGetComponent(out MeshRenderer _))
+                if (group == FrameBlock || group == ArchBlock)
+                    AddCollider(part, cat, name, toRoot, objects, counters);
+                else if (part.TryGetComponent(out MeshRenderer _))
                     AddBounds(part, part, cat, name, toRoot, objects, counters);
 
                 foreach (Transform child in part)
@@ -196,6 +199,14 @@ namespace Game.Scripts.Editor.Dungeon
 
             Vector3 bottom = frame.TransformPoint(bounds.center - Vector3.up * bounds.extents.y);
             objects.Add(Box(cat, name, toRoot.MultiplyPoint3x4(bottom), toRoot.rotation * frame.rotation, Vector3.Scale(bounds.size, frame.lossyScale), false, counters));
+        }
+
+        /// The frame of a side's doorway is only colliders under the modelled one.
+        private static void AddCollider(Transform part, string cat, string name, Matrix4x4 toRoot, List<string> objects, Dictionary<string, int> counters)
+        {
+            BoxCollider box = part.GetComponent<BoxCollider>();
+            Vector3 bottom = part.TransformPoint(box.center - Vector3.up * box.size.y * 0.5f);
+            objects.Add(Box(cat, name, toRoot.MultiplyPoint3x4(bottom), toRoot.rotation * part.rotation, Vector3.Scale(box.size, part.lossyScale), false, counters));
         }
 
         /// Bounds of the meshes below content in the space of frame.
