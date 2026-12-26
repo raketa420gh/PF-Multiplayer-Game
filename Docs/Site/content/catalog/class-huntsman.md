@@ -168,13 +168,13 @@
 | Параметр | Значение |
 |---|---|
 | Вид | `AbilityKind.Buff` |
-| Величина | 10 |
+| Величина | 30 |
 | Длительность | 8 с |
 | Эффект на себя/союзника | `StatusEffectKind.ArmorPenetration` |
 | Перезарядка | 40 с |
 | Каст | 0.15 с |
 
-> For 8s your physical attacks have +10% armor penetration.
+> For 8s your physical attacks have +30% armor penetration.
 > *«Plate is the same hide, just louder.»*
 
 ### Pin Down

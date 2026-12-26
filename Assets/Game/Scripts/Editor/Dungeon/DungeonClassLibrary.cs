@@ -750,8 +750,8 @@ namespace Game.Scripts.Editor.Dungeon
                     },
                     new AbilityDef
                     {
-                        Name = "Armor-Piercing", Description = Text("For 8s your physical attacks have +10% armor penetration.", "Plate is the same hide, just louder."), Kind = AbilityKind.Buff, Effect = StatusEffectKind.ArmorPenetration,
-                        Magnitude = 10f, Duration = 8f, Cooldown = 40f, CastTime = 0.15f, Glyph = "AP", Color = marksman, Subclass = 0, Vfx = VfxStyle.Physical,
+                        Name = "Armor-Piercing", Description = Text("For 8s your physical attacks have +30% armor penetration.", "Plate is the same hide, just louder."), Kind = AbilityKind.Buff, Effect = StatusEffectKind.ArmorPenetration,
+                        Magnitude = 30f, Duration = 8f, Cooldown = 40f, CastTime = 0.15f, Glyph = "AP", Color = marksman, Subclass = 0, Vfx = VfxStyle.Physical,
                         Art = "a bodkin arrowhead punching through a steel breastplate"
                     },
                     new AbilityDef
