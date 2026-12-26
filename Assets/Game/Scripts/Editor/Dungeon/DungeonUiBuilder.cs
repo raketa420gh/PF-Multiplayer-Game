@@ -815,7 +815,7 @@ namespace Game.Scripts.Editor.Dungeon
                 (StatusEffectKind.DamageBonus, "Fury"), (StatusEffectKind.UseSpeed, "QuickHands"), (StatusEffectKind.Retaliation, "Counterblow"),
                 (StatusEffectKind.Onslaught, "Onslaught"), (StatusEffectKind.Wrath, "RighteousWrath"), (StatusEffectKind.Festering, "Contagion"),
                 (StatusEffectKind.WrathSpent, "RageWithin"), (StatusEffectKind.Rotting, "Rot"), (StatusEffectKind.BattleOrder, "BattleOrder"),
-                (StatusEffectKind.CounterThrust, "Counter-Thrust")
+                (StatusEffectKind.CounterThrust, "Counter-Thrust"), (StatusEffectKind.Ambush, "Ambush")
             };
 
             foreach ((StatusEffectKind kind, string icon) in fallbacks)

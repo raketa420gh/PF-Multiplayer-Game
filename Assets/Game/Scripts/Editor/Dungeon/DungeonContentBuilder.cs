@@ -647,20 +647,20 @@ namespace Game.Scripts.Editor.Dungeon
             return config;
         }
 
-        /// Red rim-lit silhouettes the tracker sees through walls.
-        private static Material XRayMaterial()
+        /// Glowing footprints only the tracker sees.
+        private static Material FootprintMaterial()
         {
-            const string path = "Assets/Game/Materials/Vfx/XRay.mat";
+            const string path = "Assets/Game/Materials/Vfx/Footprint.mat";
             BattleEditorUtility.EnsureFolder("Assets/Game/Materials/Vfx");
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
 
             if (material == null)
             {
-                material = new Material(Shader.Find("Game/XRaySilhouette"));
+                material = new Material(Shader.Find("Game/Footprint"));
                 AssetDatabase.CreateAsset(material, path);
             }
 
-            material.SetColor("_Color", new Color(1f, 0.32f, 0.2f, 0.55f));
+            material.SetColor("_Color", new Color(0.6f, 0.9f, 0.85f, 0.7f));
             EditorUtility.SetDirty(material);
 
             return material;
@@ -1117,7 +1117,7 @@ namespace Game.Scripts.Editor.Dungeon
             AbilityVfxBuilder.Attach(root, effects, vfx);
             TrackingViewComponent tracking = root.AddComponent<TrackingViewComponent>();
             BattleEditorUtility.Set(tracking, "_adventurer", adventurer);
-            BattleEditorUtility.Set(tracking, "_material", XRayMaterial());
+            BattleEditorUtility.Set(tracking, "_material", FootprintMaterial());
             BattleContentBuilder.SavePrefab(root, Prefab("Adventurer"));
         }
 

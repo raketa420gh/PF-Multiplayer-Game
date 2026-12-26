@@ -38,17 +38,18 @@ namespace Game.Scripts.Dungeon
         private const float DeadRootSlow = 20f;
         private const float GenerousRadius = 4f;
         private const float CounterThrustTime = 2f;
-        private const float KeepOffTime = 2f;
-        private const float SetSpearReach = 2.5f;
-        private const float SetSpearCone = 40f;
-        private const float SetSpearPush = 6f;
-        private const float SetSpearRoot = 1f;
-        private const float SetSpearStagger = 0.4f;
+        /// Ambush: seconds of a still crouch before it is ready, and how long it outlasts the crouch.
+        private const float AmbushWait = 1f;
+        private const float AmbushLinger = 1.5f;
+        private const float AmbushCrouch = 0.9f;
+        private const float AmbushSpeed = 0.1f;
 
         private readonly float[] _perks = new float[(int)PerkEffect.Count];
         private DamageReceiverComponent _onslaughtVictim;
         private int _onslaughtStacks;
         private int _perkAuraTick;
+        /// Tick the still crouch began at, or was spent at.
+        private int _ambushTick;
         private DamageReceiverComponent _drainTarget;
         private float _drainLeft;
         private float _drainPerPulse;
@@ -257,8 +258,16 @@ namespace Game.Scripts.Dungeon
             if (isWeapon && IsHolding(WeaponClass.Sword))
                 bonus += Perk(PerkEffect.SwordTraining);
 
-            if (isWeapon && IsHolding(WeaponClass.Spear))
+            bool isSpear = IsSpearHit(tag, isWeapon);
+
+            if (isSpear)
                 bonus += Perk(PerkEffect.SpearTraining);
+
+            if (isSpear && Take(StatusEffectKind.CounterThrust, out float counter))
+                bonus += counter / 100f;
+
+            if (isWeapon)
+                bonus += TakeAmbush();
 
             if ((tag & DamageTag.Ranged) != 0)
                 bonus += Perk(PerkEffect.LongShot) * Mathf.Clamp01(Vector3.Distance(victim.transform.position, transform.position) / LongShotRange);
@@ -292,7 +301,7 @@ namespace Game.Scripts.Dungeon
 
             if (isPhysical && request.DamageType == DamageType.Physical)
                 request.ArmorPenetration = Mathf.Clamp01(_effects.GetMagnitude(StatusEffectKind.ArmorPenetration) / 100f
-                    + (isWeapon && IsHolding(WeaponClass.Spear) ? Perk(PerkEffect.ThroughAndThrough) : 0f));
+                    + (isSpear ? Perk(PerkEffect.ThroughAndThrough) : 0f));
 
             float multiplier = 1f;
 
@@ -313,9 +322,6 @@ namespace Game.Scripts.Dungeon
             if (request.DamageType == DamageType.Physical && Take(StatusEffectKind.Wrath, out float wrath))
                 bonus += wrath / 100f;
 
-            if (IsHolding(WeaponClass.Spear) && Take(StatusEffectKind.CounterThrust, out float counter))
-                bonus += counter / 100f;
-
             if (Take(StatusEffectKind.Expose, out float expose))
             {
                 bonus += expose / 100f;
@@ -334,6 +340,23 @@ namespace Game.Scripts.Dungeon
                 request.StaggerDuration = Mathf.Max(request.StaggerDuration, stun);
 
             return multiplier;
+        }
+
+        /// A blow of the spear in hand, or the spear itself thrown.
+        private bool IsSpearHit(DamageTag tag, bool isWeapon)
+        {
+            return (tag & DamageTag.Spear) != 0 || (isWeapon && IsHolding(WeaponClass.Spear));
+        }
+
+        /// Share of damage the ambush adds; the next one has to be waited for again.
+        private float TakeAmbush()
+        {
+            if (!Take(StatusEffectKind.Ambush, out float ambush))
+                return 0f;
+
+            _ambushTick = Runner.Tick;
+
+            return ambush / 100f;
         }
 
         private bool Take(StatusEffectKind kind, out float magnitude)
@@ -412,6 +435,15 @@ namespace Game.Scripts.Dungeon
                 }
             }
 
+            if (Perk(PerkEffect.NimbleFeet) > 0f && IsSpearHit(tag, isMelee))
+            {
+                for (int i = 0; i < _skillCount; i++)
+                {
+                    if (_abilities[i].Kind == AbilityKind.Dash)
+                        CutCooldown(i, Perk(PerkEffect.NimbleFeet));
+                }
+            }
+
             if (isMelee)
             {
                 if (Perk(PerkEffect.Onslaught) > 0f)
@@ -431,10 +463,7 @@ namespace Game.Scripts.Dungeon
             if (Perk(PerkEffect.CleanWork) > 0f)
             {
                 for (int i = 0; i < _skillCount; i++)
-                {
-                    float left = GetCooldownLeft(i) - Perk(PerkEffect.CleanWork);
-                    _cooldowns.Set(i, left > 0f ? TickTimer.CreateFromSeconds(Runner, left) : TickTimer.None);
-                }
+                    CutCooldown(i, Perk(PerkEffect.CleanWork));
             }
 
             if (effects != null && effects.Has(StatusEffectKind.Cursed) && Perk(PerkEffect.Contagion) > 0f)
@@ -452,6 +481,12 @@ namespace Game.Scripts.Dungeon
                 ZoneHit(receiver, Perk(PerkEffect.FuneralHeat), DamageType.Magical, AbilityFlags.Fire, 0.2f, center);
 
             _isBonusHit = false;
+        }
+
+        private void CutCooldown(int ability, float seconds)
+        {
+            float left = GetCooldownLeft(ability) - seconds;
+            _cooldowns.Set(ability, left > 0f ? TickTimer.CreateFromSeconds(Runner, left) : TickTimer.None);
         }
 
         /// A curse and the rot it brings: the cursed lose damage reduction.
@@ -497,10 +532,6 @@ namespace Game.Scripts.Dungeon
             if (result != HitResult.Hit && request.Attacker != null && (request.Tag & DamageTag.Melee) != 0)
                 Push(request.Attacker, transform.position, _effects.GetMagnitude(StatusEffectKind.Brace));
 
-            if (result != HitResult.Hit && Perk(PerkEffect.KeepOff) > 0f && IsHolding(WeaponClass.Spear) && request.Attacker != null
-                && (request.Tag & DamageTag.Melee) != 0 && request.Attacker.TryGetComponent(out StatusEffectComponent striker))
-                ApplyEffectTo(striker, StatusEffectKind.Slow, Perk(PerkEffect.KeepOff), KeepOffTime);
-
             if (result == HitResult.Hit && damage > 0 && request.DamageType == DamageType.Physical && Perk(PerkEffect.RighteousWrath) > 0f
                 && !_effects.Has(StatusEffectKind.WrathSpent))
             {
@@ -518,81 +549,26 @@ namespace Game.Scripts.Dungeon
                 && !_effects.Has(StatusEffectKind.Root);
         }
 
-        /// A hop back lifts the set spear and readies the counter-thrust.
+        /// A hop back readies the counter-thrust.
         private void OnBackstep()
         {
-            _effects.Remove(StatusEffectKind.SetSpear);
-
             if (Perk(PerkEffect.CounterThrust) > 0f)
                 _effects.Add(StatusEffectKind.CounterThrust, Perk(PerkEffect.CounterThrust), CounterThrustTime);
         }
 
-        /// The spear set against the ground: the nearest foe in front runs onto it, is thrown back and held. An own attack, a stun or
-        /// another weapon in hand ends the stance.
-        private void SimulateSetSpear()
+        /// Crouched without a step for a while the adventurer lies in wait; the readiness lingers a moment after he moves.
+        private void SimulateAmbush()
         {
-            float damage = _effects.GetMagnitude(StatusEffectKind.SetSpear);
-
-            if (damage <= 0f)
+            if (Perk(PerkEffect.Ambush) <= 0f)
                 return;
 
-            if (!HoldsWeaponClass(WeaponClass.Spear) || _fighter.Combat.State is CombatState.Attack or CombatState.Stagger or CombatState.Deflected)
-            {
-                _effects.Remove(StatusEffectKind.SetSpear);
+            FighterMoveComponent move = _fighter.Move;
+            bool isStill = !IsInSeat && move.CrouchAmount >= AmbushCrouch && Vector3.ProjectOnPlane(move.Velocity, Vector3.up).sqrMagnitude < AmbushSpeed * AmbushSpeed;
 
-                return;
-            }
-
-            Vector3 center = transform.position + Vector3.up;
-            DamageReceiverComponent victim = FindInFront(center, SetSpearReach, SetSpearCone);
-
-            if (victim == null)
-                return;
-
-            _effects.Remove(StatusEffectKind.SetSpear);
-            Vector3 point = BodyPoint(victim);
-            victim.ApplyHit(new HitRequest
-            {
-                BaseDamage = _fighter.Combat.ScaleDamage(Mathf.RoundToInt(damage), DamageType.Physical),
-                BodyRays = 1,
-                Zone = HitZone.Torso,
-                Point = point,
-                Normal = (center - point).normalized,
-                AttackerPosition = center,
-                StaggerDuration = SetSpearStagger,
-                DamageType = DamageType.Physical,
-                Attacker = _fighter.Receiver,
-                Tag = DamageTag.Melee
-            });
-            Push(victim, center, SetSpearPush);
-
-            if (victim.IsAlive && victim.TryGetComponent(out StatusEffectComponent effects))
-                ApplyEffectTo(effects, StatusEffectKind.Root, 1f, SetSpearRoot);
-        }
-
-        /// The nearest foe within reach and the half-angle of the view, no wall between.
-        private DamageReceiverComponent FindInFront(Vector3 center, float reach, float cone)
-        {
-            Vector3 forward = Vector3.ProjectOnPlane(_fighter.Body.AimDirection, Vector3.up);
-            DamageReceiverComponent nearest = null;
-            float best = float.MaxValue;
-            GatherBodies(center, reach);
-
-            foreach (DamageReceiverComponent receiver in s_struck)
-            {
-                Vector3 point = BodyPoint(receiver);
-                float distance = (point - center).sqrMagnitude;
-
-                if (!receiver.IsAlive || distance >= best || Vector3.Angle(forward, Vector3.ProjectOnPlane(point - center, Vector3.up)) > cone
-                    || (receiver.TryGetComponent(out AdventurerComponent other) && IsAllyOf(other))
-                    || Physics.Linecast(center, point, WorldMask, QueryTriggerInteraction.Ignore))
-                    continue;
-
-                nearest = receiver;
-                best = distance;
-            }
-
-            return nearest;
+            if (!isStill)
+                _ambushTick = Runner.Tick;
+            else if ((Runner.Tick - _ambushTick) * Runner.DeltaTime >= AmbushWait)
+                _effects.Add(StatusEffectKind.Ambush, Perk(PerkEffect.Ambush), AmbushLinger);
         }
 
         /// A mixture's buff ran out: the body pays its side effect.

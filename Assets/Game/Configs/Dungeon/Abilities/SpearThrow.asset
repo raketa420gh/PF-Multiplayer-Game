@@ -10,22 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9c3213d3d36f3484f82b8a7ded1e01fd, type: 3}
-  m_Name: Tracking
+  m_Name: SpearThrow
   m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.AbilityConfig
-  _displayName: Tracking
-  _description: 'For 8s you see the silhouettes of foes through walls within 15m.
+  _displayName: Spear Throw
+  _description: 'Throw the spear or pitchfork out of your hands: a hit deals 20%
+    more damage than an ordinary blow. The weapon stays where it lands, pick it up.
 
-    <i><color=#a89f8a>"Quiet.
-    Listen."</color></i>'
-  _kind: 1
+    <i><color=#a89f8a>"Now
+    go and fetch it."</color></i>'
+  _kind: 26
   _isSpell: 0
   _charges: 1
-  _cooldown: 60
-  _castTime: 0.3
-  _magnitude: 15
-  _duration: 8
+  _cooldown: 30
+  _castTime: 0.15
+  _magnitude: 20
+  _duration: 0
   _radius: 0
-  _effect: 46
+  _effect: 0
   _damageType: 1
   _projectileSpeed: 26
   _projectileGravity: 0
@@ -34,14 +35,14 @@ MonoBehaviour:
   _projectileKind: 1
   _effectMagnitude: 0
   _effectDuration: 0
-  _color: {r: 0.55, g: 0.85, b: 0.9, a: 1}
-  _glyph: Tr
-  _icon: {fileID: 21300000, guid: 838317f663b5e324696aeace7ece7171, type: 3}
+  _color: {r: 0.75, g: 0.55, b: 0.35, a: 1}
+  _glyph: ST
+  _icon: {fileID: 21300000, guid: f04cc1dc4c7ede94db81e5da3870972b, type: 3}
   _healthCost: 0
   _lifeSteal: 0
   _spawnPrefab: {fileID: 0}
   _staggerDuration: 0
-  _subclass: 1
+  _subclass: -1
   _resourceCost: 0
   _stackBonus: 0
   _isOnAlly: 0
@@ -54,7 +55,7 @@ MonoBehaviour:
   _secondMagnitude: 0
   _secondDuration: 0
   _isPercentHealth: 0
-  _flags: 0
+  _flags: 131072
   _zone: 0
   _zoneRadius: 0
   _zoneDuration: 0
@@ -63,6 +64,7 @@ MonoBehaviour:
   _channel: 0
   _healthCostPercent: 0
   _item: {fileID: 0}
-  _castSound: {fileID: 8300000, guid: 40a9897bba3daa74d8c26c842ed22a11, type: 3}
+  _castSound: {fileID: 0}
   _impactSound: {fileID: 0}
-  _vfx: 12
+  _vfx: 1
+  _element: {fileID: 0}

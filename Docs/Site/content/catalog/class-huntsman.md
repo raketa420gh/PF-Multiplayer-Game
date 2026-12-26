@@ -216,15 +216,31 @@
 
 **Механика:** `PerkEffect.LongShot` 0.2
 
-### Finishing Shot
+### Flat Shot
 
-![icon](assets/classes/FinishingShot.webp)
-**Добор** · перк, подкласс Marksman
+![icon](assets/classes/FlatShot.webp)
+**Настильный выстрел** · перк, ур. 30
 
-> +20% damage to targets below 30% health.
-> *«A wounded beast is the most dangerous. Give it no time.»*
+> Your arrows and bolts fly 15% faster: less lead, less drop at range. The damage stays the same.
+> *«No arc. No time to duck.»*
 
-**Механика:** `PerkEffect.FinishOff` 0.2
+**Механика:** `PerkEffect.FlatShot` 0.15
+
+### Double Shot
+
+![icon](assets/classes/DoubleShot.webp)
+**Двойной выстрел** · навык, ур. 20, 2 ранга
+
+| Параметр | Значение |
+|---|---|
+| Вид | `AbilityKind.Buff`, `StatusEffectKind.DoubleShot` |
+| Величина | 50% урона второй стрелы |
+| Длительность | 10 с |
+| Перезарядка | 35 с |
+| Каст | 0.15 с |
+
+> Your next shot within 10s looses two arrows or bolts side by side; the second deals half damage. Spends one.
+> *«One for the eye, one for luck.»*
 
 ### Steady Hand
 
@@ -264,22 +280,21 @@
 > Your next shot within 10s burns where it lands and lights the place like a torch for 15s.
 > *«Let's see who's breathing there.»*
 
-### Tracking
+### Fresh Trail
 
-![icon](assets/classes/Tracking.webp)
-**Выслеживание** · навык, подкласс Tracker
+![icon](assets/classes/FreshTrail.webp)
+**Свежий след** · навык, ур. 20, 2 ранга
 
 | Параметр | Значение |
 |---|---|
-| Вид | `AbilityKind.Buff` |
-| Величина | 15 |
-| Длительность | 8 с |
-| Эффект на себя/союзника | `StatusEffectKind.Tracking` |
-| Перезарядка | 60 с |
+| Вид | `AbilityKind.Buff`, `StatusEffectKind.Tracking` |
+| Величина | 30 м |
+| Длительность | 10 с; следам до 15 с |
+| Перезарядка | 45 с |
 | Каст | 0.3 с |
 
-> For 8s you see the silhouettes of foes through walls within 15m.
-> *«Quiet. Listen.»*
+> For 10s you see on the floor the footprints foes left within 30m over the last 15s, the fresh ones brighter. Not through walls: only where you look.
+> *«Dust doesn't lie.»*
 
 #### Перки · 4
 
@@ -313,15 +328,45 @@
 
 **Механика:** `PerkEffect.VeinExpert` 0.3
 
+### Keen Ear
+
+![icon](assets/classes/KeenEar.webp)
+**Чуткое ухо** · перк, ур. 2, 2 ранга
+
+> You hear the steps and shots of foes and the doors 15% farther per rank (up to +30%).
+> *«Two of them. One limps.»*
+
+**Механика:** `PerkEffect.KeenEar` 0.3
+
+### Soft Landing
+
+![icon](assets/classes/SoftLanding.webp)
+**Мягкое падение** · перк, ур. 20, 2 ранга
+
+> Falls hurt you 20% less per rank (up to 40%). A chasm still kills.
+> *«Knees, then shoulder.»*
+
+**Механика:** `PerkEffect.SoftLanding` 0.4
+
+### Ambush
+
+![icon](assets/classes/Ambush.webp)
+**Засада** · перк, ур. 20, 2 ранга
+
+> After 1s crouching still, your first shot or blow deals 10% more damage per rank (up to +20%).
+> *«Wait for it to drink.»*
+
+**Механика:** `PerkEffect.Ambush` 20
+
 ### Hunter's Mark
 
 ![icon](assets/classes/HuntersMark.webp)
 **Метка** · перк, подкласс Tracker
 
-> Your hits mark the target for 5s: everyone deals 10% more damage to it.
+> Your hits mark the target for 5s: everyone deals 5% more damage to it.
 > *«That one. The lame one.»*
 
-**Механика:** `PerkEffect.HuntersMark` 10
+**Механика:** `PerkEffect.HuntersMark` 5
 
 ## Trapper
 
@@ -409,7 +454,15 @@
 
 **Механика:** `PerkEffect.SnaredPrey` 0.15
 
-> В макете древа пять узлов уже заменены (Finishing Shot, Set the Spear, Keep Off, Thrower, Blood Trail), в игру замены не перенесены: [семнадцатый круг](#/ideas/class-trees).
+### Field Dressing
+
+![icon](assets/classes/FieldDressing.webp)
+**Полевая перевязка** · перк, ур. 10, 2 ранга, ветка «Промысел»
+
+> You bandage 25% faster per rank (up to 50%).
+> *«Tight, twice round, on you go.»*
+
+**Механика:** `PerkEffect.FieldDressing` 0.5
 
 ## Рогатина
 
@@ -432,21 +485,20 @@
 > Hop 3.5m straight back, facing the foe. No armor against the blow: be gone before it lands.
 > *«Let him cut the air.»*
 
-### Set the Spear
+### Spear Throw
 
-![icon](assets/classes/SettheSpear.webp)
-**Упереть рогатину** · навык, ур. 20
+![icon](assets/classes/SpearThrow.webp)
+**Бросок копья** · навык, ур. 20, 2 ранга
 
 | Параметр | Значение |
 |---|---|
-| Вид | `AbilityKind.Buff`, `AbilityFlags.RequiresSpear` |
-| Величина | 20 |
-| Длительность | 4 с |
-| Эффект на себя | `StatusEffectKind.SetSpear`: стоит на месте, свой удар снимает стойку |
-| Перезарядка | 35 с |
+| Вид | `AbilityKind.WeaponThrow`, `AbilityFlags.RequiresSpear` |
+| Величина | +20% к урону первого удара |
+| Перезарядка | 30 с |
+| Оружие | остаётся там, куда попало; подобрать |
 
-> Stand up to 4s with the butt of the spear against the ground: the first foe within 2.5m in front takes 20 damage, is thrown back and cannot move for 1s. Needs a spear or a pitchfork; an attack ends it.
-> *«The boar does the work.»*
+> Throw the spear or pitchfork out of your hands: a hit deals 20% more damage than an ordinary blow. The weapon stays where it lands, pick it up.
+> *«Now go and fetch it.»*
 
 #### Перки · 4
 
@@ -470,15 +522,15 @@
 
 **Механика:** `PerkEffect.CounterThrust` 20, 2 ранга
 
-### Keep Off
+### Nimble Feet
 
-![icon](assets/classes/KeepOff.webp)
-**Не подпускай** · перк, ур. 20
+![icon](assets/classes/NimbleFeet.webp)
+**Лёгкие ноги** · перк, ур. 20, 2 ранга
 
-> Whoever strikes your raised spear or pitchfork is slowed by 15% per rank (up to 30%) for 2s.
-> *«That's close enough.»*
+> A spear or pitchfork hit takes 1s per rank (up to 2s) off the running cooldown of Backstep.
+> *«In, out, in again.»*
 
-**Механика:** `PerkEffect.KeepOff` 30, 2 ранга
+**Механика:** `PerkEffect.NimbleFeet` 2
 
 ### Through and Through
 

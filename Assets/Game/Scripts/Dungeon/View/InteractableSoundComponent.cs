@@ -42,6 +42,7 @@ namespace Game.Scripts.Dungeon
         [SerializeField, Tooltip("The door's creak while someone holds it open; stops when the hold ends")]
         private AudioSource _creak;
 
+        private float _creakRange;
         private bool _doorOpen;
         private bool _containerOpen;
         private bool _portalActive;
@@ -58,7 +59,8 @@ namespace Game.Scripts.Dungeon
                 _doorOpen = _door.IsOpen;
 
                 if (!_isFirst)
-                    DungeonAudioComponent.Play(_doorOpen ? DungeonSound.DoorOpen : DungeonSound.DoorClose, transform.position, 0.8f, Random.Range(0.96f, 1.04f));
+                    DungeonAudioComponent.Play(_doorOpen ? DungeonSound.DoorOpen : DungeonSound.DoorClose, transform.position, 0.8f, Random.Range(0.96f, 1.04f), null,
+                        DungeonAudioComponent.Hearing());
             }
 
             if (_creak != null && _door != null && _door.IsOpening != _creak.isPlaying)
@@ -149,8 +151,12 @@ namespace Game.Scripts.Dungeon
 
             _creak.clip = DungeonAudioComponent.Clip(DungeonSound.DoorOpening);
 
-            if (_creak.clip != null)
-                _creak.Play();
+            if (_creak.clip == null)
+                return;
+
+            _creakRange = _creakRange > 0f ? _creakRange : _creak.maxDistance;
+            _creak.maxDistance = _creakRange * DungeonAudioComponent.Hearing();
+            _creak.Play();
         }
     }
 }

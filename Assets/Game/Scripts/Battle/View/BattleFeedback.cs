@@ -181,20 +181,21 @@ namespace Game.Scripts.Battle
                 PlayClip(sounds.Get(ItemSound.Equip), position, 1f, emitter);
         }
 
-        /// A weapon with recorded shots sounds its own, heard close by the shooter and from afar by everyone else.
-        public void PlayShot(Vector3 position, WeaponSoundConfig sounds, bool isOwn, Transform emitter = null)
+        /// A weapon with recorded shots sounds its own, heard close by the shooter and from afar by everyone else; reach: how many
+        /// times farther than usual it is heard.
+        public void PlayShot(Vector3 position, WeaponSoundConfig sounds, bool isOwn, Transform emitter = null, float reach = 1f)
         {
             AudioClip[] fire = sounds == null ? Array.Empty<AudioClip>() : isOwn ? sounds.Fire : sounds.FireFar;
 
             if (fire.Length == 0)
             {
-                PlayClip(_shotClips, position, 1f, emitter);
+                PlayClip(_shotClips, position, 1f, emitter, reach);
 
                 return;
             }
 
-            PlayClip(fire, position, 1f, emitter);
-            PlayClip(isOwn ? sounds.Flight : sounds.FlightFar, position, 1f, emitter);
+            PlayClip(fire, position, 1f, emitter, reach);
+            PlayClip(isOwn ? sounds.Flight : sounds.FlightFar, position, 1f, emitter, reach);
         }
 
         public void Play(AudioClip[] clips, Vector3 position, Transform emitter = null)
@@ -235,7 +236,7 @@ namespace Game.Scripts.Battle
             popup.gameObject.SetActive(true);
         }
 
-        private void PlayClip(AudioClip[] clips, Vector3 position, float pitch = 1f, Transform emitter = null)
+        private void PlayClip(AudioClip[] clips, Vector3 position, float pitch = 1f, Transform emitter = null, float reach = 1f)
         {
             if (clips.Length == 0)
                 return;
@@ -245,6 +246,7 @@ namespace Game.Scripts.Battle
             _offsets[_nextVoice] = emitter != null ? position - emitter.position : Vector3.zero;
             _nextVoice = (_nextVoice + 1) % _voices.Length;
             voice.transform.position = position;
+            voice.maxDistance = _audioSource.maxDistance * reach;
             voice.pitch = pitch * UnityEngine.Random.Range(1f - _pitchSpread, 1f + _pitchSpread);
             voice.clip = clips[UnityEngine.Random.Range(0, clips.Length)];
             voice.Play();

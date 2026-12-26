@@ -21,6 +21,10 @@ namespace Game.Scripts.Dungeon
         private const float ArrowLength = 0.83f;
         private const float ArrowDepth = 0.23f;
 
+        /// How a weapon's model lies in the item: on its side, just off the floor.
+        private static readonly Quaternion s_lying = Quaternion.Euler(0f, 0f, 90f);
+        private static readonly Vector3 s_lift = new(0f, 0.06f, 0f);
+
         public override string Prompt => "Take " + (Config != null ? Config.DisplayName : "item");
         public override float HoldTime => 0f;
         public ItemConfig Config => _database.Get(Stack.ItemId);
@@ -105,11 +109,19 @@ namespace Game.Scripts.Dungeon
         }
 
         /// A thrown weapon stuck in a surface: its Tip `depth` deep at `point` along the flight, the Tip's up kept up (the haft of an
-        /// axe hangs below its bit, a knife's edge looks up); without a Tip head first along the flight (model along -x).
+        /// axe hangs below its bit, a knife's edge looks up); without a Tip head first along the flight (model along -x). A spear goes
+        /// in by its head: its length is known from how it is carried.
         public static Pose StuckPose(ItemConfig config, Vector3 point, Vector3 direction, float depth)
         {
             Transform tip = config.WorldModel != null ? config.WorldModel.transform.Find(TipName) : null;
             Quaternion flight = Quaternion.LookRotation(direction, Mathf.Abs(direction.y) > 0.99f ? Vector3.forward : Vector3.up);
+
+            if (config is WeaponItemConfig weapon)
+            {
+                Quaternion turn = flight * Quaternion.Euler(weapon.CarryEuler) * Quaternion.Inverse(s_lying);
+
+                return new Pose(point + direction * (depth - weapon.CarryBounds.max.z) - turn * s_lift, turn);
+            }
 
             if (tip == null)
                 return new Pose(point + direction * depth, flight * Quaternion.Euler(90f, 0f, 0f) * Quaternion.Euler(0f, 0f, -90f));
@@ -190,7 +202,7 @@ namespace Game.Scripts.Dungeon
                 null => Vector3.zero,
                 WeaponClass.Shield => ((WeaponItemConfig)config).GroundOffset,
                 WeaponClass.Spellbook => new Vector3(0f, 0.02f, 0f),
-                _ => new Vector3(0f, 0.06f, 0f)
+                _ => s_lift
             };
             _model.transform.localRotation = weaponClass switch
             {
@@ -198,7 +210,7 @@ namespace Game.Scripts.Dungeon
                 // The book's pages face away from the back of the hand that holds it: -x.
                 WeaponClass.Spellbook => Quaternion.Euler(0f, 0f, -90f),
                 WeaponClass.Shield => Quaternion.Euler(((WeaponItemConfig)config).GroundEuler),
-                _ => Quaternion.Euler(0f, 0f, 90f)
+                _ => s_lying
             };
 
             foreach (Collider collider in _model.GetComponentsInChildren<Collider>())

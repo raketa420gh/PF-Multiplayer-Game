@@ -457,7 +457,7 @@ namespace Game.Scripts.Dungeon
             _fighter.Receiver.OnHitDealt += OnHitDealt;
 
             if (_fighter.Combat.Projectiles.TryGetComponent(out ProjectileViewComponent projectileView))
-                projectileView.SetItemModels(item => _database.Get(item) is { } config ? config.WorldModel : null);
+                projectileView.SetItems(item => _database.Get(item));
             _fighter.Receiver.OnHitTaken += OnHitTaken;
             _fighter.Combat.Projectiles.OnImpact += OnProjectileImpact;
             _effects.OnExpired += OnEffectExpired;
@@ -544,6 +544,7 @@ namespace Game.Scripts.Dungeon
             SimulateSwarm();
             SimulateSearch();
             SimulateFall();
+            SimulateAmbush();
             ChartMap();
         }
 
@@ -640,7 +641,9 @@ namespace Game.Scripts.Dungeon
 
             float exhale = _effects.GetMagnitude(StatusEffectKind.Exhale);
             float pinning = _effects.GetMagnitude(StatusEffectKind.PinningShot);
-            shot.Damage = Mathf.Max(1, Mathf.RoundToInt(shot.Damage * _stats.RangedDamageMultiplier * (1f + exhale / 100f)));
+            shot.Damage = Mathf.Max(1, Mathf.RoundToInt(shot.Damage * _stats.RangedDamageMultiplier * (1f + (exhale + _effects.GetMagnitude(StatusEffectKind.Ambush)) / 100f)));
+            shot.TwinDamage = Mathf.RoundToInt(shot.Damage * _effects.GetMagnitude(StatusEffectKind.DoubleShot) / 100f);
+            shot.Speed *= 1f + Perk(PerkEffect.FlatShot);
 
             if (_effects.Has(StatusEffectKind.FlareShot))
                 shot.Flags |= ProjectileFlags.Flare;
@@ -666,6 +669,8 @@ namespace Game.Scripts.Dungeon
             _effects.Remove(StatusEffectKind.Exhale);
             _effects.Remove(StatusEffectKind.PinningShot);
             _effects.Remove(StatusEffectKind.FlareShot);
+            _effects.Remove(StatusEffectKind.DoubleShot);
+            TakeAmbush();
         }
 
         /// Bolts and arrows lie in the bag; a weapon without ammunition set never runs out.
@@ -1062,8 +1067,7 @@ namespace Game.Scripts.Dungeon
             if (SimulateSeat(buttons, previous))
                 return;
 
-            SimulateSetSpear();
-            _fighter.SetRooted(_effects.Has(StatusEffectKind.SetSpear) || (Pending == PendingAction.Interact && _isRooted) || (Pending == PendingAction.Ability && (_isChanneling || _touchTarget.IsValid)));
+            _fighter.SetRooted((Pending == PendingAction.Interact && _isRooted) || (Pending == PendingAction.Ability && (_isChanneling || _touchTarget.IsValid)));
             _fighter.SetCrouchForced(Pending == PendingAction.Ability && _isChanneling);
 
             if (Pending != PendingAction.None)
@@ -1456,12 +1460,15 @@ namespace Game.Scripts.Dungeon
                 return;
             }
 
-            if (!_fighter.Combat.StartBusy(FighterAnimComponent.AbilityTime / speed, BusyAbility, speed))
+            // A weapon is thrown with the gesture of a throwing knife.
+            bool isThrow = ability.Kind == AbilityKind.WeaponThrow;
+
+            if (!_fighter.Combat.StartBusy((isThrow ? FighterAnimComponent.ThrowReleaseTime : FighterAnimComponent.AbilityTime) / speed, isThrow ? BusyThrowRelease : BusyAbility, speed))
                 return;
 
             Pending = PendingAction.Ability;
             _pendingIndex = (byte)index;
-            _pendingCompleteTick = Runner.Tick + Mathf.CeilToInt(FighterAnimComponent.AbilityPeak / speed / Runner.DeltaTime);
+            _pendingCompleteTick = Runner.Tick + Mathf.CeilToInt((isThrow ? FighterAnimComponent.ThrowLetGo : FighterAnimComponent.AbilityPeak) / speed / Runner.DeltaTime);
         }
 
         private void SimulatePending()
@@ -1634,6 +1641,11 @@ namespace Game.Scripts.Dungeon
                     break;
                 case AbilityKind.LightningStrike:
                     LightningStrike(ability, combat);
+                    break;
+                case AbilityKind.WeaponThrow:
+                    if (!ThrowHeldWeapon(ability))
+                        return;
+
                     break;
                 case AbilityKind.Blink:
                     Blink(ability);
@@ -2444,7 +2456,7 @@ namespace Game.Scripts.Dungeon
         private void ThrowWeapon(UtilityItemConfig item, ItemStack stack)
         {
             CombatComponent combat = _fighter.Combat;
-            float bonus = (1f + Perk(PerkEffect.TrueThrow) + (item.IsBlade ? Perk(PerkEffect.ShortBlade) : 0f)) * Mathf.Lerp(LobDamage, 1f, _throwPower);
+            float bonus = (1f + Perk(PerkEffect.TrueThrow) + (item.IsBlade ? Perk(PerkEffect.ShortBlade) : 0f) + TakeAmbush()) * Mathf.Lerp(LobDamage, 1f, _throwPower);
             int damage = Mathf.RoundToInt(combat.ScaleDamage(item.Damage, DamageType.Physical) * _stats.RangedDamageMultiplier * bonus);
             int count = item.IsBlade && Take(StatusEffectKind.KnifeFan, out float fan) ? Mathf.RoundToInt(fan) : 1;
             Vector3 velocity = ThrowVelocity(ThrowSpeed);
@@ -2457,6 +2469,25 @@ namespace Game.Scripts.Dungeon
             }
         }
 
+        /// The weapon in hand flies head first at the crosshair and lies where it lands, with all it had rolled; false with no weapon to throw.
+        private bool ThrowHeldWeapon(AbilityConfig ability)
+        {
+            CombatComponent combat = _fighter.Combat;
+            EquipSlot slot = combat.WeaponSlot == 0 ? EquipSlot.Weapon1Main : EquipSlot.Weapon2Main;
+            ItemStack stack = _inventory.GetEquipped(slot);
+
+            if (_database.Get(stack.ItemId) is not WeaponItemConfig { Weapon: { Attacks: { Length: > 0 } } weapon })
+                return false;
+
+            MeleeAttackConfig blow = weapon.Attacks[0];
+            int damage = combat.ScaleDamage(Mathf.RoundToInt(blow.Damage * (1f + Power(ability) / 100f + TakeAmbush())), weapon.DamageType);
+            combat.Projectiles.Fire(combat.Body.EyePosition, combat.Body.AimDirection * ThrowSpeed + Vector3.up * StraightLift, -9.81f, damage, blow.StaggerDuration, weapon.DamageType,
+                ProjectileKind.Thrown, impact: weapon.Impact, flags: ProjectileFlags.Spear, item: stack.ItemId, itemRarity: stack.Rarity, sound: weapon.Sounds != null ? weapon.Sounds.Id : (byte)0, itemSeed: stack.Seed);
+            _inventory.SetEquipment(slot, default);
+
+            return true;
+        }
+
         /// A thrown weapon, an arrow or a bolt stops in the surface it hit, along its flight; one that struck a body drops to the
         /// floor below. Arrows sound by themselves (ProjectileViewComponent).
         private void DropThrown(in ProjectileData data, Vector3 point)
@@ -2467,9 +2498,9 @@ namespace Game.Scripts.Dungeon
             bool isShot = data.KindValue == ProjectileKind.Arrow;
 
             if (!isShot)
-                RpcItemSound(data.Item, ItemSound.Impact, point);
+                RpcItemSound(data.Item, config is WeaponItemConfig ? ItemSound.Drop : ItemSound.Impact, point);
 
-            ItemStack stack = ItemStack.Create(config, 1, (ItemRarity)data.ItemRarity);
+            ItemStack stack = ItemStack.Create(config, 1, (ItemRarity)data.ItemRarity, data.ItemSeed);
             Vector3 direction = data.GetVelocity(Runner.SecondsSince(data.FireTick)).normalized;
 
             if ((data.Flags & ProjectileFlags.HitBody) == 0)
@@ -2595,7 +2626,7 @@ namespace Game.Scripts.Dungeon
 
             _fighter.Receiver.ApplyHit(new HitRequest
             {
-                BaseDamage = fall >= _config.LethalFall ? LethalDamage : Mathf.RoundToInt(excess * _config.FallDamagePerMeter),
+                BaseDamage = fall >= _config.LethalFall ? LethalDamage : Mathf.RoundToInt(excess * _config.FallDamagePerMeter * (1f - Perk(PerkEffect.SoftLanding))),
                 BodyRays = 1,
                 Zone = HitZone.Legs,
                 Point = transform.position,
@@ -2889,7 +2920,7 @@ namespace Game.Scripts.Dungeon
                     return;
                 // Potions are drunk at Action Speed, bandages are wound at Handling Speed.
                 case ConsumableItemConfig consumable when consumable.Effect == ConsumableEffect.HealInstant:
-                    useTime = consumable.UseTime / _stats.HandlingSpeed / UseSpeed;
+                    useTime = consumable.UseTime / _stats.HandlingSpeed / UseSpeed / (consumable.IsFullHeal ? 1f : 1f + Perk(PerkEffect.FieldDressing));
                     action = PendingAction.Consumable;
                     kind = consumable.IsFullHeal ? BusyInject : BusyBandage;
                     break;

@@ -44,7 +44,9 @@ namespace Game.Scripts.Dungeon
         /// Once read, waits for an ally within reach under the crosshair, then heals him a share of health a second while the button is held; the caster stands still.
         HealingTouch,
         /// The ally under the crosshair is healed and the caster pays half of the base healing from his own health; nothing is spent without an ally.
-        Transfusion
+        Transfusion,
+        /// The weapon in hand is thrown: the magnitude in percent on top of its first blow; it lies where it lands.
+        WeaponThrow
     }
 
     [System.Flags]

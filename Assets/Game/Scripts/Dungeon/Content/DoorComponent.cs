@@ -99,7 +99,7 @@ namespace Game.Scripts.Dungeon
             {
                 Shatter();
                 Remove();
-                DungeonAudioComponent.Play(DungeonSound.DoorClose, transform.position + Vector3.up, 1f, 0.6f);
+                DungeonAudioComponent.Play(DungeonSound.DoorClose, transform.position + Vector3.up, 1f, 0.6f, null, DungeonAudioComponent.Hearing());
 
                 return;
             }

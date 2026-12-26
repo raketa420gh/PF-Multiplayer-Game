@@ -42,6 +42,9 @@ namespace Game.Scripts.Dungeon
     {
         public static DungeonAudioComponent Instance => s_instance;
 
+        /// Metres a sound is heard at.
+        private const float HearingRange = 24f;
+
         [SerializeField]
         private DungeonContext _context;
 
@@ -82,7 +85,7 @@ namespace Game.Scripts.Dungeon
                 source.spatialBlend = 1f;
                 source.rolloffMode = AudioRolloffMode.Linear;
                 source.minDistance = 1.5f;
-                source.maxDistance = 24f;
+                source.maxDistance = HearingRange;
                 source.dopplerLevel = 0f;
                 _sources[i] = source;
             }
@@ -125,16 +128,27 @@ namespace Game.Scripts.Dungeon
             }
         }
 
-        public static void Play(DungeonSound sound, Vector3 position, float volume = 1f, float pitch = 1f, Transform emitter = null)
+        public static void Play(DungeonSound sound, Vector3 position, float volume = 1f, float pitch = 1f, Transform emitter = null, float reach = 1f)
         {
             if (s_instance != null)
-                s_instance.PlayAt(sound, position, volume, pitch, emitter);
+                s_instance.PlayAt(sound, position, volume, pitch, emitter, reach);
         }
 
-        public static void Play(AudioClip clip, Vector3 position, float volume = 1f, float pitch = 1f, Transform emitter = null)
+        public static void Play(AudioClip clip, Vector3 position, float volume = 1f, float pitch = 1f, Transform emitter = null, float reach = 1f)
         {
             if (s_instance != null && clip != null)
-                s_instance.PlayAt(clip, position, volume, pitch, emitter);
+                s_instance.PlayAt(clip, position, volume, pitch, emitter, reach);
+        }
+
+        /// How many times farther than usual the local adventurer hears a body: Keen Ear works on foes, and on doors (no body).
+        public static float Hearing(Component body = null)
+        {
+            AdventurerComponent listener = s_instance != null ? s_instance._context.LocalAdventurer : null;
+
+            if (listener == null || listener.Object == null || !listener.Object.IsValid || (body != null && body.TryGetComponent(out AdventurerComponent other) && listener.IsAllyOf(other)))
+                return 1f;
+
+            return 1f + listener.Perk(PerkEffect.KeenEar);
         }
 
         /// A random take for a sound played on a source of its own.
@@ -155,17 +169,17 @@ namespace Game.Scripts.Dungeon
                 s_instance.PlayFlat(clip, volume);
         }
 
-        private void PlayAt(DungeonSound sound, Vector3 position, float volume, float pitch, Transform emitter)
+        private void PlayAt(DungeonSound sound, Vector3 position, float volume, float pitch, Transform emitter, float reach)
         {
             AudioClip clip = GetClip(sound);
 
             if (clip == null)
                 return;
 
-            PlayAt(clip, position, volume, pitch, emitter);
+            PlayAt(clip, position, volume, pitch, emitter, reach);
         }
 
-        private void PlayAt(AudioClip clip, Vector3 position, float volume, float pitch, Transform emitter)
+        private void PlayAt(AudioClip clip, Vector3 position, float volume, float pitch, Transform emitter, float reach)
         {
             AudioSource source = _sources[_next];
             _emitters[_next] = emitter;
@@ -174,6 +188,7 @@ namespace Game.Scripts.Dungeon
             source.transform.position = position;
             source.spatialBlend = 1f;
             source.reverbZoneMix = 1f;
+            source.maxDistance = HearingRange * reach;
             source.pitch = pitch;
             source.volume = _volume * volume;
             source.clip = clip;

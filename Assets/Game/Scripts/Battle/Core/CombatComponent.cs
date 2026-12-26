@@ -57,6 +57,8 @@ namespace Game.Scripts.Battle
         /// Ammunition item left where the shot stops, 0 for none; of a volley only the middle one is real.
         public short Item;
         public byte ItemRarity;
+        /// Damage of a second projectile flying beside the shot, 0 for none; it carries no effects and leaves no item.
+        public int TwinDamage;
     }
 
     public sealed class CombatComponent : NetworkBehaviour, DamageReceiverComponent.IOwner
@@ -228,6 +230,8 @@ namespace Game.Scripts.Battle
         [SerializeField]
         private bool _drawTraces;
 
+        /// Metres between the two arrows of a double shot.
+        private const float TwinGap = 0.12f;
         private const int TracePoints = 5;
         private const int MaxSlots = 4;
 
@@ -730,6 +734,10 @@ namespace Game.Scripts.Battle
                     ProjectileKind.Arrow, effect: shot.Effect, effectMagnitude: shot.EffectMagnitude, effectDuration: shot.EffectDuration, impact: Weapon.Impact, flags: shot.Flags,
                     item: i == shot.Count / 2 ? shot.Item : (short)0, itemRarity: shot.ItemRarity, sound: Weapon.Sounds != null ? Weapon.Sounds.Id : (byte)0);
             }
+
+            if (shot.TwinDamage > 0)
+                _projectiles.Fire(GetShotOrigin(ranged) + _body.AimRotation * Vector3.right * TwinGap, _body.AimDirection * shot.Speed, shot.Gravity, shot.TwinDamage,
+                    ranged.StaggerDuration, Weapon.DamageType, impact: Weapon.Impact, sound: Weapon.Sounds != null ? Weapon.Sounds.Id : (byte)0);
 
             if (ranged.IsManualReload)
             {

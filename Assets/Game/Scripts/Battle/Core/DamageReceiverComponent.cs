@@ -27,7 +27,9 @@ namespace Game.Scripts.Battle
         Poison = 256,
         Flask = 512,
         Trap = 1024,
-        Dark = 2048
+        Dark = 2048,
+        /// A spear or a pitchfork thrown out of the hands: the spear perks follow it.
+        Spear = 4096
     }
 
     public struct HitRequest

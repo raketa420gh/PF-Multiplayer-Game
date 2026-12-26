@@ -78,7 +78,7 @@ namespace Game.Scripts.Dungeon
         UseSpeed,
         /// A small light floats over the head.
         Lightbearer,
-        /// Enemy silhouettes are seen through walls within the magnitude in metres.
+        /// Footprints of foes are seen on the floor within the magnitude in metres.
         Tracking,
         /// The block cannot be broken nor slows, and every blocked melee hit throws the attacker back by the magnitude.
         Brace,
@@ -138,8 +138,10 @@ namespace Game.Scripts.Dungeon
         BattleOrder,
         /// The next spear hit deals the magnitude in percent more damage (after a backstep).
         CounterThrust,
-        /// Stands with the spear set against the ground: the first foe in front takes the magnitude in damage.
-        SetSpear
+        /// The next shot looses a second arrow or bolt with the magnitude in percent of its damage.
+        DoubleShot,
+        /// Lies in wait: the next shot or weapon hit deals the magnitude in percent more damage.
+        Ambush
     }
 
     public struct StatusEffect : INetworkStruct

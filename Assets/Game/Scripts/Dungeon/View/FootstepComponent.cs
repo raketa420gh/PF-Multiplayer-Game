@@ -51,16 +51,18 @@ namespace Game.Scripts.Dungeon
             Vector3 position = transform.position;
             float volume = Mathf.Clamp01(speed / 4.2f) * 0.3f + 0.08f;
             float pitch = Random.Range(0.92f, 1.08f);
+            float reach = DungeonAudioComponent.Hearing(_fighter);
             Footwear footwear = GetFootwear();
+            TrackingViewComponent.LeavePrint(_fighter, _toggle);
             AudioClip own = MonsterSoundConfig.Pick(_ownSteps);
             AudioClip clip = _sounds != null ? _sounds.Pick(footwear, GetSurface(position)) : null;
 
             if (own != null)
-                DungeonAudioComponent.Play(own, position, volume + 0.1f, pitch, transform);
+                DungeonAudioComponent.Play(own, position, volume + 0.1f, pitch, transform, reach);
             else if (clip != null)
-                DungeonAudioComponent.Play(clip, position, volume, pitch * _sounds.GetPitch(footwear), transform);
+                DungeonAudioComponent.Play(clip, position, volume, pitch * _sounds.GetPitch(footwear), transform, reach);
             else
-                DungeonAudioComponent.Play(_toggle ? DungeonSound.Footstep : DungeonSound.FootstepB, position, volume, pitch, transform);
+                DungeonAudioComponent.Play(_toggle ? DungeonSound.Footstep : DungeonSound.FootstepB, position, volume, pitch, transform, reach);
         }
 
         private Footwear GetFootwear()

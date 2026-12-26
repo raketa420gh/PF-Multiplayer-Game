@@ -27,7 +27,7 @@
 | `Prefabs/Dungeon` | Adventurer, монстры, контейнеры, двери, порталы, `Mech*` (механизмы комнат), `Catacombs/` (комнаты и кит, **принадлежат пользователю**), `Hub/` (`HubBlockout.prefab`), `Tripo/`, `Armor/`, `Items/`, `UI/`, `Medieval/` |
 | `Prefabs/Vfx` | VFX |
 | `Scenes` | `CharacterSelectScene`, `HubScene`, `DungeonScene`; `AnimationEditor` (инструмент, не в билде), `SampleScene` (первый прототип) |
-| `Shaders` | `WorldStone` (мировая проекция кладки), `InteractOutline`, `XRaySilhouette`, `Mirror` |
+| `Shaders` | `WorldStone` (мировая проекция кладки), `InteractOutline`, `Footprint` (следы Fresh Trail), `Mirror` |
 | `Textures/{Battle,Dungeon,Weapons,UI,Vfx,Minimap}` | Сгенерированные/служебные текстуры |
 | `Textures/Icons` | Иконки (`Painted/` — ComfyUI, предпочитаются процедурным) |
 | `Textures/PolyHaven`, `Textures/Cgbookcase` | CC0 PBR (только diff / nor_gl / arm) |

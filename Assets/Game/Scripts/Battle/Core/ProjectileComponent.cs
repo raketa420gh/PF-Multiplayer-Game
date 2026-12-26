@@ -26,7 +26,9 @@ namespace Game.Scripts.Battle
         /// A flare: the shooter is told where it lands.
         Flare = 2,
         /// Set when it stopped on a body rather than on the world.
-        HitBody = 4
+        HitBody = 4,
+        /// A thrown spear: flies head first instead of end over end.
+        Spear = 8
     }
 
     public struct ProjectileData : INetworkStruct
@@ -57,6 +59,8 @@ namespace Game.Scripts.Battle
         /// Item that flew (a thrown weapon, an arrow, a bolt): it is left in the world where the projectile stops; 0 for none.
         public short Item;
         public byte ItemRarity;
+        /// Seed of the item's random modifiers (ItemStack.Seed).
+        public ushort ItemSeed;
         public const byte NoAbility = 255;
 
         public bool IsFlying => FireTick > 0 && FinishTick == 0;
@@ -64,7 +68,7 @@ namespace Game.Scripts.Battle
         public DamageTag Tag => KindValue switch
         {
             ProjectileKind.Arrow => DamageTag.Ranged,
-            ProjectileKind.Thrown => DamageTag.Thrown,
+            ProjectileKind.Thrown => (Flags & ProjectileFlags.Spear) != 0 ? DamageTag.Thrown | DamageTag.Spear : DamageTag.Thrown,
             ProjectileKind.Fire => DamageTag.Spell | DamageTag.Fire,
             ProjectileKind.Ice => DamageTag.Spell | DamageTag.Frost,
             ProjectileKind.Holy => DamageTag.Spell | DamageTag.Holy,
@@ -175,7 +179,7 @@ namespace Game.Scripts.Battle
         public void Fire(Vector3 origin, Vector3 velocity, float gravity, int damage, float staggerDuration,
             DamageType damageType = DamageType.Physical, ProjectileKind kind = ProjectileKind.Arrow,
             float radius = 0f, byte effect = 0, float effectMagnitude = 0f, float effectDuration = 0f, float lifeSteal = 0f, int impact = 3, float maxDistance = 0f, ProjectileFlags flags = ProjectileFlags.None, byte ability = ProjectileData.NoAbility,
-            short item = 0, byte itemRarity = 0, byte sound = 0)
+            short item = 0, byte itemRarity = 0, byte sound = 0, ushort itemSeed = 0)
         {
             _projectiles.Set(_fireCount % Capacity, new ProjectileData
             {
@@ -198,7 +202,8 @@ namespace Game.Scripts.Battle
                 Ability = ability,
                 Item = item,
                 ItemRarity = itemRarity,
-                Sound = sound
+                Sound = sound,
+                ItemSeed = itemSeed
             });
             _fireCount++;
         }

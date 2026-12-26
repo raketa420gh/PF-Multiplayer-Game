@@ -406,7 +406,7 @@ namespace Game.Scripts.Dungeon
                 set.Off.transform.parent.gameObject.SetActive(ShowIcon(set.Off, inventory.GetConfig(inventory.GetEquipped(i == 0 ? EquipSlot.Weapon1Off : EquipSlot.Weapon2Off)), isActive));
             }
 
-            bool isCasting = combat.State == CombatState.Busy && !adventurer.IsDrinking && combat.BusyKind != AdventurerComponent.BusyAbility && adventurer.Pending is PendingAction.Ability or PendingAction.Consumable or PendingAction.Utility or PendingAction.Shapeshift;
+            bool isCasting = combat.State == CombatState.Busy && !adventurer.IsDrinking && combat.BusyKind is not (AdventurerComponent.BusyAbility or AdventurerComponent.BusyThrowRelease) && adventurer.Pending is PendingAction.Ability or PendingAction.Consumable or PendingAction.Utility or PendingAction.Shapeshift;
             _castRoot.SetActive(isCasting || combat.State == CombatState.Draw);
 
             if (adventurer.IsHoldingCast)

@@ -41,6 +41,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 273f7c42aca8ca541b07a455f57ea64e, type: 2}
   - {fileID: 11400000, guid: 109b15a0408cd1048a102373a63ef786, type: 2}
   - {fileID: 11400000, guid: 4b198ef5357e02e44b0ce102ec7cc897, type: 2}
+  - {fileID: 11400000, guid: 8fd300be52458ed42aee5f063170045d, type: 2}
   _spells: []
   _perks:
   - _name: Beast Habit
@@ -144,17 +145,18 @@ MonoBehaviour:
     _value: 0.2
     _secondEffect: 0
     _secondValue: 0
-  - _name: Finishing Shot
-    _description: '+20% damage to targets below 30% health.
+  - _name: Flat Shot
+    _description: 'Your arrows and bolts fly 15% faster: less lead, less drop at
+      range. The damage stays the same.
 
-      <i><color=#a89f8a>"A
-      wounded beast is the most dangerous. Give it no time."</color></i>'
+      <i><color=#a89f8a>"No arc. No time
+      to duck."</color></i>'
     _modifiers: []
-    _icon: {fileID: 21300000, guid: 1d66939847147474c8ee85b585284d3f, type: 3}
+    _icon: {fileID: 21300000, guid: b668e50e8ec5cf84291f7d4b4a449634, type: 3}
     _subclass: 0
     _isPerStack: 0
-    _effect: 30
-    _value: 0.2
+    _effect: 90
+    _value: 0.15
     _secondEffect: 0
     _secondValue: 0
   - _name: Steady Hand
@@ -212,7 +214,7 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Hunter's Mark
-    _description: 'Your hits mark the target for 5s: everyone deals 10% more damage
+    _description: 'Your hits mark the target for 5s: everyone deals 5% more damage
       to it.
 
       <i><color=#a89f8a>"That one. The lame one."</color></i>'
@@ -221,7 +223,7 @@ MonoBehaviour:
     _subclass: 1
     _isPerStack: 0
     _effect: 34
-    _value: 10
+    _value: 5
     _secondEffect: 0
     _secondValue: 0
   - _name: Heavy Jaws
@@ -304,17 +306,17 @@ MonoBehaviour:
     _value: 0.15
     _secondEffect: 0
     _secondValue: 0
-  - _name: Thrower
-    _description: '+7.5% damage of throwing weapons per rank (up to +15%): knives,
-      francisca.
+  - _name: Field Dressing
+    _description: 'You bandage 25% faster per rank (up to 50%).
 
-      <i><color=#a89f8a>"Over the stream, in the eye."</color></i>'
+      <i><color=#a89f8a>"Tight,
+      twice round, on you go."</color></i>'
     _modifiers: []
-    _icon: {fileID: 21300000, guid: e5c23cb094b14164283447945bb8fb2e, type: 3}
+    _icon: {fileID: 21300000, guid: 9d915a030ece73541a6865666e376078, type: 3}
     _subclass: -1
     _isPerStack: 0
-    _effect: 72
-    _value: 0.15
+    _effect: 91
+    _value: 0.5
     _secondEffect: 0
     _secondValue: 0
   - _name: Barbed Teeth
@@ -372,17 +374,17 @@ MonoBehaviour:
     _value: 20
     _secondEffect: 0
     _secondValue: 0
-  - _name: Keep Off
-    _description: 'Whoever strikes your raised spear or pitchfork is slowed by 15%
-      per rank (up to 30%) for 2s.
+  - _name: Nimble Feet
+    _description: 'A spear or pitchfork hit takes 1s per rank (up to 2s) off the
+      running cooldown of Backstep.
 
-      <i><color=#a89f8a>"That''s close enough."</color></i>'
+      <i><color=#a89f8a>"In, out, in again."</color></i>'
     _modifiers: []
-    _icon: {fileID: 21300000, guid: c3954c5d9e26e564d8a4991c7a9529b3, type: 3}
+    _icon: {fileID: 21300000, guid: e787e326fde3750428320a7ea2c58d91, type: 3}
     _subclass: -1
     _isPerStack: 0
     _effect: 88
-    _value: 30
+    _value: 2
     _secondEffect: 0
     _secondValue: 0
   - _name: Through and Through
@@ -396,6 +398,45 @@ MonoBehaviour:
     _isPerStack: 0
     _effect: 89
     _value: 0.2
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Soft Landing
+    _description: 'Falls hurt you 20% less per rank (up to 40%). A chasm still kills.
+
+      <i><color=#a89f8a>"Knees,
+      then shoulder."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: 8ce4a2d8ccd12234fb0fecc7436aac3c, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 92
+    _value: 0.4
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Keen Ear
+    _description: 'You hear the steps and shots of foes and the doors 15% farther
+      per rank (up to +30%).
+
+      <i><color=#a89f8a>"Two of them. One limps."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: aa885b095e4c595479dcc5e79c3be93a, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 93
+    _value: 0.3
+    _secondEffect: 0
+    _secondValue: 0
+  - _name: Ambush
+    _description: 'After 1s crouching still, your first shot or blow deals 10% more
+      damage per rank (up to +20%).
+
+      <i><color=#a89f8a>"Wait for it to drink."</color></i>'
+    _modifiers: []
+    _icon: {fileID: 21300000, guid: e9c5eaa1fb2eec3489f1e3a1abc7d663, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 94
+    _value: 20
     _secondEffect: 0
     _secondValue: 0
   _subclasses:
@@ -579,18 +620,17 @@ MonoBehaviour:
     _name: 
     _description: 
     _icon: {fileID: 0}
-  - _kind: 4
-    _entry: 2
+  - _kind: 2
+    _entry: 12
     _x: 2
     _tier: 5
     _parent: 8
     _branch: 0
     _ranks: 2
     _isGate: 0
-    _name: Double Shot
-    _description: Your next shot within 10s looses two arrows or bolts side by side;
-      the second deals half damage. Spends one. Cooldown 35s.
-    _icon: {fileID: 21300000, guid: 60003a6b68a236442a421d74b13fcb90, type: 3}
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
   - _kind: 1
     _entry: 7
     _x: 1
@@ -602,18 +642,17 @@ MonoBehaviour:
     _name: 
     _description: 
     _icon: {fileID: 0}
-  - _kind: 4
-    _entry: 1
+  - _kind: 1
+    _entry: 27
     _x: 6
     _tier: 1
     _parent: 2
     _branch: 1
     _ranks: 2
     _isGate: 1
-    _name: Keen Ear
-    _description: You hear the steps, doors and shots of foes 15% farther per rank
-      (up to +30%).
-    _icon: {fileID: 21300000, guid: 36d5481c21e95b4429d98a707e963f3b, type: 3}
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
   - _kind: 1
     _entry: 0
     _x: 6
@@ -658,43 +697,39 @@ MonoBehaviour:
     _name: 
     _description: 
     _icon: {fileID: 0}
-  - _kind: 4
-    _entry: 2
+  - _kind: 2
+    _entry: 5
     _x: 6
     _tier: 5
     _parent: 14
     _branch: 1
     _ranks: 2
     _isGate: 0
-    _name: Fresh Trail
-    _description: 'For 10s you see on the floor the footprints foes left within 30m
-      over the last 15s, the fresh ones brighter. Not through walls: only where you
-      look. Cooldown 45s.'
-    _icon: {fileID: 21300000, guid: 838317f663b5e324696aeace7ece7171, type: 3}
-  - _kind: 4
-    _entry: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 26
     _x: 5
     _tier: 5
     _parent: 15
     _branch: 1
-    _ranks: 1
+    _ranks: 2
     _isGate: 0
-    _name: Blood Trail
-    _description: A foe wounded by your shot drips blood for 10s that only you can
-      see.
-    _icon: {fileID: 21300000, guid: e5ffc2d8f70996940ae7e8c6145db49a, type: 3}
-  - _kind: 4
-    _entry: 1
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 28
     _x: 7
     _tier: 5
     _parent: 16
     _branch: 1
     _ranks: 2
     _isGate: 0
-    _name: Ambush
-    _description: After 1s crouching still, your first shot or blow deals 10% more
-      damage per rank (up to +20%).
-    _icon: {fileID: 21300000, guid: 8e9aa06352354514c9a52a072141facc, type: 3}
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
   - _kind: 1
     _entry: 12
     _x: 6

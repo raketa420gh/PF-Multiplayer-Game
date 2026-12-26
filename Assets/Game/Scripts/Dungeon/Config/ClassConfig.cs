@@ -288,10 +288,20 @@ namespace Game.Scripts.Dungeon
         SureFooting,
         /// Percent more damage of the first spear hit after a backstep.
         CounterThrust,
-        /// Percent slow of whoever strikes the raised spear.
-        KeepOff,
+        /// Seconds off the backstep cooldown per spear hit.
+        NimbleFeet,
         /// Share of the armor reduction spear hits pass through.
         ThroughAndThrough,
+        /// Share faster arrows and bolts.
+        FlatShot,
+        /// Share faster bandaging.
+        FieldDressing,
+        /// Share less damage from falls.
+        SoftLanding,
+        /// Share farther hearing of the steps and shots of foes and of doors.
+        KeenEar,
+        /// Percent more damage of the first shot or blow out of a still crouch.
+        Ambush,
         Count
     }
 

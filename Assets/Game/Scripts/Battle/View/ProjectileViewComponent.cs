@@ -11,6 +11,8 @@ namespace Game.Scripts.Battle
         /// A thrown weapon goes over end, tip up as it leaves the hand.
         private const float ThrownSpin = 720f;
         private const float ThrownStartAngle = -90f;
+        /// A thrown spear shows once its butt has left the thrower's view.
+        private const float SpearSpawnOffset = 2.2f;
 
         [SerializeField]
         private ProjectileComponent _projectiles;
@@ -54,14 +56,14 @@ namespace Game.Scripts.Battle
         private readonly Transform[] _thrown = new Transform[ProjectileComponent.Capacity];
         private readonly GameObject[] _thrownModels = new GameObject[ProjectileComponent.Capacity];
         private readonly short[] _thrownItems = new short[ProjectileComponent.Capacity];
-        private Func<short, GameObject> _itemModels;
+        private Func<short, ItemConfig> _items;
         /// The knives of a fan carry no item but the middle one: they all look like it.
         private short _lastThrownItem;
 
-        /// The world model of an item by its id, for thrown weapons; without it they fly as arrows.
-        public void SetItemModels(Func<short, GameObject> itemModels)
+        /// An item by its id, for the models of thrown weapons; without it they fly as arrows.
+        public void SetItems(Func<short, ItemConfig> items)
         {
-            _itemModels = itemModels;
+            _items = items;
         }
 
         public override void Spawned()
@@ -123,6 +125,7 @@ namespace Game.Scripts.Battle
                 bool isMagic = data.KindValue is not (ProjectileKind.Arrow or ProjectileKind.Thrown);
                 Transform magic = _spells[i] != null ? _spells[i] : _orbs[i];
                 Transform thrown = data.KindValue == ProjectileKind.Thrown && data.FireTick > 0 ? ThrownLook(i, data.Item) : null;
+                bool isSpear = (data.Flags & ProjectileFlags.Spear) != 0;
                 Transform visual = thrown != null ? thrown : isMagic && magic != null ? magic : _arrows[i];
 
                 if (data.FireTick != _shotTicks[i] && data.FireTick > 0)
@@ -131,7 +134,7 @@ namespace Game.Scripts.Battle
                     _isFresh[i] = true;
 
                     if (BattleContext.Instance != null)
-                        BattleContext.Instance.Feedback.PlayShot(data.Origin, BattleContext.Instance.Feedback.GetSounds(data.Sound), HasInputAuthority, HasInputAuthority ? transform : null);
+                        PlayLaunch(BattleContext.Instance.Feedback, data, isSpear);
 
                     if (isMagic && visual == _spells[i])
                         Restyle(i, data.KindValue);
@@ -144,7 +147,7 @@ namespace Game.Scripts.Battle
                 if (isVisible && isMagic && _spinners[i] != null)
                     Spin(_spinners[i], data.KindValue, Mathf.Max(0f, (renderTick - data.FireTick) * Runner.DeltaTime));
 
-                if (isVisible && thrown != null)
+                if (isVisible && thrown != null && !isSpear)
                     thrown.rotation *= Quaternion.AngleAxis(ThrownStartAngle + ThrownSpin * Mathf.Max(0f, (renderTick - data.FireTick) * Runner.DeltaTime), Vector3.right);
 
                 if (visual.gameObject.activeSelf != isVisible)
@@ -176,6 +179,17 @@ namespace Game.Scripts.Battle
                         PlayStuck(data);
                 }
             }
+        }
+
+        /// A spear leaves the hands with the sound of its swing, everything else with a shot.
+        private void PlayLaunch(BattleFeedback feedback, in ProjectileData data, bool isSpear)
+        {
+            Transform emitter = HasInputAuthority ? transform : null;
+
+            if (isSpear)
+                feedback.PlaySwing(data.Origin, SpearSpawnOffset, feedback.GetSounds(data.Sound), 0, false, emitter);
+            else
+                feedback.PlayShot(data.Origin, feedback.GetSounds(data.Sound), HasInputAuthority, emitter, HasInputAuthority ? 1f : DungeonAudioComponent.Hearing(this));
         }
 
         /// An arrow stuck in the level sounds the surface it went into, if its bow has recorded hits.
@@ -241,7 +255,8 @@ namespace Game.Scripts.Battle
             else
                 item = _lastThrownItem;
 
-            GameObject prefab = item > 0 && _itemModels != null ? _itemModels(item) : null;
+            ItemConfig config = item > 0 ? _items?.Invoke(item) : null;
+            GameObject prefab = config != null ? config.WorldModel : null;
 
             if (prefab == null)
                 return null;
@@ -256,6 +271,14 @@ namespace Game.Scripts.Battle
             Transform grip = prefab.transform.Find(HandItem.GripName);
             Quaternion turn = tip != null ? Quaternion.Inverse(tip.localRotation) : Quaternion.identity;
             Vector3 center = tip != null && grip != null ? (tip.localPosition + grip.localPosition) * 0.5f : Vector3.zero;
+
+            // A weapon out of the hands leads with its head.
+            if (config is WeaponItemConfig weapon)
+            {
+                turn = Quaternion.Euler(weapon.CarryEuler);
+                center = Quaternion.Inverse(turn) * new Vector3(0f, 0f, weapon.CarryBounds.max.z);
+            }
+
             _thrownItems[index] = item;
             _thrownModels[index] = Instantiate(prefab, _thrown[index], false);
             _thrownModels[index].transform.SetLocalPositionAndRotation(-(turn * center), turn);
@@ -318,7 +341,7 @@ namespace Game.Scripts.Battle
             Vector3 velocity = data.GetVelocity(time);
             visual.SetPositionAndRotation(data.GetPosition(time), Quaternion.LookRotation(velocity));
 
-            return time * velocity.magnitude > _spawnOffset;
+            return time * velocity.magnitude > ((data.Flags & ProjectileFlags.Spear) != 0 ? SpearSpawnOffset : _spawnOffset);
         }
     }
 }
