@@ -36,6 +36,8 @@ namespace Game.Scripts.Editor.Dungeon
         public bool cage;
         /// Look key of the mockup (rock, stone, planks…): the PBR surface of a kit block.
         public string m;
+        /// A natural boulder: the game puts a turned DungeonRock of the block's size in its place.
+        public bool boulder;
         /// The mockup draws this prop of detail pieces: its block body is not drawn.
         public bool hide;
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Game.Scripts.Editor.Battle;
 using UnityEditor;
@@ -12,6 +13,17 @@ namespace Game.Scripts.Editor.Dungeon
         public const string PrefabsFolder = DungeonPropBuilder.PrefabsFolder + "/Rocks";
 
         private const string Name = "DungeonRock";
+        private const string ShardName = "DungeonRockShard";
+        /// Narrower stones are shards.
+        private const float ShardWidth = 1.5f;
+        /// A rock is no box: it is laid this much larger than the block it replaces, so that neighbours close up as the blocks did.
+        private const float Swell = 1.12f;
+        /// Its ends are domed: it goes this share of its width, and never less than the least, into what is under and over it.
+        private const float SinkShare = 0.14f;
+        private const float MinSink = 0.22f;
+        private const float Tilt = 4f;
+        /// How much more a turn may stretch the rock than the best one, for the sake of variety.
+        private const float StretchTolerance = 1.4f;
         private const string ModelFolder = "Assets/Game/Models/Environment/Rocks/" + Name;
         private const string ScansFolder = "Assets/Game/Textures/PolyHaven";
 
@@ -87,11 +99,57 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.EnsureFolder(PrefabsFolder);
             ImportModel();
             GameObject rock = BuildRock(BuildMaterial());
+            BuildShard(rock);
             Compose("RockCliff", rock, s_cliff);
             Compose("RockFall", rock, s_rockfall);
             Compose("RockArch", rock, s_arch);
             AssetDatabase.SaveAssets();
             Debug.Log("Dungeon rock built");
+        }
+
+        /// A rock filling a block that stands on the point: one of its 24 square turns that stretch it least, picked by the seed.
+        public static GameObject Fill(Transform parent, Vector3 bottom, Vector3 size, float yaw, int seed)
+        {
+            System.Random random = new System.Random(seed);
+            string name = Mathf.Max(size.x, size.z) < ShardWidth ? ShardName : Name;
+            Transform rock = ((GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsFolder}/{name}.prefab"), parent)).transform;
+            Bounds bounds = LoadMesh("LOD1").bounds;
+            float sink = Mathf.Max(MinSink, Mathf.Min(size.x, size.z) * SinkShare);
+            Vector3 swollen = new Vector3(size.x * Swell, size.y + sink * 2f, size.z * Swell);
+            List<(Quaternion Turn, Vector3 Scale, float Stretch)> turns = SquareTurns().Select(turn => (turn, FitScale(turn, swollen, bounds.size))).Select(fit => (fit.turn, fit.Item2, Stretch(fit.Item2))).ToList();
+            float limit = turns.Min(turn => turn.Stretch) * StretchTolerance;
+            List<(Quaternion Turn, Vector3 Scale, float Stretch)> fitting = turns.Where(turn => turn.Stretch <= limit).ToList();
+            (Quaternion pick, Vector3 scale, float _) = fitting[random.Next(fitting.Count)];
+            Quaternion tilt = Quaternion.Euler((float)(random.NextDouble() * 2.0 - 1.0) * Tilt, yaw, (float)(random.NextDouble() * 2.0 - 1.0) * Tilt);
+            rock.localRotation = tilt * pick;
+            rock.localScale = scale;
+            rock.localPosition = bottom + Vector3.up * (size.y * 0.5f) - rock.localRotation * Vector3.Scale(scale, bounds.center);
+
+            return rock.gameObject;
+        }
+
+        private static IEnumerable<Quaternion> SquareTurns()
+        {
+            for (int y = 0; y < 4; y++)
+            {
+                for (int x = 0; x < 4; x++)
+                    yield return Quaternion.Euler(x * 90f, y * 90f, 0f);
+
+                yield return Quaternion.Euler(0f, y * 90f, 90f);
+                yield return Quaternion.Euler(0f, y * 90f, 270f);
+            }
+        }
+
+        private static Vector3 FitScale(Quaternion turn, Vector3 size, Vector3 rock)
+        {
+            Vector3 local = Quaternion.Inverse(turn) * size;
+
+            return new Vector3(Mathf.Abs(local.x) / rock.x, Mathf.Abs(local.y) / rock.y, Mathf.Abs(local.z) / rock.z);
+        }
+
+        private static float Stretch(Vector3 scale)
+        {
+            return Mathf.Max(scale.x, scale.y, scale.z) / Mathf.Min(scale.x, scale.y, scale.z);
         }
 
         private static void ImportModel()
@@ -156,7 +214,7 @@ namespace Game.Scripts.Editor.Dungeon
         private static GameObject BuildRock(Material material)
         {
             GameObject root = new GameObject(Name);
-            LOD[] lods = new[] { 0.35f, 0.12f, 0.015f }.Select((height, i) => new LOD(height, new Renderer[] { AddLod(root.transform, i, material) })).ToArray();
+            LOD[] lods = new[] { 0.75f, 0.28f, 0.02f }.Select((height, i) => new LOD(height, new Renderer[] { AddLod(root.transform, i, material) })).ToArray();
             LODGroup group = root.AddComponent<LODGroup>();
             group.SetLODs(lods);
             group.RecalculateBounds();
@@ -167,6 +225,19 @@ namespace Game.Scripts.Editor.Dungeon
             Object.DestroyImmediate(root);
 
             return prefab;
+        }
+
+        /// Tall and thin, so it passes for large on the screen: the same rock with its lighter meshes brought closer.
+        private static void BuildShard(GameObject rock)
+        {
+            GameObject shard = (GameObject)PrefabUtility.InstantiatePrefab(rock);
+            LODGroup group = shard.GetComponent<LODGroup>();
+            LOD[] lods = group.GetLODs();
+            lods[0].screenRelativeTransitionHeight = 0.99f;
+            lods[1].screenRelativeTransitionHeight = 0.45f;
+            group.SetLODs(lods);
+            PrefabUtility.SaveAsPrefabAsset(shard, $"{PrefabsFolder}/{ShardName}.prefab");
+            Object.DestroyImmediate(shard);
         }
 
         private static MeshRenderer AddLod(Transform parent, int index, Material material)

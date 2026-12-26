@@ -91,6 +91,8 @@ class Room {
   }
   /// Материал (вид в атласе, поле m) для всего, что добавит fn: rock, stone, brick, cobble, planks, wood, moss, dirt, iron, cloth…
   mat(m, fn) { const prev = this.m; this.m = m; fn(); this.m = prev; return this; }
+  /// Стены, которые добавит fn, в игре — природные глыбы: на место блока встаёт DungeonRock того же габарита.
+  boulders(fn) { this.boulder = true; fn(); this.boulder = false; return this; }
   desc(text) { this.text = text; return this; }
 
   /// Ярус с полом на высоте y. h по умолчанию — до пола следующего яруса (минус плита 0,6), у верхнего 6 м.
@@ -105,6 +107,7 @@ class Room {
     for (const k of Object.keys(extra)) if (k !== 'ry' && extra[k] !== undefined) o[k] = extra[k];
     if (o.m === undefined && this.m) o.m = this.m;
     if (cat === 'light' && this.role) o.role = this.role;
+    if (cat === 'wall' && this.boulder) o.boulder = true;
     this.items.push(o);
     return o;
   }

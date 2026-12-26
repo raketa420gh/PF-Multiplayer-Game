@@ -26,23 +26,23 @@ exports.build = r => {
   r.chest('SmallOakChest', 1.7, 2.1, { y: H, ry: 270 });
 
   // Глыбы: куча стоячих столбов, к середине выше; core — сплошной ствол до высоты top.
-  const shards = (x, z, seed, { n, spread, h, top }) => r.mat('rock', () => {
+  const shards = (x, z, seed, { n, spread, h, top }) => r.mat('rock', () => r.boulders(() => {
     const R = rnd(seed), fit = v => Math.max(-15.9, Math.min(15.9, v));
     if (top) r.block(x, z, 2.2 + R() * 0.6, 1.8 + R() * 0.6, { h: top, ry: Math.round(R() * 5) * 15 });
     for (let i = 0; i < n; i++) {
       const a = (i + R() * 0.7) / n * 2 * Math.PI, d = spread * (0.35 + 0.65 * R()), w = 0.7 + R() * 0.7;
       r.block(fit(x + Math.cos(a) * d), fit(z + Math.sin(a) * d), w, 0.7 + R() * 0.6, { h: Math.round(h * (1.15 - 0.6 * d / spread) * (0.8 + 0.4 * R()) * 10) / 10, ry: Math.round(R() * 11) * 15 });
     }
-  });
+  }));
   // Столпы по углам пирамиды: три яруса камня, каждый выше шире и ближе к середине, сходятся под сень; у подножия глыбы.
   const pillar = (sx, sz, seed, n) => {
     const R = rnd(seed), at = d => [sx * (8.8 - d) + (R() - 0.5) * 0.4, sz * (8.8 - d) + (R() - 0.5) * 0.4].map(v => Math.round(v * 10) / 10);
-    r.mat('rock', () => [[0, 2.6, 0, 4.6], [0.8, 3, 4.6, 2.4], [1.8, 3.6, 7, 1.4]].forEach(([d, w, y, h]) => r.block(...at(d), w + Math.round(R() * 4) / 10, w - 0.3 + Math.round(R() * 4) / 10, { y, h, ry: Math.round(R() * 4) * 10 })));
+    r.mat('rock', () => r.boulders(() => [[0, 2.6, 0, 4.6], [0.8, 3, 4.6, 2.4], [1.8, 3.6, 7, 1.4]].forEach(([d, w, y, h]) => r.block(...at(d), w + Math.round(R() * 4) / 10, w - 0.3 + Math.round(R() * 4) / 10, { y, h, ry: Math.round(R() * 4) * 10 }))));
     shards(sx * 9.5, sz * 9.5, seed + 40, { n, spread: 2.2, h: 4.2 });
   };
   pillar(-1, 1, 11, 9); pillar(1, 1, 12, 8); pillar(-1, -1, 13, 7); pillar(1, -1, 14, 6);
   // Сень над пирамидой, как в референсе: столпы несут каменное кольцо, над ним второе, уже, и замковый камень; с кромок висят сосульки.
-  r.mat('rock', () => {
+  r.mat('rock', () => r.boulders(() => {
     const R = rnd(7);
     const course = (half, depth, y, h, hang) => {
       for (const yaw of [0, 90, 180, 270]) {
@@ -61,7 +61,7 @@ exports.build = r => {
     course(8.6, 3.4, 8, 1.8, 2);
     course(5.6, 3, 9.6, 1.6, 1);
     r.block(0, 0, 6, 6, { y: 10.9, h: 1.3, ry: 15 });
-  });
+  }));
   // На склонах: у северной грани справа от подъёма и у вершины с юго-запада.
   shards(5.6, 7.4, 15, { n: 6, spread: 1.3, h: 4.6 });
   shards(-4.7, -5.3, 16, { n: 5, spread: 1.1, h: 6.4 });
@@ -79,7 +79,8 @@ exports.build = r => {
   shards(-15.8, 11.7, 26, { n: 5, spread: 1, h: 4 });
   r.mat('rock', () => {
     // Северо-восточный угол срезан скалой, выступ с рычагом у западной стены.
-    r.block(15.5, 15.5, 2.6, 2.6, { h: RING }); r.block(14.3, 14.3, 5, 2.4, { ry: 45, h: RING });
+    r.boulders(() => { r.block(15.5, 15.5, 2.6, 2.6, { h: RING }); r.block(14.3, 14.3, 5, 2.4, { ry: 45, h: RING }); });
+    // Не глыба: на его плоскости висит рычаг.
     r.block(-16.1, -10.9, 1.4, 1.4, { h: RING });
     // Свод зала: над обходом 6 м, над пирамидой колодец до 13 м, в нём стоит сень.
     const ceil = (x1, z1, x2, z2, y) => r.add('ceiling', 'Ceiling', [(x1 + x2) / 2, y, (z1 + z2) / 2], [x2 - x1, VAULT - y, z2 - z1]);

@@ -166,6 +166,7 @@ namespace Game.Scripts.Editor.Dungeon
                 HallSides(room.Root);
 
             Texture2D map = isHall ? RenderHallMap(room.Root) : DungeonMinimapBuilder.Render(room.Root, Workshop, Pitch * 0.5f, MapPixels, $"Catacomb{layout.Name}", true);
+            PlaceBoulders(room.Root, items, placed);
             CatacombDetailBuilder.Dress(layout.Name, room.Root, items, placed);
             SerializedObject so = new SerializedObject(room.Root.gameObject.AddComponent<CatacombRoomComponent>());
             BattleEditorUtility.Set(so, "_title", layout.Title);
@@ -175,6 +176,21 @@ namespace Game.Scripts.Editor.Dungeon
             room.Root.position = Vector3.zero;
 
             return new Kind { Prefab = Save(room.Root.gameObject, layout.Name).GetComponent<CatacombRoomComponent>(), Weight = layout.Weight };
+        }
+
+        /// Blocks marked as boulders give way to rocks once the map is drawn: it inks the plain blocks.
+        private static void PlaceBoulders(Transform root, List<HallItem> items, Dictionary<string, List<GameObject>> placed)
+        {
+            foreach (HallItem item in items.Where(item => item.boulder))
+            {
+                List<GameObject> parts = placed[$"{item.cat}:{item.id}"];
+                parts.ForEach(UnityEngine.Object.DestroyImmediate);
+                parts.Clear();
+                GameObject rock = DungeonRockBuilder.Fill(root, item.Position, item.Size, item.ry, Animator.StringToHash(item.id));
+                // Nobody walks on top: the NavMesh knows it by the name.
+                rock.name = "Wall Rock";
+                parts.Add(rock);
+            }
         }
 
         private static void PlaceMockupItem(Site room, HallItem item)
