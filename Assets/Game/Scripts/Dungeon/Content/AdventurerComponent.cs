@@ -505,6 +505,7 @@ namespace Game.Scripts.Dungeon
             _fighter.Combat.SetBlockSuppressed((ReadiedSpell != NoSpell && HasFocus && State == AdventurerState.Alive) || HasBeltItemInHand || IsInSeat);
             _fighter.Combat.SetAttackSuppressed((HasBeltItemInHand && !IsTorchInHand) || IsInSeat);
             _fighter.Combat.SetBlockSlowRelief(_effects.Has(StatusEffectKind.Brace) ? 1f : Perk(PerkEffect.SteadyBlock));
+            _fighter.Combat.SetAttackSlowRelief(HoldsWeaponClass(WeaponClass.Spear) ? Perk(PerkEffect.SureFooting) : 0f);
             _fighter.Combat.SetBlockRaiseSpeed(1f + Perk(PerkEffect.ShieldTraining));
             _fighter.Combat.SetGuardSteady(_effects.Has(StatusEffectKind.Brace));
 
@@ -1055,7 +1056,8 @@ namespace Game.Scripts.Dungeon
             if (SimulateSeat(buttons, previous))
                 return;
 
-            _fighter.SetRooted((Pending == PendingAction.Interact && _isRooted) || (Pending == PendingAction.Ability && (_isChanneling || _touchTarget.IsValid)));
+            SimulateSetSpear();
+            _fighter.SetRooted(_effects.Has(StatusEffectKind.SetSpear) || (Pending == PendingAction.Interact && _isRooted) || (Pending == PendingAction.Ability && (_isChanneling || _touchTarget.IsValid)));
             _fighter.SetCrouchForced(Pending == PendingAction.Ability && _isChanneling);
 
             if (Pending != PendingAction.None)
@@ -1417,6 +1419,17 @@ namespace Game.Scripts.Dungeon
             if (ability.Has(AbilityFlags.RequiresShield) && !HoldsWeaponClass(WeaponClass.Shield))
                 return;
 
+            if (ability.Has(AbilityFlags.RequiresSpear) && !HoldsWeaponClass(WeaponClass.Spear))
+                return;
+
+            if (ability.Has(AbilityFlags.Instant))
+            {
+                if (CanActInstantly())
+                    ApplyAbility(index);
+
+                return;
+            }
+
             if (ability.HealthCost > 0)
                 _fighter.Health.TakeDamage(ability.HealthCost);
 
@@ -1581,6 +1594,7 @@ namespace Game.Scripts.Dungeon
                     break;
                 case AbilityKind.Dash:
                     Blink(ability, -1f);
+                    OnBackstep();
                     break;
                 case AbilityKind.Projectile or AbilityKind.Throw:
                     FireSpell(ability, combat, index);
@@ -2775,7 +2789,7 @@ namespace Game.Scripts.Dungeon
             return item switch
             {
                 WeaponItemConfig weapon => weapon.Fits(_class, WeaponMask) || Perk(PerkEffect.AnyWeapon) > 0f,
-                ArmorItemConfig armor => armor.Fits(_class, Perk(PerkEffect.PlateWear) > 0f),
+                ArmorItemConfig armor => armor.Fits(_class, Perk(PerkEffect.PlateWear) > 0f, WeaponMask),
                 _ => true
             };
         }

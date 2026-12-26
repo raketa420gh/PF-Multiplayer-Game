@@ -154,7 +154,7 @@ namespace Game.Scripts.Battle
             {
                 return State switch
                 {
-                    CombatState.Attack => Attack.MoveMultiplier,
+                    CombatState.Attack => Mathf.Lerp(Attack.MoveMultiplier, 1f, _attackSlowRelief),
                     CombatState.BlockRaise or CombatState.Block or CombatState.BlockImpact => Mathf.Lerp(Weapon.Block.MoveMultiplier, 1f, _blockSlowRelief),
                     CombatState.Draw => Weapon.Ranged.DrawMoveMultiplier,
                     CombatState.Deflected => _config.DeflectedMoveMultiplier,
@@ -306,6 +306,7 @@ namespace Game.Scripts.Battle
         private bool _isBlockHeld;
         private bool _isBlockSuppressed;
         private float _blockSlowRelief;
+        private float _attackSlowRelief;
         private float _blockRaiseSpeed = 1f;
         private bool _isGuardSteady;
         private bool _isAttackSuppressed;
@@ -358,6 +359,12 @@ namespace Game.Scripts.Battle
         public void SetBlockSlowRelief(float share)
         {
             _blockSlowRelief = Mathf.Clamp01(share);
+        }
+
+        /// Share of an attack's move slow taken off (a class perk).
+        public void SetAttackSlowRelief(float share)
+        {
+            _attackSlowRelief = Mathf.Clamp01(share);
         }
 
         /// The swing the next series opens with: a monster whose attacks each start from the rest picks one of them.

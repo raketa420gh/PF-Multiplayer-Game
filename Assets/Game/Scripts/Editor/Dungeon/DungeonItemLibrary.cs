@@ -40,6 +40,8 @@ namespace Game.Scripts.Editor.Dungeon
         public float Armor;
         public float MagicResist;
         public ArmorVisual Visual;
+        /// A plate helmet the Iron Cap node opens to a class that wears no plate.
+        public bool LightHelmet;
         /// Outfit pieces: the skinned parts of the character model they show, the cloth material and the set. Outfit pieces
         /// and weapons: the classes that may use them (null = everyone).
         public OutfitPart[] Parts;
@@ -346,8 +348,10 @@ namespace Game.Scripts.Editor.Dungeon
             items.Add(Weapon("Misericorde", DungeonWeaponLibrary.Misericorde, WeaponClass.Dagger, 1, 2, 8f, "Rd", s_steel, 25,
                 "A narrow stabbing dagger between a disc guard and a disc pommel. Quick thrusts; pairs with a shield."));
             // Plate helmets on the head bone: the lightest and the heaviest one in the game.
-            items.Add(Helmet("Cervelliere", ArmorVisual.Cervelliere, 30f, 8f, 30, 0.1f, "A round steel skullcap over a padded coif. Keeps the crown whole and the face free.",
-                new[] { Mercenary, Huntsman }, new StatModifier(StatType.Agility, 2f)));
+            ItemDef cervelliere = Helmet("Cervelliere", ArmorVisual.Cervelliere, 30f, 8f, 30, 0.1f, "A round steel skullcap over a padded coif. Keeps the crown whole and the face free.",
+                new[] { Mercenary }, new StatModifier(StatType.Agility, 2f));
+            cervelliere.LightHelmet = true;
+            items.Add(cervelliere);
             items.Add(Helmet("Great Bascinet", ArmorVisual.GreatBascinet, 45f, 16f, 80, 0.25f, "A closed bascinet strapped to the shoulders. Nothing gets in, the head does not turn.",
                 new[] { Mercenary }, new StatModifier(StatType.Vitality, 1f), new StatModifier(StatType.Strength, 1f)));
             // Dark and Darker's stiletto dagger: an off-hand needle, three quick stabs and a breath before the next three.
@@ -407,7 +411,8 @@ namespace Game.Scripts.Editor.Dungeon
             items.Add(Weapon("Falchion", DungeonWeaponLibrary.Falchion, WeaponClass.Sword, 1, 3, 25f, "Fc", s_steel, 35,
                 "A broad single-edged blade that widens toward the point. Heavy cuts in a row; pairs with a shield."));
             items.Add(Weapon("Halberd", DungeonWeaponLibrary.Halberd, WeaponClass.Spear, 2, 5, 50f, "Hb", s_steel, 70,
-                "An axe, a hook and a spike on a long haft. A chop, a thrust and a chop from the other side; slow and heavy.", twoHanded: true));
+                "An axe, a hook and a spike on a long haft. A chop, a thrust and a chop from the other side; slow and heavy.", twoHanded: true,
+                classes: new[] { Mercenary, "Alchemist", "Knave" }));
 
             return items;
         }

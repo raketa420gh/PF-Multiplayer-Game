@@ -76,7 +76,11 @@ namespace Game.Scripts.Dungeon
         /// A skill spent on use: its charges come back only resting by a campfire.
         Campfire = 16384,
         /// Half as much damage again to the cursed.
-        CursedBonus = 32768
+        CursedBonus = 32768,
+        /// Works the moment the key is pressed: no gesture, the hands stay as they are; not in the middle of a swing.
+        Instant = 65536,
+        /// Needs a spear or a pitchfork in hand.
+        RequiresSpear = 131072
     }
 
     /// The lasting zone an ability leaves.

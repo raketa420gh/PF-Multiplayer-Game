@@ -135,7 +135,11 @@ namespace Game.Scripts.Dungeon
         /// Percent faster actions; half as many percent points are taken from the physical damage reduction.
         Fury,
         /// Physical and magical power raised by the magnitude.
-        BattleOrder
+        BattleOrder,
+        /// The next spear hit deals the magnitude in percent more damage (after a backstep).
+        CounterThrust,
+        /// Stands with the spear set against the ground: the first foe in front takes the magnitude in damage.
+        SetSpear
     }
 
     public struct StatusEffect : INetworkStruct

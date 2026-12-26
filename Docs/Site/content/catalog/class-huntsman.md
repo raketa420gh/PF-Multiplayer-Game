@@ -408,3 +408,82 @@
 > *«Caught? Don't struggle.»*
 
 **Механика:** `PerkEffect.SnaredPrey` 0.15
+
+## Рогатина
+
+Ветка древа с 2026-12-26 (титул Spearman / Копейщик), стоит на месте Trapper: копьё и вилы вместо капканов. Полный состав и ярусы — [Древо класса](#/ideas/class-trees). Перки Heavy Jaws, Poisoned Teeth, Barbed Teeth и навык Caltrops из древа убраны, Hunting Trap остался одним узлом в «Промысле». Алебарда Ловчему закрыта, Cervelliere открывает узел Iron Cap.
+
+#### Навыки · 2
+
+### Backstep
+
+![icon](assets/classes/Backstep.webp)
+**Отскок** · навык, ур. 10
+
+| Параметр | Значение |
+|---|---|
+| Вид | `AbilityKind.Dash`, `AbilityFlags.Instant` |
+| Величина | 3.5 м за 0.22 с |
+| Перезарядка | 14 с |
+| Каст | мгновенно; не посреди удара, не в оглушении и не под `Root` |
+
+> Hop 3.5m straight back, facing the foe. No armor against the blow: be gone before it lands.
+> *«Let him cut the air.»*
+
+### Set the Spear
+
+![icon](assets/classes/SettheSpear.webp)
+**Упереть рогатину** · навык, ур. 20
+
+| Параметр | Значение |
+|---|---|
+| Вид | `AbilityKind.Buff`, `AbilityFlags.RequiresSpear` |
+| Величина | 20 |
+| Длительность | 4 с |
+| Эффект на себя | `StatusEffectKind.SetSpear`: стоит на месте, свой удар снимает стойку |
+| Перезарядка | 35 с |
+
+> Stand up to 4s with the butt of the spear against the ground: the first foe within 2.5m in front takes 20 damage, is thrown back and cannot move for 1s. Needs a spear or a pitchfork; an attack ends it.
+> *«The boar does the work.»*
+
+#### Перки · 4
+
+### Sure Footing
+
+![icon](assets/classes/SureFooting.webp)
+**Твёрдый шаг** · перк, ур. 10
+
+> Spear and pitchfork attacks slow you 20% less per rank (up to 40%).
+> *«Strike on the move, or be moved.»*
+
+**Механика:** `PerkEffect.SureFooting` 0.4, 2 ранга
+
+### Counter-Thrust
+
+![icon](assets/classes/Counter-Thrust.webp)
+**Встречный укол** · перк, ур. 15
+
+> For 2s after a Backstep your first spear or pitchfork hit deals 10% more damage per rank (up to +20%).
+> *«He missed. You won't.»*
+
+**Механика:** `PerkEffect.CounterThrust` 20, 2 ранга
+
+### Keep Off
+
+![icon](assets/classes/KeepOff.webp)
+**Не подпускай** · перк, ур. 20
+
+> Whoever strikes your raised spear or pitchfork is slowed by 15% per rank (up to 30%) for 2s.
+> *«That's close enough.»*
+
+**Механика:** `PerkEffect.KeepOff` 30, 2 ранга
+
+### Through and Through
+
+![icon](assets/classes/ThroughandThrough.webp)
+**Насквозь** · перк, ур. 30
+
+> Your spear and pitchfork hits have +20% armor penetration.
+> *«In at the chest, out at the back.»*
+
+**Механика:** `PerkEffect.ThroughAndThrough` 0.2

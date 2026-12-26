@@ -42,6 +42,9 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private ClassConfig[] _classes = Array.Empty<ClassConfig>();
 
+        [SerializeField]
+        private bool _isLightHelmet;
+
         public override bool CanEquip(EquipSlot slot)
         {
             if (_slot == EquipSlot.Ring1)
@@ -50,10 +53,10 @@ namespace Game.Scripts.Dungeon
             return slot == _slot;
         }
 
-        /// wearsPlate: a perk lets the class wear any plate.
-        public bool Fits(ClassConfig config, bool wearsPlate = false)
+        /// wearsPlate: a perk lets the class wear any plate; the mask (ClassConfig.WeaponMask) may open light plate helmets.
+        public bool Fits(ClassConfig config, bool wearsPlate, int weaponMask)
         {
-            return (wearsPlate && _armorType == ArmorType.Plate) || _classes.Length == 0 || Array.IndexOf(_classes, config) >= 0;
+            return (wearsPlate && _armorType == ArmorType.Plate) || (_isLightHelmet && (weaponMask & ClassConfig.LightHelmetBit) != 0) || _classes.Length == 0 || Array.IndexOf(_classes, config) >= 0;
         }
     }
 }

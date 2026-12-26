@@ -483,6 +483,7 @@ namespace Game.Scripts.Editor.Dungeon
                         BattleEditorUtility.Set(so, "_visual", def.Visual);
                         BattleEditorUtility.Set(so, "_visualColor", Color.white);
                         BattleEditorUtility.Set(so, "_classes", LoadClasses(def));
+                        BattleEditorUtility.Set(so, "_isLightHelmet", def.LightHelmet);
                         break;
                     case ItemKind.Consumable:
                         BattleEditorUtility.Set(so, "_effect", def.Effect);

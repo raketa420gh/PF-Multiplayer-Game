@@ -771,6 +771,7 @@ namespace Game.Scripts.Dungeon
 
                     return true;
                 case StatusEffectKind.Brace:
+                case StatusEffectKind.SetSpear:
                     Vector3 shield = new(0f, height * 0.55f, 0.5f);
                     Hover(root, c.Ring, shield, 1.2f, new Color(1f, 0.82f, 0.4f, 0.35f), ParticleSystemRenderMode.Billboard, true);
                     Hover(root, c.Glow, shield, 1f, new Color(1f, 0.85f, 0.5f, 0.12f), ParticleSystemRenderMode.Billboard, true);

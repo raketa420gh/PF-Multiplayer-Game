@@ -37,6 +37,13 @@ namespace Game.Scripts.Dungeon
         private const float DeadRootTime = 6f;
         private const float DeadRootSlow = 20f;
         private const float GenerousRadius = 4f;
+        private const float CounterThrustTime = 2f;
+        private const float KeepOffTime = 2f;
+        private const float SetSpearReach = 2.5f;
+        private const float SetSpearCone = 40f;
+        private const float SetSpearPush = 6f;
+        private const float SetSpearRoot = 1f;
+        private const float SetSpearStagger = 0.4f;
 
         private readonly float[] _perks = new float[(int)PerkEffect.Count];
         private DamageReceiverComponent _onslaughtVictim;
@@ -284,7 +291,8 @@ namespace Game.Scripts.Dungeon
                 bonus += Perk(PerkEffect.Throat);
 
             if (isPhysical && request.DamageType == DamageType.Physical)
-                request.ArmorPenetration = Mathf.Clamp01(_effects.GetMagnitude(StatusEffectKind.ArmorPenetration) / 100f);
+                request.ArmorPenetration = Mathf.Clamp01(_effects.GetMagnitude(StatusEffectKind.ArmorPenetration) / 100f
+                    + (isWeapon && IsHolding(WeaponClass.Spear) ? Perk(PerkEffect.ThroughAndThrough) : 0f));
 
             float multiplier = 1f;
 
@@ -304,6 +312,9 @@ namespace Game.Scripts.Dungeon
 
             if (request.DamageType == DamageType.Physical && Take(StatusEffectKind.Wrath, out float wrath))
                 bonus += wrath / 100f;
+
+            if (IsHolding(WeaponClass.Spear) && Take(StatusEffectKind.CounterThrust, out float counter))
+                bonus += counter / 100f;
 
             if (Take(StatusEffectKind.Expose, out float expose))
             {
@@ -486,12 +497,102 @@ namespace Game.Scripts.Dungeon
             if (result != HitResult.Hit && request.Attacker != null && (request.Tag & DamageTag.Melee) != 0)
                 Push(request.Attacker, transform.position, _effects.GetMagnitude(StatusEffectKind.Brace));
 
+            if (result != HitResult.Hit && Perk(PerkEffect.KeepOff) > 0f && IsHolding(WeaponClass.Spear) && request.Attacker != null
+                && (request.Tag & DamageTag.Melee) != 0 && request.Attacker.TryGetComponent(out StatusEffectComponent striker))
+                ApplyEffectTo(striker, StatusEffectKind.Slow, Perk(PerkEffect.KeepOff), KeepOffTime);
+
             if (result == HitResult.Hit && damage > 0 && request.DamageType == DamageType.Physical && Perk(PerkEffect.RighteousWrath) > 0f
                 && !_effects.Has(StatusEffectKind.WrathSpent))
             {
                 _effects.Add(StatusEffectKind.Wrath, Perk(PerkEffect.RighteousWrath), WrathTime);
                 _effects.Add(StatusEffectKind.WrathSpent, 1f, WrathCooldown);
             }
+        }
+
+        /// An instant skill breaks off nothing: not in a swing before its recovery, not stunned, not with busy hands, not rooted.
+        private bool CanActInstantly()
+        {
+            CombatComponent combat = _fighter.Combat;
+
+            return combat.State is not (CombatState.Stagger or CombatState.Busy) && (combat.State != CombatState.Attack || combat.Phase == AttackPhase.Recovery)
+                && !_effects.Has(StatusEffectKind.Root);
+        }
+
+        /// A hop back lifts the set spear and readies the counter-thrust.
+        private void OnBackstep()
+        {
+            _effects.Remove(StatusEffectKind.SetSpear);
+
+            if (Perk(PerkEffect.CounterThrust) > 0f)
+                _effects.Add(StatusEffectKind.CounterThrust, Perk(PerkEffect.CounterThrust), CounterThrustTime);
+        }
+
+        /// The spear set against the ground: the nearest foe in front runs onto it, is thrown back and held. An own attack, a stun or
+        /// another weapon in hand ends the stance.
+        private void SimulateSetSpear()
+        {
+            float damage = _effects.GetMagnitude(StatusEffectKind.SetSpear);
+
+            if (damage <= 0f)
+                return;
+
+            if (!HoldsWeaponClass(WeaponClass.Spear) || _fighter.Combat.State is CombatState.Attack or CombatState.Stagger or CombatState.Deflected)
+            {
+                _effects.Remove(StatusEffectKind.SetSpear);
+
+                return;
+            }
+
+            Vector3 center = transform.position + Vector3.up;
+            DamageReceiverComponent victim = FindInFront(center, SetSpearReach, SetSpearCone);
+
+            if (victim == null)
+                return;
+
+            _effects.Remove(StatusEffectKind.SetSpear);
+            Vector3 point = BodyPoint(victim);
+            victim.ApplyHit(new HitRequest
+            {
+                BaseDamage = _fighter.Combat.ScaleDamage(Mathf.RoundToInt(damage), DamageType.Physical),
+                BodyRays = 1,
+                Zone = HitZone.Torso,
+                Point = point,
+                Normal = (center - point).normalized,
+                AttackerPosition = center,
+                StaggerDuration = SetSpearStagger,
+                DamageType = DamageType.Physical,
+                Attacker = _fighter.Receiver,
+                Tag = DamageTag.Melee
+            });
+            Push(victim, center, SetSpearPush);
+
+            if (victim.IsAlive && victim.TryGetComponent(out StatusEffectComponent effects))
+                ApplyEffectTo(effects, StatusEffectKind.Root, 1f, SetSpearRoot);
+        }
+
+        /// The nearest foe within reach and the half-angle of the view, no wall between.
+        private DamageReceiverComponent FindInFront(Vector3 center, float reach, float cone)
+        {
+            Vector3 forward = Vector3.ProjectOnPlane(_fighter.Body.AimDirection, Vector3.up);
+            DamageReceiverComponent nearest = null;
+            float best = float.MaxValue;
+            GatherBodies(center, reach);
+
+            foreach (DamageReceiverComponent receiver in s_struck)
+            {
+                Vector3 point = BodyPoint(receiver);
+                float distance = (point - center).sqrMagnitude;
+
+                if (!receiver.IsAlive || distance >= best || Vector3.Angle(forward, Vector3.ProjectOnPlane(point - center, Vector3.up)) > cone
+                    || (receiver.TryGetComponent(out AdventurerComponent other) && IsAllyOf(other))
+                    || Physics.Linecast(center, point, WorldMask, QueryTriggerInteraction.Ignore))
+                    continue;
+
+                nearest = receiver;
+                best = distance;
+            }
+
+            return nearest;
         }
 
         /// A mixture's buff ran out: the body pays its side effect.

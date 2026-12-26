@@ -796,6 +796,18 @@ namespace Game.Scripts.Editor.Dungeon
                         Name = "Caltrops", Description = Text("Scatter spikes on a 2m patch for 10s: whoever walks on them is slowed by 30% and loses 2 health a second.", "Mind your feet."), Kind = AbilityKind.Zone,
                         Ground = true, Range = 4f, Zone = ZoneKind.Frost, ZoneRadius = 2f, ZoneDuration = 10f, ZoneTick = 2f, HitEffect = StatusEffectKind.Slow, HitMagnitude = 30f, HitDuration = 0.6f,
                         DamageType = DamageType.Physical, Cooldown = 30f, CastTime = 0.4f, Glyph = "Ca", Color = trapper, Vfx = VfxStyle.Physical, Art = "iron caltrops scattered over a stone floor"
+                    },
+                    // The spear branch (2026-12-26).
+                    new AbilityDef
+                    {
+                        Name = "Backstep", Description = Text("Hop 3.5m straight back, facing the foe. No armor against the blow: be gone before it lands.", "Let him cut the air."), Kind = AbilityKind.Dash,
+                        Magnitude = 3.5f, Duration = 0.22f, Flags = AbilityFlags.Instant, Cooldown = 14f, Glyph = "BS", Color = trapper, Vfx = VfxStyle.Physical, Art = "a boot kicking off the stone floor backwards"
+                    },
+                    new AbilityDef
+                    {
+                        Name = "Set the Spear", Description = Text("Stand up to 4s with the butt of the spear against the ground: the first foe within 2.5m in front takes 20 damage, is thrown back and cannot move for 1s. Needs a spear or a pitchfork; an attack ends it.", "The boar does the work."),
+                        Kind = AbilityKind.Buff, Effect = StatusEffectKind.SetSpear, Magnitude = 20f, Duration = 4f, Flags = AbilityFlags.RequiresSpear, Cooldown = 35f, CastTime = 0.15f, Glyph = "SS", Color = trapper,
+                        Vfx = VfxStyle.Physical, Art = "a boar spear braced against the ground"
                     }
                 },
                 Perks = new[]
@@ -824,7 +836,12 @@ namespace Game.Scripts.Editor.Dungeon
                     Perk("Thrower", "+7.5% damage of throwing weapons per rank (up to +15%): knives, francisca.", "Over the stream, in the eye.", PerkEffect.TrueThrow, 0.15f, "a throwing knife spinning through the air"),
                     Perk("Barbed Teeth", "Your trap opens a bleed: 2 damage a second for 3s per rank (up to 6s).", "The teeth are filed backwards.", PerkEffect.BarbedTeeth, 12f, "barbed iron teeth of a trap, dark with blood"),
                     // Class tree, second pass (2026-12-26): Knack split in two. New perks go last: saved builds keep perk numbers.
-                    Stats("Quick Draw", "Draw bows 5% faster per rank (up to 10%).", "Back to the ear before he turns.", "a hand pulling a bowstring back to the ear", -1, new StatModifier(StatType.DrawSpeed, 10f))
+                    Stats("Quick Draw", "Draw bows 5% faster per rank (up to 10%).", "Back to the ear before he turns.", "a hand pulling a bowstring back to the ear", -1, new StatModifier(StatType.DrawSpeed, 10f)),
+                    // The spear branch (2026-12-26).
+                    Perk("Sure Footing", "Spear and pitchfork attacks slow you 20% less per rank (up to 40%).", "Strike on the move, or be moved.", PerkEffect.SureFooting, 0.4f, "a boot planted firmly on wet stone"),
+                    Perk("Counter-Thrust", "For 2s after a Backstep your first spear or pitchfork hit deals 10% more damage per rank (up to +20%).", "He missed. You won't.", PerkEffect.CounterThrust, 20f, "a spear thrust past a missed blade"),
+                    Perk("Keep Off", "Whoever strikes your raised spear or pitchfork is slowed by 15% per rank (up to 30%) for 2s.", "That's close enough.", PerkEffect.KeepOff, 30f, "a spear shaft barring the way"),
+                    Perk("Through and Through", "Your spear and pitchfork hits have +20% armor penetration.", "In at the chest, out at the back.", PerkEffect.ThroughAndThrough, 0.2f, "a spearhead driven through a plate")
                 },
                 Kit = new[] { ("Crossbow", EquipSlot.Weapon1Main, 1, true), ("Poniard", EquipSlot.Weapon2Main, 1, true), ("Veinworker Hood", EquipSlot.Head, 1, true),
                     ("Throwing Knife", EquipSlot.Utility1, 2, true), ("Bandage", EquipSlot.Utility2, 2, true), ("Torch", EquipSlot.Utility3, 1, true), ("Crossbow Bolts", EquipSlot.Head, 20, false) },
@@ -851,28 +868,30 @@ namespace Game.Scripts.Editor.Dungeon
                     Soon("bloodtrail", TreeNodeKind.Perk, 5, 5, "trapsense", 1, 1, "Blood Trail", "A foe wounded by your shot drips blood for 10s that only you can see.", "RottenBlood"),
                     Soon("ambush", TreeNodeKind.Perk, 7, 5, "vein", 1, 2, "Ambush", "After 1s crouching still, your first shot or blow deals 10% more damage per rank (up to +20%).", "FortheThroat"),
                     Node("mark", TreeNodeKind.Perk, "Hunter's Mark", 6, 6, "freshtrail", 1, 1),
-                    Node("prey", TreeNodeKind.Perk, "Prey in the Snare", 11, 1, "hdagger", 2, 3),
-                    Node("lean", TreeNodeKind.Perk, "Lean Winters", 11, 2, "prey", 2, 3),
-                    Soon("quickset", TreeNodeKind.Perk, 12, 2, "prey", 2, 2, "Quick Set", "You set traps 20% faster per rank (up to 40%).", "NimbleFingers"),
-                    Node("trap", TreeNodeKind.Skill, "Hunting Trap", 11, 3, "lean", 2, 2),
-                    Node("jaws", TreeNodeKind.Perk, "Heavy Jaws", 10, 4, "trap", 2, 2),
-                    Soon("hiddenjaws", TreeNodeKind.Perk, 12, 4, "trap", 2, 1, "Hidden Jaws", "2s after it is set your trap is covered with earth: a foe sees it only within 3m.", "IronStock"),
-                    Node("caltrops", TreeNodeKind.Skill, "Caltrops", 10, 5, "jaws", 2, 2),
-                    Node("barbed", TreeNodeKind.Perk, "Barbed Teeth", 12, 5, "hiddenjaws", 2, 2),
-                    Node("net", TreeNodeKind.Skill, "Hunting Net", 11, 5, "trap", 2, 2),
-                    Node("poison", TreeNodeKind.Perk, "Poisoned Teeth", 11, 6, "net", 2, 1),
+                    Node("prey", TreeNodeKind.Perk, "Prey in the Snare", 12, 4, "backstep", 2, 3),
+                    Node("lean", TreeNodeKind.Perk, "Lean Winters", 10, 2, "spear", 2, 3),
+                    Arms("ironcap", 12, 2, "spear", 2, "Iron Cap", "You can wear light plate helmets, such as the Cervelliere. Heavy closed helmets stay out of reach.", "Cervelliere", ClassConfig.LightHelmetBit),
+                    Node("trap", TreeNodeKind.Skill, "Hunting Trap", 9, 3, "hdagger", 3, 2),
+                    Node("surefoot", TreeNodeKind.Perk, "Sure Footing", 10, 3, "lean", 2, 2),
+                    Node("counterthrust", TreeNodeKind.Perk, "Counter-Thrust", 10, 4, "backstep", 2, 2),
+                    Node("keepoff", TreeNodeKind.Perk, "Keep Off", 10, 5, "counterthrust", 2, 2),
+                    Node("setspear", TreeNodeKind.Skill, "Set the Spear", 11, 5, "backstep", 2, 2),
+                    Node("net", TreeNodeKind.Skill, "Hunting Net", 12, 5, "prey", 2, 2),
+                    Node("through", TreeNodeKind.Perk, "Through and Through", 11, 6, "setspear", 2, 1),
                     Node("forest", TreeNodeKind.Perk, "Forest Hardened", 4, 2, "exhale", 3, 3),
                     Node("quiver", TreeNodeKind.Skill, "Full Quiver", 4, 3, "forest", 3, 2),
                     Node("steadyhand", TreeNodeKind.Perk, "Steady Hand", 8, 2, "exhale", 3, 3),
                     Node("ration", TreeNodeKind.Skill, "Trail Ration", 8, 4, "steadyhand", 3, 2),
-                    Arms("spear", 9, 2, "hdagger", 3, "Spears", "Mastery of spears: Spear, Halberd.", "Spear", Mask(WeaponClass.Spear)),
-                    Node("speartraining", TreeNodeKind.Perk, "Spear Training", 9, 3, "spear", 3, 3),
+                    Arms("spear", 11, 1, "hdagger", 2, "Spears and Forks", "Mastery of spears and pitchforks. The halberd and other heavy polearms stay out of reach.", "Spear", Mask(WeaponClass.Spear)),
+                    Node("speartraining", TreeNodeKind.Perk, "Spear Training", 11, 2, "spear", 2, 3),
                     Node("skinner", TreeNodeKind.Perk, "Skinner", 3, 2, "hdagger", 3, 3),
                     Node("thrower", TreeNodeKind.Perk, "Thrower", 3, 3, "skinner", 3, 2),
-                    Node("quickdraw", TreeNodeKind.Perk, "Quick Draw", 2, 1, "bow", 0, 2)
+                    Node("quickdraw", TreeNodeKind.Perk, "Quick Draw", 2, 1, "bow", 0, 2),
+                    // Last on purpose: builds saved with the trap branch hold Prey in the Snare without it and start over (FitTree).
+                    Node("backstep", TreeNodeKind.Skill, "Backstep", 11, 3, "speartraining", 2, 2)
                 },
-                Branches = new[] { ("Shot", "Marksman", new Color(0.88f, 0.45f, 0.23f)), ("Trail", "Tracker", new Color(0.56f, 0.81f, 0.48f)), ("Trap", "Trapper", new Color(0.42f, 0.76f, 0.9f)), ("Trade", "", new Color(0.8f, 0.75f, 0.59f)) },
-                Gate = new[] { "knack", "keenear", "prey" },
+                Branches = new[] { ("Shot", "Marksman", new Color(0.88f, 0.45f, 0.23f)), ("Trail", "Tracker", new Color(0.56f, 0.81f, 0.48f)), ("Spear", "Spearman", new Color(0.42f, 0.76f, 0.9f)), ("Trade", "", new Color(0.8f, 0.75f, 0.59f)) },
+                Gate = new[] { "knack", "keenear", "spear" },
                 Weapons = new[] { WeaponClass.Torch }
             };
         }

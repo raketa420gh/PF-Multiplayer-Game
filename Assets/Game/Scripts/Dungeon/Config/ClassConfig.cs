@@ -284,6 +284,14 @@ namespace Game.Scripts.Dungeon
         Bloodletting,
         /// Bleed damage of a sprung trap.
         BarbedTeeth,
+        /// Share of the walking slow of spear attacks taken off.
+        SureFooting,
+        /// Percent more damage of the first spear hit after a backstep.
+        CounterThrust,
+        /// Percent slow of whoever strikes the raised spear.
+        KeepOff,
+        /// Share of the armor reduction spear hits pass through.
+        ThroughAndThrough,
         Count
     }
 
@@ -465,6 +473,8 @@ namespace Game.Scripts.Dungeon
         public bool HasTree => _tree.Length > 0;
         /// Weapon mask bit of items with the magical trait (spellbooks, magic staffs), whatever their weapon class.
         public const int MagicBit = 1 << 30;
+        /// Bit of the weapon mask that opens light plate helmets.
+        public const int LightHelmetBit = 1 << 29;
         /// Ranks of the tree nodes are kept in one byte each, so many nodes at most.
         public const int TreeCapacity = 64;
         /// Ranks of entries packed RankBits per entry into a long: 32 perks, skills or spells at most.

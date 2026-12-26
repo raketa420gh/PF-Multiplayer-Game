@@ -227,7 +227,7 @@
 **Источник:** `DungeonWeaponLibrary.cs` CreateFalchion(); `FalchionMotions.cs`; `Docs/Tasks/NewWeapons/Falchion/data.json`
 
 ## Halberd
-**Русское имя: алебарда** · двуручное, копьё (`WeaponClass.Spear`, отдельного класса древкового нет)
+**Русское имя: алебарда** · двуручное, копьё (`WeaponClass.Spear`, отдельного класса древкового нет; список классов предмета закрывает её Ловчему)
 
 | Параметр | Значение |
 |---|---|
