@@ -86,6 +86,7 @@ namespace Game.Scripts.Dungeon
                 StatType.CooldownRecovery => "Cooldown Recovery",
                 StatType.RangedDamageBonus => "Ranged Damage",
                 StatType.ReloadSpeed => "Reload Speed",
+                StatType.DrawSpeed => "Draw Speed",
                 StatType.HeadshotDamage => "Headshot Damage",
                 StatType.HeadshotReduction => "Headshot Reduction",
                 StatType.ProjectileReduction => "Projectile Reduction",
@@ -101,7 +102,7 @@ namespace Game.Scripts.Dungeon
         {
             return modifier.Stat switch
             {
-                StatType.MaxHealth or StatType.ActionSpeed or StatType.CooldownRecovery or StatType.ReloadSpeed => $"{modifier.Value:+0.#;-0.#}%",
+                StatType.MaxHealth or StatType.ActionSpeed or StatType.CooldownRecovery or StatType.ReloadSpeed or StatType.DrawSpeed => $"{modifier.Value:+0.#;-0.#}%",
                 StatType.PhysicalDamageBonus or StatType.MagicalDamageBonus or StatType.RangedDamageBonus or StatType.HeadshotDamage
                     or StatType.BuffDuration => $"{modifier.Value * 100f:+0.#;-0.#}%",
                 StatType.HeadshotReduction or StatType.ProjectileReduction or StatType.DebuffReduction => $"{modifier.Value * 100f:0.#}%",

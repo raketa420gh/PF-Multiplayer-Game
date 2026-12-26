@@ -61,13 +61,13 @@
 | Параметр | Значение |
 |---|---|
 | Вид | `AbilityKind.Buff` |
-| Величина | 50 |
+| Величина | 30 |
 | Длительность | 10 с |
 | Эффект на себя/союзника | `StatusEffectKind.Exhale` |
 | Перезарядка | 30 с |
 | Каст | 0.15 с |
 
-> Your next shot within 10s deals 50% more damage.
+> Your next shot within 10s deals 30% more damage.
 > *«Breathe out. Then let go.»*
 
 ### Full Quiver
@@ -87,7 +87,7 @@
 > Draw bows and reload crossbows 30% faster for 8s.
 > *«While they stand, shoot.»*
 
-#### Перки · 5
+#### Перки · 6
 
 ### Beast Habit
 
@@ -104,10 +104,20 @@
 ![icon](assets/classes/Knack.webp)
 **Сноровка** · перк, общий
 
-> Draw bows and reload crossbows 15% faster.
+> Reload crossbows and nock arrows 5% faster per rank (up to 10%).
 > *«The hand remembers. The head may sleep.»*
 
-**Механика:** `StatType.ReloadSpeed` 15
+**Механика:** `StatType.ReloadSpeed` 10, 2 ранга
+
+### Quick Draw
+
+![icon](assets/classes/QuickDraw.webp)
+**Быстрое натяжение** · перк, общий
+
+> Draw bows 5% faster per rank (up to 10%).
+> *«Back to the ear before he turns.»*
+
+**Механика:** `StatType.DrawSpeed` 10, 2 ранга
 
 ### Forest Hardened
 
@@ -158,13 +168,13 @@
 | Параметр | Значение |
 |---|---|
 | Вид | `AbilityKind.Buff` |
-| Величина | 1 |
-| Длительность | 10 с |
-| Эффект на себя/союзника | `StatusEffectKind.PiercingShot` |
+| Величина | 10 |
+| Длительность | 8 с |
+| Эффект на себя/союзника | `StatusEffectKind.ArmorPenetration` |
 | Перезарядка | 40 с |
 | Каст | 0.15 с |
 
-> Your next shot within 10s ignores armor.
+> For 8s your physical attacks have +10% armor penetration.
 > *«Plate is the same hide, just louder.»*
 
 ### Pin Down

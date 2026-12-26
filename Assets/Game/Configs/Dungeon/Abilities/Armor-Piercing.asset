@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Armor-Piercing
   m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.AbilityConfig
   _displayName: Armor-Piercing
-  _description: 'Your next shot within 10s ignores armor.
+  _description: 'For 8s your physical attacks have +10% armor penetration.
 
     <i><color=#a89f8a>"Plate
     is the same hide, just louder."</color></i>'
@@ -22,10 +22,10 @@ MonoBehaviour:
   _charges: 1
   _cooldown: 40
   _castTime: 0.15
-  _magnitude: 1
-  _duration: 10
+  _magnitude: 10
+  _duration: 8
   _radius: 0
-  _effect: 59
+  _effect: 14
   _damageType: 1
   _projectileSpeed: 26
   _projectileGravity: 0
@@ -66,3 +66,4 @@ MonoBehaviour:
   _castSound: {fileID: 8300000, guid: 82bf45476ce0e464cbea086c517ccd48, type: 3}
   _impactSound: {fileID: 0}
   _vfx: 1
+  _element: {fileID: 0}

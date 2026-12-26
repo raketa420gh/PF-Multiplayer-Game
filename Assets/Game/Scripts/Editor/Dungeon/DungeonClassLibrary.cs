@@ -740,7 +740,7 @@ namespace Game.Scripts.Editor.Dungeon
                 {
                     new AbilityDef
                     {
-                        Name = "Exhale", Description = Text("Your next shot within 10s deals 50% more damage.", "Breathe out. Then let go."), Kind = AbilityKind.Buff, Effect = StatusEffectKind.Exhale, Magnitude = 50f,
+                        Name = "Exhale", Description = Text("Your next shot within 10s deals 30% more damage.", "Breathe out. Then let go."), Kind = AbilityKind.Buff, Effect = StatusEffectKind.Exhale, Magnitude = 30f,
                         Duration = 10f, Cooldown = 30f, CastTime = 0.15f, Glyph = "Ex", Color = hunt, Vfx = VfxStyle.Nature, Art = "a hunter's breath misting in cold air as he aims a bow"
                     },
                     new AbilityDef
@@ -750,8 +750,8 @@ namespace Game.Scripts.Editor.Dungeon
                     },
                     new AbilityDef
                     {
-                        Name = "Armor-Piercing", Description = Text("Your next shot within 10s ignores armor.", "Plate is the same hide, just louder."), Kind = AbilityKind.Buff, Effect = StatusEffectKind.PiercingShot,
-                        Magnitude = 1f, Duration = 10f, Cooldown = 40f, CastTime = 0.15f, Glyph = "AP", Color = marksman, Subclass = 0, Vfx = VfxStyle.Physical,
+                        Name = "Armor-Piercing", Description = Text("For 8s your physical attacks have +10% armor penetration.", "Plate is the same hide, just louder."), Kind = AbilityKind.Buff, Effect = StatusEffectKind.ArmorPenetration,
+                        Magnitude = 10f, Duration = 8f, Cooldown = 40f, CastTime = 0.15f, Glyph = "AP", Color = marksman, Subclass = 0, Vfx = VfxStyle.Physical,
                         Art = "a bodkin arrowhead punching through a steel breastplate"
                     },
                     new AbilityDef
@@ -801,7 +801,7 @@ namespace Game.Scripts.Editor.Dungeon
                 Perks = new[]
                 {
                     Perk("Beast Habit", "+5% damage to monsters (not to players) per rank (up to +15%).", "A beast is a beast, however much stone grows in it.", PerkEffect.BeastHabit, 0.15f, "a hunter's skinning knife beside a spider's crystal-grown leg"),
-                    Stats("Knack", "Draw bows and reload crossbows 5% faster per rank (up to 15%).", "The hand remembers. The head may sleep.", "fingers nocking an arrow in one fluid motion", -1, new StatModifier(StatType.ReloadSpeed, 15f)),
+                    Stats("Knack", "Reload crossbows and nock arrows 5% faster per rank (up to 10%).", "The hand remembers. The head may sleep.", "fingers nocking an arrow in one fluid motion", -1, new StatModifier(StatType.ReloadSpeed, 10f)),
                     Stats("Forest Hardened", "+1 Agility per rank (up to +3).", "Thirty winters after deer through windfall.", "a hunter leaping over a fallen dead tree", -1, new StatModifier(StatType.Agility, 3f)),
                     Stats("Lean Winters", "+1 Vitality per rank (up to +3).", "Ate bark one year. Still here.", "a lean hunter by a small fire in the snow", -1, new StatModifier(StatType.Vitality, 3f)),
                     Stats("Clean Kill", "+5% damage of ranged hits on the head per rank (up to +10%).", "One hole. The hide stays whole.", "an arrow lodged in the eye socket of a skull target", -1, new StatModifier(StatType.HeadshotDamage, 0.1f)),
@@ -822,7 +822,9 @@ namespace Game.Scripts.Editor.Dungeon
                         new StatModifier(StatType.ActionSpeed, 6f)) { Effect = PerkEffect.SpearTraining, Value = 0.06f, Art = "a hunting spear with a crossbar braced against the ground" },
                     Perk("Skinner", "+5% dagger damage per rank (up to +15%).", "Skin it quick.", PerkEffect.ShortBlade, 0.15f, "a short skinning knife on a stretched hide"),
                     Perk("Thrower", "+7.5% damage of throwing weapons per rank (up to +15%): knives, francisca.", "Over the stream, in the eye.", PerkEffect.TrueThrow, 0.15f, "a throwing knife spinning through the air"),
-                    Perk("Barbed Teeth", "Your trap opens a bleed: 2 damage a second for 3s per rank (up to 6s).", "The teeth are filed backwards.", PerkEffect.BarbedTeeth, 12f, "barbed iron teeth of a trap, dark with blood")
+                    Perk("Barbed Teeth", "Your trap opens a bleed: 2 damage a second for 3s per rank (up to 6s).", "The teeth are filed backwards.", PerkEffect.BarbedTeeth, 12f, "barbed iron teeth of a trap, dark with blood"),
+                    // Class tree, second pass (2026-12-26): Knack split in two. New perks go last: saved builds keep perk numbers.
+                    Stats("Quick Draw", "Draw bows 5% faster per rank (up to 10%).", "Back to the ear before he turns.", "a hand pulling a bowstring back to the ear", -1, new StatModifier(StatType.DrawSpeed, 10f))
                 },
                 Kit = new[] { ("Crossbow", EquipSlot.Weapon1Main, 1, true), ("Poniard", EquipSlot.Weapon2Main, 1, true), ("Veinworker Hood", EquipSlot.Head, 1, true),
                     ("Throwing Knife", EquipSlot.Utility1, 2, true), ("Bandage", EquipSlot.Utility2, 2, true), ("Torch", EquipSlot.Utility3, 1, true), ("Crossbow Bolts", EquipSlot.Head, 20, false) },
@@ -832,7 +834,7 @@ namespace Game.Scripts.Editor.Dungeon
                     Arms("xbow", 5, 0, null, -1, "Crossbows", "Mastery of crossbows.", "Crossbow", Mask(WeaponClass.Crossbow)),
                     Node("exhale", TreeNodeKind.Skill, "Exhale", 6, 0, null, -1, 1),
                     Arms("hdagger", 7, 0, null, -1, "Daggers", "Mastery of daggers: Misericorde, Poniard, for when it comes to that.", "Poniard", Mask(WeaponClass.Dagger)),
-                    Node("knack", TreeNodeKind.Perk, "Knack", 1, 1, "xbow", 0, 3),
+                    Node("knack", TreeNodeKind.Perk, "Knack", 1, 1, "xbow", 0, 2),
                     Node("taut", TreeNodeKind.Perk, "Taut String", 1, 2, "knack", 0, 3),
                     Node("ap", TreeNodeKind.Skill, "Armor-Piercing", 1, 3, "taut", 0, 2),
                     Node("longshot", TreeNodeKind.Perk, "Long Shot", 0, 4, "ap", 0, 2),
@@ -866,7 +868,8 @@ namespace Game.Scripts.Editor.Dungeon
                     Arms("spear", 9, 2, "hdagger", 3, "Spears", "Mastery of spears: Spear, Halberd.", "Spear", Mask(WeaponClass.Spear)),
                     Node("speartraining", TreeNodeKind.Perk, "Spear Training", 9, 3, "spear", 3, 3),
                     Node("skinner", TreeNodeKind.Perk, "Skinner", 3, 2, "hdagger", 3, 3),
-                    Node("thrower", TreeNodeKind.Perk, "Thrower", 3, 3, "skinner", 3, 2)
+                    Node("thrower", TreeNodeKind.Perk, "Thrower", 3, 3, "skinner", 3, 2),
+                    Node("quickdraw", TreeNodeKind.Perk, "Quick Draw", 2, 1, "bow", 0, 2)
                 },
                 Branches = new[] { ("Shot", "Marksman", new Color(0.88f, 0.45f, 0.23f)), ("Trail", "Tracker", new Color(0.56f, 0.81f, 0.48f)), ("Trap", "Trapper", new Color(0.42f, 0.76f, 0.9f)), ("Trade", "", new Color(0.8f, 0.75f, 0.59f)) },
                 Gate = new[] { "knack", "keenear", "prey" },

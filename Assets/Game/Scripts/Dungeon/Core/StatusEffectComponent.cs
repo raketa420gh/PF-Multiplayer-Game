@@ -20,6 +20,7 @@ namespace Game.Scripts.Dungeon
         Fortify,
         Rupture,
         Taunt,
+        /// Percent of the victim's armor reduction the physical attacks pass through.
         ArmorPenetration,
         /// Weapon enchants: every weapon hit adds magical damage and burns or chills the victim.
         FireWeapon,
@@ -42,7 +43,7 @@ namespace Game.Scripts.Dungeon
         Verdict,
         /// The next shot of a bow or a crossbow looses this many projectiles in a fan.
         Volley,
-        /// Percent faster reloads of bows and crossbows.
+        /// Percent faster draws and reloads of bows and crossbows.
         QuickReload,
         /// The next shot flies straight and fast and adds the magnitude as physical damage.
         AimedShot,
@@ -103,7 +104,7 @@ namespace Game.Scripts.Dungeon
         Judgement,
         /// The next shot deals the magnitude in percent more damage.
         Exhale,
-        /// The next shot ignores armor.
+        /// Not used any more, keeps the numbers of the kinds after it.
         PiercingShot,
         /// The next shot slows by the magnitude in percent.
         PinningShot,

@@ -102,12 +102,12 @@ all : AbilityVfx + звук
 
 | Хук (`AdventurerComponent.Perks.cs`, если не указано иное) | Кто вызывает | Что там живёт |
 |---|---|---|
-| `ModifyOutgoingHit` | `DamageReceiverComponent.ApplyHit` жертвы — для атакующего | условные бонусы урона, «следующий удар» (`SpendWeaponBuffs`) |
+| `ModifyOutgoingHit` | `DamageReceiverComponent.ApplyHit` жертвы — для атакующего | условные бонусы урона, пробитие брони, «следующий удар» (`SpendWeaponBuffs`) |
 | `ModifyIncomingDamage` | `ApplyHit` — для жертвы | броня и сопротивления (`Stats.ModifyIncomingDamage`), уязвимости, плоское снижение, щит `Absorb` |
 | `OnHitDealt` → `OnWeaponHit`, `OnDamageDealt`, `OnKill` (`AdventurerComponent.cs`) | событие `Receiver.OnHitDealt` | чары оружия, вампиризм, ресурс подкласса, метки, эффекты за убийство |
 | `OnHitTaken` | событие `Receiver.OnHitTaken` | ответ на удар в блок, толчок, ярость |
 | `OnProjectileHit` (`AdventurerComponent.cs`) | `ProjectileComponent.OnReceiverHit` | бонус в голову, ресурс стрелка, кража жизни |
-| `ModifyShot` (`AdventurerComponent.cs`) | `CombatComponent.Shoot` | залп, прицельный выстрел, пробитие |
+| `ModifyShot` (`AdventurerComponent.cs`) | `CombatComponent.Shoot` | залп, прицельный выстрел |
 | `ApplyEffectTo` | любой дебафф, который накладывает искатель | усиление и продление эффектов |
 | `HealTarget` | все лечения | бонус лечения |
 | `ZoneHit` | зоны и ловушки владельца | чтобы перки владельца считались и там |

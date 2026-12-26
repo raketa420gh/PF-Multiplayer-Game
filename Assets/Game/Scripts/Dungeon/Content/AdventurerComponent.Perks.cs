@@ -283,6 +283,9 @@ namespace Game.Scripts.Dungeon
             if (request.Zone == HitZone.Head)
                 bonus += Perk(PerkEffect.Throat);
 
+            if (isPhysical && request.DamageType == DamageType.Physical)
+                request.ArmorPenetration = Mathf.Clamp01(_effects.GetMagnitude(StatusEffectKind.ArmorPenetration) / 100f);
+
             float multiplier = 1f;
 
             if (isWeapon)
@@ -342,7 +345,7 @@ namespace Game.Scripts.Dungeon
         /// Struck side: armor (unless the hit ignores it), guards and weaknesses, the habits of the alchemist and the tracker.
         int DamageReceiverComponent.IHitModifier.ModifyIncomingDamage(int damage, in HitRequest request)
         {
-            float reduced = request.IgnoreArmor ? damage : _stats.ModifyIncomingDamage(damage, request.DamageType, request.Zone);
+            float reduced = request.IgnoreArmor ? damage : _stats.ModifyIncomingDamage(damage, request);
             float guard = Mathf.Clamp(_effects.GetMagnitude(StatusEffectKind.Guard), 0f, 80f) / 100f;
             float taken = StatusDamage.Taken(_effects) - guard - (IsMixtureActive ? Perk(PerkEffect.Buzz) : 0f);
 

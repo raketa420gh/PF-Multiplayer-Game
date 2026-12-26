@@ -70,7 +70,7 @@ namespace Game.Scripts.Dungeon
 
         int DamageReceiverComponent.IHitModifier.ModifyIncomingDamage(int damage, in HitRequest request)
         {
-            return request.IgnoreArmor || request.DamageType == DamageType.True ? damage : Mathf.RoundToInt(damage * (1f - _reduction));
+            return request.DamageType == DamageType.True ? damage : Mathf.RoundToInt(damage * (1f - request.Pierce(_reduction)));
         }
 
         private void OnHitEvent(HitEventData hit)

@@ -62,6 +62,7 @@ namespace Game.Scripts.Battle
         public interface IShotModifier
         {
             float ReloadSpeed { get; }
+            float DrawSpeed { get; }
 
             void ModifyShot(ref ShotRequest shot);
             int CountAmmo(int slot);
@@ -113,7 +114,8 @@ namespace Game.Scripts.Battle
         public float TimeScale => State switch
         {
             CombatState.BlockRaise => ActionSpeed * _blockRaiseSpeed,
-            CombatState.Attack or CombatState.Draw => ActionSpeed,
+            CombatState.Attack => ActionSpeed,
+            CombatState.Draw => ActionSpeed * (_shotModifier?.DrawSpeed ?? 1f),
             CombatState.Equip or CombatState.Reload or CombatState.Restock => _stats?.HandlingSpeed ?? 1f,
             CombatState.Busy => _busySpeed,
             _ => 1f

@@ -261,7 +261,7 @@ namespace Game.Scripts.Editor.Dungeon
                 StatType.MagicalPower or StatType.MagicalDamageBonus or StatType.Spirit => "Burst",
                 StatType.Knowledge => "Book",
                 StatType.RangedDamageBonus => "Arrow",
-                StatType.ReloadSpeed or StatType.BuffDuration or StatType.DebuffReduction => "Hourglass",
+                StatType.ReloadSpeed or StatType.DrawSpeed or StatType.BuffDuration or StatType.DebuffReduction => "Hourglass",
                 StatType.HeadshotDamage => "Crosshair",
                 _ => "Chevrons"
             };

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Exhale
   m_EditorClassIdentifier: Assembly-CSharp::Game.Scripts.Dungeon.AbilityConfig
   _displayName: Exhale
-  _description: 'Your next shot within 10s deals 50% more damage.
+  _description: 'Your next shot within 10s deals 30% more damage.
 
     <i><color=#a89f8a>"Breathe
     out. Then let go."</color></i>'
@@ -22,7 +22,7 @@ MonoBehaviour:
   _charges: 1
   _cooldown: 30
   _castTime: 0.15
-  _magnitude: 50
+  _magnitude: 30
   _duration: 10
   _radius: 0
   _effect: 58
@@ -66,3 +66,4 @@ MonoBehaviour:
   _castSound: {fileID: 8300000, guid: f7d41b7b444a5dc42824a7863bbb6571, type: 3}
   _impactSound: {fileID: 0}
   _vfx: 12
+  _element: {fileID: 0}

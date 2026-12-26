@@ -263,7 +263,9 @@ namespace Game.Scripts.Dungeon
         public bool IsCancelable => Pending != PendingAction.None && _fighter.Combat.BusyKind is not (BusyAbility or BusyRelease or BusyTorchThrow or BusyThrowRelease);
         /// How far the throw being held is drawn, 0..1.
         public float ThrowDraw => IsAimingThrow ? Mathf.Clamp01((Runner.Tick - _fighter.Combat.StateTick) * Runner.DeltaTime * (1f + Perk(PerkEffect.QuickThrow)) / FullDrawTime) : 0f;
-        public float ReloadSpeed => _stats.ReloadSpeed * (1f + _effects.GetMagnitude(StatusEffectKind.QuickReload) / 100f);
+        public float ReloadSpeed => _stats.ReloadSpeed * QuickReload;
+        public float DrawSpeed => _stats.DrawSpeed * QuickReload;
+        private float QuickReload => 1f + _effects.GetMagnitude(StatusEffectKind.QuickReload) / 100f;
 
         public const byte NoSpell = 255;
         public AbilityConfig ReadiedSpellConfig => _class != null && ReadiedSpell < _class.Spells.Length ? _class.Spells[ReadiedSpell] : null;
@@ -639,9 +641,6 @@ namespace Game.Scripts.Dungeon
             float pinning = _effects.GetMagnitude(StatusEffectKind.PinningShot);
             shot.Damage = Mathf.Max(1, Mathf.RoundToInt(shot.Damage * _stats.RangedDamageMultiplier * (1f + exhale / 100f)));
 
-            if (_effects.Has(StatusEffectKind.PiercingShot))
-                shot.Flags |= ProjectileFlags.IgnoreArmor;
-
             if (_effects.Has(StatusEffectKind.FlareShot))
                 shot.Flags |= ProjectileFlags.Flare;
 
@@ -658,7 +657,6 @@ namespace Game.Scripts.Dungeon
             _effects.Remove(StatusEffectKind.Volley);
             _effects.Remove(StatusEffectKind.AimedShot);
             _effects.Remove(StatusEffectKind.Exhale);
-            _effects.Remove(StatusEffectKind.PiercingShot);
             _effects.Remove(StatusEffectKind.PinningShot);
             _effects.Remove(StatusEffectKind.FlareShot);
         }

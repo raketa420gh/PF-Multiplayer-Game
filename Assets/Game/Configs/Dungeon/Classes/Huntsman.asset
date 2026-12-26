@@ -55,13 +55,13 @@ MonoBehaviour:
     _secondEffect: 0
     _secondValue: 0
   - _name: Knack
-    _description: 'Draw bows and reload crossbows 5% faster per rank (up to 15%).
+    _description: 'Reload crossbows and nock arrows 5% faster per rank (up to 10%).
 
       <i><color=#a89f8a>"The
       hand remembers. The head may sleep."</color></i>'
     _modifiers:
     - Stat: 17
-      Value: 15
+      Value: 10
     _icon: {fileID: 21300000, guid: 85651932113a01146a42099cce4274be, type: 3}
     _subclass: -1
     _isPerStack: 0
@@ -328,6 +328,21 @@ MonoBehaviour:
     _value: 12
     _secondEffect: 0
     _secondValue: 0
+  - _name: Quick Draw
+    _description: 'Draw bows 5% faster per rank (up to 10%).
+
+      <i><color=#a89f8a>"Back
+      to the ear before he turns."</color></i>'
+    _modifiers:
+    - Stat: 25
+      Value: 10
+    _icon: {fileID: 21300000, guid: e67bb53a4d2afa24b82e30172680504e, type: 3}
+    _subclass: -1
+    _isPerStack: 0
+    _effect: 0
+    _value: 0
+    _secondEffect: 0
+    _secondValue: 0
   _subclasses:
   - _name: Marksman
     _description: Damage from afar. The last hunter of his village.
@@ -449,7 +464,7 @@ MonoBehaviour:
     _tier: 1
     _parent: 1
     _branch: 0
-    _ranks: 3
+    _ranks: 2
     _isGate: 1
     _name: 
     _description: 
@@ -830,6 +845,17 @@ MonoBehaviour:
     _tier: 3
     _parent: 37
     _branch: 3
+    _ranks: 2
+    _isGate: 0
+    _name: 
+    _description: 
+    _icon: {fileID: 0}
+  - _kind: 1
+    _entry: 21
+    _x: 2
+    _tier: 1
+    _parent: 0
+    _branch: 0
     _ranks: 2
     _isGate: 0
     _name: 

@@ -33,6 +33,7 @@ namespace Game.Scripts.Dungeon
         /// Arrows, bolts and thrown weapons: damage on top of the physical one.
         public float RangedDamageMultiplier => 1f + _flat[(int)StatType.RangedDamageBonus];
         public float ReloadSpeed => Mathf.Max(0.4f, 1f + _flat[(int)StatType.ReloadSpeed] / 100f);
+        public float DrawSpeed => Mathf.Max(0.4f, 1f + _flat[(int)StatType.DrawSpeed] / 100f);
         public float HeadshotBonus => _flat[(int)StatType.HeadshotDamage];
         /// Share of the damage of arrows, bolts and thrown weapons removed, on top of the armor.
         public float ProjectileReduction => Mathf.Clamp01(_flat[(int)StatType.ProjectileReduction]);
@@ -238,18 +239,18 @@ namespace Game.Scripts.Dungeon
             return _attributes.Get(attribute) >= DungeonFormulas.Threshold;
         }
 
-        public int ModifyIncomingDamage(int damage, DamageType type, HitZone zone)
+        public int ModifyIncomingDamage(int damage, in HitRequest request)
         {
-            float reduction = type switch
+            float reduction = request.DamageType switch
             {
                 DamageType.Physical => _physicalReduction,
                 DamageType.Magical => _magicalReduction,
                 _ => 0f
             };
 
-            float head = zone == HitZone.Head ? HeadshotReduction : 0f;
+            float head = request.Zone == HitZone.Head ? HeadshotReduction : 0f;
 
-            return Mathf.RoundToInt(damage * (1f - reduction) * (1f - head));
+            return Mathf.RoundToInt(damage * (1f - request.Pierce(reduction)) * (1f - head));
         }
 
         private static float FormHealthBonus(ShapeshiftForm form) => form == ShapeshiftForm.Rat ? -95f : 0f;

@@ -51,6 +51,11 @@ namespace Game.Scripts.Battle
         public DamageTag Tag;
         /// The victim's armor and resistances do not reduce the hit.
         public bool IgnoreArmor;
+        /// Share of the victim's armor and resistance reduction the hit passes through, 0..1.
+        public float ArmorPenetration;
+
+        /// What is left of a reduction after the penetration; a negative one (a weakness) stays whole.
+        public readonly float Pierce(float reduction) => IgnoreArmor ? 0f : reduction > 0f ? reduction * (1f - ArmorPenetration) : reduction;
     }
 
     public struct HitEventData : INetworkStruct

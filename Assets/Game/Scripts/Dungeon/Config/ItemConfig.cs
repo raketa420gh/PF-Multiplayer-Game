@@ -118,6 +118,8 @@ namespace Game.Scripts.Dungeon
         FlatReduction,
         /// Health added to every healing prayer cast, before Magical Healing multiplies it; heals over time get it once per 5 s.
         BonusHealing,
+        /// Percent faster draws of bows.
+        DrawSpeed,
         Count
     }
 

@@ -23,8 +23,6 @@ namespace Game.Scripts.Battle
     public enum ProjectileFlags : byte
     {
         None = 0,
-        /// The hit ignores the victim's armor.
-        IgnoreArmor = 1,
         /// A flare: the shooter is told where it lands.
         Flare = 2,
         /// Set when it stopped on a body rather than on the world.
@@ -278,7 +276,6 @@ namespace Game.Scripts.Battle
                 DamageType = (DamageType)data.DamageType,
                 Attacker = _ownReceiver,
                 Tag = data.Tag,
-                IgnoreArmor = (data.Flags & ProjectileFlags.IgnoreArmor) != 0,
                 Sound = data.Sound
             });
 
