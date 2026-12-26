@@ -121,6 +121,8 @@ namespace Game.Scripts.Editor.Battle
             BakeLeftHanded(controller, weapons, false);
             BakeEdits();
             // Authored outside the pose library: written last, on the idle's finished grip (the content build samples its traces).
+            ArmingSwordAttacks.Bake(false);
+            MorningStarAttacks.Bake();
             ZweihanderMotions.Bake();
             ClubMotions.Bake();
             FlangedMaceMotions.Bake();
@@ -207,7 +209,7 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// Hand edits made in the animation test scene go back onto the freshly generated clips.
-        private static void BakeEdits()
+        private static void BakeEdits(Func<AnimationClip, bool> filter = null)
         {
             AnimationEditConfig edits = AssetDatabase.LoadAssetAtPath<AnimationEditConfig>(AnimationEditBaker.ConfigPath);
 
@@ -217,7 +219,7 @@ namespace Game.Scripts.Editor.Battle
             GameObject model = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(BattleEditorUtility.ModelPath));
             Animator animator = model.GetComponent<Animator>();
             BattlePoseRig.CreateSockets(animator);
-            AnimationEditBaker.BakeAll(edits, animator);
+            AnimationEditBaker.BakeAll(edits, animator, filter);
             UnityEngine.Object.DestroyImmediate(model);
         }
 
@@ -448,6 +450,33 @@ namespace Game.Scripts.Editor.Battle
             }
 
             BakeSockets(controller);
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            ReloadUsers();
+        }
+
+        /// These weapons whole from the pose library, hand edits on top, onto the controller as it is. What is written outside the library
+        /// comes after this, as in Build: the keyed or captured swings, then the shield pairs (SwordFootage.BakeShieldSwings, FootageMocap.BakeShields).
+        public static void RebuildWeapons(WeaponDefinition[] weapons, params string[] prefixes)
+        {
+            AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(BattleEditorUtility.ControllerPath);
+            AnimatorStateMachine upper = controller.layers[1].stateMachine, legs = controller.layers[0].stateMachine;
+            bool IsOurs(string name) => prefixes.Any(prefix => name.StartsWith(prefix + "_"));
+            using BattlePoseRig rig = new BattlePoseRig();
+            s_held.Clear();
+            s_hands.Clear();
+
+            foreach (AnimatorStateMachine layer in new[] { upper, legs })
+            {
+                foreach (ChildAnimatorState child in layer.states.Where(child => IsOurs(child.state.name)).ToArray())
+                    layer.RemoveState(child.state);
+            }
+
+            foreach (WeaponDefinition weapon in weapons.Where(weapon => prefixes.Contains(weapon.Prefix)))
+                BuildWeapon(rig, upper, legs, weapon);
+
+            BakeSockets(controller);
+            BakeEdits(clip => IsOurs(clip.name));
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
             ReloadUsers();

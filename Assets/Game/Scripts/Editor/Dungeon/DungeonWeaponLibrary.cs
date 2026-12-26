@@ -112,6 +112,9 @@ namespace Game.Scripts.Editor.Dungeon
 
         private static readonly string[] s_drawnOverShoulder = { ArmingSword, BattleAxe, Staff, VikingSword, Misericorde, Poniard };
 
+        /// How deep in the fist the swings have a haft, metres from the wrist (palmDepth of the captures' weapon.json).
+        private const float SwingPalm = 0.085f;
+
         /// One-handed weapons that still come from over the shoulder, with a shield too (the user, 2026-12-26).
         private static readonly string[] s_keptOverShoulder = { MorningStar, MaceShield, MaceEcu, FlangedMace, FlangedMaceShield, FlangedMaceEcu };
 
@@ -750,15 +753,128 @@ namespace Game.Scripts.Editor.Dungeon
             return pose;
         }
 
-        /// The morning star of Dark and Darker, swung by the right hand alone: the rest, taking out and block keyed here, the
-        /// series and the riposte captured whole-body from the footage (FootageMocap); the third blow and the riposte stagger.
+        /// The morning star of Dark and Darker, swung by the right hand alone: a chop over the head, a backhand from behind the left
+        /// shoulder and the chop again on a slant; the third blow and the riposte stagger. Keyed (MorningStarAttacks writes the clips),
+        /// not captured: the user liked these better than the footage capture (2026-12-26).
         private static WeaponDefinition CreateMorningStar()
         {
             // The middle of the ball.
             const float head = 0.55f;
             const int damage = 34;
+            // How far the haft is laid over in the hand along a long arm.
+            const float along = 70f;
+            // How far the haft stands up from the arm at the stop, turned about the ball: a fist cannot hold it along the forearm.
+            const float lift = 30f;
+
+            // The pose with the ball where it is and the haft raised about it: the hand and its elbow go down.
+            BodyPose Lift(float raise, Vector3 grip, float yaw, float elevation, float torso, float pitch, Vector3 elbow, Vector3 offHand, float lean)
+            {
+                Vector3 drop = Quaternion.Euler(-elevation, yaw, 0f) * Vector3.forward * head - Quaternion.Euler(-elevation - raise, yaw, 0f) * Vector3.forward * head;
+
+                return At(grip + drop, yaw, elevation + raise, torso, pitch, elbow + drop, offHand, lean);
+            }
 
             BodyPose idle = At(Cm(22f, 1.2f, 35f), 0f, 82f, 0f, 0f, Cm(30f, 1f, 5f), Cm(-30f, 1f, 15f));
+            // Level over the head pointing left, the elbow out at shoulder height: the overhead swings turn it back from here.
+            BodyPose over = At(Cm(20f, 1.9f, 10f), -90f, 5f, 10f, 0f, Cm(40f, 1.5f, 5f), Cm(-40f, 0.95f, 0f), 15f);
+            // Where a swing sinks to after its stop, the arm still long.
+            BodyPose sunk = Lift(lift, Cm(5f, 1.23f, 46f), -8f, -3f, -30f, 15f, Cm(26f, 1.17f, 20f), Cm(-38f, 0.95f, -25f), along);
+            BodyPose sunkLeft = Lift(lift, Cm(-2f, 1.23f, 46f), -12f, -5f, -30f, 15f, Cm(22f, 1.16f, 18f), Cm(-38f, 0.95f, -25f), along);
+            // The way back to rest: the elbow goes out to the right, then the head comes up.
+            BodyPose elbowOut = Lift(15f, Cm(12f, 1.18f, 40f), -20f, 22f, -15f, 8f, Cm(38f, 1.1f, 15f), Cm(-38f, 1f, -8f), 40f);
+            BodyPose rising = At(Cm(20f, 1.18f, 35f), -20f, 55f, -5f, 0f, Cm(32f, 1.02f, 8f), Cm(-33f, 1f, 10f), 15f);
+
+            // Over the head to the left, round to the back, then down past the right of the head, 15 degrees off upright.
+            AttackDefinition chop = new AttackDefinition
+            {
+                Windup = 43 * Footage, Active = 10 * Footage, Recovery = 37 * Footage, Damage = damage, MoveMultiplier = 0.7f, Launch = 1f,
+                Raise = new()
+                {
+                    Via(5, At(Cm(22f, 1.4f, 25f), -90f, 50f, 5f, 0f, Cm(38f, 1.15f, 5f), Cm(-35f, 0.95f, 10f), 25f)),
+                    Via(15, over),
+                    Via(25, At(Cm(18f, 1.95f, 10f), -115f, 0f, 15f, -5f, Cm(40f, 1.5f, 5f), Cm(-40f, 0.95f, 0f))),
+                    Via(35, At(Cm(15f, 1.95f, 10f), -160f, 0f, 15f, -5f, Cm(40f, 1.55f, 0f), Cm(-40f, 0.95f, 0f))),
+                    Via(40, At(Cm(12f, 1.95f, 20f), 165f, 20f, 5f, 0f, Cm(35f, 1.6f, 15f), Cm(-36f, 0.93f, -15f), 15f))
+                },
+                // The elbow comes forward under the hand first, the forearm upright.
+                WindupPose = At(Cm(10f, 1.78f, 40f), 135f, 80f, -15f, 10f, Cm(20f, 1.45f, 30f), Cm(-33f, 0.92f, -30f), 50f),
+                MidPose = Peak(Cm(2f, 1.28f, 55f), -38f, 20f, Cm(12f, 1.15f, 25f), Cm(-35f, 0.9f, -42f), 50f),
+                EndPose = Lift(lift, Cm(0f, 1.28f, 56f), -6f, -4f, -45f, 22f, Cm(4f, 1.3f, 26f), Cm(-35f, 0.9f, -45f), along),
+                Return = new() { Via(63, sunk, 0.5f), Via(72, elbowOut), Via(82, rising) }
+            };
+            // The forearm folds across the throat to the left temple, the head hangs behind the left shoulder; the hand
+            // goes out ahead first and the head whips round after it, level, to stop dead ahead.
+            AttackDefinition backhand = new AttackDefinition
+            {
+                Windup = 48 * Footage, Active = 7 * Footage, Recovery = 35 * Footage, Damage = Mathf.RoundToInt(damage * 1.05f), MoveMultiplier = 0.7f, Launch = 1f,
+                Raise = new()
+                {
+                    Via(5, Lift(lift, Cm(0f, 1.22f, 40f), -25f, 0f, -28f, 10f, Cm(28f, 1.2f, 18f), Cm(-38f, 0.95f, -15f), along)),
+                    Via(12, Lift(25f, Cm(-3f, 1.3f, 35f), -50f, 8f, -12f, 5f, Cm(28f, 1.28f, 15f), Cm(-36f, 0.95f, -10f), 55f)),
+                    Via(18, Lift(25f, Cm(-15f, 1.42f, 28f), -100f, 5f, -15f, 0f, Cm(18f, 1.4f, 25f), Cm(-33f, 0.95f, -20f), 45f)),
+                    Via(24, At(Cm(-19f, 1.56f, 24f), -150f, -12f, -20f, 0f, Cm(10f, 1.45f, 30f), Cm(-32f, 0.93f, -30f), 30f)),
+                    Via(31, At(Cm(-20f, 1.69f, 18f), -160f, -25f, -20f, 0f, Cm(10f, 1.42f, 35f), Cm(-32f, 0.92f, -38f), 25f), 0.4f),
+                    Via(40, At(Cm(-19f, 1.7f, 20f), -156f, -20f, -20f, 2f, Cm(10f, 1.42f, 35f), Cm(-32f, 0.92f, -38f), 25f), 0.5f),
+                    Via(43, At(Cm(-12f, 1.66f, 28f), -135f, 0f, -21f, 5f, Cm(10f, 1.42f, 35f), Cm(-32f, 0.92f, -38f), 25f)),
+                    Via(46, At(Cm(0f, 1.6f, 42f), -95f, 25f, -25f, 8f, Cm(12f, 1.45f, 33f), Cm(-33f, 0.91f, -40f), 15f))
+                },
+                WindupPose = At(Cm(12f, 1.52f, 53f), -88f, 30f, -30f, 10f, Cm(12f, 1.43f, 28f), Cm(-34f, 0.9f, -42f), 5f),
+                MidPose = Peak(Cm(16f, 1.29f, 52f), -38f, 17f, Cm(18f, 1.15f, 22f), Cm(-35f, 0.9f, -45f), 55f),
+                EndPose = Lift(lift, Cm(20f, 1.41f, 50f), 1f, 4f, -40f, 18f, Cm(20f, 1.37f, 20f), Cm(-35f, 0.9f, -45f), along),
+                Return = new()
+                {
+                    Via(66, Lift(lift, Cm(20f, 1.28f, 42f), 0f, -3f, -30f, 12f, Cm(30f, 1.2f, 18f), Cm(-38f, 0.95f, -25f), along), 0.5f),
+                    Via(76, Lift(15f, Cm(20f, 1.2f, 40f), -10f, 30f, -10f, 5f, Cm(32f, 1.05f, 10f), Cm(-35f, 1f, -5f), 25f)),
+                    Via(84, At(Cm(21f, 1.2f, 37f), -5f, 62f, -3f, 0f, Cm(31f, 1.02f, 7f), Cm(-31f, 1f, 12f), 10f))
+                },
+                After = chop
+            };
+            // The chop again out of the backhand's stop, coming out wider round the right: 30 degrees off upright.
+            AttackDefinition slant = new AttackDefinition
+            {
+                Windup = 46 * Footage, Active = 10 * Footage, Recovery = 34 * Footage, Damage = Mathf.RoundToInt(damage * 1.1f), MoveMultiplier = 0.6f, Stagger = 0.35f, Launch = 1f,
+                Raise = new()
+                {
+                    Via(7, Lift(35f, Cm(20f, 1.46f, 35f), -45f, 30f, -10f, 5f, Cm(38f, 1.2f, 10f), Cm(-37f, 0.95f, -15f), 50f)),
+                    Via(12, At(Cm(22f, 1.72f, 25f), -75f, 20f, 0f, 0f, Cm(40f, 1.38f, 5f), Cm(-39f, 0.95f, -5f), 40f)),
+                    Via(17, over),
+                    Via(27, At(Cm(18f, 1.95f, 10f), -120f, 0f, 15f, -5f, Cm(40f, 1.5f, 5f), Cm(-40f, 0.95f, 0f))),
+                    Via(37, At(Cm(15f, 1.95f, 10f), -170f, 0f, 15f, -5f, Cm(40f, 1.55f, 0f), Cm(-40f, 0.95f, 0f))),
+                    Via(42, At(Cm(15f, 1.95f, 15f), 175f, 10f, 10f, 0f, Cm(38f, 1.6f, 10f), Cm(-37f, 0.94f, -12f))),
+                    Via(44, At(Cm(15f, 1.9f, 25f), 140f, 45f, 5f, 5f, Cm(32f, 1.55f, 20f), Cm(-35f, 0.93f, -22f), 15f))
+                },
+                WindupPose = At(Cm(15f, 1.8f, 37f), 100f, 65f, -10f, 10f, Cm(25f, 1.48f, 28f), Cm(-33f, 0.92f, -30f), 30f),
+                MidPose = Peak(Cm(0f, 1.28f, 56f), -35f, 20f, Cm(12f, 1.15f, 25f), Cm(-35f, 0.9f, -42f), 50f),
+                EndPose = Lift(lift, Cm(-8f, 1.3f, 55f), -10f, -7f, -45f, 22f, Cm(4f, 1.3f, 26f), Cm(-35f, 0.9f, -45f), along),
+                Return = new() { Via(64, sunkLeft, 0.5f), Via(74, elbowOut), Via(83, rising) },
+                After = backhand
+            };
+            // From the guard the head goes on up and round the back without a pause and comes down on the widest slant.
+            AttackDefinition riposte = new AttackDefinition
+            {
+                Windup = 30 * Footage, Active = 10 * Footage, Recovery = 32 * Footage, Damage = Mathf.RoundToInt(damage * 1.5f), MoveMultiplier = 0.5f, Stagger = 0.4f, Launch = 1f,
+                Raise = new()
+                {
+                    Via(4, At(Cm(18f, 1.8f, 22f), -60f, -12f, 5f, 0f, Cm(40f, 1.6f, 5f), Cm(-30f, 1f, 10f), 30f)),
+                    Via(8, At(Cm(20f, 1.88f, 15f), -80f, -8f, 10f, 0f, Cm(40f, 1.55f, 5f), Cm(-35f, 0.95f, 5f), 15f)),
+                    Via(12, At(Cm(20f, 1.93f, 10f), -95f, -5f, 10f, 0f, Cm(40f, 1.55f, 5f), Cm(-38f, 0.95f, 0f), 5f)),
+                    Via(20, At(Cm(18f, 1.95f, 10f), -155f, 0f, 15f, -5f, Cm(40f, 1.55f, 0f), Cm(-40f, 0.95f, 0f))),
+                    Via(24, At(Cm(15f, 1.95f, 15f), 175f, 5f, 10f, 0f, Cm(38f, 1.6f, 10f), Cm(-38f, 0.95f, -8f))),
+                    Via(28, At(Cm(15f, 1.88f, 30f), 135f, 40f, 5f, 5f, Cm(32f, 1.55f, 20f), Cm(-35f, 0.93f, -22f), 20f))
+                },
+                // The hand stays high while the head comes round it, then the arm drops and straightens.
+                WindupPose = At(Cm(15f, 1.82f, 40f), 95f, 40f, -10f, 10f, Cm(25f, 1.5f, 28f), Cm(-33f, 0.92f, -30f), 35f),
+                MidPose = Peak(Cm(0f, 1.29f, 56f), -35f, 20f, Cm(12f, 1.15f, 25f), Cm(-35f, 0.9f, -42f), 50f),
+                EndPose = Lift(lift, Cm(-8f, 1.28f, 55f), -15f, -7f, -45f, 22f, Cm(4f, 1.3f, 26f), Cm(-35f, 0.9f, -45f), along),
+                Return = new() { Via(48, sunkLeft, 0.5f), Via(56, elbowOut), Via(64, rising) }
+            };
+
+            foreach (AttackDefinition attack in new[] { chop, backhand, slant, riposte })
+            {
+                attack.ComboStart = attack.Windup + attack.Active * 0.5f;
+                attack.ComboEnd = attack.Windup + attack.Active + attack.Recovery * 0.65f;
+            }
+
             WeaponDefinition star = new WeaponDefinition
             {
                 Prefix = MorningStar,
@@ -766,6 +882,7 @@ namespace Game.Scripts.Editor.Dungeon
                 Kind = WeaponKind.OneHanded,
                 IsRound = true,
                 PalmLean = 25f,
+                PalmDepth = SwingPalm,
                 Reach = 1.2f,
                 DeflectDuration = 0.6f,
                 BladeBase = 0.1f,
@@ -774,15 +891,13 @@ namespace Game.Scripts.Editor.Dungeon
                 Idle = idle,
                 EquipVia = OverShoulder(idle),
                 EquipShown = DrawReach,
+                Attacks = new[] { chop, backhand, slant },
+                Riposte = riposte,
+                DeflectPose = At(Cm(34f, 1.62f, 10f), 45f, 63f, 12f, -6f, Cm(42f, 1.35f, 0f), Cm(-30f, 1f, 5f), 50f),
                 BlockBoxCenter = new Vector3(0f, 0f, 0.3f),
                 BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.35f)
             };
             HaftGuard(star, 0.2f, 0.39f);
-            FootageMocap.Apply(star, new[] { damage, Mathf.RoundToInt(damage * 1.05f), Mathf.RoundToInt(damage * 1.1f) }, Mathf.RoundToInt(damage * 1.5f), 0.7f);
-            star.Attacks[2].MoveMultiplier = 0.6f;
-            star.Attacks[2].Stagger = 0.35f;
-            star.Riposte.MoveMultiplier = 0.5f;
-            star.Riposte.Stagger = 0.4f;
 
             return star;
         }
@@ -1572,20 +1687,134 @@ namespace Game.Scripts.Editor.Dungeon
             };
         }
 
-        /// The arming sword of Dark and Darker, carried upright before the right hip with the left hand hanging free: the rest,
-        /// taking out and block keyed here, the series (two cuts and a thrust) and the riposte captured from the footage, the
-        /// sword on the way the first-person view shows (FootageMocap, FootageRail); the thrust and the riposte stagger.
+        /// The arming sword of Dark and Darker, carried upright before the right hip with the left hand hanging free. The
+        /// series is a forehand from behind the head over the right shoulder to the left hip, a backhand from beside the
+        /// face over the left shoulder down to the right, and a thrust from the arm held out to the right. A blocked hit is
+        /// answered from the low guard with an overhead cut from behind the head down the right side. Keyed here, not
+        /// captured: the user kept these over the footage capture (2026-12-21, again 2026-12-26).
         private static WeaponDefinition CreateArmingSword()
         {
             const int damage = 27;
-            // Real proportions (0.93 m long, 0.69 m blade, 21 cm guard).
+            // Real proportions (0.93 m long, 0.69 m blade, 21 cm guard); the strike point stays where the clips were solved for.
             WeaponDefinition sword = CreateArmingSword("Arming Sword", ArmingSword, 0.105f, 0.79f, 1.4f);
             sword.Strike = ArmingStrike;
-            FootageMocap.Apply(sword, new[] { damage, damage, Mathf.RoundToInt(damage * 1.1f) }, Mathf.RoundToInt(damage * 1.5f), 0.7f);
-            sword.Attacks[2].MoveMultiplier = 0.6f;
-            sword.Attacks[2].Stagger = 0.2f;
-            sword.Riposte.MoveMultiplier = 0.5f;
-            sword.Riposte.Stagger = 0.4f;
+            BodyPose upright = At(Cm(20f, 1.1f, 35f), 0f, 78f, 0f, 5f, Cm(25f, 1f, 10f), Cm(-25f, 1f, 5f), 10f);
+            BodyPose levelLow = At(Cm(20f, 1f, 30f), 0f, 0f, 5f, 5f, Cm(25f, 1f, 5f), Cm(-25f, 1f, 5f), 30f);
+            // The arm hangs out to the right and back after a cut down the right side.
+            BodyPose outBack = At(Cm(48f, 1f, -25f), 115f, -15f, 30f, 10f, Cm(34f, 1.22f, -24f), Cm(-40f, 1f, 10f), 55f);
+            BodyPose lowForward = At(Cm(28f, 0.95f, 15f), 35f, -15f, 15f, 5f, Cm(28f, 1f, 0f), Cm(-30f, 1f, 5f), 30f);
+
+            // Cocked behind the head, round over the right shoulder and down across the body to the left hip.
+            AttackDefinition forehand = new AttackDefinition
+            {
+                Windup = 25 * Footage, Active = 11 * Footage, Recovery = 60 * Footage, Damage = damage, MoveMultiplier = 0.7f, Launch = 1f,
+                Raise = new()
+                {
+                    Via(6, At(Cm(25f, 1.45f, 25f), -150f, 45f, 10f, 0f, Cm(40f, 1.2f, 10f), Cm(-35f, 1f, 5f))),
+                    Via(12, At(Cm(28f, 1.83f, 12f), -130f, 5f, 25f, -5f, Cm(45f, 1.5f, 0f), Cm(-40f, 1f, 10f)), 0.5f),
+                    Via(22, At(Cm(25f, 1.83f, 15f), 180f, 15f, 25f, -5f, Cm(45f, 1.5f, 0f), Cm(-40f, 1f, 10f)), 0.5f)
+                },
+                WindupPose = At(Cm(22f, 1.8f, 25f), 160f, 50f, 15f, 0f, Cm(38f, 1.5f, 10f), Cm(-35f, 1.05f, 0f)),
+                MidPose = Peak(Cm(10f, 1.44f, 45f), -25f, 10f, Cm(20f, 1.35f, 25f), Cm(-35f, 1.05f, -45f), 50f),
+                EndPose = At(Cm(-10f, 1f, 50f), -45f, -40f, -45f, 15f, Cm(5f, 1.15f, 25f), Cm(-38f, 1f, -35f), 60f),
+                Return = new()
+                {
+                    Via(42, At(Cm(-25f, 0.95f, 25f), -115f, -30f, -50f, 15f, Cm(-5f, 1.1f, 18f), Cm(-38f, 1f, -32f), 50f), 0.5f),
+                    Via(56, At(Cm(-25f, 0.97f, 25f), -120f, 45f, -45f, 10f, Cm(-5f, 1.1f, 15f), Cm(-30f, 1.05f, -10f), 20f)),
+                    Via(66, At(Cm(0f, 1f, 35f), -60f, 75f, -15f, 5f, Cm(10f, 1f, 15f), Cm(-25f, 1f, 0f))),
+                    Via(78, upright)
+                }
+            };
+            // Up the left side to beside the face, the blade level behind the head, then over the left shoulder down to the right.
+            AttackDefinition backhand = new AttackDefinition
+            {
+                Windup = 30 * Footage, Active = 8 * Footage, Recovery = 56 * Footage, Damage = damage, MoveMultiplier = 0.7f, Launch = 1f,
+                Raise = new()
+                {
+                    Via(6, At(Cm(-22f, 0.95f, 25f), -90f, -20f, -40f, 10f, Cm(0f, 1.1f, 15f), Cm(-35f, 0.95f, -30f), 30f)),
+                    Via(10, At(Cm(-15f, 1.2f, 30f), -120f, 60f, -45f, 5f, Cm(0f, 1.1f, 20f), Cm(-35f, 1f, 0f))),
+                    Via(16, At(Cm(-20f, 1.55f, 25f), 180f, 5f, -70f, -5f, Cm(-5f, 1.38f, 18f), Cm(-50f, 0.95f, 5f)), 0.5f),
+                    Via(28, At(Cm(-20f, 1.57f, 25f), 180f, 10f, -70f, -5f, Cm(-5f, 1.38f, 18f), Cm(-50f, 0.95f, 5f)), 0.5f)
+                },
+                WindupPose = At(Cm(-15f, 1.57f, 25f), -160f, 15f, -65f, 0f, Cm(-5f, 1.38f, 18f), Cm(-50f, 0.95f, 5f)),
+                MidPose = Peak(Cm(12f, 1.44f, 45f), -15f, 5f, Cm(15f, 1.4f, 25f), Cm(-50f, 1f, 10f), 50f),
+                EndPose = At(Cm(30f, 1.05f, 35f), 60f, -45f, 20f, 10f, Cm(27f, 1.22f, 15f), Cm(-50f, 1f, 10f), 55f),
+                Return = new()
+                {
+                    Via(40, At(Cm(42f, 0.97f, 0f), 90f, -45f, 25f, 10f, Cm(34f, 1.2f, -10f), Cm(-48f, 1f, 10f), 65f), 0.5f),
+                    Via(56, outBack, 0.5f),
+                    Via(74, lowForward),
+                    Via(80, levelLow),
+                    Via(87, upright)
+                },
+                After = forehand
+            };
+            // From the backhand's end the blade swings in level to point ahead, the fist drawn back beside the right shoulder,
+            // hangs aimed, then a straight punch along the blade into the crosshair, held, and the tip rises back to upright.
+            // The thumb-up roll the thrust carries from the backhand's end: the keys either side of the strike keep it, or the
+            // arm solve gives them a roll of their own and the blade turns about its axis just before and after the hit.
+            BodyPose Edged(BodyPose pose)
+            {
+                pose.Edge = new Vector3(0.53f, -0.78f, 0.33f);
+
+                return pose;
+            }
+
+            AttackDefinition thrust = new AttackDefinition
+            {
+                Windup = 35 * Footage, Active = 9 * Footage, Recovery = 48 * Footage, Damage = Mathf.RoundToInt(damage * 1.1f), MoveMultiplier = 0.6f, Stagger = 0.2f, Launch = 1f,
+                Raise = new()
+                {
+                    Via(8, At(Cm(45f, 1.38f, -15f), 65f, 0f, 40f, 0f, Cm(35f, 1.35f, -35f), Cm(-25f, 1f, 5f), 50f)),
+                    Via(14, At(Cm(42f, 1.42f, -20f), 25f, 3f, 40f, 0f, Cm(32f, 1.38f, -40f), Cm(-25f, 1f, 5f), 55f)),
+                    Via(20, Edged(At(Cm(38f, 1.43f, -20f), -18f, 8f, 35f, 0f, Cm(30f, 1.4f, -42f), Cm(-25f, 1f, 5f), 65f)), 0.5f),
+                    Via(30, Edged(At(Cm(37f, 1.43f, -16f), -18f, 8f, 30f, 0f, Cm(30f, 1.4f, -40f), Cm(-25f, 1f, 5f), 65f)), 0.5f)
+                },
+                WindupPose = At(Cm(34f, 1.44f, -8f), -17f, 9f, 25f, 0f, Cm(32f, 1.4f, -32f), Cm(-25f, 1f, 5f), 65f),
+                MidPose = Peak(Cm(16f, 1.51f, 38f), 0f, 6f, Cm(37f, 1.32f, 12f), Cm(-25f, 1f, 10f), 95f),
+                EndPose = At(Cm(15f, 1.52f, 41f), -14f, 14f, -3f, 6f, Cm(37f, 1.32f, 12f), Cm(-25f, 1f, 10f), 95f),
+                Return = new()
+                {
+                    Via(56, Edged(At(Cm(15f, 1.51f, 40f), -14f, 15f, -3f, 6f, Cm(37f, 1.31f, 12f), Cm(-25f, 1f, 10f), 95f)), 0.5f),
+                    Via(70, At(Cm(20f, 1.38f, 45f), -5f, 35f, -5f, 5f, Cm(33f, 1.25f, 12f), Cm(-25f, 1f, 5f), 70f)),
+                    Via(84, At(Cm(25f, 1.22f, 32f), 0f, 70f, 0f, 5f, Cm(30f, 1.05f, 2f), Cm(-25f, 1f, 5f), 15f))
+                },
+                After = backhand
+            };
+
+            // From the low guard up past the left of the face to behind the head, then over the top steeply down the right.
+            AttackDefinition riposte = new AttackDefinition
+            {
+                Windup = 25 * Footage, Active = 8 * Footage, Recovery = 56 * Footage, Damage = Mathf.RoundToInt(damage * 1.5f), MoveMultiplier = 0.5f, Stagger = 0.4f, Launch = 1f,
+                Raise = new()
+                {
+                    Via(6, At(Cm(0f, 1.3f, 35f), -90f, 70f, -25f, 5f, Cm(15f, 1.1f, 15f), Cm(-20f, 1f, 5f))),
+                    Via(12, At(Cm(-10f, 1.6f, 30f), -160f, 40f, -40f, 0f, Cm(10f, 1.4f, 20f), Cm(-30f, 0.95f, 0f))),
+                    Via(18, At(Cm(-20f, 1.9f, 15f), -170f, 15f, -60f, -5f, Cm(10f, 1.62f, 5f), Cm(-30f, 0.95f, 0f)), 0.5f),
+                    Via(22, At(Cm(-18f, 1.9f, 18f), 180f, 20f, -55f, -5f, Cm(10f, 1.62f, 5f), Cm(-30f, 0.95f, 0f)), 0.5f)
+                },
+                WindupPose = At(Cm(0f, 1.75f, 28f), -130f, 55f, -40f, 0f, Cm(20f, 1.5f, 12f), Cm(-30f, 0.95f, 0f), 40f),
+                MidPose = Peak(Cm(12f, 1.44f, 45f), 0f, 10f, Cm(20f, 1.38f, 25f), Cm(-35f, 1f, 5f), 50f),
+                EndPose = At(Cm(25f, 1f, 35f), 30f, -70f, 20f, 15f, Cm(25f, 1.15f, 15f), Cm(-35f, 1f, 5f), 65f),
+                Return = new()
+                {
+                    Via(38, At(Cm(28f, 0.95f, 5f), 85f, -55f, 25f, 15f, Cm(26f, 1.18f, -10f), Cm(-40f, 1f, 5f), 65f), 0.5f),
+                    Via(50, outBack, 0.5f),
+                    Via(66, lowForward),
+                    Via(72, levelLow),
+                    Via(80, upright)
+                }
+            };
+
+            foreach (AttackDefinition attack in new[] { forehand, backhand, thrust, riposte })
+            {
+                attack.ComboStart = attack.Windup + attack.Active * 0.5f;
+                attack.ComboEnd = attack.Windup + attack.Active + attack.Recovery * 0.65f;
+            }
+
+            sword.Attacks = new[] { forehand, backhand, thrust };
+            sword.Riposte = riposte;
+            sword.DeflectPose = At(Cm(34f, 1.62f, 10f), 45f, 63f, 12f, -6f, Cm(42f, 1.35f, 0f), Cm(-25f, 1f, 5f));
 
             return sword;
         }
@@ -1734,8 +1963,8 @@ namespace Game.Scripts.Editor.Dungeon
             }
 
             weapon.Prefix = prefix;
-            // At rest and in the shield's block the haft is as deep in the fist as the captured swings have it, or it slides on the way.
-            weapon.PalmDepth = weapon.BlockPalm > 0f ? weapon.BlockPalm : weapon.PalmDepth;
+            // At rest and in the shield's block the haft is as deep in the fist as the swings have it, or it slides on the way.
+            weapon.PalmDepth = weapon.PalmDepth > 0f || weapon.IsUnarmed ? weapon.PalmDepth : SwingPalm;
             weapon.DisplayName = $"{weapon.DisplayName} & {shieldName}";
             weapon.Idle = Carry(weapon.Idle, shield.Idle);
             weapon.IdleBreath = Carry(weapon.IdleBreath, shield.Idle);
