@@ -2367,7 +2367,7 @@ namespace Game.Scripts.Editor.Dungeon
             BoxCollider collider = leaf.AddComponent<BoxCollider>();
             collider.center = new Vector3(width * 0.5f, bounds.size.y * 0.5f, 0f);
             collider.size = new Vector3(width, bounds.size.y, bounds.size.z);
-            BuildDoor("CatacombDoor", leaf, -width * 0.5f, CatacombRoomBuilder.DoorWidth, true);
+            BuildDoor("CatacombDoor", leaf, -width * 0.5f, CatacombRoomBuilder.DoorWidth, true, hingeDepth: bounds.size.z * 0.5f);
         }
 
         /// The hinge-side edge of the plank panel: the straps stick out past it only at some heights, so the innermost of the per-height edges.
@@ -2389,7 +2389,7 @@ namespace Game.Scripts.Editor.Dungeon
 
         /// Endurance and resistance are DaD's single wooden door (Id_PropsEffect_WoodenDoorWithLock): prop power 4 breaks it in 5 blows, 5 in 3, 6 in 2,
         /// 3 and less never. An iron door has no endurance: nothing breaks it.
-        private static void BuildDoor(string name, GameObject leaf, float hingeX = -1.05f, float width = 2.2f, bool isSpawned = false, int endurance = 5)
+        private static void BuildDoor(string name, GameObject leaf, float hingeX = -1.05f, float width = 2.2f, bool isSpawned = false, int endurance = 5, float hingeDepth = 0f)
         {
             GameObject root = new GameObject(name);
             root.AddComponent<NetworkObject>();
@@ -2407,6 +2407,7 @@ namespace Game.Scripts.Editor.Dungeon
             DoorComponent door = root.AddComponent<DoorComponent>();
             SerializedObject so = new SerializedObject(door);
             BattleEditorUtility.Set(so, "_leaf", hinge.transform);
+            BattleEditorUtility.Set(so, "_hingeDepth", hingeDepth);
             BattleEditorUtility.Set(so, "_blocker", leaf.GetComponent<Collider>());
             BattleEditorUtility.Set(so, "_endurance", endurance);
             BattleEditorUtility.Set(so, "_resistance", 3);

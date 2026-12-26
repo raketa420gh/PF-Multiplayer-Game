@@ -38,6 +38,9 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private Transform _leaf;
 
+        [SerializeField, Tooltip("Half the leaf's thickness: it turns about its face on the side it opens to, clear of the jamb; 0 = about its middle")]
+        private float _hingeDepth;
+
         [SerializeField]
         private float _openAngle = 100f;
 
@@ -71,10 +74,17 @@ namespace Game.Scripts.Dungeon
         private const float Jolt = 4f;
         private const float JoltDecay = 30f;
 
+        private Vector3 _hinge;
         private float _angle;
         private float _jolt;
         private int _renderedDamage;
         private bool _isShattered;
+
+        private void Awake()
+        {
+            if (_leaf != null)
+                _hinge = _leaf.localPosition;
+        }
 
         public override void Spawned()
         {
@@ -187,8 +197,14 @@ namespace Game.Scripts.Dungeon
 
         private void ApplyAngle()
         {
-            if (_leaf != null)
-                _leaf.localRotation = Quaternion.Euler(0f, _angle + _jolt, 0f);
+            if (_leaf == null)
+                return;
+
+            float angle = _angle + _jolt;
+            Quaternion rotation = Quaternion.Euler(0f, angle, 0f);
+            // A positive angle swings the leaf to -Z.
+            Vector3 pivot = Vector3.back * (Mathf.Sign(angle) * _hingeDepth);
+            _leaf.SetLocalPositionAndRotation(_hinge + pivot - rotation * pivot, rotation);
         }
 
         private void Remove()

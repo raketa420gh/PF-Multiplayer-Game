@@ -76,6 +76,8 @@ Spawn → Low Risk → Medium Risk → High Risk → Boss/High Value → Extract
 
 `Check Rooms` (проверка на настоящем NavMesh), 2026-11-09: 41 OK, 7 FAIL — `ArcherGalleries`, `Arena`, `Barbican`, `Checkpoint`, `ColossusWorks`, `FourChambers`, `MinersRow`. Известные и не поломка: `FourChambers`, `ArcherGalleries`, `AlchemyLab`. Разобрать: `GraveFurrows` (восточные проёмы отрезаны), `Armory`, `Arena`, `Barbican`, `Checkpoint`, `ColossusWorks`, `Forge`, `MinersRow`, `SleepersWarren`, `SurveyHall` — NavMesh рвётся или не дотягивается до части маркеров.
 
+2026-12-26: 44 OK, 6 FAIL — те же, кроме `MinersRow`. Перемычки (DD-045) ни при чём: геометрия этих комнат с ними не менялась, все шесть были в списке 2026-11-09. Две похожи на ошибки макета: в `Barbican` стойло стоит в 0,7 м за дверью (2,8; 11,0), в `Checkpoint` полки — в 0,35 м за дверью (10,0; −5,2). `Arena` и `FourChambers` — ямы, куда ведёт только лифт; `ColossusWorks` — прыжки и лифт; `ArcherGalleries` — лестница за дверью.
+
 | Комната | Префаб | Макет | Тест |
 |---|---|---|---|
 | Ствол Морнхейма (`GreatHallShaft`) | ✔ | ✔ | ☐ |
