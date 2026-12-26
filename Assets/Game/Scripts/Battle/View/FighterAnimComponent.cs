@@ -269,6 +269,8 @@ namespace Game.Scripts.Battle
         private Transform[] _upperArms;
         private float _sway;
         private float _restSway;
+        private float _stride;
+        private float _strideAt = -1f;
         private Vector3[] _armRests;
         private float _knock;
         private CombatState _upperCombatState;
@@ -739,13 +741,19 @@ namespace Game.Scripts.Battle
             _sway = Mathf.MoveTowards(_sway, pace, Time.deltaTime * SwayRise);
             _restSway = Mathf.MoveTowards(_restSway, isAtRest ? RestSway * (1f - pace) : 0f, Time.deltaTime * SwayRise * RestSway);
 
+            // The run's own phase: a blow, a jump or a landing starts another clip of the legs, and the arms may not jump with it.
+            AnimatorStateInfo legs = _animator.GetCurrentAnimatorStateInfo(BaseLayer);
+            float strideAt = legs.shortNameHash == s_locomotion ? legs.normalizedTime : -1f;
+            _stride += strideAt >= 0f && _strideAt >= 0f ? Mathf.Max(0f, strideAt - _strideAt) : 0f;
+            _strideAt = strideAt;
+
             for (int i = 0; i < _upperArms.Length; i++)
                 _upperArms[i].localPosition = _armRests[i];
 
             if (_sway <= 0f && _restSway <= 0f)
                 return;
 
-            float stride = _animator.GetCurrentAnimatorStateInfo(BaseLayer).normalizedTime * Mathf.PI * 2f;
+            float stride = _stride * Mathf.PI * 2f;
             float drift = Time.time * Mathf.PI * 2f / RestSwayCycle;
             float roll = Mathf.Sin(stride) * _sway + Mathf.Sin(drift) * _restSway;
             float pitch = Mathf.Sin(stride * 2f) * 0.5f * _sway + Mathf.Sin(drift * 2f + 0.8f) * 0.5f * _restSway;

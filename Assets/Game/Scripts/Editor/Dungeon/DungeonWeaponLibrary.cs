@@ -112,6 +112,9 @@ namespace Game.Scripts.Editor.Dungeon
 
         private static readonly string[] s_drawnOverShoulder = { ArmingSword, BattleAxe, Staff, VikingSword, Misericorde, Poniard };
 
+        /// One-handed weapons that still come from over the shoulder, with a shield too (the user, 2026-12-26).
+        private static readonly string[] s_keptOverShoulder = { MorningStar, MaceShield, MaceEcu, FlangedMace, FlangedMaceShield, FlangedMaceEcu };
+
         /// The entry whose shield is the model of a shield item, by its ShieldIndex: the round shield, the écu.
         public static readonly string[] ShieldModels = { SwordShield, SwordEcu };
 
@@ -319,17 +322,35 @@ namespace Game.Scripts.Editor.Dungeon
                 weapon.IdleSway = weapon.Kind == WeaponKind.Ranged ? 1.5f : 2.5f;
 
             // Every take-out lasts FighterAnimComponent.EquipDuration (the user, 2026-12-07). A one-handed weapon comes straight up
-            // from below the view instead of over the shoulder; the rest keep their draw, retimed. The book keeps its own: its
-            // opening is timed to its clip.
+            // from below the view instead of over the shoulder, but for the maces; the rest keep their draw, retimed. The book keeps its
+            // own: its opening is timed to its clip.
             foreach (WeaponDefinition weapon in all.Where(weapon => !weapon.IsHeldAcross))
             {
-                if (weapon.Kind == WeaponKind.OneHanded)
+                bool isKept = Array.IndexOf(s_keptOverShoulder, weapon.Prefix) >= 0;
+
+                if (weapon.Kind == WeaponKind.OneHanded && !isKept)
+                {
                     LiftFromBelow(weapon);
-                else
-                    Retime(weapon, FighterAnimComponent.EquipDuration);
+
+                    continue;
+                }
+
+                if (isKept)
+                    PutBack(weapon);
+
+                Retime(weapon, FighterAnimComponent.EquipDuration);
             }
 
             return all.ToArray();
+        }
+
+        /// Put away the way it is taken out over the shoulder, backwards.
+        private static void PutBack(WeaponDefinition weapon)
+        {
+            float drawn = weapon.EquipVia[^1].Time;
+            weapon.UnequipVia = weapon.EquipVia.Select(key => PoseKey.Flow(drawn - key.Time, key.Pose, 1f)).Reverse().ToList();
+            weapon.UnequipHidden = drawn - weapon.EquipShown;
+            weapon.IsEquipKeyed = true;
         }
 
         /// Taken out from below the view: the hands sink out of sight, the weapon points ahead and down from the hip, it is in
@@ -451,6 +472,8 @@ namespace Game.Scripts.Editor.Dungeon
             mace.Reach = 1.3f;
             mace.DeflectDuration = 0.6f;
             mace.Attacks[^1].Stagger = 0.35f;
+            mace.EquipVia = OverShoulder(mace.Idle);
+            mace.EquipShown = DrawReach;
             HaftGuard(mace, 0.15f, 0.44f);
 
             return mace;
@@ -1711,6 +1734,8 @@ namespace Game.Scripts.Editor.Dungeon
             }
 
             weapon.Prefix = prefix;
+            // At rest and in the shield's block the haft is as deep in the fist as the captured swings have it, or it slides on the way.
+            weapon.PalmDepth = weapon.BlockPalm > 0f ? weapon.BlockPalm : weapon.PalmDepth;
             weapon.DisplayName = $"{weapon.DisplayName} & {shieldName}";
             weapon.Idle = Carry(weapon.Idle, shield.Idle);
             weapon.IdleBreath = Carry(weapon.IdleBreath, shield.Idle);

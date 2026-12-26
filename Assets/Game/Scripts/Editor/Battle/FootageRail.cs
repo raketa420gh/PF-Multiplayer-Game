@@ -113,6 +113,9 @@ namespace Game.Scripts.Editor.Battle
         /// each other (a take on which they pass each other is let be), metres.
         private const float MaxSettle = 14f;
         private const float MinSlide = 0.06f;
+        /// Seen under more than this the haft goes by the eye itself: there is no line of sight to turn it along any more, degrees.
+        private const float SightFade = 110f;
+        private const float SightLost = 160f;
         private const float MaxSlide = 0.6f;
         private const float MinSpread = 0.35f;
         private const float MinUnder = 0.13f;
@@ -153,7 +156,7 @@ namespace Game.Scripts.Editor.Battle
             Hold[] holds = Array.ConvertAll(raw, sample => ReadHold(rig, sample, pelvis));
             Haft[] given = way;
             // The empty hand of a one-handed weapon is on no haft: that arm stays as the capture has it.
-            bool isOneHanded = file.motions.All(motion => motion.hands?.l?.on == null || motion.hands.l.on.Length == 0);
+            bool isOneHanded = IsOneHanded(file);
             // At the peak the haft is exactly on its way: nothing done for the arm's sake moves it there.
             float Free(int i) => isOneHanded && peak >= 0 ? Mathf.SmoothStep(0f, 1f, (Mathf.Abs(i - peak) - 1f) / PeakHold) : 1f;
             way = Meet(way, from.Haft(file.grip), to.Haft(file.grip), into, outOf);
@@ -484,6 +487,7 @@ namespace Game.Scripts.Editor.Battle
             float[] turns = new float[way.Length], rights = new float[way.Length], lefts = new float[way.Length];
             Vector3 Tip(Haft haft) => haft.Butt + haft.Forward * length;
             Vector3 Normal(Haft haft) => Vector3.Cross(Tip(haft) - BattleAnimationLibrary.Eye, haft.Butt - BattleAnimationLibrary.Eye).normalized;
+            float Seen(Haft haft) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SightLost, SightFade, Vector3.Angle(Tip(haft) - BattleAnimationLibrary.Eye, haft.Butt - BattleAnimationLibrary.Eye)));
             Haft Turned(int i, float angle) => new Haft(Tip(way[i]) - Quaternion.AngleAxis(angle, Normal(way[i])) * way[i].Forward * length, Tip(way[i]), way[i].Right, way[i].Left);
 
             // Which fist is further up the haft; 0 where they change places on the way.
@@ -491,9 +495,10 @@ namespace Game.Scripts.Editor.Battle
             int order = apart.All(gap => gap > 0f) ? 1 : apart.All(gap => gap < 0f) ? -1 : 0;
 
             for (int i = 0; i < way.Length; i++)
-                turns[i] = Mathf.Clamp(Vector3.SignedAngle(way[i].Forward, Vector3.ProjectOnPlane(Tip(way[i]) - holds[i].Fist, Normal(way[i])), Normal(way[i])), -MaxSettle, MaxSettle) * weights[i];
+                turns[i] = Mathf.Clamp(Vector3.SignedAngle(way[i].Forward, Vector3.ProjectOnPlane(Tip(way[i]) - holds[i].Fist, Normal(way[i])), Normal(way[i])), -MaxSettle, MaxSettle) * weights[i] * Seen(way[i]);
 
-            turns = Bell(turns, HoldBell);
+            // Evened as directions: a haft swung past the eye turns the square to the sight over, and the turn with it.
+            turns = Bell(turns.Select((turn, i) => Normal(way[i]) * turn).ToArray(), HoldBell).Select((turn, i) => Vector3.Dot(turn, Normal(way[i]))).ToArray();
 
             for (int i = 0; i < way.Length; i++)
             {
@@ -588,11 +593,22 @@ namespace Game.Scripts.Editor.Battle
             return (Array.ConvertAll(own, at => blendIn > 0f ? Mathf.SmoothStep(0f, 1f, (at + start) / blendIn) : 1f), Array.ConvertAll(own, at => Mathf.SmoothStep(0f, 1f, (at - outFrom) / (take.Last - outFrom))));
         }
 
+        private static bool IsOneHanded(MocapFile file)
+        {
+            return file.motions.All(motion => motion.hands?.l?.on == null || motion.hands.l.on.Length == 0);
+        }
+
         /// The bounce off a wall on a way of its own: back along the first attack's way, then into the rest.
         private static Sample[] BounceOnRail(MocapFile file, float duration, Take first, Sample[] swing, Haft[] way, Sample rest, Sample pelvis, out string report)
         {
             int hit = Mathf.Min(Mathf.CeilToInt(first.HitStart) + 2, swing.Length - 1), back = Mathf.Max(hit - 11, 0);
             Sample[] track = Bounce(duration, swing[hit], swing[back], rest), raw = new Sample[track.Length];
+            report = string.Empty;
+
+            // One arm is on its way in the swing already: laid onto it anew the fist slid along the haft.
+            if (IsOneHanded(file))
+                return track;
+
             Haft[] path = new Haft[track.Length];
             float[] into = new float[track.Length], outOf = new float[track.Length];
 

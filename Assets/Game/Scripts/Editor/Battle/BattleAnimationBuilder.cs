@@ -453,6 +453,45 @@ namespace Game.Scripts.Editor.Battle
             ReloadUsers();
         }
 
+        /// Only how these weapons are held and taken out, onto the controller as it is: seconds instead of a full build. A weapon with a
+        /// shield gets its rest and its block too; a weapon alone keeps those (they may come from its own motions or hand edits). The
+        /// swings start from the rest: FootageMocap.Bake after this. Hand edits are not re-applied.
+        public static void RebuildHeld(WeaponDefinition[] weapons, params string[] prefixes)
+        {
+            AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(BattleEditorUtility.ControllerPath);
+            AnimatorStateMachine upper = controller.layers[1].stateMachine;
+            string[] pairs = Game.Scripts.Editor.Dungeon.DungeonWeaponLibrary.ShieldPairs.SelectMany(pair => pair.withShield).ToArray();
+            string[] held = { FighterAnimComponent.IdleSuffix, FighterAnimComponent.BlockSuffix, FighterAnimComponent.BlockImpactSuffix, FighterAnimComponent.BlockLowerSuffix };
+            string[] taken = { FighterAnimComponent.EquipSuffix, FighterAnimComponent.UnequipSuffix };
+            using BattlePoseRig rig = new BattlePoseRig();
+            s_held.Clear();
+            s_hands.Clear();
+
+            foreach (WeaponDefinition weapon in weapons.Where(weapon => prefixes.Contains(weapon.Prefix)))
+            {
+                bool isPair = pairs.Contains(weapon.Prefix);
+                string[] names = (isPair ? taken.Concat(held) : taken).Select(suffix => weapon.Prefix + suffix).ToArray();
+
+                foreach (ChildAnimatorState child in upper.states.Where(child => names.Contains(child.state.name)).ToArray())
+                    upper.RemoveState(child.state);
+
+                Settle(rig, weapon);
+
+                if (isPair)
+                {
+                    BuildIdle(rig, upper, weapon);
+                    BuildBlock(rig, upper, weapon);
+                }
+
+                BuildCast(rig, upper, weapon);
+            }
+
+            BakeSockets(controller);
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            ReloadUsers();
+        }
+
         /// A crouch in the air lifts the feet (FighterMoveComponent), not the held hips: the legs blend into the crouched pose.
         private static void AddTuckedState(AnimatorController controller, string name, Motion motion, Motion tucked)
         {
@@ -610,10 +649,7 @@ namespace Game.Scripts.Editor.Battle
             string prefix = weapon.Prefix;
 
             Settle(rig, weapon);
-
-            List<PoseKey> idle = BattleAnimationLibrary.IdleKeys(weapon);
-            AddState(stateMachine, prefix + FighterAnimComponent.IdleSuffix,
-                Record(rig, prefix + FighterAnimComponent.IdleSuffix, idle[^1].Time, true, time => BattleAnimationLibrary.Sample(idle, time)));
+            BuildIdle(rig, stateMachine, weapon);
 
             for (int i = 0; i < weapon.Attacks.Length; i++)
                 BuildSwing(rig, stateMachine, legs, weapon, weapon.Attacks[i], i,
@@ -648,6 +684,13 @@ namespace Game.Scripts.Editor.Battle
             }
         }
 
+        private static void BuildIdle(BattlePoseRig rig, AnimatorStateMachine stateMachine, WeaponDefinition weapon)
+        {
+            List<PoseKey> idle = BattleAnimationLibrary.IdleKeys(weapon);
+            string name = weapon.Prefix + FighterAnimComponent.IdleSuffix;
+            AddState(stateMachine, name, Record(rig, name, idle[^1].Time, true, time => BattleAnimationLibrary.Sample(idle, time)));
+        }
+
         private static void BuildBlock(BattlePoseRig rig, AnimatorStateMachine stateMachine, WeaponDefinition weapon)
         {
             SetBlockPalm(rig, weapon);
@@ -670,11 +713,15 @@ namespace Game.Scripts.Editor.Battle
         /// The weapon's own first-person actions: its cast, taking it out and putting it away.
         private static void BuildCast(BattlePoseRig rig, AnimatorStateMachine stateMachine, WeaponDefinition weapon)
         {
+            SetBlockPalm(rig, weapon);
+
             if (weapon.EquipVia.Count > 0)
                 AddKeyed(rig, stateMachine, weapon.Prefix + FighterAnimComponent.EquipSuffix, weapon.EquipVia[^1].Time, SettleRoll(rig, weapon.EquipVia));
 
             if (weapon.UnequipVia.Count > 0)
                 AddKeyed(rig, stateMachine, weapon.Prefix + FighterAnimComponent.UnequipSuffix, weapon.UnequipVia[^1].Time, SettleRoll(rig, weapon.UnequipVia));
+
+            rig.SetPalm(weapon.PalmLean, weapon.PalmDepth);
 
             if (weapon.CastVia.Count == 0)
                 return;

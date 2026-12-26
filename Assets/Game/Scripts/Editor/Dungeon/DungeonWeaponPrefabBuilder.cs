@@ -28,12 +28,13 @@ namespace Game.Scripts.Editor.Dungeon
         /// The staff's crystal ahead of the fist along the haft, metres: where a caster's spell leaves it.
         public const float StaffCrystal = 0.33f;
 
-        private const float EcuHeight = 0.6f;
-        private const float EcuThickness = 0.014f;
+        private const float EcuHeight = 0.66f;
+        private const float EcuThickness = 0.0154f;
         /// The middle of the upper strap from the middle of the écu's top rim (+x the bearer's right, +z the face), read off the model.
-        private static Vector3 EcuStrap => new(-0.009f, -0.142f, -0.045f);
-        /// The shield socket (7 cm off the back of the hand, at the wrist) from the strap in the closed fist, in the socket's frame.
-        private static Vector3 EcuSocketOffset => new(-0.065f, 0f, 0.095f);
+        private static Vector3 EcuStrap => new(-0.0099f, -0.1562f, -0.0495f);
+        /// The shield socket (7 cm off the back of the hand, at the wrist) from the strap in the closed fist, in the socket's frame: the
+        /// strap is a wide band the fingers go over from above, so its middle is nearer the wrist than a haft would be.
+        private static Vector3 EcuSocketOffset => new(-0.048f, 0.02f, 0.098f);
         /// The forearm across the board, in degrees up from its level (the straps' own slant), and in from behind it: an arm
         /// long enough to lie flat on a board held before the chest would not reach the strap.
         private const float EcuSlant = 59f;
@@ -412,11 +413,11 @@ namespace Game.Scripts.Editor.Dungeon
             return Save(root);
         }
 
-        /// The Tripo écu, 48 cm across, its upper strap in the fist: turned in the shield socket (+X along the forearm, +Y the
+        /// The Tripo écu, 53 cm across, its upper strap in the fist: turned in the shield socket (+X along the forearm, +Y the
         /// thumb, +Z the back of the hand) as the forearm lies in it slanting up to the fist.
         public static GameObject BuildEcu()
         {
-            return BattleWeaponPrefabBuilder.BuildTripo("Ecu", "Ecu", EcuTurn, 0.664f, new Vector3(0f, 0.977f, 0.03f), -(EcuTurn * EcuStrap + EcuSocketOffset));
+            return BattleWeaponPrefabBuilder.BuildTripo("Ecu", "Ecu", EcuTurn, 0.7304f, new Vector3(0f, 0.977f, 0.03f), -(EcuTurn * EcuStrap + EcuSocketOffset));
         }
 
         public static GameObject BuildMagicOrb()

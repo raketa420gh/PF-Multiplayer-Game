@@ -406,7 +406,7 @@
 | Impact | 1 |
 | Предмет | 2×3, штраф скорости 16, цена 45 |
 | Классы | Mercenary, Confessor |
-| Модель | Tripo `Models/Weapons/Ecu`, 48×65 см |
+| Модель | Tripo `Models/Weapons/Ecu`, 53×71 см |
 
 Шире прикрывает сверху, острый низ, блок крепче круглого. Анимации сделаны по FP-футажу DaD. Стартовый щит Mercenary (Arming Sword + Écu) с 2026-12-10.
 

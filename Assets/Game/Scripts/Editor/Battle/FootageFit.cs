@@ -34,6 +34,14 @@ namespace Game.Scripts.Editor.Battle
         /// Clip frames the solved arm is evened over before it is brought back onto the weapon.
         private const float FitBell = 1.5f;
         private const float FitEven = 6f;
+        /// Where the arm falls short of the way, the weapon is drawn in to it: how often that is tried, how evenly it comes and goes
+        /// (clip frames), by how much more than the arm missed, and the miss that is let be, metres.
+        private const int ReachPasses = 6;
+        private const float ReachBell = 3f;
+        private const float ReachGain = 1.25f;
+        private const float ReachMiss = 0.002f;
+        /// What the tries add up to is evened over so many clip frames: together they bring back the very jump each of them evens.
+        private const float ReachEven = 1.5f;
         /// What a jump of one muscle range costs where the runs from both ends meet.
         private const float JoinPrice = 400f;
 
@@ -146,6 +154,12 @@ namespace Game.Scripts.Editor.Battle
         /// An arm through a whole clip: fitted frame by frame, evened out, and fitted again close to the even motion.
         private static float[][] FitTrack(BattlePoseRig rig, Sample pelvis, int[] arm, float[][] track, Action<int, List<float>> target, Func<int, float> anchor)
         {
+            return FitEvened(rig, pelvis, arm, track, FitJoined(rig, pelvis, arm, track, target, anchor), FitBell, target, anchor);
+        }
+
+        /// The arm fitted frame by frame, from both ends of the clip.
+        private static float[][] FitJoined(BattlePoseRig rig, Sample pelvis, int[] arm, float[][] track, Action<int, List<float>> target, Func<int, float> anchor)
+        {
             int count = track.Length;
 
             float[][] Run(bool isBack)
@@ -184,23 +198,23 @@ namespace Game.Scripts.Editor.Battle
             for (int i = 0; i < count; i++)
                 found[i] = i < join ? ahead[i] : behind[i];
 
+            return found;
+        }
+
+        /// The fitted arm evened out by a bell of this many clip frames and fitted again close to that.
+        private static float[][] FitEvened(BattlePoseRig rig, Sample pelvis, int[] arm, float[][] track, float[][] found, float bell, Action<int, List<float>> target, Func<int, float> anchor)
+        {
             float[][] even = Array.ConvertAll(found, pose => (float[])pose.Clone());
 
             foreach (int muscle in arm)
             {
-                float[] values = Bell(Array.ConvertAll(found, pose => pose[muscle]), FitBell);
+                float[] values = Bell(Array.ConvertAll(found, pose => pose[muscle]), bell);
 
-                for (int i = 0; i < count; i++)
+                for (int i = 0; i < found.Length; i++)
                     even[i][muscle] = values[i];
             }
 
-            for (int i = 0; i < count; i++)
-            {
-                int frame = i;
-                found[i] = Fit(rig, pelvis, arm, even[i], misses => target(frame, misses), (track[i], anchor(i)), (even[i], FitEven));
-            }
-
-            return found;
+            return even.Select((pose, i) => Fit(rig, pelvis, arm, pose, misses => target(i, misses), (track[i], anchor(i)), (pose, FitEven))).ToArray();
         }
 
         /// The one hand of a one-handed weapon on the way of its haft. The fist is on its place and the haft lies in it as the
@@ -233,7 +247,49 @@ namespace Game.Scripts.Editor.Battle
                     Add((held * Vector3.up - Led(i)) * Edge(i), EdgeMiss);
             }
 
-            float[][] fitted = FitTrack(rig, pelvis, ArmMuscles("Right"), poses, Target, i => FitAnchor + FitEnds * Square(1f - weight(i)));
+            int[] arm = ArmMuscles("Right");
+            float Anchor(int i) => FitAnchor + FitEnds * Square(1f - weight(i));
+            Haft[] given = way;
+            Vector3[] drawn = new Vector3[way.Length];
+
+            void Draw()
+            {
+                way = given.Select((haft, i) =>
+                {
+                    Vector3 aside = Vector3.Cross(Vector3.forward, haft.Forward).normalized;
+                    drawn[i] -= aside * (Vector3.Dot(drawn[i], aside) * (1f - free(i)));
+
+                    return new Haft(haft.Butt + drawn[i], haft.Butt + drawn[i] + haft.Forward, haft.Right, haft.Left);
+                }).ToArray();
+            }
+
+            float[][] fitted = FitJoined(rig, pelvis, arm, poses, Target, Anchor);
+
+            // An arm at its full stretch jerks from frame to frame and lets go of the weapon: the way itself is drawn in to where the
+            // arm gets, evenly. About the peak only along the sight and the haft, so the weapon stays on the crosshair.
+            for (int pass = 0; pass < ReachPasses; pass++)
+            {
+                Vector3[] missed = fitted.Select((pose, i) =>
+                {
+                    Lay(rig, pose, pelvis);
+
+                    return -Miss(i) * weight(i);
+                }).ToArray();
+
+                if (missed.Max(shift => shift.magnitude) < ReachMiss)
+                    break;
+
+                Vector3[] shifts = Bell(missed, ReachBell);
+
+                drawn = drawn.Select((sum, i) => sum + shifts[i] * (ReachGain * weight(i))).ToArray();
+                Draw();
+                fitted = FitEvened(rig, pelvis, arm, poses, fitted, ReachBell, Target, Anchor);
+            }
+
+            drawn = Bell(drawn, ReachEven).Select((sum, i) => sum * weight(i)).ToArray();
+            Draw();
+            fitted = FitEvened(rig, pelvis, arm, poses, fitted, ReachBell, Target, Anchor);
+            fitted = FitEvened(rig, pelvis, arm, poses, fitted, FitBell, Target, Anchor);
             Sample[] result = (Sample[])track.Clone();
             Quaternion Held(int i)
             {
