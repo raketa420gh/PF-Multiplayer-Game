@@ -54,7 +54,7 @@ namespace Game.Scripts.Battle
         public byte Sound;
         /// Index of the ability that fired it in the shooter's list, NoAbility for a weapon shot.
         public byte Ability;
-        /// Item that flew (a thrown weapon): it is left in the world where the projectile stops; 0 for none.
+        /// Item that flew (a thrown weapon, an arrow, a bolt): it is left in the world where the projectile stops; 0 for none.
         public short Item;
         public byte ItemRarity;
         public const byte NoAbility = 255;

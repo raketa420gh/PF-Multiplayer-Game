@@ -652,6 +652,12 @@ namespace Game.Scripts.Dungeon
                 shot.EffectDuration = PinTime;
             }
 
+            if (GetAmmo(_fighter.Combat.WeaponSlot) is { Length: > 0 } ammo)
+            {
+                shot.Item = ammo[0].Id;
+                shot.ItemRarity = (byte)ammo[0].BaseRarity;
+            }
+
             if (!HasStateAuthority)
                 return;
 
@@ -2451,20 +2457,25 @@ namespace Game.Scripts.Dungeon
             }
         }
 
-        /// A thrown weapon stops in the surface it hit, along its flight; one that struck a body drops to the floor below.
+        /// A thrown weapon, an arrow or a bolt stops in the surface it hit, along its flight; one that struck a body drops to the
+        /// floor below. Arrows sound by themselves (ProjectileViewComponent).
         private void DropThrown(in ProjectileData data, Vector3 point)
         {
             if (data.Item <= 0 || _worldItemPrefab == null || _database.Get(data.Item) is not { } config)
                 return;
 
-            RpcItemSound(data.Item, ItemSound.Impact, point);
+            bool isShot = data.KindValue == ProjectileKind.Arrow;
+
+            if (!isShot)
+                RpcItemSound(data.Item, ItemSound.Impact, point);
+
             ItemStack stack = ItemStack.Create(config, 1, (ItemRarity)data.ItemRarity);
             Vector3 direction = data.GetVelocity(Runner.SecondsSince(data.FireTick)).normalized;
 
             if ((data.Flags & ProjectileFlags.HitBody) == 0)
             {
-                Pose stuck = WorldItemComponent.StuckPose(config, point, direction, StickDepth);
-                Runner.Spawn(_worldItemPrefab, stuck.position, stuck.rotation, PlayerRef.None, (_, item) => item.GetComponent<WorldItemComponent>().Setup(stack));
+                Pose stuck = isShot ? WorldItemComponent.ShotPose(point, direction) : WorldItemComponent.StuckPose(config, point, direction, StickDepth);
+                Runner.Spawn(_worldItemPrefab, stuck.position, stuck.rotation, PlayerRef.None, (_, item) => item.GetComponent<WorldItemComponent>().Setup(stack, isShot: isShot));
 
                 return;
             }
@@ -2472,7 +2483,7 @@ namespace Game.Scripts.Dungeon
             Runner.Spawn(_worldItemPrefab, point - direction * 0.2f, Quaternion.identity, PlayerRef.None, (_, item) =>
             {
                 WorldItemComponent dropped = item.GetComponent<WorldItemComponent>();
-                dropped.Setup(stack);
+                dropped.Setup(stack, isShot: isShot);
                 dropped.Launch(Vector3.up - direction);
             });
         }

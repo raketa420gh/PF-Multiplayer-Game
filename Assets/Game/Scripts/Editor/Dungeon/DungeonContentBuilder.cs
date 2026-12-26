@@ -84,7 +84,7 @@ namespace Game.Scripts.Editor.Dungeon
             AbilityZoneComponent zone = BuildAbilityZone();
             ClassConfig[] classes = BuildClasses(database);
             Dictionary<string, LootTableConfig> loot = BuildLootTables(database);
-            GameObject worldItem = BuildWorldItem(database);
+            GameObject worldItem = BuildWorldItem(database, arrow);
             GameObject campfire = BuildCampfire();
             ArmorPieceSetConfig pieceSet = BuildArmorPieceSet();
             GameObject corpse = BuildCorpse(database, classes, pieceSet);
@@ -2118,7 +2118,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleContentBuilder.SavePrefab(root, Prefab("Match"));
         }
 
-        private static GameObject BuildWorldItem(ItemDatabase database)
+        private static GameObject BuildWorldItem(ItemDatabase database, GameObject arrow)
         {
             GameObject root = DungeonPropBuilder.LootSack();
             root.AddComponent<NetworkObject>();
@@ -2129,6 +2129,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(so, "_database", database);
             BattleEditorUtility.Set(so, "_renderer", root.GetComponentInChildren<MeshRenderer>());
             BattleEditorUtility.Set(so, "_modelRoot", modelRoot);
+            BattleEditorUtility.Set(so, "_arrowPrefab", arrow);
             so.ApplyModifiedPropertiesWithoutUndo();
             AddInteractCollider(root, new Vector3(0f, 0.2f, 0f), new Vector3(0.6f, 0.5f, 0.6f));
 

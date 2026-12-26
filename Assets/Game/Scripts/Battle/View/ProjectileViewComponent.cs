@@ -303,7 +303,8 @@ namespace Game.Scripts.Battle
 
             if (data.FinishTick > 0)
             {
-                if (isMagic)
+                // An arrow with an item is shown by the item left in its place.
+                if (isMagic || data.Item > 0)
                     return false;
 
                 float flightTime = (data.FinishTick - data.FireTick) * deltaTime;

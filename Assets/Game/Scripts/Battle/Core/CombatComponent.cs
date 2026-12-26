@@ -54,6 +54,9 @@ namespace Game.Scripts.Battle
         public float EffectMagnitude;
         public float EffectDuration;
         public ProjectileFlags Flags;
+        /// Ammunition item left where the shot stops, 0 for none; of a volley only the middle one is real.
+        public short Item;
+        public byte ItemRarity;
     }
 
     public sealed class CombatComponent : NetworkBehaviour, DamageReceiverComponent.IOwner
@@ -725,7 +728,7 @@ namespace Game.Scripts.Battle
                 Vector3 direction = _body.AimRotation * Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
                 _projectiles.Fire(GetShotOrigin(ranged), direction * shot.Speed, shot.Gravity, shot.Damage, ranged.StaggerDuration, Weapon.DamageType,
                     ProjectileKind.Arrow, effect: shot.Effect, effectMagnitude: shot.EffectMagnitude, effectDuration: shot.EffectDuration, impact: Weapon.Impact, flags: shot.Flags,
-                    sound: Weapon.Sounds != null ? Weapon.Sounds.Id : (byte)0);
+                    item: i == shot.Count / 2 ? shot.Item : (short)0, itemRarity: shot.ItemRarity, sound: Weapon.Sounds != null ? Weapon.Sounds.Id : (byte)0);
             }
 
             if (ranged.IsManualReload)

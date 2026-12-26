@@ -17,6 +17,9 @@ namespace Game.Scripts.Dungeon
         private const float Bounce = 0.3f;
         /// A surface this level or flatter is a floor to rest on.
         private const float FloorNormal = 0.6f;
+        /// Arrow.prefab runs from its nock along +z; the item is centred on it and the head goes this deep into a surface.
+        private const float ArrowLength = 0.83f;
+        private const float ArrowDepth = 0.23f;
 
         public override string Prompt => "Take " + (Config != null ? Config.DisplayName : "item");
         public override float HoldTime => 0f;
@@ -33,6 +36,10 @@ namespace Game.Scripts.Dungeon
 
         [SerializeField]
         private Transform _modelRoot;
+
+        /// Look of a single shot arrow or bolt, whose items are drawn as bundles.
+        [SerializeField]
+        private GameObject _arrowPrefab;
 
         [SerializeField]
         private float _lifetime = 300f;
@@ -51,6 +58,9 @@ namespace Game.Scripts.Dungeon
 
         [Networked]
         private float _yaw { get; set; }
+
+        [Networked]
+        private NetworkBool _isShot { get; set; }
 
         private short _shownItem = -1;
         private GameObject _model;
@@ -87,9 +97,10 @@ namespace Game.Scripts.Dungeon
         }
 
         /// Permanent items (the test ground table) never despawn on their own. Called before Spawned.
-        public void Setup(ItemStack stack, bool isPermanent = false)
+        public void Setup(ItemStack stack, bool isPermanent = false, bool isShot = false)
         {
             Stack = stack.At(0, 0);
+            _isShot = isShot;
             _isPermanent = isPermanent;
         }
 
@@ -106,6 +117,14 @@ namespace Game.Scripts.Dungeon
             Quaternion rotation = flight * Quaternion.Inverse(tip.localRotation);
 
             return new Pose(point + direction * depth - rotation * tip.localPosition, rotation);
+        }
+
+        /// A shot arrow stuck in a surface at `point` along its flight (model along -x, as every item lies).
+        public static Pose ShotPose(Vector3 point, Vector3 direction)
+        {
+            Quaternion flight = Quaternion.LookRotation(direction, Mathf.Abs(direction.y) > 0.99f ? Vector3.forward : Vector3.up);
+
+            return new Pose(point + direction * (ArrowDepth - ArrowLength * 0.5f), flight * Quaternion.Euler(0f, 90f, 0f));
         }
 
         /// A thrown item flies from where it was spawned. Called before Spawned.
@@ -140,6 +159,15 @@ namespace Game.Scripts.Dungeon
 
             if (_model != null)
                 Destroy(_model);
+
+            if (_isShot && _arrowPrefab != null)
+            {
+                _renderer.enabled = false;
+                _model = Instantiate(_arrowPrefab, _modelRoot != null ? _modelRoot : transform, false);
+                _model.transform.SetLocalPositionAndRotation(new Vector3(ArrowLength * 0.5f, 0f, 0f), Quaternion.Euler(0f, -90f, 0f));
+
+                return;
+            }
 
             GameObject prefab = config != null ? config.WorldModel : null;
             _renderer.enabled = prefab == null;
