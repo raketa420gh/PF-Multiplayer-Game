@@ -521,6 +521,30 @@ namespace Game.Scripts.Editor.Battle
             ReloadUsers();
         }
 
+        /// Only the rests of these weapons from the pose library, onto the controller as it is. Hand edits are not re-applied.
+        public static void RebuildIdles(params string[] prefixes)
+        {
+            AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(BattleEditorUtility.ControllerPath);
+            AnimatorStateMachine upper = controller.layers[1].stateMachine;
+            using BattlePoseRig rig = new BattlePoseRig();
+            s_held.Clear();
+            s_hands.Clear();
+
+            foreach (WeaponDefinition weapon in Game.Scripts.Editor.Dungeon.DungeonWeaponLibrary.CreateAll().Where(weapon => prefixes.Contains(weapon.Prefix)))
+            {
+                foreach (ChildAnimatorState child in upper.states.Where(child => child.state.name == weapon.Prefix + FighterAnimComponent.IdleSuffix).ToArray())
+                    upper.RemoveState(child.state);
+
+                Settle(rig, weapon);
+                BuildIdle(rig, upper, weapon);
+            }
+
+            BakeSockets(controller);
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            ReloadUsers();
+        }
+
         /// A crouch in the air lifts the feet (FighterMoveComponent), not the held hips: the legs blend into the crouched pose.
         private static void AddTuckedState(AnimatorController controller, string name, Motion motion, Motion tucked)
         {

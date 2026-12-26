@@ -19,6 +19,8 @@ capture itself, smoothed the same way; the recovery of a single attack goes into
   slow: weight of the capture away from the hit (less = smoother), marks: how evenly the marks move the way (more = smoother);
   still: ids of the motions on which the fists do not slide along the haft, whatever the capture's do;
   strike: [from, to] metres from the butt, the part of the weapon that has to meet the crosshair (default: all of it);
+  follow: {"over": metres, "turn": footage frames} a blow that is stopped dead and thrown back in the footage: here it runs out
+  this much further the way it went and turns back gently, that many frames late (default: as the footage has it);
   push: {id: metres} the hit goes this much deeper along the player's line of sight than the capture has it.
 """
 import json, math, os, sys
@@ -106,6 +108,27 @@ def main():
         fist = (a[0] + ways[0] * held) * (1 - t) + (b[0] + ways[1] * held) * t
         return np.array([fist - along * held, fist + along * (length - held)])
 
+    def followed(k, way):
+        """The way of a blow with a soft end (see `follow`); up to the stop it is untouched."""
+        if 'follow' not in own: return way
+        over, turn = own['follow']['over'], own['follow']['turn']
+        span = np.arange(entries[k]['hit'][0], entries[k]['hit'][1] + 8, 0.25)
+        tips = np.array([way(f)[1] for f in span]); speed = np.linalg.norm(np.diff(tips, axis=0), axis=1)
+        fastest = int(speed.argmax()); stop = fastest + int(speed[fastest:fastest + 48].argmin())
+        # It begins to run out where the blow has spent most of its speed: there the way on still is the blow's own.
+        spent = fastest + int(np.argmax(speed[fastest:stop + 1] < speed[fastest] * 0.35))
+        a, b = way(span[spent - 4]), way(span[spent])
+        onward = (b - a) / np.linalg.norm(b[1] - a[1]) * over
+        rest_at, begin = span[stop], span[spent]
+        print(k, 'stops at', rest_at, 'runs out from', begin)
+
+        def soft(f):
+            if f <= begin: return way(f)
+            t = max(f - rest_at, 0); x = (f - begin) / turn
+            pose = way(min(f, rest_at) + t * t / (t + turn)) + onward * x * x * math.exp(2 * (1 - x))
+            return lay(pose, pose, 0)
+        return soft
+
     def swung(k):
         """An attack of a swung weapon by its own frames (see `phase`)."""
         mode, hit, frames = own['phase'], entries[k]['hit'], motions[k]['frames']
@@ -163,6 +186,7 @@ def main():
         def way(f):
             pose = cap(late(f)) + move(f)
             return lay(pose, pose, 0)
+        way = followed(k, way)
         first_pose, begin = way(0), hit[1] + 0.4 * (frames - hit[1])
 
         def done(f):
@@ -273,7 +297,7 @@ def main():
 
             def joined(at):
                 f = at - lead
-                return lay(ways[previous](entries[previous]['hit'][1] + at), ways[k](max(f, 0)), ease((f + 4) / 10)) if previous else ways[k](f)
+                return lay(ways[previous](entries[previous]['hit'][1] + at), ways[k](max(f, 0)), ease((f + 4) / (16 if 'follow' in own else 10))) if previous else ways[k](f)
             result[k] = emit(f'Attack{n}', k, lead, previous, joined)
             previous = k
 
@@ -302,7 +326,7 @@ def main():
                 continue
             keys.append((f, (captured('rip', f) + onward + (guard - captured('rip', 0)) * (1 - a)) * (1 - b) + rest * b, 0.25))
         keys += [(frames - 1, rest, 1), (frames, rest, 1), (frames + 3, rest, 1)]
-        result['rip'] = emit('Riposte', 'rip', 0, None, track(keys, -8, frames + 3, own.get('stiffnessRip', 0.5)))
+        result['rip'] = emit('Riposte', 'rip', 0, None, followed('rip', track(keys, -8, frames + 3, own.get('stiffnessRip', 0.5))))
 
     json.dump(dict(length=length, clips=clips), open(os.path.join(folder, 'fp_path.json'), 'w'))
 

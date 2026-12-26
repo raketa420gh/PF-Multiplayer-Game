@@ -102,6 +102,8 @@ namespace Game.Scripts.Editor.Battle
             public float[] Costs;
             public Vector3 Axis;
             public Vector3 Zero;
+            /// Where a pose solved on its own puts the elbow, between the samples.
+            public float Own;
         }
 
         private struct Leg
@@ -636,9 +638,6 @@ namespace Game.Scripts.Editor.Battle
             int index = arm.Side > 0f ? 0 : 1;
             float swivel = _frame >= 0 && _circles == null && _swivels[index] != null ? _swivels[index][_frame] : float.NaN;
 
-            if (_frame >= 0 && _circles != null)
-                _circles[index][_frame] = new SwivelCircle { Costs = (float[])s_swivelCosts.Clone(), Axis = axis, Zero = relaxed };
-
             // On its own the elbow goes to the lowest cost. That lies between the samples: a parabola through the best
             // one and its neighbours finds it.
             if (float.IsNaN(swivel))
@@ -648,6 +647,9 @@ namespace Game.Scripts.Editor.Battle
                 float curvature = previous - 2f * s_swivelCosts[best] + next;
                 swivel = (best + (curvature > 1e-6f ? Mathf.Clamp((previous - next) / (2f * curvature), -0.5f, 0.5f) : 0f)) * SwivelStep;
             }
+
+            if (_frame >= 0 && _circles != null)
+                _circles[index][_frame] = new SwivelCircle { Costs = (float[])s_swivelCosts.Clone(), Axis = axis, Zero = relaxed, Own = swivel };
 
             return center + (relaxed * Mathf.Cos(swivel) + side * Mathf.Sin(swivel)) * radius;
         }
@@ -759,6 +761,14 @@ namespace Game.Scripts.Editor.Battle
 
             for (int i = 0; i < frames; i++)
                 swivels[i] += carried[i];
+
+            // The ends are solved on their own, between the samples, the path runs on them: it is moved onto the ends, or the elbow
+            // twitches there once a loop.
+            float Off(int i) => circles[i] != null ? Mathf.DeltaAngle(swivels[i] * Mathf.Rad2Deg, circles[i].Own * Mathf.Rad2Deg) * Mathf.Deg2Rad : 0f;
+            float first = Off(0), last = isLoop ? Off(frames - 1) : first;
+
+            for (int i = 0; i < frames; i++)
+                swivels[i] += Mathf.Lerp(first, last, i / (float)(frames - 1));
 
             swivels[0] = float.NaN;
 
