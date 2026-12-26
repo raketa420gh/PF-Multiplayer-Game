@@ -466,7 +466,7 @@
 
 ## Рогатина
 
-Ветка древа с 2026-12-26 (титул Spearman / Копейщик), стоит на месте Trapper: копьё и вилы вместо капканов. Полный состав и ярусы — [Древо класса](#/ideas/class-trees). Перки Heavy Jaws, Poisoned Teeth, Barbed Teeth и навык Caltrops из древа убраны, Hunting Trap остался одним узлом в «Промысле». Алебарда Ловчему закрыта, Cervelliere открывает узел Iron Cap.
+Ветка древа с 2026-12-26 (титул Spearman / Копейщик), стоит на месте Trapper: копьё и вилы вместо капканов. Полный состав и ярусы — [Древо класса](#/gameplay/class-trees). Перки Heavy Jaws, Poisoned Teeth, Barbed Teeth и навык Caltrops из древа убраны, Hunting Trap остался одним узлом в «Промысле». Алебарда Ловчему закрыта, Cervelliere открывает узел Iron Cap.
 
 #### Навыки · 2
 
