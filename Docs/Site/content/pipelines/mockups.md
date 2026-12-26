@@ -44,6 +44,8 @@ node Docs/LevelMockups/Atlas/tools/shot.js <Room> out.png "cam=…;at=…"
 
 - В каждом модуле есть baked, switchable и тёмные места: `CatacombRoomLighting`, `CatacombLightBaker`, `RoomLightmapComponent`, `CatacombLampComponent`.
 - Лампы комнаты меняются только через макет, потом Apply + Bake. Пересобранная комната до запекания светит обычными real-time лампами.
+- Роли ламп в макете: `r.steady(() => …)` — запечены, `r.switched(() => …)` — гасятся F (поле `role`). Такая комната случайно не делится: лампы в игре те же, что на макете. Нужна хотя бы одна `switched`, иначе `Balance` поделит её сам.
+- Порядок расстановки: ориентир комнаты → проёмы и марши → рабочие места (очаг, стол, алтарь) → гасимые акценты. Вторичные факелы слабее (`{ i: 4.5, r: 10 }`), непрямой свет даёт запекание (4 отскока), а не заполняющие лампы.
 - `Balance` пропускает комнату, в которой уже есть маркеры `Trap Lamp *`. Чтобы заново поделить лампы в не-макетных комнатах, префаб восстанавливают из git.
 - Light layers: baked-камень только на `BakedStone`. Real-time двойник baked-лампы только на `Default`. Любой другой свет должен быть `Everything`. Новый `AddComponent<Light>` → `DungeonLightLayers.Set`, новый префаб со светом → `Let Prefab Lights Reach Baked Stone`.
 - Рантайм-лайтмапы требуют `LightmapSettings.lightmapsMode = NonDirectional`, иначе камень в ~1000 раз ярче.

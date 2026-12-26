@@ -104,6 +104,7 @@ class Room {
     if (size) o.s = size.map(round);
     for (const k of Object.keys(extra)) if (k !== 'ry' && extra[k] !== undefined) o[k] = extra[k];
     if (o.m === undefined && this.m) o.m = this.m;
+    if (cat === 'light' && this.role) o.role = this.role;
     this.items.push(o);
     return o;
   }
@@ -167,10 +168,17 @@ class Room {
   /// Spike, Blade (y — пол под маятником, ry — плоскость качания), Vent, Collapse (y — верх плиты).
   trap(name, x, z, { y = 0, ry = 0 } = {}) { return this.add('trap', name, [x, y, z], [0.8, 0.8, 0.8], { ry }); }
   start(x, z, ry = 0) { return this.add('start', 'Start', [x, 0, z], [1, 0.1, 1], { ry, round: true }); }
-  /// Факел на грани стены: y — пол, ry — куда смотрит.
-  torch(x, z, ry, y = 0) { return this.add('light', 'Torch', [x, y + 3.2, z], null, { ry, color: '#FFC280', i: 9, r: 12 }); }
+  /// Роль ламп, которые добавит fn: steady — всегда горят, свет запечён в камень; switched — гасятся F, в игре свет реального времени.
+  /// Комната, где роли расставлены, случайно не делится: какие лампы на макете, такие и в игре.
+  steady(fn) { this.role = 'bake'; fn(); this.role = undefined; return this; }
+  switched(fn) { this.role = 'switch'; fn(); this.role = undefined; return this; }
+  /// Факел на грани стены: y — пол, ry — куда смотрит. i, r — сила и дальность (только у запечённого).
+  torch(x, z, ry, y = 0, { i = 9, r = 12 } = {}) { return this.add('light', 'Torch', [x, y + 3.2, z], null, { ry, color: '#FFC280', i, r }); }
   candle(x, z, y = 0) { return this.add('light', 'Candle', [x, y + 0.3, z], null, { color: '#FFB259', i: 1.1, r: 4 }); }
-  brazier(x, z, y = 0) { return this.add('light', 'Brazier', [x, y + 0.9, z], null, { color: '#FF9A4D', i: 6, r: 9 }); }
+  /// Жаровня: свет на 1,6 м над дном чаши, как у детали в Unity.
+  brazier(x, z, y = 0) { return this.add('light', 'Brazier', [x, y + 1.6, z], null, { color: '#FF9A4D', i: 6, r: 11 }); }
+  /// Огонь в очаге, всегда запечён: y — верх очага.
+  fire(x, z, y = 0, { i = 7, r = 11 } = {}) { return this.add('light', 'Fire', [x, y + 0.8, z], null, { color: '#FF9A4D', i, r }); }
   /// Люстра под потолком, всегда запечена: y — где свет (корпус и цепь на 1,6 м выше), i и r — сила и дальность на весь зал.
   chandelier(x, z, y, { i = 90, r = 30 } = {}) { return this.add('light', 'Chandelier', [x, y, z], null, { color: '#FFC280', i, r }); }
   /// Луч с поверхности из трещины в своде (crack): прожектор в p светит на точку at, a — полный угол конуса; всегда запечён.

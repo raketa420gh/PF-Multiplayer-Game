@@ -143,7 +143,7 @@ function paintMat(key) {
 const HIDDEN = '#body';
 const BAR_SPACING = 0.25;
 const LIGHT_POWER = { Torch: 2.5, Candle: 3, Acid: 4 };
-const LIGHT_POOL = 16;
+const LIGHT_POOL = 32;
 const HAND_TORCH_RANGE = 5;
 const EYE = 1.7;
 const DEG = Math.PI / 180;

@@ -25,6 +25,8 @@ namespace Game.Scripts.Editor.Dungeon
         private const string ShellSide = "CatacombSide3";
         private const string UnusedHall = "GreatHall";
         private const float TexelsPerMeter = 4f;
+        /// Light carried round corners by the bake costs nothing at run time: more of it in place of more lamps.
+        private const int Bounces = 4;
         private const float Half = DungeonMapBuilder.Pitch * 0.5f;
 
         [MenuItem("Tools/Game/Dungeon/Catacombs/Bake Room Lightmaps")]
@@ -151,7 +153,11 @@ namespace Game.Scripts.Editor.Dungeon
             LightingSettings settings = AssetDatabase.LoadAssetAtPath<LightingSettings>(SettingsPath);
 
             if (settings != null)
+            {
+                settings.maxBounces = Bounces;
+
                 return settings;
+            }
 
             settings = new LightingSettings
             {
@@ -163,7 +169,7 @@ namespace Game.Scripts.Editor.Dungeon
                 lightmapMaxSize = 1024,
                 lightmapPadding = 3,
                 lightmapCompression = LightmapCompression.NormalQuality,
-                maxBounces = 2,
+                maxBounces = Bounces,
                 directSampleCount = 32,
                 indirectSampleCount = 200,
                 environmentSampleCount = 64,

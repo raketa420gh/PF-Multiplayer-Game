@@ -14,6 +14,7 @@ namespace Game.Scripts.Editor.Dungeon
     internal static partial class CatacombRoomBuilder
     {
         private const string InteriorDoor = "Door";
+        private const string SwitchRole = "switch";
         private const float ThresholdHeight = 0.15f;
         private const float ThresholdDepth = 1.2f;
         /// A torch on a side of the cell, out of the mockups the exporter wrote without a yaw; in the long hall a torch farther north is not on a side.
@@ -280,7 +281,16 @@ namespace Game.Scripts.Editor.Dungeon
 
             Light light = s_kit[kit].GetComponentInChildren<Light>(true);
             Vector3 point = item.Position - Vector3.up * (light != null ? light.transform.position.y - s_kit[kit].transform.position.y : 0f);
-            Light placed = Kit(kit, root, point, item.name == "Torch" ? TorchYaw(item) : 0f).GetComponentInChildren<Light>(true);
+            float yaw = item.name == "Torch" ? TorchYaw(item) : 0f;
+
+            if (item.role == SwitchRole)
+            {
+                Kit(CatacombRoomLighting.SwitchMarker + item.name, root, point, yaw);
+
+                return;
+            }
+
+            Light placed = Kit(kit, root, point, yaw).GetComponentInChildren<Light>(true);
 
             // The mockup holds the light's strength too: the kit's own for the usual lamps, a hall's worth for a chandelier.
             if (placed == null || item.r <= 0f)

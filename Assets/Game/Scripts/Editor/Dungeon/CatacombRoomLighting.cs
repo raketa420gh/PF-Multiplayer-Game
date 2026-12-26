@@ -25,6 +25,10 @@ namespace Game.Scripts.Editor.Dungeon
         private const float Doorway = 8.4f;
         private const float Side = DungeonMapBuilder.CellSize * 0.5f;
         private const float LampHold = 0.6f;
+        /// The mockup's brazier: the kit piece is weaker, and a switched one would be dimmer than a baked one next to it.
+        private const string Brazier = "Brazier";
+        private const float BrazierIntensity = 6f;
+        private const float BrazierRange = 11f;
 
         private sealed class Place
         {
@@ -32,6 +36,7 @@ namespace Game.Scripts.Editor.Dungeon
             public Vector3 Center => Lamps.Aggregate(Vector3.zero, (sum, lamp) => sum + lamp.position) / Lamps.Count;
         }
 
+        /// A room whose mockup says itself which lamps are switched comes here with their markers and is left as it is.
         /// A room that has its marker kept is done: the lamps of the dark places are gone, there is nothing to share out again.
         public static void Balance(Transform room, System.Action<string, Vector3, float> addSwitch)
         {
@@ -106,19 +111,37 @@ namespace Game.Scripts.Editor.Dungeon
             PrefabUtility.UnpackPrefabInstance(body, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             Light light = body.GetComponentInChildren<Light>(true);
             DungeonLightLayers.Set(light, DungeonLightLayers.Everything);
+            FlickerLightComponent flicker = light.GetComponent<FlickerLightComponent>();
+
+            if (kind == Brazier)
+                Strengthen(light, flicker);
+
             float top = Mathf.Max(light.transform.position.y, 0.5f);
             DungeonContentBuilder.AddInteractCollider(root, new Vector3(0f, top * 0.5f, 0f), new Vector3(1f, top, 1f));
             SerializedObject so = new SerializedObject(lamp);
             BattleEditorUtility.Set(so, "_light", light);
-            BattleEditorUtility.Set(so, "_flicker", light.GetComponent<FlickerLightComponent>());
+            BattleEditorUtility.Set(so, "_flicker", flicker);
             BattleEditorUtility.Set(so, "_flames", body.GetComponentsInChildren<ParticleSystem>(true));
             BattleEditorUtility.Set(so, "_holdTime", LampHold);
             BattleEditorUtility.Set(so, "_lightSounds", LampSounds("Light"));
             BattleEditorUtility.Set(so, "_putOutSounds", LampSounds("PutOut"));
-            so.FindProperty("_volume").floatValue = kind == "Candle" ? 0.35f : kind == "Brazier" ? 1f : 0.8f;
+            so.FindProperty("_volume").floatValue = kind == "Candle" ? 0.35f : kind == Brazier ? 1f : 0.8f;
             so.ApplyModifiedPropertiesWithoutUndo();
             PrefabUtility.SaveAsPrefabAsset(root, DungeonContentBuilder.Prefab(LampPrefab(kind)));
             Object.DestroyImmediate(root);
+        }
+
+        private static void Strengthen(Light light, FlickerLightComponent flicker)
+        {
+            light.intensity = BrazierIntensity;
+            light.range = BrazierRange;
+
+            if (flicker == null)
+                return;
+
+            SerializedObject so = new SerializedObject(flicker);
+            so.FindProperty("_baseIntensity").floatValue = BrazierIntensity;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// The takes made after the Dark and Darker torch: Light_01.., PutOut_01.. in Audio/Dungeon/Props/Lamps.

@@ -20,6 +20,8 @@ namespace Game.Scripts.Editor.Dungeon
         public string color;
         public float i;
         public float r;
+        /// What a lamp is for: "bake" steady and baked, "switch" anyone puts out; a room with none has its lamps shared at random.
+        public string role;
         /// A shaft light's aim point and the full angle of its cone.
         public float[] at;
         public float a;

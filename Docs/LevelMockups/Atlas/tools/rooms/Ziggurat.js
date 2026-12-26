@@ -24,7 +24,6 @@ exports.build = r => {
   });
   r.chest('GoldenChest', 1.5, -1.5, { y: H, ry: 315 });
   r.chest('SmallOakChest', 1.7, 2.1, { y: H, ry: 270 });
-  r.brazier(-2.4, 2.4, H); r.brazier(-2.4, -2.4, H);
 
   // Глыбы: куча стоячих столбов, к середине выше; core — сплошной ствол до высоты top.
   const shards = (x, z, seed, { n, spread, h, top }) => r.mat('rock', () => {
@@ -96,7 +95,6 @@ exports.build = r => {
   r.chest('Barrel', -14.9, -11.6);
   for (const x of [-4.5, 4.5]) for (const z of [-4.5, 4.5]) r.column(x, z, { y: DEEP, h: -DEEP - 0.6, round: true });
   r.chest('LargeOakChest', 0, 6.8, { y: DEEP, ry: 180 });
-  r.brazier(0, 0, DEEP);
 
   // Обход: сундуки в карманах и нишах, настенные факелы.
   r.chest('LargeOakChest', -16.1, -15.8, { ry: 90 }); r.chest('SmallOakChest', -12, -15.9);
@@ -105,11 +103,21 @@ exports.build = r => {
   r.chest('SmallOakChest', -1.4, 16, { ry: 180 });
   r.chest('Barrel', 16.1, 0.4); r.chest('LargeOakChest', 16.1, -4.4, { ry: 270 });
   r.chest('SmallOakChest', 15.8, -15.8, { ry: 315 });
-  r.torch(-16.8, -13.6, 90); r.torch(-13.6, 16.8, 180); r.torch(-0.6, 16.8, 180); r.torch(16.8, 1.8, 270); r.torch(16.8, -13.8, 270); r.torch(-16.8, 0.6, 90);
-  // Мобы: на вершине у главного сундука щитоносец. Обход держат два мечника (север и восток), арбалетчик в юго-восточном углу
-  // простреливает южную и восточную полосы, в глухом кармане за западной грядой череп. В камере под пирамидой маг и череп.
+  // Свет. Ориентир комнаты — вершина: две жаровни снизу освещают сень. Обход: по факелу у каждой пары проёмов, свечи на тумбах отмечают
+  // четыре подъёма. Тёмными остаются середина склонов, северо-западный угол за глыбами и карман с черепом (его факел можно погасить).
+  const soft = { i: 4.5, r: 10 };
+  r.steady(() => {
+    r.brazier(-2.4, 2.4, H); r.brazier(-2.4, -2.4, H); r.brazier(0, 0, DEEP);
+    r.torch(-16.8, -13.6, 90); r.torch(-13.6, 16.8, 180); r.torch(6, 16.8, 180, 0, soft); r.torch(16.8, 6.2, 270, 0, soft); r.torch(16.8, -13.8, 270); r.torch(6.4, -16.8, 0); r.torch(-6.4, -16.8, 0, 0, soft);
+    const foot = BASE + 0.45;
+    for (const s of [-1, 1]) { r.candle(s * LANE, -foot, 0.7); r.candle(s * LANE, foot, 0.7); r.candle(-foot, s * LANE, 0.7); r.candle(foot, s * LANE, 0.7); }
+    r.torch(-4.6, -11.8, 270, DEEP, { i: 6, r: 10 }); r.candle(-1.3, 7, DEEP);
+  });
+  r.switched(() => { r.torch(-0.6, 16.8, 180); r.torch(16.8, -2.4, 270); r.torch(-16.8, 0.6, 90); r.torch(-16.8, -6.4, 90); r.torch(9, 3, 270, DEEP); });
+  // Мобы: на вершине у главного сундука щитоносец. Обход держат три мечника (север, восток, запад — у каждой полосы свой), арбалетчик
+  // в юго-восточном углу простреливает южную и восточную полосы, в глухом кармане за западной грядой череп. В камере под пирамидой маг и череп.
   r.monster('Warrior', -0.6, 0, { y: H, ry: 270 });
-  r.monster('Sword', -0.4, 13.2, { ry: 0 }); r.monster('Sword', 13.6, -2, { ry: 270 });
+  r.monster('Sword', -0.4, 13.2, { ry: 0 }); r.monster('Sword', 13.6, -2, { ry: 270 }); r.monster('Sword', -11.4, 5.4, { ry: 180 });
   r.monster('Crossbow', 14.2, -13.8, { ry: 315 }); r.monster('Skull', -15.7, -1, { ry: 180 });
   r.monster('Mage', 0, 4.6, { y: DEEP, ry: 180 }); r.monster('Skull', 6.4, -6.4, { y: DEEP, ry: 315 });
   r.start(8.4, -14.4, 0);
