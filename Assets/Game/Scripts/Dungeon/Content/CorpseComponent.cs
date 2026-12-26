@@ -180,7 +180,8 @@ namespace Game.Scripts.Dungeon
         {
             _ragdoll.Begin(body, _velocity, _hitPoint, _push * _pushSpeed);
 
-            foreach (Renderer renderer in body.GetComponentsInChildren<Renderer>())
+            // Inactive ones too: the emptied inventory undresses this body a moment later, which turns on its bare skin and braies.
+            foreach (Renderer renderer in body.GetComponentsInChildren<Renderer>(true))
                 renderer.enabled = false;
 
             foreach (Light light in body.GetComponentsInChildren<Light>())
