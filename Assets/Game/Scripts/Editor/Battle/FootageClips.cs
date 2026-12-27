@@ -27,6 +27,9 @@ namespace Game.Scripts.Editor.Battle
         {
             /// The prefix of the weapon in the game (WeaponDefinition.Prefix); empty while the capture is not in the game.
             public string game;
+            /// Footage frames after the hit of each attack at which the game lets the next one take over (DungeonWeaponLibrary.Chain
+            /// at the footage's pace): the next clip sets off from there. None: from the end of the hit.
+            public float[] handover;
         }
 
         [Serializable]
@@ -55,6 +58,8 @@ namespace Game.Scripts.Editor.Battle
             /// footage sets off into the next blow that late, so the series keeps its pace (the card's "Combo") and its poses.
             public Take Previous;
             public float Lead;
+            /// Footage frames after the hit of the attack before at which this clip begins (weapon.json "handover").
+            public float Cut;
             public bool IsRiposte;
             public MocapMotion Motion;
             public float[][] Upper;
@@ -236,6 +241,10 @@ namespace Game.Scripts.Editor.Battle
                 AnimationClip legsIdle = Clip("Idle");
                 // The traces are sampled with the upper clip over the legs layer, which places the body.
                 Sample pelvis = trace.Hips(prefix + FighterAnimComponent.IdleSuffix);
+
+                if (file.Wrap > 0f)
+                    WrapClips(prefix, file.Wrap, socketPaths[(int)WeaponSocket.RightHand], pelvis);
+
                 Solve(file, takes, legsIdle, weapon, pelvis, rail);
                 WritePeaks(folder, takes, weapons, pairs.Prepend(prefix), report);
 
@@ -264,22 +273,23 @@ namespace Game.Scripts.Editor.Battle
 
                         if (rail != null)
                         {
-                            Sample[] raw = track.Select((_, i) => At(take, Mathf.Min(i / FrameRate, duration) * FrameRate / DungeonWeaponLibrary.FootagePace)).ToArray();
-                            (float[] into, float[] outOf) = Blends(take, track.Length, duration);
                             PathClip path = Array.Find(rail.clips, clip => clip.id == take.Id);
+                            Sample[] raw = track.Select((_, i) => At(take, path.clock != null && i < path.clock.Length ? path.clock[i] : Mathf.Min(i / FrameRate, duration) * FrameRate / DungeonWeaponLibrary.FootagePace)).ToArray();
+                            (float[] into, float[] outOf) = Blends(take, track.Length, duration, file.Wrap > 0f);
                             ways[take] = Hafts(path);
-                            track = OnRail(file, ways[take], track, raw, take.Previous != null ? tracks[take.Previous][HitEnd(take.Previous)] : start, rest, into, outOf, pelvis, path.still,
+                            track = OnRail(file, ways[take], track, raw, take.Previous != null ? tracks[take.Previous][CutFrame(take)] : start, rest, into, outOf, pelvis, path.still,
                                 (file.IsEdged || file.Faces > 1) && !take.Motion.IsThrust ? (Mathf.CeilToInt(take.HitStart), Mathf.FloorToInt(take.HitEnd)) : null, path.peak, out string laid);
                             report.AppendLine($"  {upper} {laid}");
                         }
 
                         tracks[take] = track;
+
                         // A chained attack takes over at the previous one's end of the hit (CombatComponent): that frame of its clip.
-                        Sample from = take.Previous != null ? tracks[take.Previous][HitEnd(take.Previous)] : start;
+                        Sample from = take.Previous != null ? tracks[take.Previous][CutFrame(take)] : start;
                         WriteUpper(upper, track, duration, idle, socketPaths, isPair ? shieldPaths : null);
                         WriteLegs(legs, track, duration);
                         report.AppendLine(string.Format(CultureInfo.InvariantCulture, "  {0}: {1:F2} s, from {2} {3:F2}, into the rest {4:F2}, {5}, trace miss at the peak {6:F1} cm",
-                            upper, duration, take.Previous != null ? take.Previous.Id + "@" + (take.Previous.HitTo + take.Lead).ToString("F1", CultureInfo.InvariantCulture) : take.IsRiposte ? "guard" : "rest",
+                            upper, duration, take.Previous != null ? take.Previous.Id + "@" + (take.Previous.HitTo + take.Cut + take.Lead).ToString("F1", CultureInfo.InvariantCulture) : take.IsRiposte ? "guard" : "rest",
                             Mathf.Max(Gap(track[0].Upper, from.Upper), Gap(track[0].Legs, from.Legs)), Mathf.Max(Gap(track[^1].Upper, rest.Upper), Gap(track[^1].Legs, rest.Legs)), Steps(track), trace.Miss(upper, duration, take.Peak, definition) * 100f));
                     }
 
@@ -306,6 +316,7 @@ namespace Game.Scripts.Editor.Battle
         private static List<Take> Takes(string folder, MocapFile file)
         {
             MotionEntry[] entries = JsonUtility.FromJson<MotionList>("{\"items\":" + File.ReadAllText($"{folder}/motions.json") + "}").items;
+            float[] handover = JsonUtility.FromJson<WeaponFile>(File.ReadAllText($"{folder}/weapon.json")).handover;
             List<Take> takes = new();
             Take previous = null;
 
@@ -322,7 +333,8 @@ namespace Game.Scripts.Editor.Battle
                 if (!float.IsNaN(chain))
                 {
                     take.Previous = previous;
-                    take.Lead = Mathf.Max(chain - previous.HitTo, 0f);
+                    take.Cut = handover != null && takes.Count <= handover.Length ? handover[takes.Count - 1] : 0f;
+                    take.Lead = Mathf.Max(chain - previous.HitTo - take.Cut, 0f);
                 }
 
                 takes.Add(take);
@@ -352,7 +364,8 @@ namespace Game.Scripts.Editor.Battle
             return Enumerable.Range(previous.HitTo, previous.Frames - previous.HitTo).OrderBy(Distance).First();
         }
 
-        private static int HitEnd(Take take) => Mathf.RoundToInt(take.HitEnd);
+        /// The frame of the clip before at which this chained one takes over.
+        private static int CutFrame(Take take) => Mathf.RoundToInt(take.Previous.HitEnd + take.Cut * DungeonWeaponLibrary.FootagePace);
 
         /// Every frame of every motion on the model as the game's two layers take it, each motion's upper body trimmed to put
         /// the weapon on the crosshair at its peak (Aim).
@@ -739,7 +752,7 @@ namespace Game.Scripts.Editor.Battle
                 return Own(take, at);
 
             float join = Mathf.SmoothStep(0f, 1f, (at - take.Lead + Join) / (2f * Join));
-            Sample before = Own(take.Previous, take.Previous.HitTo + at), after = Own(take, at - take.Lead);
+            Sample before = Own(take.Previous, take.Previous.HitTo + take.Cut + at), after = Own(take, at - take.Lead);
 
             return join <= 0f ? before : join >= 1f ? after : Mix(before, after, join, after);
         }

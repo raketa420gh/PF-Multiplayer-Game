@@ -346,6 +346,8 @@ namespace Game.Scripts.Battle
         public Vector3 CastMuzzle => _castMuzzle;
         /// How far (degrees) the weapon arm rocks in step with a run while the weapon is at rest.
         public float IdleSway => _idleSway;
+        /// Seconds one swing of a series fades into the next; 0 = as any weapon's. Short where the next clip sets off from the very pose.
+        public float SwingFade => _swingFade;
         public float Reach => _reach;
         public MeleeAttackConfig[] Attacks => _attacks;
         public float ComboCooldown => _comboCooldown;
@@ -414,6 +416,9 @@ namespace Game.Scripts.Battle
 
         [SerializeField, Tooltip("Degrees the weapon arm rocks in step with a run at rest")]
         private float _idleSway;
+
+        [SerializeField, Tooltip("Seconds one swing of a series fades into the next, 0 = the common 0.25")]
+        private float _swingFade;
 
         [SerializeField]
         private float _reach = 1.6f;

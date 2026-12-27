@@ -249,6 +249,7 @@ namespace Game.Scripts.Editor.Battle
             BattleEditorUtility.Set(so, "_castReleaseTime", definition.CastEmit > 0f ? definition.CastReleaseVia[^1].Time : 0f);
             BattleEditorUtility.Set(so, "_castMuzzle", sampler.SampleCastMuzzle(definition));
             BattleEditorUtility.Set(so, "_idleSway", definition.IdleSway);
+            BattleEditorUtility.Set(so, "_swingFade", definition.SwingFade);
             BattleEditorUtility.Set(so, "_ranged._quiverSize", definition.QuiverSize);
 
             if (definition.QuiverSize > 0)

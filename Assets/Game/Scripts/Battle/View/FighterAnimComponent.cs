@@ -639,7 +639,7 @@ namespace Game.Scripts.Battle
             float pace = combat.State == CombatState.Attack ? combat.Attack.GetClipPace(combat.StateTime)
                 : combat.State == CombatState.BlockImpact ? weapon.Block.GetClipPace(combat.Reaction, combat.StateTime) : 1f;
             _animator.SetFloat(s_actionSpeed, combat.TimeScale * pace);
-            float fadeTime = combat.State == CombatState.Attack && _upperCombatState == CombatState.Attack ? SwingFadeTime
+            float fadeTime = combat.State == CombatState.Attack && _upperCombatState == CombatState.Attack ? weapon.SwingFade > 0f ? weapon.SwingFade : SwingFadeTime
                 : combat.State == CombatState.Attack && combat.IsRiposte ? RiposteFadeTime
                 : combat.State == CombatState.BlockImpact && combat.Reaction == BlockReaction.Weak ? WeakBlockFadeTime : FadeTime;
             _upperCombatState = combat.State;

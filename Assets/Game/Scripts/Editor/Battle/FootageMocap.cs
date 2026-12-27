@@ -46,6 +46,10 @@ namespace Game.Scripts.Editor.Battle
             /// (FootageRail) is turned by it.
             [NonSerialized]
             public int Faces;
+            /// The fists keep the grip of the rest on the haft and the fingers close round it (weapon.json "wrap": the radius of
+            /// the haft, metres; 0 = the hold is the capture's): only for a weapon on a way of its own (FootageRail).
+            [NonSerialized]
+            public float Wrap;
             /// The cap of the aim trim, degrees (weapon.json "maxAim", else MaxAim of FootageClips).
             [NonSerialized]
             public float AimLimit;
@@ -58,6 +62,9 @@ namespace Game.Scripts.Editor.Battle
             public int faces;
             public Lunge[] lunge;
             public float maxAim;
+            public float wrap;
+            /// The length of the model where it is not the footage's, metres.
+            public float modelLength;
             /// Ids of the motions that strike with the point: the crosshair is met by the end of the weapon, not by any part of it.
             public string[] thrusts;
         }
@@ -426,6 +433,8 @@ namespace Game.Scripts.Editor.Battle
             EdgeFile own = File.Exists(weapon) ? JsonUtility.FromJson<EdgeFile>(File.ReadAllText(weapon)) : new EdgeFile();
             file.IsEdged = own.edged;
             file.Faces = own.faces;
+            file.Wrap = own.wrap;
+            file.length = own.modelLength > 0f ? own.modelLength : file.length;
             file.AimLimit = own.maxAim > 0f ? own.maxAim : MaxAim;
             MotionEntry[] entries = File.Exists(list) ? JsonUtility.FromJson<MotionList>("{\"items\":" + File.ReadAllText(list) + "}").items : Array.Empty<MotionEntry>();
 

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Game.Scripts.Battle;
+using UnityEditor;
 using UnityEngine;
 
 namespace Game.Scripts.Editor.Battle
@@ -35,6 +36,8 @@ namespace Game.Scripts.Editor.Battle
             public float[] left;
             /// The fists keep the places the clip starts and ends with, whatever the capture's do.
             public bool still;
+            /// The footage frame (from the start of the clip) the hands are at on each clip frame, where a blow has its own run of speed.
+            public float[] clock;
         }
 
         /// The arms on the weapon in one pose: what a swing is blended by.
@@ -46,6 +49,8 @@ namespace Game.Scripts.Editor.Battle
             public Vector3 Palm;
             /// The off hand against the weapon.
             public Quaternion Off;
+            /// The point of the haft in the off hand, its own space.
+            public Vector3 OffPalm;
             public Vector3 Elbow;
             public Vector3 OffElbow;
             /// The middles of the fists, the model's space.
@@ -108,6 +113,40 @@ namespace Game.Scripts.Editor.Battle
         /// Every so many frames are priced: the path between them is even anyway.
         private const int EaseStride = 2;
         private const float EaseLimit = 0.8f;
+        /// A fist closed round the haft (MocapFile.Wrap) lets it lie this much aslant at most, for a cost of its own.
+        private const float WrapLean = 20f;
+        private const int WrapLeans = 5;
+        private const float WrapLeanCost = 0.6f;
+        /// The fist does not flick on the haft: what a step between two priced frames costs.
+        private const float WrapInertia = 1.5f;
+        /// A palm further than this from the haft does not hold it, metres.
+        private const float WrapReach = 0.05f;
+        /// What a joint past its very end costs (the clamp would turn the hand off the haft), and how far the off arm is stretched at most.
+        private const float WrapOverCost = 600f;
+        private const float WrapOffReach = 0.52f;
+        /// The hold stays as it was over these footage frames, while the clip fades in, and takes this many longer to leave it.
+        private const float WrapWait = 4f;
+        private const float WrapLate = 8f;
+        /// Polish: how many times the arms are gone over, the step a muscle is tried by, and what counts as one unit of cost: the
+        /// palm off the haft and off its place along it (metres; the off hand is free to slide a little), the haft aslant in the fist
+        /// past WrapSlant (degrees), a muscle apart from the frames around it, off the first solve and past its range.
+        private const int PolishRounds = 40;
+        private const float PolishStep = 0.02f;
+        private const float PolishMiss = 0.003f;
+        private const float PolishSlide = 0.01f;
+        private const float PolishOffSlide = 0.04f;
+        private const float WrapSlant = 25f;
+        private const float PolishSlant = 8f;
+        private const float PolishApart = 0.035f;
+        private const float PolishStay = 0.6f;
+        private const float PolishOver = 0.02f;
+        private const float PolishLimit = 0.97f;
+        /// Half a finger's thickness, metres; how open a finger starts, how closed it may end and the step it closes by.
+        private const float FingerHalf = 0.0085f;
+        private const float FingerOpen = 0.4f;
+        private const float FingerClosed = -1f;
+        private const float FingerStep = 0.1f;
+        private const int FingerJoints = 3;
         private const float EaseAnchor = 40f;
         /// How far the haft may be turned along the line of sight (degrees), and where on it the fists may be: from the butt and from
         /// each other (a take on which they pass each other is let be), metres.
@@ -160,7 +199,7 @@ namespace Game.Scripts.Editor.Battle
             // At the peak the haft is exactly on its way: nothing done for the arm's sake moves it there.
             float Free(int i) => isOneHanded && peak >= 0 ? Mathf.SmoothStep(0f, 1f, (Mathf.Abs(i - peak) - 1f) / PeakHold) : 1f;
             way = Meet(way, from.Haft(file.grip), to.Haft(file.grip), into, outOf);
-            way = Settle(way, holds, file.length, isStill, Enumerable.Range(0, count).Select(i => into[i] * (1f - outOf[i]) * Free(i)).ToArray());
+            way = Settle(way, holds, file.length, isStill, Enumerable.Range(0, count).Select(i => into[i] * (1f - outOf[i]) * Free(i)).ToArray(), file.Wrap > 0f ? WrapOffReach : MaxOffReach);
             Vector3[] ups = Ups(way);
 
             // The haft is round: the footage does not say how the fists are turned about it. They keep the turn they start with,
@@ -191,6 +230,14 @@ namespace Game.Scripts.Editor.Battle
             }
 
             Quaternion[] grips = Bell(Array.ConvertAll(holds, hold => hold.Grip)), offs = Bell(Array.ConvertAll(holds, hold => isRound ? Unturned(hold.Off) : hold.Off));
+            bool isWrapped = file.Wrap > 0f && !isOneHanded;
+
+            if (isWrapped)
+            {
+                grips = Array.ConvertAll(grips, _ => to.Grip);
+                offs = Array.ConvertAll(offs, _ => to.Off);
+            }
+
             Vector3[] palms = Bell(Array.ConvertAll(holds, hold => hold.Palm), HoldBell), elbows = Bell(Array.ConvertAll(holds, hold => hold.Elbow), HoldBell), offElbows = Bell(Array.ConvertAll(holds, hold => hold.OffElbow), HoldBell);
             float[][] bodies = Enumerable.Range(0, HumanTrait.MuscleCount).Select(muscle => Bell(Array.ConvertAll(track, sample => sample.Upper[muscle]), BodyBell)).ToArray();
 
@@ -207,6 +254,9 @@ namespace Game.Scripts.Editor.Battle
 
                 return FitMain(rig, file, way, ups, led, hit, track, bodies, held, fists, i => into[i] * (1f - outOf[i]), Free, pelvis, out report);
             }
+
+            if (isWrapped)
+                palms = Array.ConvertAll(palms, _ => to.Palm);
 
             (Vector3 main, Vector3 off)[] eased = new (Vector3, Vector3)[count];
             Transform socket = rig.Sockets[(int)WeaponSocket.RightHand], hand = rig.Animator.GetBoneTransform(HumanBodyBones.RightHand), offHand = rig.Animator.GetBoneTransform(HumanBodyBones.LeftHand);
@@ -229,7 +279,7 @@ namespace Game.Scripts.Editor.Battle
                 Quaternion main = fist * Quaternion.Inverse(Turn(from.Grip, grips[i], to.Grip) * Quaternion.AngleAxis(-ease.z, Vector3.right));
                 Quaternion off = Quaternion.AngleAxis(offEase.x, along) * held * Turn(from.Off, offs[i], to.Off) * offRest * Quaternion.AngleAxis(offEase.z, Vector3.right) * Quaternion.Inverse(offRest);
 
-                return (weapon, main, off, way[i].Butt + along * way[i].Right - main * Mix(from.Palm, palms[i], to.Palm), way[i].Butt + along * way[i].Left - off * rig.OffPalm,
+                return (weapon, main, off, way[i].Butt + along * way[i].Right - main * Mix(from.Palm, palms[i], to.Palm), way[i].Butt + along * way[i].Left - off * (isWrapped ? to.OffPalm : rig.OffPalm),
                     Mix(from.Elbow, elbows[i], to.Elbow), Mix(from.OffElbow, offElbows[i], to.OffElbow));
             }
 
@@ -247,7 +297,7 @@ namespace Game.Scripts.Editor.Battle
                 (_, _, _, Vector3 wrist, Vector3 offWrist, _, _) = Aimed(i, ease, offEase);
 
                 return (Vector3.Distance(wrist, rig.GetShoulderPosition(true)), Vector3.Distance(offWrist, rig.GetShoulderPosition(false)));
-            }, i => into[i] * (1f - outOf[i]), eased);
+            }, i => into[i] * (1f - outOf[i]), eased, isWrapped);
 
             for (int i = 0; i < count; i++)
             {
@@ -285,6 +335,13 @@ namespace Game.Scripts.Editor.Battle
                     Lay(rig, human.muscles, pelvis);
                     Vector3 miss = wrist - hand.position, offMiss = offWrist - offHand.position;
 
+                    // A wrist held back by its limit turns the palm off the haft: it is the palm that has to lie on it.
+                    if (isWrapped)
+                    {
+                        miss = way[i].Butt + way[i].Forward * way[i].Right - hand.position - hand.rotation * Vector3.Lerp(Vector3.Lerp(from.Palm, to.Palm, into[i]), to.Palm, outOf[i]);
+                        offMiss = way[i].Butt + way[i].Forward * way[i].Left - offHand.position - offHand.rotation * to.OffPalm;
+                    }
+
                     if (miss.magnitude + offMiss.magnitude < least)
                     {
                         least = miss.magnitude + offMiss.magnitude;
@@ -319,6 +376,24 @@ namespace Game.Scripts.Editor.Battle
                 }
             }
 
+            if (isWrapped)
+            {
+                result[0].Upper = (float[])start.Upper.Clone();
+                result[^1].Upper = (float[])rest.Upper.Clone();
+                Polish(rig, result, way, from, to, into, outOf, pelvis);
+
+                for (int i = 0; i < count; i++)
+                {
+                    Wrap(rig, result[i].Upper, pelvis, new Ray(way[i].Butt, way[i].Forward), file.Wrap);
+                    Lay(rig, result[i].Upper, pelvis);
+                    socket.SetPositionAndRotation(way[i].Butt + way[i].Forward * file.grip, Aimed(i, eased[i].main, eased[i].off).weapon);
+                    result[i].Socket = socket.localPosition;
+                    result[i].Grip = socket.localRotation;
+                }
+
+                EvenFingers(result, start, rest, into, outOf);
+            }
+
             report = string.Format(CultureInfo.InvariantCulture, "rail: main fist off {0:F1} cm @{1}, off fist {2:F1} cm @{3}, muscle {4:F2} @{5} ({6}), step {7:F2} @{8} ({9})",
                 worstMain.value * 100f, worstMain.at, worstOff.value * 100f, worstOff.at, worstMuscle.value, worstMuscle.at, muscleName, worstStep.value, worstStep.at, stepName);
             report += $", turned along the sight up to {way.Select((haft, i) => Vector3.Angle(haft.Forward, given[i].Forward)).Max():F0} deg, fists {way.Min(haft => haft.Right):F2}-{way.Max(haft => haft.Right):F2} / {way.Min(haft => haft.Left):F2}-{way.Max(haft => haft.Left):F2}";
@@ -329,10 +404,12 @@ namespace Game.Scripts.Editor.Battle
         /// Finds for each arm the smoothest way through the motion on which its joints stay inside their ranges: every roll of the
         /// fist with every swing of the elbow is priced on every frame, the cheapest path is taken and evened out. It is held to
         /// nothing at the ends, which are given poses (weight 0).
-        private static void Ease(BattlePoseRig rig, Bind bind, int count, Action<int> lay, Func<int, Vector3, Vector3, (float main, float off)> reach, Func<int, float> weight, (Vector3 main, Vector3 off)[] eases)
+        private static void Ease(BattlePoseRig rig, Bind bind, int count, Action<int> lay, Func<int, Vector3, Vector3, (float main, float off)> reach, Func<int, float> weight, (Vector3 main, Vector3 off)[] eases, bool isWrapped = false)
         {
-            Vector3[] states = (from roll in Enumerable.Range(0, EaseRolls) from swing in Enumerable.Range(0, EaseSwings) from lean in Enumerable.Range(0, EaseLeans)
-                select new Vector3((roll - EaseRolls / 2) * EaseRoll, (swing - EaseSwings / 2) * EaseSwing, (lean - EaseLeans / 2) * EaseLean)).ToArray();
+            int leans = isWrapped ? WrapLeans : EaseLeans;
+            float leanStep = isWrapped ? WrapLean : EaseLean;
+            Vector3[] states = (from roll in Enumerable.Range(0, EaseRolls) from swing in Enumerable.Range(0, EaseSwings) from lean in Enumerable.Range(0, leans)
+                select new Vector3((roll - EaseRolls / 2) * EaseRoll, (swing - EaseSwings / 2) * EaseSwing, (lean - leans / 2) * leanStep)).ToArray();
             int steps = (count - 1) / EaseStride + 2;
             float[][][] costs = { new float[steps][], new float[steps][] };
             float length = (bind.UpperArm + bind.Forearm) * 0.99f;
@@ -351,13 +428,13 @@ namespace Game.Scripts.Editor.Battle
 
                     for (int side = 0; side < 2; side++)
                     {
-                        float over = Mathf.Max(0f, (side == 0 ? main : off) - length) * 20f, anchor = EaseAnchor * Mathf.Pow(1f - weight(frame), 2f);
-                        float cost = over * over + states[s].sqrMagnitude / 3600f * (0.4f + anchor);
+                        float over = Mathf.Max(0f, (side == 0 ? main : off) - length) * 20f, anchor = EaseAnchor * Mathf.Pow(1f - weight(frame), isWrapped ? 1f : 2f);
+                        float cost = over * over + states[s].sqrMagnitude / 3600f * (0.4f + anchor) + (isWrapped ? Square(states[s].z / WrapLean) * WrapLeanCost : 0f);
 
                         foreach (int muscle in s_armMuscles[side])
                         {
                             float past = Mathf.Max(0f, Mathf.Abs(muscles[muscle]) - EaseLimit);
-                            cost += past * past * 60f + muscles[muscle] * muscles[muscle] * 0.4f;
+                            cost += past * past * 60f + muscles[muscle] * muscles[muscle] * 0.4f + (isWrapped ? Square(Mathf.Max(0f, Mathf.Abs(muscles[muscle]) - 1f)) * WrapOverCost : 0f);
                         }
 
                         costs[side][i][s] = cost;
@@ -371,12 +448,246 @@ namespace Game.Scripts.Editor.Battle
                 {
                     Vector3 step = states[b] - states[a];
 
-                    return (Square(step.x / EaseRoll) + Square(step.y / EaseSwing) + Square(step.z / EaseLean)) * 0.4f;
+                    return (Square(step.x / EaseRoll) + Square(step.y / EaseSwing) + Square(step.z / leanStep)) * (isWrapped ? WrapInertia : 0.4f);
                 });
                 Vector3[] way = Bell(Enumerable.Range(0, count).Select(i => Vector3.Lerp(states[path[i / EaseStride]], states[path[i / EaseStride + 1]], i % EaseStride / (float)EaseStride)).ToArray(), HoldBell);
 
                 for (int i = 0; i < count; i++)
                     eases[i] = side == 0 ? (way[i], Vector3.zero) : (eases[i].main, way[i]);
+            }
+        }
+
+        /// Closes the fingers of both hands round the haft: joint by joint from the knuckle on, each until its bone lies on it.
+        private static void Wrap(BattlePoseRig rig, float[] muscles, Sample pelvis, Ray haft, float radius)
+        {
+            const int fingers = 10;
+            int first = BattleAnimationBuilder.BodyMuscleCount;
+            Transform Bone(int finger, int joint) => rig.Animator.GetBoneTransform(HumanBodyBones.LeftThumbProximal + finger * FingerJoints + joint);
+            // Of a finger's four muscles the second spreads it.
+            int Muscle(int finger, int joint) => first + finger * 4 + (joint == 0 ? 0 : joint + 1);
+
+            float Gap(int finger, int joint)
+            {
+                Vector3 from = Bone(finger, joint).position;
+                Vector3 to = joint < FingerJoints - 1 ? Bone(finger, joint + 1).position : from + (from - Bone(finger, joint - 1).position).normalized * 0.018f;
+                float least = float.MaxValue;
+
+                for (int i = 1; i <= 4; i++)
+                    least = Mathf.Min(least, Vector3.Cross(Vector3.Lerp(from, to, i * 0.25f) - haft.origin, haft.direction).magnitude);
+
+                return least - radius - FingerHalf;
+            }
+
+            for (int finger = 0; finger < fingers; finger++)
+            {
+                for (int joint = 0; joint < FingerJoints; joint++)
+                    muscles[Muscle(finger, joint)] = FingerOpen;
+            }
+
+            for (int joint = 0; joint < FingerJoints; joint++)
+            {
+                bool[] isClosed = new bool[fingers];
+                float[] before = new float[fingers];
+                Lay(rig, muscles, pelvis);
+
+                for (int finger = 0; finger < fingers; finger++)
+                    before[finger] = Gap(finger, joint);
+
+                for (float value = FingerOpen - FingerStep; value > FingerClosed - 1e-3f && isClosed.Contains(false); value -= FingerStep)
+                {
+                    for (int finger = 0; finger < fingers; finger++)
+                        muscles[Muscle(finger, joint)] = isClosed[finger] ? muscles[Muscle(finger, joint)] : value;
+
+                    Lay(rig, muscles, pelvis);
+
+                    for (int finger = 0; finger < fingers; finger++)
+                    {
+                        if (isClosed[finger])
+                            continue;
+
+                        float gap = Gap(finger, joint);
+                        // On the haft, or already on it and pressed further in: it stays where it touched.
+                        isClosed[finger] = gap <= 0f && gap < before[finger];
+
+                        if (isClosed[finger])
+                            muscles[Muscle(finger, joint)] = value + FingerStep * (before[finger] <= 0f ? 1f : Mathf.InverseLerp(0f, before[finger] - gap, -gap));
+
+                        before[finger] = gap;
+                    }
+                }
+            }
+        }
+
+        /// Goes over the arms muscle by muscle until both palms lie on the haft, it lies across the fists and nothing jumps from frame
+        /// to frame: the solve frame by frame loses the palm wherever a joint comes to its end. The first and the last frame are given.
+        private static void Polish(BattlePoseRig rig, Sample[] track, Haft[] way, Hold from, Hold to, float[] into, float[] outOf, Sample pelvis)
+        {
+            Transform[] hands = { rig.Animator.GetBoneTransform(HumanBodyBones.RightHand), rig.Animator.GetBoneTransform(HumanBodyBones.LeftHand) };
+            int[][] arms = Array.ConvertAll(new[] { "Right", "Left" }, side => Enumerable.Range(0, BattleAnimationBuilder.BodyMuscleCount).Where(muscle => IsArm(muscle) && HumanTrait.MuscleName[muscle].StartsWith(side)).ToArray());
+            int size = arms[0].Length;
+            const int misses = 4;
+            float[][] first = Array.ConvertAll(track, sample => (float[])sample.Upper.Clone());
+
+            // What is off on a hand: across the haft, along it, and the slant.
+            void Read(int side, int i, float[] values)
+            {
+                Vector3 Held(Vector3 a, Vector3 b) => Vector3.Lerp(Vector3.Lerp(a, b, into[i]), b, outOf[i]);
+                Vector3 along = way[i].Forward, side1 = Vector3.Cross(along, Mathf.Abs(along.y) < 0.9f ? Vector3.up : Vector3.forward).normalized, side2 = Vector3.Cross(along, side1);
+                Vector3 palm = side == 0 ? Held(from.Palm, to.Palm) : Held(from.OffPalm, to.OffPalm), axis = side == 0 ? to.Grip * Vector3.forward : Quaternion.Inverse(to.Off) * Vector3.forward;
+                Vector3 miss = hands[side].position + hands[side].rotation * palm - way[i].Butt - along * (side == 0 ? way[i].Right : way[i].Left);
+                values[0] = Vector3.Dot(miss, side1) / PolishMiss;
+                values[1] = Vector3.Dot(miss, side2) / PolishMiss;
+                values[2] = Vector3.Dot(miss, along) / (side == 0 ? PolishSlide : PolishOffSlide);
+                values[3] = Mathf.Max(0f, Vector3.Angle(hands[side].rotation * axis, along) - WrapSlant) / PolishSlant;
+            }
+
+            float[][] at = { new float[misses], new float[misses] };
+            float[][,] slopes = { new float[misses, size], new float[misses, size] };
+            float[] tried = new float[misses];
+
+            for (int round = 0; round < PolishRounds; round++)
+            {
+                for (int n = 1; n < track.Length - 1; n++)
+                {
+                    int i = round % 2 == 0 ? n : track.Length - 1 - n;
+                    float[] muscles = (float[])track[i].Upper.Clone();
+                    Lay(rig, muscles, pelvis);
+
+                    for (int side = 0; side < 2; side++)
+                        Read(side, i, at[side]);
+
+                    // The arms do not touch each other: both are tried at once.
+                    for (int k = 0; k < size; k++)
+                    {
+                        for (int side = 0; side < 2; side++)
+                            muscles[arms[side][k]] += PolishStep;
+
+                        Lay(rig, muscles, pelvis);
+
+                        for (int side = 0; side < 2; side++)
+                        {
+                            Read(side, i, tried);
+                            muscles[arms[side][k]] -= PolishStep;
+
+                            for (int m = 0; m < misses; m++)
+                                slopes[side][m, k] = (tried[m] - at[side][m]) / PolishStep;
+                        }
+                    }
+
+                    for (int side = 0; side < 2; side++)
+                    {
+                        float[,] normal = new float[size, size];
+                        float[] pull = new float[size];
+
+                        for (int k = 0; k < size; k++)
+                        {
+                            int muscle = arms[side][k];
+                            float value = track[i].Upper[muscle], even = (track[i - 1].Upper[muscle] + track[i + 1].Upper[muscle]) * 0.5f;
+                            float apart = 1f / Square(PolishApart), stay = 1f / Square(PolishStay), over = Mathf.Abs(value) > PolishLimit ? 1f / Square(PolishOver) : 0f;
+                            normal[k, k] = apart + stay + over;
+                            pull[k] = (even - value) * apart + (first[i][muscle] - value) * stay + (Mathf.Clamp(value, -PolishLimit, PolishLimit) - value) * over;
+
+                            for (int m = 0; m < misses; m++)
+                            {
+                                pull[k] -= slopes[side][m, k] * at[side][m];
+
+                                for (int j = 0; j < size; j++)
+                                    normal[k, j] += slopes[side][m, k] * slopes[side][m, j];
+                            }
+                        }
+
+                        float[] step = Solved(normal, pull);
+
+                        for (int k = 0; k < size; k++)
+                            track[i].Upper[arms[side][k]] = Mathf.Clamp(track[i].Upper[arms[side][k]] + Mathf.Clamp(step[k], -0.15f, 0.15f), -1f, 1f);
+                    }
+                }
+            }
+        }
+
+        /// Solves a small symmetric positive system in place.
+        private static float[] Solved(float[,] matrix, float[] right)
+        {
+            int size = right.Length;
+
+            for (int k = 0; k < size; k++)
+            {
+                for (int row = k + 1; row < size; row++)
+                {
+                    float share = matrix[row, k] / matrix[k, k];
+                    right[row] -= right[k] * share;
+
+                    for (int column = k; column < size; column++)
+                        matrix[row, column] -= matrix[k, column] * share;
+                }
+            }
+
+            for (int k = size - 1; k >= 0; k--)
+            {
+                for (int column = k + 1; column < size; column++)
+                    right[k] -= matrix[k, column] * right[column];
+
+                right[k] /= matrix[k, k];
+            }
+
+            return right;
+        }
+
+        /// The fingers of the keyed clips of the weapon closed round its haft too: what the attacks set off from and come back into.
+        private static void WrapClips(string prefix, float radius, string socketPath, Sample pelvis)
+        {
+            using BattlePoseRig rig = new BattlePoseRig();
+            Transform socket = rig.Sockets[(int)WeaponSocket.RightHand];
+            HumanBodyBones[] hands = { HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
+            HumanBodyBones[] knuckles = { HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightMiddleProximal };
+
+            foreach (string suffix in new[] { FighterAnimComponent.IdleSuffix, FighterAnimComponent.EquipSuffix, FighterAnimComponent.BlockSuffix, FighterAnimComponent.BlockImpactSuffix, FighterAnimComponent.BlockLowerSuffix })
+            {
+                AnimationClip clip = Clip(prefix + suffix);
+
+                if (clip == null)
+                    continue;
+
+                int count = Mathf.RoundToInt(clip.length * FrameRate) + 1;
+                float[][] track = new float[count][];
+
+                for (int i = 0; i < count; i++)
+                {
+                    Sample sample = Read(clip, Mathf.Min(i / FrameRate, clip.length), socketPath);
+                    Lay(rig, sample.Upper, pelvis);
+                    socket.SetLocalPositionAndRotation(sample.Socket, sample.Grip);
+                    Ray haft = new Ray(socket.position, socket.forward);
+                    float[] own = (float[])sample.Upper.Clone();
+                    bool[] isHeld = hands.Select((hand, side) => Vector3.Cross(Vector3.Lerp(rig.Animator.GetBoneTransform(hand).position, rig.Animator.GetBoneTransform(knuckles[side]).position, 0.8f) - haft.origin, haft.direction).magnitude < WrapReach).ToArray();
+                    Wrap(rig, sample.Upper, pelvis, haft, radius);
+                    int first = BattleAnimationBuilder.BodyMuscleCount, half = (HumanTrait.MuscleCount - first) / 2;
+                    track[i] = Enumerable.Range(first, half * 2).Select(muscle => isHeld[(muscle - first) / half] ? sample.Upper[muscle] : own[muscle]).ToArray();
+                }
+
+                for (int m = 0; m < track[0].Length; m++)
+                {
+                    float[] even = Bell(Array.ConvertAll(track, values => values[m]), 1f);
+                    AnimationCurve curve = new AnimationCurve(even.Select((value, i) => new Keyframe(Mathf.Min(i / FrameRate, clip.length), value)).ToArray());
+
+                    for (int i = 0; i < curve.length; i++)
+                        curve.SmoothTangents(i, 0f);
+
+                    AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(string.Empty, typeof(Animator), MuscleProperty(BattleAnimationBuilder.BodyMuscleCount + m)), curve);
+                }
+
+                EditorUtility.SetDirty(clip);
+            }
+        }
+
+        /// The closed fingers evened over the frames and led out of the pose the clip starts from and into the rest.
+        private static void EvenFingers(Sample[] track, Sample start, Sample rest, float[] into, float[] outOf)
+        {
+            for (int muscle = BattleAnimationBuilder.BodyMuscleCount; muscle < HumanTrait.MuscleCount; muscle++)
+            {
+                float[] even = Bell(Array.ConvertAll(track, sample => sample.Upper[muscle]), BodyBell);
+
+                for (int i = 0; i < track.Length; i++)
+                    track[i].Upper[muscle] = Mathf.Lerp(Mathf.Lerp(start.Upper[muscle], even[i], into[i]), rest.Upper[muscle], outOf[i]);
             }
         }
 
@@ -452,8 +763,12 @@ namespace Game.Scripts.Editor.Battle
 
             Vector3 palm = sample.Socket - along * Vector3.Dot(sample.Socket - rig.MainPalm, along);
 
+            Transform off = rig.Animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            Vector3 offFist = off.TransformPoint(rig.OffPalm), haft = socket.position + Vector3.Project(offFist - socket.position, socket.forward);
+
             return new Hold
             {
+                OffPalm = Quaternion.Inverse(off.rotation) * (haft - off.position),
                 Fist = rig.Animator.GetBoneTransform(HumanBodyBones.RightHand).TransformPoint(palm), OffFist = rig.Animator.GetBoneTransform(HumanBodyBones.LeftHand).TransformPoint(rig.OffPalm),
                 Weapon = socket.rotation, Grip = sample.Grip,
                 // The socket may be slid along the haft from the fist: the fist is where the palm is.
@@ -482,7 +797,7 @@ namespace Game.Scripts.Editor.Battle
         /// The way brought to the arms of the model. The player sees on which line the haft lies and where its tip is, not how
         /// steeply it goes away from the eye: it is turned about its tip along the line of sight to pass by the captured fist, and
         /// the fists take the places on it nearest to where the capture has them.
-        private static Haft[] Settle(Haft[] way, Hold[] holds, float length, bool isStill, float[] weights)
+        private static Haft[] Settle(Haft[] way, Hold[] holds, float length, bool isStill, float[] weights, float reach)
         {
             float[] turns = new float[way.Length], rights = new float[way.Length], lefts = new float[way.Length];
             Vector3 Tip(Haft haft) => haft.Butt + haft.Forward * length;
@@ -509,7 +824,7 @@ namespace Game.Scripts.Editor.Battle
                 // Not further than the off arm goes.
                 Vector3 off = haft.Butt - holds[i].OffShoulder;
                 float along = -Vector3.Dot(off, haft.Forward), aside = (off + haft.Forward * along).magnitude;
-                lefts[i] = Mathf.Min(lefts[i], along + Mathf.Sqrt(Mathf.Max(0f, MaxOffReach * MaxOffReach - aside * aside)));
+                lefts[i] = Mathf.Min(lefts[i], along + Mathf.Sqrt(Mathf.Max(0f, reach * reach - aside * aside)));
                 // Nor, slid past the main one, so near its shoulder that the elbow has nowhere to go.
                 float near = Mathf.Sqrt(Mathf.Max(0f, MinOffReach * MinOffReach - aside * aside));
                 lefts[i] = order == 0 && lefts[i] > rights[i] && lefts[i] > along - near && lefts[i] < along + near ? Mathf.Max(along - near, MinSlide) : lefts[i];
@@ -570,24 +885,25 @@ namespace Game.Scripts.Editor.Battle
             return Enumerable.Range(0, values.Length).Select(i => new Vector3(axes[0][i], axes[1][i], axes[2][i])).ToArray();
         }
 
-        private static Quaternion[] Bell(Quaternion[] values)
+        private static Quaternion[] Bell(Quaternion[] values, float sigma = HoldBell)
         {
             Vector4[] near = Array.ConvertAll(values, q => new Vector4(q.x, q.y, q.z, q.w));
 
             for (int i = 1; i < near.Length; i++)
                 near[i] = Vector4.Dot(near[i], near[i - 1]) < 0f ? -near[i] : near[i];
 
-            float[][] axes = Enumerable.Range(0, 4).Select(axis => Bell(Array.ConvertAll(near, value => value[axis]), HoldBell)).ToArray();
+            float[][] axes = Enumerable.Range(0, 4).Select(axis => Bell(Array.ConvertAll(near, value => value[axis]), sigma)).ToArray();
 
             return Enumerable.Range(0, values.Length).Select(i => new Quaternion(axes[0][i], axes[1][i], axes[2][i], axes[3][i]).normalized).ToArray();
         }
 
         /// The blends of a clip (Track): how far it has left the pose it starts from and how far it is back in the rest.
-        private static (float[] into, float[] outOf) Blends(Take take, int count, float duration)
+        private static (float[] into, float[] outOf) Blends(Take take, int count, float duration, bool isWrapped)
         {
             float blendIn = Mathf.Min(BlendIn, take.HitFrom * BlendInShare), outFrom = take.HitTo + (take.Last - take.HitTo) * (1f - BlendOutShare);
             blendIn = take.Previous == null ? blendIn : ChainIn;
-            float start = take.Previous == null ? 0f : take.Lead;
+            float start = (take.Previous == null ? 0f : take.Lead) - (isWrapped ? WrapWait : 0f);
+            blendIn += isWrapped ? WrapLate : 0f;
             float[] own = Enumerable.Range(0, count).Select(i => Mathf.Min(i / FrameRate, duration) * FrameRate / Dungeon.DungeonWeaponLibrary.FootagePace - take.Lead).ToArray();
 
             return (Array.ConvertAll(own, at => blendIn > 0f ? Mathf.SmoothStep(0f, 1f, (at + start) / blendIn) : 1f), Array.ConvertAll(own, at => Mathf.SmoothStep(0f, 1f, (at - outFrom) / (take.Last - outFrom))));

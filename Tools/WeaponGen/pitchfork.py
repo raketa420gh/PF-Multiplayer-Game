@@ -1,7 +1,9 @@
-"""The pitchfork: a hazel pole with a forged three-tined head, a leather wrap and a cord whipping. 2.35 m, the length of the spear.
+"""The pitchfork: a hazel pole with a forged three-tined head, a leather wrap and a cord whipping. 1.76 m. It is laid out 2.35 m long
+(the maps too) and SHORT is then taken out of the pole, the joint under the cord.
 Every part is a swept surface; its relief and its materials are functions of the place on it, so the maps are computed texel by texel
 (no ray baking): scans of Poly Haven blended by wear, dirt, rust and relief into one PBR set (Color, Normal, MetallicOcclusionSmoothness).
 blender --background --factory-startup --python Tools/WeaponGen/pitchfork.py -- <out folder> <scans folder> [texture px] [preview folder]
+A scans folder of "-" leaves the maps of the out folder as they are and makes the mesh alone.
 Scans (CC0, 2K): rough_wood, fine_grained_wood, rust_coarse_01, brown_leather as <name>_col|nor|rgh|dsp.png.
 Metres, z along the pole from the butt, the tines spread along x, -y their hollow. numpy only from Blender, scipy and PIL from the system Python."""
 import bpy, sys, os, subprocess, time
@@ -237,7 +239,7 @@ class Scan:
         return (y, x) if self.turned else (x, y)
 
 
-SCAN = {"rough": Scan("rough_wood", 0.50, ("col", "nor", "dsp")), "fine": Scan("fine_grained_wood", 0.42, ("col", "nor")),
+SCAN = {} if SCANS == "-" else {"rough": Scan("rough_wood", 0.50, ("col", "nor", "dsp")), "fine": Scan("fine_grained_wood", 0.42, ("col", "nor")),
         "rust": Scan("rust_coarse_01", 0.55, ("col", "nor", "rgh")), "hide": Scan("brown_leather", 0.36, ("col", "nor"))}
 
 
@@ -461,6 +463,21 @@ def maps():
 
 
 # ---------------------------------------------------------------- mesh
+SHORT = (0.93, 1.52)  # the stretch of the pole taken out
+
+
+def low(z):
+    return z - np.clip(z - SHORT[0], 0, SHORT[1] - SHORT[0])
+
+
+def shortened(part, p):
+    """The pole without SHORT. Below the joint it comes out of its sway onto the line of the head."""
+    p, z = p.copy(), p[..., 2]
+    if part.name == "pole":
+        for i, sway in enumerate(pole_axis(z)):
+            p[..., i] -= sway * step(0.70, 0.92, z) * (z < SHORT[1])
+    p[..., 2] = low(z)
+    return p
 
 
 def mesh():
@@ -476,7 +493,7 @@ def mesh():
                 axis = p[i, 0] - p[i + 1 if i == 0 else i - 1].mean(0)
                 n[i] = axis / np.linalg.norm(axis)
         base = sum(map(len, points))
-        points.append(p.reshape(-1, 3)); normals.append(n.reshape(-1, 3))
+        points.append(shortened(part, p).reshape(-1, 3)); normals.append(n.reshape(-1, 3))
         uvs.append(np.stack([x + t / TAU * width, y + (s - a) * DENSITY], -1).reshape(-1, 2) / UNIT)
         row = part.sides + 1
         for i in range(len(rings) - 1):
@@ -488,7 +505,9 @@ def mesh():
                     faces.append(q[:3])
                 else:
                     faces += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
-    points, normals, uvs = np.concatenate(points), np.concatenate(normals), np.concatenate(uvs)
+    points = np.concatenate(points)
+    faces = [f for f in faces if np.linalg.norm(np.cross(points[f[1]] - points[f[0]], points[f[2]] - points[f[0]])) > 1e-10 and np.ptp(points[f][:, 2]) + np.ptp(points[f][:, 0]) > 0 and not all(abs(points[f][:, 2] - SHORT[0]) < 1e-6)]
+    normals, uvs = np.concatenate(normals), np.concatenate(uvs)
     data = bpy.data.meshes.new(NAME)
     data.from_pydata(points.tolist(), [], faces)
     layer = data.uv_layers.new(name="UVMap")
@@ -547,6 +566,7 @@ def preview(obj):
     os.makedirs(PREVIEW, exist_ok=True)
     for name, look, way, wide, w, h in (("whole", (0, 0, 1.175), (0.25, -1, 0.1), 2.45, 420, 1700), ("head", (0, 0, 2.0), (0.35, -1, 0.15), 0.78, 900, 1300), ("socket", (0, 0, 1.70), (-0.5, -1, 0.2), 0.34, 760, 1200),
                                         ("boss", (0, 0, 1.965), (0.3, -1, -0.3), 0.19, 1000, 760), ("grip", (0, 0, 0.17), (0.6, -1, -0.45), 0.40, 640, 1200), ("mid", (0, 0, 0.98), (-0.7, -1, 0.1), 0.34, 640, 1200)):
+        look = (look[0], look[1], low(look[2]))
         camera.location = Vector(look) + Vector(way).normalized() * 3
         camera.rotation_euler = (Vector(look) - camera.location).to_track_quat("-Z", "Y").to_euler()
         camera.data.ortho_scale = wide
@@ -557,7 +577,8 @@ def preview(obj):
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 os.makedirs(OUT, exist_ok=True)
-maps()
+if SCANS != "-":
+    maps()
 print("maps", round(time.time() - START), "s", flush=True)
 result = mesh()
 material(result)

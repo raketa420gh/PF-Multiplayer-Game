@@ -10,6 +10,7 @@ capture itself, smoothed the same way; the recovery of a single attack goes into
   hold: {id: [x, y]} pixels added to the marks round the hit (a thrust stops within a few pixels of the crosshair: on it);
   collar: metres from the tip to the mark `wc`; unseen: weight of a mark made with the tip out of the view;
   weights: {id: {frame: weight}} of marks to trust less than 1 (a blended frame of the video);
+  guardIn: footage frames in which the riposte comes out of the guard (default 14);
   slides, guardSlides: metres from the butt to the right and the left fist in those two poses;
   return: {id: {after: frames past the hit, bulge: [x, y, z]}} how a blow that is not followed by the next one goes back into the
   rest: how long it stays in its stop and how far aside the haft passes halfway, metres;
@@ -21,7 +22,12 @@ capture itself, smoothed the same way; the recovery of a single attack goes into
   strike: [from, to] metres from the butt, the part of the weapon that has to meet the crosshair (default: all of it);
   follow: {"over": metres, "turn": footage frames} a blow that is stopped dead and thrown back in the footage: here it runs out
   this much further the way it went and turns back gently, that many frames late (default: as the footage has it);
+  snap: {id: {"from", "to": footage frames of the blow in the capture, "stroke": how many it takes here, "sharp": how late it gathers
+  its speed (2 = evenly), "draw": metres it is drawn back before, "over": metres it runs on by its own weight after}} a blow that is
+  slow to start and whips: its way is the same, the frames before it wait. The body keeps the footage's time and so leads the weapon;
   push: {id: metres} the hit goes this much deeper along the player's line of sight than the capture has it.
+weapon.json: "modelLength": the weapon of the game is this long (the tip stays on the marks, the fists where they are); "handover":
+footage frames after the hit of each attack at which the next clip takes over.
 """
 import json, math, os, sys
 import numpy as np
@@ -60,6 +66,8 @@ def main():
     mocap, camera, entries, own = read('mocap.json'), read('fp_cam.json'), {e['id']: e for e in read('motions.json')}, read('fp_rail.json')
     chain = dict(read('handoff.json').get('chain', {})) if os.path.exists(os.path.join(folder, 'handoff.json')) else {}
     length, joints = mocap['length'], mocap['joints']
+    weapon = read('weapon.json')
+    model, handover = weapon.get('modelLength', length), weapon.get('handover', [])
     motions = {m['id']: m for m in mocap['motions']}
     points = {k: np.array(m['data']).reshape(m['frames'], len(joints), 3) for k, m in motions.items()}
     joint = lambda k, name: points[k][:, joints.index(name)]
@@ -221,8 +229,49 @@ def main():
             return np.array([v[1] + (v[0] - v[1]) * length / np.linalg.norm(v[0] - v[1]), v[1]])
         return at
 
+    def snapped(k, lead, way):
+        """The blow with its own run of speed (see `snap`): clip footage frame -> the frame of the way it is at, and the pose."""
+        if k not in own.get('snap', {}): return lambda at: at, way
+        s = own['snap'][k]
+        begin, stop, stroke = s['from'] + lead, s['to'] + lead, s['stroke']
+        fine = np.linspace(begin, stop, 200); tips = np.array([cut(way(f))[1] for f in fine])
+        arc = np.append(0, np.cumsum(np.linalg.norm(np.diff(tips, axis=0), axis=1))); arc /= arc[-1]
+        wait = max(begin - 14, 0)
+
+        def clock(at):
+            if at <= wait or at >= stop: return at
+            if at < stop - stroke:
+                x = (at - wait) / (stop - stroke - wait)
+                # Goes on as it went and comes to a stand where the blow sets off.
+                slope = (stop - stroke - wait) / (begin - wait)
+                return wait + (begin - wait) * min(1 - (1 - x) ** slope if slope > 1 else x, 1)
+            x = (at - stop + stroke) / stroke
+            return float(np.interp(1 - (1 - x ** s['sharp']) ** 1.8, arc, fine))
+
+        def pose(at):
+            p = way(clock(at)); along = (p[1] - p[0]) / np.linalg.norm(p[1] - p[0])
+            back = s.get('draw', 0) * math.exp(-0.5 * ((at - (stop - stroke)) / (3.5 if at < stop - stroke else 1.5)) ** 2)
+            x = max(at - stop, 0) / 4
+            return p + along * (s.get('over', 0) * x * math.exp(1 - x) - back)
+        return clock, pose
+
+    def cut(p):
+        """The model's weapon in the footage's fists: as long as it is, the tip on the line of sight of the footage's while that is in view."""
+        if model == length: return p
+        along = (p[1] - p[0]) / np.linalg.norm(p[1] - p[0]); short = p[0] + along * model
+        sight = (p[1] - EYE) / np.linalg.norm(p[1] - EYE); from_eye = EYE - p[0]
+        b = sight @ from_eye; root = b * b - from_eye @ from_eye + model * model
+        t = ease((sight[2] - 0.55) / 0.35)
+        if t <= 0 or root <= 0: return np.array([p[0], short])
+        seen_tip = EYE + sight * (math.sqrt(root) - b)
+        way_on = along * (1 - t) + (seen_tip - p[0]) / model * t
+        return np.array([p[0], p[0] + way_on / np.linalg.norm(way_on) * model])
+
     series = track(keys, first, last, own.get('stiffness', 0.02))
     clips = []
+
+    # Footage frames after the hit before at which the clip of an attack begins.
+    cuts = {k: handover[n] for n, k in enumerate(ids[1:]) if n < len(handover)}
 
     def hands(k, frame, side):
         if side not in motions[k].get('hands', {}): return mocap['grip']
@@ -230,14 +279,17 @@ def main():
         return float(np.interp(frame, np.arange(len(a)), np.convolve(np.pad(a, 9, 'edge'), kernel, 'valid')))
 
     def emit(name, k, lead, before, way):
+        clock, way = snapped(k, lead, way)
+        after = cuts.get(k, 0)
         hit, frames = entries[k]['hit'], motions[k]['frames']
         duration = (lead + frames - 1) * PACE; count = math.ceil(duration - 1e-3) + 1
-        poses, slides = [], []
+        poses, slides, clocks = [], [], []
         for i in range(count):
             at = min(i, duration) / PACE
-            poses.append(way(at))
+            poses.append(cut(way(at)))
+            clocks.append(clock(at)); at = clocks[-1]
             j = ease((at - lead + 5) / 10) if before else 1
-            slides.append([hands(k, at - lead, s) * j + (hands(before, entries[before]['hit'][1] + at, s) * (1 - j) if before else 0) for s in 'rl'])
+            slides.append([hands(k, at - lead, s) * j + (hands(before, entries[before]['hit'][1] + after + at, s) * (1 - j) if before else 0) for s in 'rl'])
             idle = np.array(own['slides'])
             out = ease((at - lead - hit[1] - 0.35 * (frames - hit[1])) / (0.6 * (frames - hit[1])))
             slides[-1] = np.array(slides[-1]) * (1 - out) + idle * out
@@ -247,8 +299,8 @@ def main():
         window = range(math.ceil((lead + hit[0]) * PACE - 1e-3), math.floor((lead + hit[1]) * PACE - 1e-3) + 1)
 
         def off(i):
-            b, t = poses[i] - EYE; along = (t - b) / length
-            low, high = (length * 0.85, length) if k in mocap_thrusts else own.get('strike', [0, length])
+            b, t = poses[i] - EYE; along = (t - b) / model
+            low, high = (model * 0.85, model) if k in mocap_thrusts else own.get('strike', [0, model])
             b, t = b + along * low, b + along * high; d = (t - b)[:2]
             return b[:2] + d * np.clip(-b[:2] @ d / max(d @ d, 1e-9), 0, 1)
 
@@ -261,7 +313,7 @@ def main():
         for _ in range(3):
             poses = poses - np.append(off(peak), 0) * np.exp(-0.5 * ((np.arange(count) - peak) / 5) ** 2)[:, None, None]
         print(f'{name}: {count} frames, window {window[0]}-{window[-1]}, peak {peak}, corrected {first_miss:.4f}, miss {miss(peak):.4f}, tip z {poses[peak][1][2]:.2f}')
-        clips.append(dict(id=k, frames=count, peak=peak, butt=poses[:, 0].round(5).ravel().tolist(), tip=poses[:, 1].round(5).ravel().tolist(), right=slides[:, 0].round(4).tolist(), left=slides[:, 1].round(4).tolist(), still=k in own.get('still', [])))
+        clips.append(dict(id=k, frames=count, peak=peak, butt=poses[:, 0].round(5).ravel().tolist(), tip=poses[:, 1].round(5).ravel().tolist(), right=slides[:, 0].round(4).tolist(), left=slides[:, 1].round(4).tolist(), still=k in own.get('still', []), **(dict(clock=np.round(clocks, 3).tolist()) if k in own.get('snap', {}) else {})))
         return poses
 
     mocap_thrusts = read('weapon.json').get('thrusts', [])
@@ -302,9 +354,9 @@ def main():
             previous = k
 
     for n, k in enumerate(ids if 'phase' not in own else []):
-        hit = entries[k]['hit']; lead = max(chain[k] - entries[previous]['hit'][1], 0) if previous else 0
+        hit = entries[k]['hit']; lead = max(chain[k] - entries[previous]['hit'][1] - cuts.get(k, 0), 0) if previous else 0
         way = series if k == ids[-1] else recovery(k)
-        begin = start[previous] + entries[previous]['hit'][1] if previous else 0
+        begin = start[previous] + entries[previous]['hit'][1] + cuts.get(k, 0) if previous else 0
         strike = start[k] + hit[0]; at0 = lead + hit[0]
         end = last - 3 - (start[k] + motions[k]['frames'] - 1) if k == ids[-1] else 0
 
@@ -319,16 +371,19 @@ def main():
         frames = motions['rip']['frames'] - 1
         keys = [(-8, guard, 1), (-4, guard, 1), (0, guard, 1)]
         for f in np.arange(1, frames, 1.0):
-            a, b = ease(f / 14), ease((f - 62) / (frames - 62))
+            a, b = ease(f / own.get('guardIn', 14)), ease((f - 62) / (frames - 62))
             onward = np.array([0, 0, own['push'].get('rip', 0) * math.exp(-0.5 * (max(entries['rip']['hit'][0] - f, 0, f - entries['rip']['hit'][1]) / 7) ** 2)])
             if 'phase' in own:
                 keys.append((f, lay(lay(guard, captured('rip', f) + onward, ease(f / (entries['rip']['hit'][0] * 0.6))), rest, b), 0.25))
+                continue
+            if 'guardIn' in own:
+                keys.append((f, lay(lay(guard, captured('rip', f) + onward, a), rest, b), 0.25))
                 continue
             keys.append((f, (captured('rip', f) + onward + (guard - captured('rip', 0)) * (1 - a)) * (1 - b) + rest * b, 0.25))
         keys += [(frames - 1, rest, 1), (frames, rest, 1), (frames + 3, rest, 1)]
         result['rip'] = emit('Riposte', 'rip', 0, None, followed('rip', track(keys, -8, frames + 3, own.get('stiffnessRip', 0.5))))
 
-    json.dump(dict(length=length, clips=clips), open(os.path.join(folder, 'fp_path.json'), 'w'))
+    json.dump(dict(length=model, clips=clips), open(os.path.join(folder, 'fp_path.json'), 'w'))
 
     if '--table' in sys.argv:
         for k, p in result.items():

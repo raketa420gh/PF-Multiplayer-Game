@@ -158,6 +158,8 @@ namespace Game.Scripts.Editor.Battle
         public float CastTip;
         /// Degrees the weapon arm rocks in step with a run while the weapon is at rest.
         public float IdleSway;
+        /// Seconds one swing of a series fades into the next; 0 = as any weapon's.
+        public float SwingFade;
 
         /// Taking the weapon out, in seconds from the start, ending on the idle pose; none = the idle plays for half the
         /// plain equip time. The weapon appears in the hand at EquipShown.

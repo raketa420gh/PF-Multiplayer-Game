@@ -253,7 +253,7 @@ namespace Game.Scripts.Editor.Dungeon
             return BuildGenerated("Halberd", NewWeaponMeshes.Halberd);
         }
 
-        /// The pitchfork as long as the spear, 2.35 m (Tools/WeaponGen/pitchfork.py): the right fist 15 cm over the butt, the middle tine on
+        /// The pitchfork, 1.76 m (Tools/WeaponGen/pitchfork.py): the right fist 15 cm over the butt, the middle tine on
         /// the line of the shaft, the tines side by side in the first thrust.
         public static GameObject BuildPitchfork()
         {

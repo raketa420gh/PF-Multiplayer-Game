@@ -530,7 +530,7 @@ namespace Game.Scripts.Editor.Dungeon
             return spear;
         }
 
-        /// The pitchfork fights as the spear does (the same rest, taking out and block, its first two thrusts), but has no third blow and
+        /// The pitchfork, a quarter shorter than the spear, fights as it does (the same rest and taking out, its first two thrusts), but has no third blow and
         /// ripostes with a thrust, not a sweep (Docs/Tasks/WeaponAnimations/tools/pitchfork.py).
         private static WeaponDefinition CreatePitchfork()
         {
@@ -540,13 +540,15 @@ namespace Game.Scripts.Editor.Dungeon
             pitchfork.DisplayName = "Pitchfork";
             pitchfork.Kind = WeaponKind.TwoHanded;
             pitchfork.IsRound = true;
-            pitchfork.Reach = 2.77f;
+            pitchfork.Reach = 2.18f;
+            // The clips of the series are cut where the game chains them (weapon.json "handover").
+            pitchfork.SwingFade = 0.1f;
             pitchfork.DeflectDuration = 0.9f;
             pitchfork.Riposte.Stagger = 0.4f;
             pitchfork.BlockImpact = 0.3f;
             pitchfork.BlockRecovery = 0.45f;
             pitchfork.BlockMove = 0.65f;
-            pitchfork.BlockBoxCenter = new Vector3(0f, 0f, 0.55f);
+            pitchfork.BlockBoxCenter = new Vector3(0f, 0f, 0.5f);
             pitchfork.BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.6f);
 
             return pitchfork;
