@@ -53,6 +53,7 @@ namespace Game.Scripts.Editor.Dungeon
         public const string FalchionShield = "FalchionShield";
         public const string FalchionEcu = "FalchionEcu";
         public const string Halberd = "Halberd";
+        public const string Pitchfork = "Pitchfork";
         /// How much lower than a player a skeleton holds its crossbow.
         private const float SkeletonCrossbowDrop = 0.3f;
         /// The bolt's tip at the front of the tiller groove, in the crossbow's own space (DungeonWeaponPrefabBuilder.BuildCrossbow).
@@ -107,7 +108,7 @@ namespace Game.Scripts.Editor.Dungeon
         public static readonly string[] CatalogOrder =
         {
             SwordShield, Bow, SwordShieldLeft, Fists, ArmingSword, BattleAxe, Crossbow, Staff, MaceShield, Spellbook, RatBite, MorningStar, SwordEcu, MaceEcu, VikingSword, VikingShield, VikingEcu, Torch, Misericorde, MisericordeShield, MisericordeEcu, Poniard,
-            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow, WarMaul, SkeletonStaff, Spear, Falchion, FalchionShield, FalchionEcu, Halberd
+            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow, WarMaul, SkeletonStaff, Spear, Falchion, FalchionShield, FalchionEcu, Halberd, Pitchfork
         };
 
         private static readonly string[] s_drawnOverShoulder = { ArmingSword, BattleAxe, Staff, VikingSword, Misericorde, Poniard };
@@ -161,7 +162,7 @@ namespace Game.Scripts.Editor.Dungeon
             ["Round Shield"] = (1, 4), ["Écu"] = (1, 5), ["Battle Axe"] = (4, 4), ["Bow"] = (3, 3), ["Crossbow"] = (4, 4),
             ["Viking Sword"] = (3, 3), ["Torch"] = (2, 1), ["Misericorde"] = (2, 3), ["Poniard"] = (2, 3), ["Zweihander"] = (4, 4), ["Club"] = (4, 3),
             ["Skeleton Sword"] = (3, 3), ["Flanged Mace"] = (4, 3), ["Skeleton Crossbow"] = (4, 4), ["War Maul"] = (6, 4), ["Skeleton Staff"] = (4, 3),
-            ["Spear"] = (4, 4), ["Falchion"] = (4, 3), ["Halberd"] = (5, 4)
+            ["Spear"] = (4, 4), ["Falchion"] = (4, 3), ["Halberd"] = (5, 4), ["Pitchfork"] = (4, 3)
         };
 
         /// Our swings run the clips of Dark and Darker at this share of their length, so its gaps between events are cut the same way.
@@ -184,6 +185,7 @@ namespace Game.Scripts.Editor.Dungeon
             ["Zweihander"] = new[] { (0.334f, 0.768f), (0.567f, 0.840f) },
             ["War Maul"] = new[] { (0.034f, 0.484f), (0.267f, 0.717f) },
             ["Spear"] = new[] { (0.278f, 0.486f), (0.319f, 0.727f) },
+            ["Pitchfork"] = new[] { (0.278f, 0.486f) },
             ["Misericorde"] = new[] { (0.115f, 0.322f), (0.230f, 0.450f) },
             ["Poniard"] = new[] { (0.115f, 0.322f), (0.230f, 0.450f) },
             ["Magic Staff"] = new[] { (0.286f, 0.600f) }
@@ -299,7 +301,8 @@ namespace Game.Scripts.Editor.Dungeon
                 CreateSkeletonStaff(),
                 CreateSpear(),
                 CreateFalchion(),
-                CreateHalberd()
+                CreateHalberd(),
+                CreatePitchfork()
             };
 
             // Every weapon of the hands without a draw of its own is taken out from over the shoulder; belt items come up from the
@@ -525,6 +528,28 @@ namespace Game.Scripts.Editor.Dungeon
             spear.BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.6f);
 
             return spear;
+        }
+
+        /// The pitchfork fights as the spear does (the same rest, taking out and block, its first two thrusts), but has no third blow and
+        /// ripostes with a thrust, not a sweep (Docs/Tasks/WeaponAnimations/tools/pitchfork.py).
+        private static WeaponDefinition CreatePitchfork()
+        {
+            WeaponDefinition pitchfork = FromFootage(PitchforkMotions.Read(), PitchforkMotions.Spec, null, 0, 0f);
+            pitchfork.Prefix = Pitchfork;
+            FootageMocap.Apply(pitchfork, new[] { 33, 37 }, 50, 0.65f);
+            pitchfork.DisplayName = "Pitchfork";
+            pitchfork.Kind = WeaponKind.TwoHanded;
+            pitchfork.IsRound = true;
+            pitchfork.Reach = 2.77f;
+            pitchfork.DeflectDuration = 0.9f;
+            pitchfork.Riposte.Stagger = 0.4f;
+            pitchfork.BlockImpact = 0.3f;
+            pitchfork.BlockRecovery = 0.45f;
+            pitchfork.BlockMove = 0.65f;
+            pitchfork.BlockBoxCenter = new Vector3(0f, 0f, 0.55f);
+            pitchfork.BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.6f);
+
+            return pitchfork;
         }
 
         /// The falchion of Dark and Darker, a heavy one-handed cutter: the rest and the block keyed (FalchionMotions), the series and

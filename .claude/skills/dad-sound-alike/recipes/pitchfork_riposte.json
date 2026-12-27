@@ -1,0 +1,98 @@
+{
+ "name": "pitchfork_riposte",
+ "variants": 12,
+ "about": "A thrust straight out of the guard: short, sharp, heavier than the first. Layers are the project's own CC0-built takes and the tines' ring (scripts/tine_ring.py).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "reference": "D:/DaD_Sounds/Monsters_SkeletonSpear_Attack_2",
+ "length_ms": 480,
+ "seed": 90300,
+ "peak_db": -2,
+ "match": 0.5,
+ "fade_ms": 150,
+ "layers": [
+  {
+   "src": "spear/swing_*.wav",
+   "at_ms": [
+    0,
+    6
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    0,
+    2
+   ]
+  },
+  {
+   "src": "zweihander/swing4_*.wav",
+   "at_ms": [
+    0,
+    10
+   ],
+   "gain_db": [
+    -7,
+    -4
+   ],
+   "pitch": [
+    3,
+    5
+   ],
+   "hp": 350,
+   "fade_in_ms": 30,
+   "snap": {
+    "hold": [
+     90,
+     110
+    ],
+    "tau": [
+     26,
+     34
+    ]
+   }
+  },
+  {
+   "src": "arming/swing_*.wav",
+   "at_ms": [
+    8,
+    20
+   ],
+   "gain_db": [
+    -11,
+    -8
+   ],
+   "pitch": [
+    5,
+    8
+   ],
+   "hp": 1800,
+   "snap": {
+    "hold": [
+     80,
+     100
+    ],
+    "tau": [
+     24,
+     30
+    ]
+   }
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/rattle_*.wav",
+   "at_ms": [
+    130,
+    160
+   ],
+   "gain_db": [
+    -30,
+    -26
+   ],
+   "pitch": [
+    0,
+    2
+   ],
+   "hp": 500
+  }
+ ]
+}

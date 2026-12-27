@@ -24,6 +24,8 @@ namespace Game.Scripts.Dungeon
         public bool IsFocus => _isFocus;
         /// Classes that may wield the weapon on top of its weapon class; empty means every class allowed that weapon class.
         public ClassConfig[] Classes => _classes;
+        /// Classes that wield the weapon without mastery of its weapon class.
+        public ClassConfig[] OpenTo => _openTo;
         /// Ammunition taken from the bag in this order (loose arrows before a quiver); none means it never runs out.
         public ItemConfig[] Ammo => _ammo;
         /// Turn of the model lying on the ground (shields: face up).
@@ -70,6 +72,9 @@ namespace Game.Scripts.Dungeon
         private ClassConfig[] _classes = Array.Empty<ClassConfig>();
 
         [SerializeField]
+        private ClassConfig[] _openTo = Array.Empty<ClassConfig>();
+
+        [SerializeField]
         private ItemConfig[] _ammo = Array.Empty<ItemConfig>();
 
         [SerializeField]
@@ -103,10 +108,10 @@ namespace Game.Scripts.Dungeon
             return hasShield && _weaponsWithShield[off.ShieldIndex] != null ? _weaponsWithShield[off.ShieldIndex] : _weapon;
         }
 
-        /// The weapon mask (ClassConfig.WeaponMask) opens it by its weapon class, or by the magical trait for a focus.
+        /// The weapon mask (ClassConfig.WeaponMask) opens it by its weapon class, or by the magical trait for a focus; some classes need neither.
         public bool Fits(ClassConfig config, int weaponMask)
         {
-            bool isOpen = (weaponMask & (1 << (int)_weaponClass)) != 0 || (_isFocus && (weaponMask & ClassConfig.MagicBit) != 0);
+            bool isOpen = (weaponMask & (1 << (int)_weaponClass)) != 0 || (_isFocus && (weaponMask & ClassConfig.MagicBit) != 0) || Array.IndexOf(_openTo, config) >= 0;
 
             return isOpen && (_classes.Length == 0 || Array.IndexOf(_classes, config) >= 0);
         }

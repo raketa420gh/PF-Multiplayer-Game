@@ -11,7 +11,7 @@ namespace Game.Scripts.Editor.Battle
         public static SwordSpec Spec => s_spec;
 
         /// Footage frames (60 Hz), model space metres: +Z ahead, +X right. See SwordFootage.Parse for the words.
-        private const string Keys = @"# Spear keys. Footage frames (60 Hz; the clips play at the game's pace), model space metres: +Z ahead, +X right.
+        internal const string Keys = @"# Spear keys. Footage frames (60 Hz; the clips play at the game's pace), model space metres: +Z ahead, +X right.
 # motion <id> [after <id> <frame|end>] [thrust] [back] frames <n> [windup <f> active <f> peak <f>] [shown <f>] title <Name>
 # key <frame> grip(x y z) haft(x y z), from the butt to the point | idle <frame>
 # to <bow> <turn right> <lean right> | lh <left hand off the haft, x y z>

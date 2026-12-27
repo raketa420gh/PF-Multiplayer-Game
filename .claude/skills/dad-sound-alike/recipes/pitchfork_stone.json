@@ -1,0 +1,75 @@
+{
+ "name": "pitchfork_stone",
+ "variants": 12,
+ "about": "Tines on stone: a dry clang, all three ring out. Layers are the project's own CC0-built takes and the tines' ring (scripts/tine_ring.py).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "length_ms": 900,
+ "seed": 91300,
+ "peak_db": -2,
+ "match": 0,
+ "fade_ms": 200,
+ "layers": [
+  {
+   "src": "dagger/stone_*.wav",
+   "at_ms": [
+    0,
+    2
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -5,
+    -2
+   ]
+  },
+  {
+   "src": "dagger/stone_*.wav",
+   "at_ms": [
+    5,
+    12
+   ],
+   "gain_db": [
+    -7,
+    -4
+   ],
+   "pitch": [
+    -1,
+    1
+   ]
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/hit_*.wav",
+   "at_ms": [
+    0,
+    3
+   ],
+   "gain_db": [
+    -7,
+    -4
+   ],
+   "pitch": [
+    -1,
+    1
+   ],
+   "hp": 300
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/rattle_*.wav",
+   "at_ms": [
+    60,
+    120
+   ],
+   "gain_db": [
+    -20,
+    -16
+   ],
+   "pitch": [
+    0,
+    2
+   ],
+   "hp": 500
+  }
+ ]
+}

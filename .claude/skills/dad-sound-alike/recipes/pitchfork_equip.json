@@ -1,0 +1,71 @@
+{
+ "name": "pitchfork_equip",
+ "variants": 12,
+ "about": "The pole caught by the hands, the loose head ticking in its socket. Layers are the project's own CC0-built takes and the tines' ring (scripts/tine_ring.py).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "reference": "D:/DaD_Sounds/Wp_Spear_Equip",
+ "length_ms": 950,
+ "seed": 90400,
+ "peak_db": -2,
+ "match": 0.35,
+ "fade_ms": 150,
+ "layers": [
+  {
+   "src": "spear/equip_*.wav",
+   "at_ms": [
+    0,
+    10
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -2,
+    0
+   ]
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/rattle_*.wav",
+   "at_ms": [
+    205,
+    235
+   ],
+   "gain_db": [
+    -17,
+    -13
+   ],
+   "pitch": [
+    -1,
+    2
+   ],
+   "hp": 400
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/hit_*.wav",
+   "at_ms": [
+    285,
+    330
+   ],
+   "gain_db": [
+    -23,
+    -19
+   ],
+   "pitch": [
+    0,
+    3
+   ],
+   "hp": 700,
+   "snap": {
+    "hold": [
+     20,
+     30
+    ],
+    "tau": [
+     60,
+     80
+    ]
+   }
+  }
+ ]
+}

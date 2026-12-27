@@ -1,0 +1,103 @@
+{
+ "name": "pitchfork_drop",
+ "variants": 12,
+ "about": "Falls flat on the floor: the head lands with a clang, the pole clatters after it. Layers are the project's own CC0-built takes and the tines' ring (scripts/tine_ring.py).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "length_ms": 1300,
+ "seed": 90800,
+ "peak_db": -1,
+ "match": 0,
+ "fade_ms": 250,
+ "layers": [
+  {
+   "src": "spear/drop_*.wav",
+   "at_ms": [
+    12,
+    25
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    0,
+    2
+   ]
+  },
+  {
+   "src": "warmaul/stone_*.wav",
+   "at_ms": [
+    0,
+    6
+   ],
+   "gain_db": [
+    -13,
+    -10
+   ],
+   "pitch": [
+    4,
+    7
+   ],
+   "hp": 700,
+   "snap": {
+    "hold": [
+     25,
+     40
+    ],
+    "tau": [
+     40,
+     55
+    ]
+   }
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/hit_*.wav",
+   "at_ms": [
+    0,
+    6
+   ],
+   "gain_db": [
+    -7,
+    -4
+   ],
+   "pitch": [
+    -1,
+    1
+   ],
+   "hp": 300
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/rattle_*.wav",
+   "at_ms": [
+    140,
+    230
+   ],
+   "gain_db": [
+    -14,
+    -10
+   ],
+   "pitch": [
+    0,
+    2
+   ],
+   "hp": 400
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/rattle_*.wav",
+   "at_ms": [
+    420,
+    620
+   ],
+   "gain_db": [
+    -24,
+    -18
+   ],
+   "pitch": [
+    0,
+    2
+   ],
+   "hp": 400,
+   "chance": 0.7
+  }
+ ]
+}

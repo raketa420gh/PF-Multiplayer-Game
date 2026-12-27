@@ -1,0 +1,61 @@
+{
+ "name": "pitchfork_place",
+ "variants": 12,
+ "about": "Laid down in the bag: the shaft's knock, the tines ring after it. Layers are the project's own CC0-built takes and the tines' ring (scripts/tine_ring.py).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "reference": "D:/DaD_Sounds/Item_2D_Spear_Drop",
+ "length_ms": 850,
+ "seed": 90600,
+ "peak_db": -2,
+ "match": 0.35,
+ "fade_ms": 150,
+ "layers": [
+  {
+   "src": "spear/place_*.wav",
+   "at_ms": [
+    0,
+    8
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -2,
+    0
+   ]
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/hit_*.wav",
+   "at_ms": [
+    14,
+    30
+   ],
+   "gain_db": [
+    -15,
+    -11
+   ],
+   "pitch": [
+    0,
+    2
+   ],
+   "hp": 400
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/rattle_*.wav",
+   "at_ms": [
+    120,
+    170
+   ],
+   "gain_db": [
+    -22,
+    -18
+   ],
+   "pitch": [
+    1,
+    3
+   ],
+   "hp": 500
+  }
+ ]
+}

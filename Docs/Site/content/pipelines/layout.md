@@ -48,6 +48,7 @@
 |---|---|
 | `tools/video_to_animation/` | Скрипты чтения футажа (`sheet.py`, `sheet2.py`, `frames.py`, `cuts.py`, `slow.py`, `refseq.py`, `fpseq.py`, `oursheet.py`), `BRIEF.md` для читателей, `compare.html` |
 | `Tools/ClothesFit/` | Грубая посадка одежды Tripo на тело игрока в headless Blender (`lib.py`, `fit_pauper.py`) и экспорт готового комплекта в FBX для Unity (`export_fbx.py`), см. [Подгонка одежды в Blender](#/pipelines/clothes-fit) |
+| `Tools/WeaponGen/` | Модели оружия кодом в headless Blender: FBX и PBR-текстуры (цвет, нормали, металл/AO/гладкость). Вилы: `blender --background --factory-startup --python Tools/WeaponGen/pitchfork.py -- <папка> <папка сканов> [размер] [папка превью]`, пути абсолютные; сканы CC0 — rough_wood, fine_grained_wood, rust_coarse_01, brown_leather |
 | `Tools/NpcRig/` | Скелет и веса для статичной T-позы NPC в headless Blender и экспорт в FBX: `blender --background --factory-startup Docs/ArtSource/Blender/QuartermasterHalvard/QuartermasterHalvard.blend --python Tools/NpcRig/rig_halvard.py -- <путь к FBX>` |
 | `tools/RoomLayouts/index.html` | Страница «Катакомбы — макеты комнат» |
 | `Builds/DedicatedServer/` | `DungeonServer.exe` (устаревание определять по `DungeonServer_Data/Managed/Assembly-CSharp.dll`) |

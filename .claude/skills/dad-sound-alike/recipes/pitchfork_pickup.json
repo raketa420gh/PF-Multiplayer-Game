@@ -1,0 +1,44 @@
+{
+ "name": "pitchfork_pickup",
+ "variants": 12,
+ "about": "Taken off the floor: the wood in the hand, iron scraping free. Layers are the project's own CC0-built takes and the tines' ring (scripts/tine_ring.py).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "length_ms": 800,
+ "seed": 90700,
+ "peak_db": -2,
+ "match": 0,
+ "fade_ms": 200,
+ "layers": [
+  {
+   "src": "spear/pickup_*.wav",
+   "at_ms": [
+    0,
+    8
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -1,
+    1
+   ]
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/rattle_*.wav",
+   "at_ms": [
+    40,
+    90
+   ],
+   "gain_db": [
+    -16,
+    -12
+   ],
+   "pitch": [
+    0,
+    2
+   ],
+   "hp": 500
+  }
+ ]
+}

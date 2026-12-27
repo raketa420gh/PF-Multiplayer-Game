@@ -1,0 +1,60 @@
+{
+ "name": "pitchfork_head",
+ "variants": 12,
+ "about": "The same in the skull: harder, a crack of bone. Layers are the project's own CC0-built takes and the tines' ring (scripts/tine_ring.py).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "length_ms": 650,
+ "seed": 91000,
+ "peak_db": -2,
+ "match": 0,
+ "fade_ms": 150,
+ "layers": [
+  {
+   "src": "dagger/head_*.wav",
+   "at_ms": [
+    0,
+    2
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -2,
+    0
+   ]
+  },
+  {
+   "src": "dagger/flesh_*.wav",
+   "at_ms": [
+    6,
+    12
+   ],
+   "gain_db": [
+    -6,
+    -3
+   ],
+   "pitch": [
+    0,
+    2
+   ],
+   "hp": 300
+  },
+  {
+   "src": "arming/bone_*.wav",
+   "at_ms": [
+    3,
+    8
+   ],
+   "gain_db": [
+    -11,
+    -8
+   ],
+   "pitch": [
+    0,
+    2
+   ],
+   "hp": 500
+  }
+ ]
+}

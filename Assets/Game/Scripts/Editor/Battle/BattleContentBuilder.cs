@@ -100,6 +100,7 @@ namespace Game.Scripts.Editor.Battle
             GameObject spear = DungeonWeaponPrefabBuilder.BuildSpear();
             GameObject falchion = DungeonWeaponPrefabBuilder.BuildFalchion();
             GameObject halberd = DungeonWeaponPrefabBuilder.BuildHalberd();
+            GameObject pitchfork = DungeonWeaponPrefabBuilder.BuildPitchfork();
             arrow = BattleWeaponPrefabBuilder.BuildArrow();
             magicOrb = DungeonWeaponPrefabBuilder.BuildMagicOrb();
 
@@ -128,6 +129,7 @@ namespace Game.Scripts.Editor.Battle
                 [DungeonWeaponLibrary.Spear] = new[] { (spear, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.Falchion] = new[] { (falchion, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.Halberd] = new[] { (halberd, WeaponSocket.RightHand) },
+                [DungeonWeaponLibrary.Pitchfork] = new[] { (pitchfork, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.SkeletonSword] = new[] { (sword, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.SkeletonStaff] = new[] { (staff, WeaponSocket.RightHand) },
                 // The torch is the belt item in the hand.

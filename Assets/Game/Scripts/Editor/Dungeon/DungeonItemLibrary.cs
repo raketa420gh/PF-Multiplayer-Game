@@ -48,6 +48,8 @@ namespace Game.Scripts.Editor.Dungeon
         public string Material;
         public string Set;
         public string[] Classes;
+        /// Classes that wield a weapon without mastery of its weapon class.
+        public string[] OpenTo;
 
         public ConsumableEffect Effect;
         public float Magnitude;
@@ -413,6 +415,11 @@ namespace Game.Scripts.Editor.Dungeon
             items.Add(Weapon("Halberd", DungeonWeaponLibrary.Halberd, WeaponClass.Spear, 2, 5, 50f, "Hb", s_steel, 70,
                 "An axe, a hook and a spike on a long haft. A chop, a thrust and a chop from the other side; slow and heavy.", twoHanded: true,
                 classes: new[] { Mercenary, "Alchemist", "Knave" }));
+            // A farm tool: whoever has held a fork needs no training. The Huntsman takes it with the spears.
+            ItemDef pitchfork = Weapon("Pitchfork", DungeonWeaponLibrary.Pitchfork, WeaponClass.Spear, 1, 5, 40f, "Pf", s_steel, 20,
+                "Three rusty tines on a hazel pole. Two straight thrusts, and anyone who ever pitched hay knows them.", twoHanded: true);
+            pitchfork.OpenTo = new[] { Mercenary, Confessor };
+            items.Add(pitchfork);
 
             return items;
         }

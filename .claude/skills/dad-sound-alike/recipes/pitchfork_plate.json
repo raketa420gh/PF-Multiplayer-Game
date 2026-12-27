@@ -1,0 +1,59 @@
+{
+ "name": "pitchfork_plate",
+ "variants": 12,
+ "about": "Tines skid off plate. Layers are the project's own CC0-built takes and the tines' ring (scripts/tine_ring.py).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "length_ms": 800,
+ "seed": 91400,
+ "peak_db": -2,
+ "match": 0,
+ "fade_ms": 150,
+ "layers": [
+  {
+   "src": "arming/plate_*.wav",
+   "at_ms": [
+    0,
+    2
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -3,
+    -1
+   ]
+  },
+  {
+   "src": "dagger/clash_*.wav",
+   "at_ms": [
+    5,
+    11
+   ],
+   "gain_db": [
+    -7,
+    -4
+   ],
+   "pitch": [
+    -3,
+    0
+   ]
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/hit_*.wav",
+   "at_ms": [
+    0,
+    4
+   ],
+   "gain_db": [
+    -10,
+    -7
+   ],
+   "pitch": [
+    0,
+    2
+   ],
+   "hp": 400
+  }
+ ]
+}

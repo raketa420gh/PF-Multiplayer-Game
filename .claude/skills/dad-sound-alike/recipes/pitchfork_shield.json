@@ -1,0 +1,59 @@
+{
+ "name": "pitchfork_shield",
+ "variants": 12,
+ "about": "Three points into a shield. Layers are the project's own CC0-built takes and the tines' ring (scripts/tine_ring.py).",
+ "sources": "D:/GameDevelopment/PF-Multiplayer-Game/Assets/Game/Audio/Battle/Weapons",
+ "length_ms": 700,
+ "seed": 91600,
+ "peak_db": -2,
+ "match": 0,
+ "fade_ms": 150,
+ "layers": [
+  {
+   "src": "dagger/shield_*.wav",
+   "at_ms": [
+    0,
+    2
+   ],
+   "gain_db": [
+    0,
+    0
+   ],
+   "pitch": [
+    -4,
+    -2
+   ]
+  },
+  {
+   "src": "dagger/shield_*.wav",
+   "at_ms": [
+    6,
+    12
+   ],
+   "gain_db": [
+    -6,
+    -3
+   ],
+   "pitch": [
+    -1,
+    1
+   ]
+  },
+  {
+   "src": "D:/DaD_Sounds/_sources/pitchfork_tines/hit_*.wav",
+   "at_ms": [
+    2,
+    6
+   ],
+   "gain_db": [
+    -15,
+    -12
+   ],
+   "pitch": [
+    -1,
+    1
+   ],
+   "hp": 400
+  }
+ ]
+}
