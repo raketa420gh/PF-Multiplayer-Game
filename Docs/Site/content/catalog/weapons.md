@@ -31,7 +31,7 @@
 **Источник:** `DungeonWeaponLibrary.cs` CreateArmingSword(); `DungeonItemLibrary.cs`; memory video-to-animation-task.md, club-task.md
 
 ## Viking Sword
-**Не входит в CBT** (DD-046, 2026-12-27): решено убрать; в коде пока есть в луте и открыт узлом Swords.
+**Не входит в CBT** (DD-046, 2026-12-27): убран из лута и с прилавка оружейницы; предмет остаётся в библиотеке ради id.
 
 **Русское имя: не задано** · одноручное, меч (`WeaponClass.Sword`)
 

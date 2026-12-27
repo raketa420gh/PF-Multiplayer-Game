@@ -32,9 +32,9 @@
 | Тип | Оружие | Кто носит |
 |---|---|---|
 | Мечи | Arming Sword, Falchion; двуручный Zweihander | Mercenary |
-| Булавы (имя типа под вопросом) | Club, Morning Star, Flanged Mace; двуручный War Maul | Confessor |
+| Дробящее (Blunt Weapons) | Club, Morning Star, Flanged Mace; двуручный War Maul | Confessor |
 | Кинжалы | Misericorde, Poniard | Huntsman |
-| Древковое, всё двуручное | Spear, вилы, Halberd | Spear — Huntsman; вилы — все, кроме Archivist; Halberd — Mercenary с Anything Sharp |
+| Древковое, всё двуручное | Spear, вилы, Halberd | Spear — Huntsman; вилы — Huntsman через узел Spears and Forks, Mercenary и Confessor с 1 уровня; Halberd — Mercenary с Anything Sharp |
 | Стрелковое | Recurve Bow, Crossbow | Huntsman; Mercenary через узлы |
 | Посохи | Magic Staff, боевой посох | Magic Staff — Archivist, Confessor; боевой — Archivist через узел |
 | Книга | Spellbook | Archivist, Confessor |
@@ -46,7 +46,8 @@ Mercenary с перком Anything Sharp берёт любое оружие.
 - [x] Новые: копьё, алебарда, фальшион
 - [ ] Новые вилы: на анимациях копья, только уколы, без третьего удара сверху вниз
 - [ ] Новый боевой посох и узел владения им у Archivist
-- [ ] Viking Sword убран из лута, магазина и текста узла Swords
+- [x] Viking Sword убран из лута, магазина и текста узла Swords
+- [x] Всё готовое оружие списка падает из сундуков
 
 ### Экипировка
 - [ ] Комплект одежды на каждый из 4 классов
@@ -96,7 +97,6 @@ Mercenary с перком Anything Sharp берёт любое оружие.
 - Моб-скример и второй минибосс
 
 ## Открытые вопросы
-- Общее имя типа «булавы» (в нём дубина и молот) и через какие узлы вилы получают Mercenary и Confessor.
 - Минибосс: кто он, в какой комнате.
 - Какие именно модули входят в пул 5×5 и сколько их в пуле сверх 23 на забег.
 - Потолок соло-сессии: те же 15 игроков или меньше.

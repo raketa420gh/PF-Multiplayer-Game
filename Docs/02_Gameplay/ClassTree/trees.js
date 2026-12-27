@@ -81,7 +81,7 @@ const TREES = {
     ],
     nodes: [
       ['shield', 'w', 5, 0, '', -1, 'shield', 'Shields', 'Щиты', 'Владение щитами: Écu, Round Shield.'],
-      ['sword', 'w', 6, 0, '', -1, 'sword', 'Swords', 'Мечи', 'Владение мечами: Arming Sword, Viking Sword, Zweihander.'],
+      ['sword', 'w', 6, 0, '', -1, 'sword', 'Swords', 'Мечи', 'Владение мечами: Arming Sword, Falchion, Zweihander.'],
       ['secondwind', 's', 7, 0, '', -1, 'SecondWind', 'Second Wind', 'Второе дыхание', 'Восстанавливает 40% здоровья за 12 с. Один заряд, возвращается отдыхом у костра.'],
 
       ['hardened', 'p', 1, 1, 'shield', 0, 'Hardened', 'Hardened', 'Закалённый', '+4% к максимальному здоровью за ранг (до +12%).', 3],
@@ -142,7 +142,7 @@ const TREES = {
       ['minor', 'm', 4, 0, '', -1, 'MinorHealing', 'Minor Healing', 'Малое исцеление', 'Союзник под прицелом до 10 м или ты: сразу 15 здоровья. 4 заряда.'],
       ['pmem', 's', 5, 0, '', -1, 'PrayerMemory', 'Prayer Memory', '', 'Колесо на 5 молитв. Удерживай, чтобы выбрать молитву; читается с книгой или посохом в руке.'],
       ['cshield', 'w', 6, 0, '', -1, 'shield', 'Shields', 'Щиты', 'Владение щитами: Round Shield.'],
-      ['cmace', 'w', 7, 0, '', -1, 'mace', 'Maces', 'Булавы', 'Владение булавами: Morning Star, Flanged Mace.'],
+      ['cmace', 'w', 7, 0, '', -1, 'mace', 'Blunt Weapons', 'Дробящее', 'Владение дробящим оружием: Club, Morning Star, Flanged Mace, War Maul.'],
       ['cmagic', 'w', 8, 0, '', -1, 'magic', 'Magic Implements', 'Магическое оружие', 'Книга и магический посох: без них молитвы не читаются. «Магическое» — признак предмета, а не тип оружия.'],
 
       ['htouch', 'm', 1, 1, 'pmem', 0, 'HealingTouch', 'Healing Touch', 'Целебное касание', 'Держи ПКМ: кладёшь руки на союзника в 1,5 м и лечишь его на 2% здоровья в секунду, стоя на месте. 2 заряда.', 2],

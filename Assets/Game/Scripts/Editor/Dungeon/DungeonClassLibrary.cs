@@ -152,7 +152,7 @@ namespace Game.Scripts.Editor.Dungeon
                 Tree = new[]
                 {
                     Arms("shield", 5, 0, null, -1, "Shields", "Mastery of shields: Écu, Round Shield.", "Écu", Mask(WeaponClass.Shield)),
-                    Arms("sword", 6, 0, null, -1, "Swords", "Mastery of swords: Arming Sword, Viking Sword, Falchion, Zweihander.", "Arming Sword", Mask(WeaponClass.Sword)),
+                    Arms("sword", 6, 0, null, -1, "Swords", "Mastery of swords: Arming Sword, Falchion, Zweihander.", "Arming Sword", Mask(WeaponClass.Sword)),
                     Node("secondwind", TreeNodeKind.Skill, "Second Wind", 7, 0, null, -1, 1),
                     Node("hardened", TreeNodeKind.Perk, "Hardened", 1, 1, "shield", 0, 3),
                     Node("steady", TreeNodeKind.Perk, "Steady Stance", 1, 2, "hardened", 0, 2),
@@ -672,7 +672,7 @@ namespace Game.Scripts.Editor.Dungeon
                     Node("minor", TreeNodeKind.Spell, "Minor Healing", 4, 0, null, -1, 1),
                     Node("pmem", TreeNodeKind.Skill, "Prayer Memory", 5, 0, null, -1, 1),
                     Arms("cshield", 6, 0, null, -1, "Shields", "Mastery of shields: Round Shield.", "Round Shield", Mask(WeaponClass.Shield)),
-                    Arms("cmace", 7, 0, null, -1, "Maces", "Mastery of maces: Morning Star, Flanged Mace.", "Morning Star", Mask(WeaponClass.Mace)),
+                    Arms("cmace", 7, 0, null, -1, "Blunt Weapons", "Mastery of blunt weapons: Club, Morning Star, Flanged Mace, War Maul.", "Morning Star", Mask(WeaponClass.Mace)),
                     Arms("cmagic", 8, 0, null, -1, "Magic Implements", "Spellbooks and magic staffs: no prayer is read without one. Magical is a trait of the item, not a weapon class.", "Spellbook", ClassConfig.MagicBit),
                     Node("htouch", TreeNodeKind.Spell, "Healing Touch", 1, 1, "pmem", 0, 2),
                     Node("warm", TreeNodeKind.Perk, "Warm Hands", 1, 2, "htouch", 0, 3),

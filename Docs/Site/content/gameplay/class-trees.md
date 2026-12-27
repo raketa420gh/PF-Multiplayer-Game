@@ -50,7 +50,7 @@
 |---|---|---|---|
 | Archivist | Magic Implements, Spell Memory I, Prickly Word | Огонь 8/14 · Буря 7/14 · Стужа 8/15 · Канон 12/24 | 67 |
 | Mercenary | Swords, Shields, Second Wind | Щит 7/13 · Клинок 7/16 · Знамя 9/18 · Ремесло 8/16 | 63 |
-| Confessor | Maces, Shields, Magic Implements, Prayer Memory, Minor Healing | Лазарет 9/15 · Кара 8/14 · Тьма 7/12 · Устав 12/22 | 63 |
+| Confessor | Blunt Weapons, Shields, Magic Implements, Prayer Memory, Minor Healing | Лазарет 9/15 · Кара 8/14 · Тьма 7/12 · Устав 12/22 | 63 |
 | Huntsman | Bows, Crossbows, Daggers, Exhale | Выстрел 9/18 · След 9/17 · Капкан 10/20 · Промысел 8/19 | 74 |
 
 Формы узлов: шестиугольник — владение оружием, ромб — перк, квадрат — навык, круг — заклинание или молитва.
@@ -300,7 +300,7 @@
 
 - **Archivist, Канон:** общих перков четыре, место убранного Long Hours пустое. Пятый перк встал бы в конец левой нижней цепочки.
 - **Archivist, Буря:** ветки огня и стужи кончаются перком (Funeral Heat, Winter Memory), буря — заклинанием. Четвёртый перк-венец сделал бы ветки ровными по 8 — но тогда их три новых.
-- **Mercenary:** место убранного Used to Wounds пустое; алебарда остаётся за Anything Sharp, отдельного узла нет (DD-046); вилам нужен доступ, узел не решён.
+- **Mercenary:** место убранного Used to Wounds пустое; алебарда остаётся за Anything Sharp, отдельного узла нет (DD-046); вилы — с 1 уровня, без узла.
 
 ## Открытые вопросы
 
