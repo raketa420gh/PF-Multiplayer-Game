@@ -35,9 +35,7 @@
 | Оружие | Есть в игре | По планке |
 |---|---|---|
 | Arming Sword | ✔ | ☐ |
-| Viking Sword | ✔ | ☐ |
 | Zweihander | ✔ | ☐ |
-| Battle Axe (отложен) | ✔ | ☐ |
 | Morning Star | ✔ | ☐ |
 | Flanged Mace | ✔ | ☐ |
 | Club | ✔ | ☐ |
@@ -53,11 +51,11 @@
 | Torch | ✔ | ☐ |
 | Копьё | ✔ | ☐ |
 | Вилы | ☐ | ☐ |
-| Алебарда | ☐ | ☐ |
+| Алебарда | ✔ | ☐ |
 | Фальшион | ✔ | ☐ |
 | Боевой посох | ☐ | ☐ |
 
-Числа и состояние каждого — [Оружие](#/catalog/weapons).
+Viking Sword и Battle Axe в CBT не входят (DD-046). Числа и состояние каждого — [Оружие](#/catalog/weapons).
 
 ### 1.2 Классы
 Mercenary, Archivist, Confessor, Huntsman — каждый с тремя подклассами ([каталог классов](#/catalog/classes)).

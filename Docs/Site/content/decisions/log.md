@@ -733,3 +733,27 @@ DD-035 (туман войны), DD-037 (воскрешение, сердце д�
 **Related systems**
 
 [Дизайн карты](#/world/map), [Рантайм подземелья](#/code/dungeon), атлас `Docs/LevelMockups/Atlas/tools/README.md`.
+
+## DD-046 — Состав оружия на CBT
+
+**Date:** 2026-12-27
+
+**Status:** Accepted (решение пользователя)
+
+**Decision**
+
+- Мечи: Arming Sword, Falchion, Zweihander. Viking Sword убирается.
+- Топоров в CBT нет, Battle Axe остаётся отложенным.
+- Древковое пока только двуручное: Spear, Halberd, вилы. Вилы делаются на анимациях копья, только уколы, без третьего удара сверху вниз. Их носят все классы CBT, кроме Archivist.
+- Halberd — только Mercenary с перком Anything Sharp, как сейчас.
+- Посохи: магический и боевой. Боевой — Archivist через новый узел владения.
+- Confessor носит War Maul.
+- Булавы, кинжалы, стрелковое, книга и щиты — без изменений. Баклер — после CBT.
+
+**Не решено**
+
+Общее имя типа «булавы»; через какие узлы вилы получают Mercenary и Confessor.
+
+**Related systems**
+
+[CBT](#/plan/cbt), [Оружие](#/catalog/weapons), [Древо класса](#/gameplay/class-trees).

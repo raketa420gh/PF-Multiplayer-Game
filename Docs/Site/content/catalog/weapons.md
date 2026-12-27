@@ -31,6 +31,8 @@
 **Источник:** `DungeonWeaponLibrary.cs` CreateArmingSword(); `DungeonItemLibrary.cs`; memory video-to-animation-task.md, club-task.md
 
 ## Viking Sword
+**Не входит в CBT** (DD-046, 2026-12-27): решено убрать; в коде пока есть в луте и открыт узлом Swords.
+
 **Русское имя: не задано** · одноручное, меч (`WeaponClass.Sword`)
 
 | Параметр | Значение |
@@ -241,7 +243,7 @@
 | Блок | древко наискось перед телом, левый кулак слева от головы (стойка, из которой в видео начинается рипост); блокирует древко; ход ×0.5 |
 | Impact / Stability | 5 / 4 |
 | Предмет | 2×5, штраф скорости 50, цена 70 |
-| Классы | Huntsman через узел Spears; Mercenary — перк Anything Sharp |
+| Классы | Mercenary — только с перком Anything Sharp (в CBT так и остаётся, DD-046); Huntsman закрыта |
 | Звуковой набор | `halberd` (родитель `zweihander`): укол — взмахи `spear`, доставание, инвентарь, удар древком — дубли `spear`; рубящие взмахи и попадания — от `zweihander` |
 | Модель | меш из кода `NewWeaponMeshes.Halberd`, 2.5 м, правый кулак 22 см от торца; заготовка под модель Tripo |
 
