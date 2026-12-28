@@ -520,20 +520,20 @@ namespace Game.Scripts.Editor.Dungeon
             spear.DisplayName = "Spear";
             spear.Kind = WeaponKind.TwoHanded;
             spear.IsRound = true;
-            spear.Reach = 2.77f;
+            spear.Reach = 2.18f;
             spear.DeflectDuration = 0.9f;
             spear.Attacks[^1].Stagger = 0.3f;
             spear.Riposte.Stagger = 0.4f;
             spear.BlockImpact = 0.3f;
             spear.BlockRecovery = 0.45f;
             spear.BlockMove = 0.65f;
-            spear.BlockBoxCenter = new Vector3(0f, 0f, 0.55f);
+            spear.BlockBoxCenter = new Vector3(0f, 0f, 0.5f);
             spear.BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.6f);
 
             return spear;
         }
 
-        /// The pitchfork, a quarter shorter than the spear, fights as it does (the same rest and taking out, its first two thrusts), but has no third blow and
+        /// The pitchfork, as long as the spear, fights as it does (the same rest and taking out, its first two thrusts), but has no third blow and
         /// ripostes with a thrust, not a sweep (Docs/Tasks/WeaponAnimations/tools/pitchfork.py).
         private static WeaponDefinition CreatePitchfork()
         {

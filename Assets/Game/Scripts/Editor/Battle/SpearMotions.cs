@@ -17,10 +17,11 @@ namespace Game.Scripts.Editor.Battle
 # to <bow> <turn right> <lean right> | lh <left hand off the haft, x y z>
 # Shoulders ~ (+-0.17, 1.46, 0.0), eye (0, 1.67, 0.115). The right fist holds the shaft 15 cm from its butt, the left one 63 cm ahead of it.
 
-# Rest, as the footage has it: the right fist by the right hip, the left one before the chest, the point up, ahead and to the left.
+# Rest, as the footage has it: the right fist by the right hip, the left one before the chest, the point up, ahead and to the left;
+# the left elbow drawn in to the body, the right one out to the side. The pitchfork is held the same (PitchforkMotions).
 motion idle thrust frames 1 title Idle
-key 0  0.255 1.08 0.13  -0.63 0.58 0.54   to 0 4 0
-key 1  0.255 1.08 0.13  -0.63 0.58 0.54   to 0 4 0
+key 0  0.255 1.08 0.13  -0.63 0.58 0.54   to 0 4 0   el 0.45 1.355 -0.02   le -0.18 1.23 0.17
+key 1  0.255 1.08 0.13  -0.63 0.58 0.54   to 0 4 0   el 0.45 1.355 -0.02   le -0.18 1.23 0.17
 
 # Taking it out (not in the footage): it comes up from below the view, the point ahead, and swings up into the rest.
 motion equip thrust frames 54 shown 22 title Equip
@@ -45,10 +46,10 @@ idle 20";
         private static readonly Color s_iron = new Color(0.3f, 0.3f, 0.32f);
         private static readonly Color s_wood = new Color(0.3f, 0.2f, 0.14f);
 
-        /// 2.35 m from the butt to the point, 2.2 m of it ahead of the right fist; the strike point is the middle of the leaf.
+        /// 1.76 m from the butt to the point as the pitchfork (2.35 m in the footage), 1.61 m of it ahead of the right fist; the strike point is the middle of the leaf.
         private static readonly SwordSpec s_spec = new SwordSpec
         {
-            Prefix = "Spear", Base = "ArmingSword", Strike = 2f, BladeBase = 1.08f, BladeTip = NewWeaponMeshes.SpearTip, OffHand = -NewWeaponMeshes.SpearOffHand, MaxLean = 60f, LeanEase = 0.6f,
+            Prefix = "Spear", Base = "ArmingSword", Strike = 1.41f, BladeBase = 0.8f, BladeTip = NewWeaponMeshes.SpearTip, OffHand = -NewWeaponMeshes.SpearOffHand, MaxLean = 60f, LeanEase = 0.6f,
             Keys = Keys, Model = "Spear", Pace = DungeonWeaponLibrary.FootagePace,
             Mock = new[]
             {

@@ -235,7 +235,7 @@ namespace Game.Scripts.Editor.Dungeon
                 new Vector3(0f, 0f, (WarMaulMotions.HeadFrom + WarMaulMotions.HeadTo) * 0.5f), BattleWeaponPrefabBuilder.SlimHaft("WarMaul", 0.8f, 0.835f, 0.72f));
         }
 
-        /// Dark and Darker's spear, 2.35 m (generated, NewWeaponMeshes.Spear): the right fist 15 cm over the butt.
+        /// Dark and Darker's spear cut to 1.76 m (generated, NewWeaponMeshes.Spear): the right fist 15 cm over the butt.
         public static GameObject BuildSpear()
         {
             return BuildGenerated("Spear", NewWeaponMeshes.Spear);

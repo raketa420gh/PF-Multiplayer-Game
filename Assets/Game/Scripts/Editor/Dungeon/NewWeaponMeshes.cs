@@ -9,10 +9,10 @@ namespace Game.Scripts.Editor.Dungeon
     /// +Y the leading edge, X across the flat. The other staged weapons: Docs/Tasks/NewWeapons/NewWeaponMeshes.cs.txt.
     internal static class NewWeaponMeshes
     {
-        /// Spear, 2.35 m (the capture's solve): the butt 15 cm behind the right fist, the left fist ~78 cm from the butt; a leaf
+        /// Spear, 1.76 m, as long as the pitchfork (2.35 m in the capture's solve): the butt 15 cm behind the right fist, the left fist ~78 cm from the butt; a leaf
         /// blade 41 cm from the point to a pair of lugs swept back like barbs, an iron socket under them.
         public const float SpearButt = -0.15f;
-        public const float SpearTip = 2.2f;
+        public const float SpearTip = 1.61f;
         public const float SpearLugs = SpearTip - 0.41f;
         public const float SpearOffHand = 0.63f;
 
