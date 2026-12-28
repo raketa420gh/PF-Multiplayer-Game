@@ -244,7 +244,7 @@ namespace Game.Scripts.Editor.Battle
                 Sample pelvis = trace.Hips(prefix + FighterAnimComponent.IdleSuffix);
 
                 if (file.Wrap > 0f)
-                    WrapClips(prefix, file.Wrap, socketPaths[(int)WeaponSocket.RightHand], pelvis);
+                    WrapClips(prefix, file.Wrap, file.Fist is { Length: 2 }, socketPaths[(int)WeaponSocket.RightHand], pelvis);
 
                 Solve(file, takes, legsIdle, weapon, pelvis, rail);
                 WritePeaks(folder, takes, weapons, pairs.Prepend(prefix), report);

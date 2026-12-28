@@ -50,6 +50,9 @@ namespace Game.Scripts.Editor.Battle
             /// the haft, metres; 0 = the hold is the capture's): only for a weapon on a way of its own (FootageRail).
             [NonSerialized]
             public float Wrap;
+            /// The haft is held square in tight fists (weapon.json "fist"): how much it may lie aslant for nothing and how much more costs
+            /// one unit, degrees; the fingers lie close together, the thumb over them. Null = Polish's own numbers and the fingers as they close.
+            public float[] Fist;
             /// The cap of the aim trim, degrees (weapon.json "maxAim", else MaxAim of FootageClips).
             [NonSerialized]
             public float AimLimit;
@@ -69,6 +72,7 @@ namespace Game.Scripts.Editor.Battle
             public Lunge[] lunge;
             public float maxAim;
             public float wrap;
+            public float[] fist;
             public float maxSlide;
             public float offBehind;
             /// The length of the model where it is not the footage's, metres.
@@ -447,6 +451,7 @@ namespace Game.Scripts.Editor.Battle
             file.IsEdged = own.edged;
             file.Faces = own.faces;
             file.Wrap = own.wrap;
+            file.Fist = own.fist;
             file.SlideLimit = own.maxSlide > 0f ? own.maxSlide : MaxSlide;
             file.OffBehind = own.offBehind;
             file.length = own.modelLength > 0f ? own.modelLength : file.length;

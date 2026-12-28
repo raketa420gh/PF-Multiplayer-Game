@@ -30,7 +30,7 @@ def write(name, data):
 
 
 weapon = read('weapon.json')
-write('weapon.json', {**{k: v for k, v in weapon.items() if k != 'offhand'}, 'prefab': 'Pitchfork', 'game': 'Pitchfork', 'thrusts': ['a1', 'a2', 'rip'], 'modelLength': MODEL, 'handover': HANDOVER, 'wrap': HAFT})
+write('weapon.json', {**{k: v for k, v in weapon.items() if k not in ('offhand', 'fist')}, 'prefab': 'Pitchfork', 'game': 'Pitchfork', 'thrusts': ['a1', 'a2', 'rip'], 'modelLength': MODEL, 'handover': HANDOVER, 'wrap': HAFT})
 entries = {e['id']: e for e in read('motions.json')}
 first = entries['a1']
 write('motions.json', [first, entries['a2'], {**first, 'id': 'rip', 'frames': first['frames'] - CUT, 'hit': [f - CUT for f in first['hit']], 'shots': [0, 20, 31, 35, 50]}])

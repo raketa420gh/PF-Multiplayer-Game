@@ -156,6 +156,22 @@ namespace Game.Scripts.Editor.Battle
         private const float FingerClosed = -1f;
         private const float FingerStep = 0.1f;
         private const int FingerJoints = 3;
+        /// The quarter of a finger's first bone from which on it may lie on the haft (tight fists).
+        private const int FingerFar = 3;
+        /// How close together the fingers lie on the haft (the muscle that spreads them).
+        private const float FingerSpread = -0.6f;
+        /// The thumb is laid on the haft by trying its muscles by these steps: how far off the haft (metres) costs one unit,
+        /// what a muscle costs for being off the middle (ThumbBent) and off the frame before (ThumbApart).
+        private static readonly float[] s_thumbSteps = { 0.3f, 0.15f, 0.07f, 0.03f };
+        private const int ThumbSweeps = 6;
+        private const float ThumbMiss = 0.004f;
+        /// Its tip (metres from the last joint) comes to the last joint of this finger of the hand, this near for nothing, this much further for a unit.
+        private const float ThumbTip = 0.025f;
+        private const int ThumbMeets = 2;
+        private const float ThumbNear = 0.02f;
+        private const float ThumbFar = 0.01f;
+        private const float ThumbBent = 0.3f;
+        private const float ThumbApart = 1f;
         private const float EaseAnchor = 40f;
         /// How far the haft may be turned along the line of sight (degrees), and where on it the fists may be: from the butt and from
         /// each other (a take on which they pass each other is let be), metres.
@@ -398,12 +414,12 @@ namespace Game.Scripts.Editor.Battle
                 // A bounce begins in the middle of the blow, not in the pose it is given to start from.
                 result[0].Upper = into[0] <= 0f ? (float[])start.Upper.Clone() : result[0].Upper;
                 result[^1].Upper = (float[])rest.Upper.Clone();
-                Polish(rig, result, way, from, to, into, outOf, pelvis, isStill);
+                Polish(rig, result, way, from, to, into, outOf, pelvis, isStill, file.Fist);
 
                 for (int i = 0; i < count; i++)
                 {
                     if (file.Wrap > 0f)
-                        Wrap(rig, result[i].Upper, pelvis, new Ray(way[i].Butt, way[i].Forward), file.Wrap);
+                        Wrap(rig, result[i].Upper, pelvis, new Ray(way[i].Butt, way[i].Forward), file.Wrap, file.Fist is { Length: 2 }, i > 0 ? result[i - 1].Upper : null);
 
                     Lay(rig, result[i].Upper, pelvis);
                     socket.SetPositionAndRotation(way[i].Butt + way[i].Forward * file.grip, Aimed(i, eased[i].main, eased[i].off).weapon);
@@ -479,7 +495,8 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// Closes the fingers of both hands round the haft: joint by joint from the knuckle on, each until its bone lies on it.
-        private static void Wrap(BattlePoseRig rig, float[] muscles, Sample pelvis, Ray haft, float radius)
+        /// Tight: the fingers close together, the thumb laid over them. `before`: the muscles of the frame before, the thumbs stay near them.
+        private static void Wrap(BattlePoseRig rig, float[] muscles, Sample pelvis, Ray haft, float radius, bool isTight, float[] before)
         {
             const int fingers = 10;
             int first = BattleAnimationBuilder.BodyMuscleCount;
@@ -493,7 +510,8 @@ namespace Game.Scripts.Editor.Battle
                 Vector3 to = joint < FingerJoints - 1 ? Bone(finger, joint + 1).position : from + (from - Bone(finger, joint - 1).position).normalized * 0.018f;
                 float least = float.MaxValue;
 
-                for (int i = 1; i <= 4; i++)
+                // The haft may lie right by the knuckle: what counts is the far part of the bone, or the finger would stay out straight.
+                for (int i = !isTight ? 1 : joint == 0 ? FingerFar : 2; i <= 4; i++)
                     least = Mathf.Min(least, Vector3.Cross(Vector3.Lerp(from, to, i * 0.25f) - haft.origin, haft.direction).magnitude);
 
                 return least - radius - FingerHalf;
@@ -503,16 +521,19 @@ namespace Game.Scripts.Editor.Battle
             {
                 for (int joint = 0; joint < FingerJoints; joint++)
                     muscles[Muscle(finger, joint)] = FingerOpen;
+
+                if (isTight && finger % (fingers / 2) != 0)
+                    muscles[first + finger * 4 + 1] = FingerSpread;
             }
 
             for (int joint = 0; joint < FingerJoints; joint++)
             {
                 bool[] isClosed = new bool[fingers];
-                float[] before = new float[fingers];
+                float[] gaps = new float[fingers];
                 Lay(rig, muscles, pelvis);
 
                 for (int finger = 0; finger < fingers; finger++)
-                    before[finger] = Gap(finger, joint);
+                    gaps[finger] = Gap(finger, joint);
 
                 for (float value = FingerOpen - FingerStep; value > FingerClosed - 1e-3f && isClosed.Contains(false); value -= FingerStep)
                 {
@@ -528,13 +549,76 @@ namespace Game.Scripts.Editor.Battle
 
                         float gap = Gap(finger, joint);
                         // On the haft, or already on it and pressed further in: it stays where it touched.
-                        isClosed[finger] = gap <= 0f && gap < before[finger];
+                        isClosed[finger] = gap <= 0f && gap < gaps[finger];
 
                         if (isClosed[finger])
-                            muscles[Muscle(finger, joint)] = value + FingerStep * (before[finger] <= 0f ? 1f : Mathf.InverseLerp(0f, before[finger] - gap, -gap));
+                            muscles[Muscle(finger, joint)] = value + FingerStep * (gaps[finger] <= 0f ? 1f : Mathf.InverseLerp(0f, gaps[finger] - gap, -gap));
 
-                        before[finger] = gap;
+                        gaps[finger] = gap;
                     }
+                }
+            }
+
+            if (!isTight)
+                return;
+
+            int[] thumbs = { 0, fingers / 2 };
+
+            float Cost(int thumb)
+            {
+                float cost = 0f;
+
+                for (int joint = 1; joint < FingerJoints; joint++)
+                    cost += Square(Gap(thumb, joint) / ThumbMiss);
+
+                Vector3 tip = Bone(thumb, 2).position + (Bone(thumb, 2).position - Bone(thumb, 1).position).normalized * ThumbTip;
+                cost += Square(Mathf.Max(0f, Vector3.Distance(tip, Bone(thumb + ThumbMeets, 2).position) - ThumbNear) / ThumbFar);
+
+                for (int k = 0; k < 4; k++)
+                {
+                    int muscle = first + thumb * 4 + k;
+                    cost += Square(muscles[muscle] * ThumbBent) + (before != null ? Square((muscles[muscle] - before[muscle]) / ThumbApart) : 0f);
+                }
+
+                return cost;
+            }
+
+            foreach (int thumb in thumbs)
+            {
+                for (int k = 0; k < 4; k++)
+                    muscles[first + thumb * 4 + k] = before != null ? before[first + thumb * 4 + k] : muscles[first + thumb * 4 + k];
+            }
+
+            Lay(rig, muscles, pelvis);
+            float[] least = Array.ConvertAll(thumbs, Cost);
+
+            foreach (float step in s_thumbSteps)
+            {
+                for (int sweep = 0; sweep < ThumbSweeps; sweep++)
+                {
+                    bool isBetter = false;
+
+                    for (int k = 0; k < 8; k++)
+                    {
+                        float[] kept = Array.ConvertAll(thumbs, thumb => muscles[first + thumb * 4 + k / 2]);
+
+                        for (int side = 0; side < 2; side++)
+                            muscles[first + thumbs[side] * 4 + k / 2] = Mathf.Clamp(kept[side] + (k % 2 == 0 ? step : -step), -1f, 1f);
+
+                        Lay(rig, muscles, pelvis);
+
+                        for (int side = 0; side < 2; side++)
+                        {
+                            float cost = Cost(thumbs[side]);
+                            bool isLess = cost < least[side] - 1e-4f;
+                            least[side] = isLess ? cost : least[side];
+                            isBetter |= isLess;
+                            muscles[first + thumbs[side] * 4 + k / 2] = isLess ? muscles[first + thumbs[side] * 4 + k / 2] : kept[side];
+                        }
+                    }
+
+                    if (!isBetter)
+                        break;
                 }
             }
         }
@@ -572,8 +656,9 @@ namespace Game.Scripts.Editor.Battle
 
         /// Goes over the arms muscle by muscle until both palms lie on the haft, it lies across the fists and nothing jumps from frame
         /// to frame: the solve frame by frame loses the palm wherever a joint comes to its end. The first and the last frame are given.
-        private static void Polish(BattlePoseRig rig, Sample[] track, Haft[] way, Hold from, Hold to, float[] into, float[] outOf, Sample pelvis, bool isStill)
+        private static void Polish(BattlePoseRig rig, Sample[] track, Haft[] way, Hold from, Hold to, float[] into, float[] outOf, Sample pelvis, bool isStill, float[] fist)
         {
+            (float free, float unit) slant = fist is { Length: 2 } ? (fist[0], fist[1]) : (WrapSlant, PolishSlant);
             Transform[] hands = { rig.Animator.GetBoneTransform(HumanBodyBones.RightHand), rig.Animator.GetBoneTransform(HumanBodyBones.LeftHand) };
             int[][] arms = Array.ConvertAll(new[] { "Right", "Left" }, side => Enumerable.Range(0, BattleAnimationBuilder.BodyMuscleCount).Where(muscle => IsArm(muscle) && HumanTrait.MuscleName[muscle].StartsWith(side)).ToArray());
             int size = arms[0].Length;
@@ -590,7 +675,7 @@ namespace Game.Scripts.Editor.Battle
                 values[0] = Vector3.Dot(miss, side1) / PolishMiss;
                 values[1] = Vector3.Dot(miss, side2) / PolishMiss;
                 values[2] = Vector3.Dot(miss, along) / (isStill ? PolishStill : side == 0 ? PolishSlide : PolishOffSlide);
-                values[3] = Mathf.Max(0f, Vector3.Angle(hands[side].rotation * axis, along) - WrapSlant) / PolishSlant;
+                values[3] = Mathf.Max(0f, Vector3.Angle(hands[side].rotation * axis, along) - slant.free) / slant.unit;
             }
 
             float[][] at = { new float[misses], new float[misses] };
@@ -686,7 +771,7 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// The fingers of the keyed clips of the weapon closed round its haft too: what the attacks set off from and come back into.
-        private static void WrapClips(string prefix, float radius, string socketPath, Sample pelvis)
+        private static void WrapClips(string prefix, float radius, bool isTight, string socketPath, Sample pelvis)
         {
             using BattlePoseRig rig = new BattlePoseRig();
             Transform socket = rig.Sockets[(int)WeaponSocket.RightHand];
@@ -702,6 +787,7 @@ namespace Game.Scripts.Editor.Battle
 
                 int count = Mathf.RoundToInt(clip.length * FrameRate) + 1;
                 float[][] track = new float[count][];
+                float[] before = null;
 
                 for (int i = 0; i < count; i++)
                 {
@@ -711,7 +797,8 @@ namespace Game.Scripts.Editor.Battle
                     Ray haft = new Ray(socket.position, socket.forward);
                     float[] own = (float[])sample.Upper.Clone();
                     bool[] isHeld = hands.Select((hand, side) => Vector3.Cross(Vector3.Lerp(rig.Animator.GetBoneTransform(hand).position, rig.Animator.GetBoneTransform(knuckles[side]).position, 0.8f) - haft.origin, haft.direction).magnitude < WrapReach).ToArray();
-                    Wrap(rig, sample.Upper, pelvis, haft, radius);
+                    Wrap(rig, sample.Upper, pelvis, haft, radius, isTight, before);
+                    before = sample.Upper;
                     int first = BattleAnimationBuilder.BodyMuscleCount, half = (HumanTrait.MuscleCount - first) / 2;
                     track[i] = Enumerable.Range(first, half * 2).Select(muscle => isHeld[(muscle - first) / half] ? sample.Upper[muscle] : own[muscle]).ToArray();
                 }
