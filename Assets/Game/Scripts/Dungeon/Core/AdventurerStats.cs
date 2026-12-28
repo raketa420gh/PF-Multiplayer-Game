@@ -103,11 +103,10 @@ namespace Game.Scripts.Dungeon
                 if (item == null || !IsInUse((EquipSlot)i, activeWeaponSet, heldBeltSlot))
                     continue;
 
-                int tier = Mathf.Max(0, stack.Rarity - (int)ItemRarity.Common);
-
                 foreach (StatModifier modifier in item.Modifiers)
                     Apply(modifier);
 
+                Apply(item.NativeAt(stack.Rarity));
                 int affixCount = ItemAffixes.Roll(item, stack, _affixes);
 
                 for (int a = 0; a < affixCount; a++)
@@ -115,7 +114,7 @@ namespace Game.Scripts.Dungeon
 
                 if (item is ArmorItemConfig armorItem)
                 {
-                    armor += armorItem.ArmorRating + tier * 2f;
+                    armor += armorItem.ArmorAt(stack.Rarity);
                     magicResistance += armorItem.MagicResistance;
                     armorMove += armorItem.MoveSpeedPenalty;
                     isPlated |= armorItem.ArmorType == ArmorType.Plate;

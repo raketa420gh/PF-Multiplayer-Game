@@ -42,7 +42,9 @@ namespace Game.Scripts.Editor.Dungeon
                     materials[i] = new Material(materials[i]);
                     materials[i].DisableKeyword("_METALLICSPECGLOSSMAP");
                     materials[i].SetFloat("_Metallic", materials[i].GetFloat("_Metallic") * 0.35f);
-                    materials[i].SetFloat("_Smoothness", Mathf.Min(materials[i].GetFloat("_Smoothness"), 0.6f));
+                    // Cloth with a mask loses its gloss map with the metal one: matte then.
+                    bool isMatte = materials[i].GetFloat("_Metallic") == 0f && materials[i].GetTexture("_MetallicGlossMap") != null;
+                    materials[i].SetFloat("_Smoothness", Mathf.Min(materials[i].GetFloat("_Smoothness"), isMatte ? 0.25f : 0.6f));
 
                     copies.Add(materials[i]);
                 }

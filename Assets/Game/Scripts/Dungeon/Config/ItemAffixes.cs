@@ -2,11 +2,14 @@ using UnityEngine;
 
 namespace Game.Scripts.Dungeon
 {
-    /// Random modifiers of looted weapons and armor, as in Dark and Darker: one per rarity step above Common.
+    /// Random modifiers of looted weapons and armor, as in Dark and Darker: how many, by rarity, is DD-042.
     /// They are not stored: the stack seed rolls the same set on every peer and after every load.
     public static class ItemAffixes
     {
-        public const int MaxCount = 5;
+        public const int MaxCount = 3;
+
+        /// Poor, Common, Uncommon, Rare, Epic, Legendary, Unique.
+        private static readonly int[] s_counts = { 0, 0, 1, 1, 2, 3, 3 };
 
         private readonly struct Affix
         {
@@ -38,7 +41,7 @@ namespace Game.Scripts.Dungeon
             if (stack.Seed == 0 || config == null || config.Kind is not (ItemKind.Weapon or ItemKind.Armor))
                 return 0;
 
-            return Mathf.Clamp(stack.Rarity - (int)ItemRarity.Common, 0, MaxCount);
+            return s_counts[Mathf.Clamp(stack.Rarity, 0, s_counts.Length - 1)];
         }
 
         /// Fills the buffer (MaxCount long) with the modifiers of the stack and returns how many there are.

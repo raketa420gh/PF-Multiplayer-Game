@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Game.Scripts.Battle;
+using Game.Scripts.Editor.Dungeon;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -59,7 +61,7 @@ namespace Game.Scripts.Editor.Battle
         };
 
         /// Indexed by OutfitPart. Sources are renderer names inside the Male_/Female_ outfit files.
-        private static readonly (string outfit, string male, string female, BodyRegion covers)[] s_parts =
+        private static readonly (string outfit, string male, string female, BodyRegion covers)[] s_parts = new (string, string, string, BodyRegion)[]
         {
             ("Peasant", "Peasant_Body", "Peasant_Body", BodyRegion.Torso),
             ("Peasant", "Peasant_Arms", "Peasant_Arms", BodyRegion.UpperArms | BodyRegion.Forearms | BodyRegion.Hands),
@@ -80,7 +82,7 @@ namespace Game.Scripts.Editor.Battle
             (PauperOutfit, "PauperBreeches", "PauperBreeches", BodyRegion.None),
             (PauperOutfit, "RawhideBracers", "RawhideBracers", BodyRegion.None),
             (PauperOutfit, "BastShoes", "BastShoes", BodyRegion.Feet)
-        };
+        }.Concat(DungeonWardrobe.Worn.Select(garment => (WardrobeOutfit, garment.Mesh, garment.Mesh, garment.Covers))).ToArray();
 
         /// Upper-body joints of the simulation body the weapon poses were authored on (meters, T-pose, sided bones given for
         /// the right side). The skeleton takes them as they are, so arm IK, reach and weapon traces do not depend on the model.
@@ -182,6 +184,13 @@ namespace Game.Scripts.Editor.Battle
                     {
                         Renderer[] harness = CreateHarness(outfitRoot, bones, maleBody);
                         (maleParts[i], femaleParts[i], covers[i]) = (harness[0], harness[1], region);
+                        continue;
+                    }
+
+                    if (outfit == WardrobeOutfit)
+                    {
+                        maleParts[i] = femaleParts[i] = CreateGarment(outfitRoot, bones, male);
+                        covers[i] = region;
                         continue;
                     }
 

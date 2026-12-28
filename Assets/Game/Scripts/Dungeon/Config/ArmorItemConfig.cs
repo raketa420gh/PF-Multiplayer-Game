@@ -11,6 +11,7 @@ namespace Game.Scripts.Dungeon
         public EquipSlot Slot => _slot;
         public ArmorType ArmorType => _armorType;
         public float ArmorRating => _armorRating;
+        public bool IsRing => _slot == EquipSlot.Ring1;
         public float MagicResistance => _magicResistance;
         public float MoveSpeedPenalty => _moveSpeedPenalty;
         public ArmorVisual Visual => _visual;
@@ -45,9 +46,12 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private bool _isLightHelmet;
 
+        /// Every step of rarity over Common adds armour to what is armour at all: a ring has none.
+        public float ArmorAt(int rarity) => _armorRating > 0f ? _armorRating + Mathf.Max(0, rarity - (int)ItemRarity.Common) * 2f : 0f;
+
         public override bool CanEquip(EquipSlot slot)
         {
-            if (_slot == EquipSlot.Ring1)
+            if (IsRing)
                 return slot is EquipSlot.Ring1 or EquipSlot.Ring2 or EquipSlot.Ring3 or EquipSlot.Ring4;
 
             return slot == _slot;

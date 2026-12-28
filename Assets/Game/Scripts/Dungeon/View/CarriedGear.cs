@@ -14,6 +14,8 @@ namespace Game.Scripts.Dungeon
         /// A long weapon leans this far off the spine, its grip over the shoulder of its set.
         private const float BackLean = 24f;
         private const float Gap = 0.012f;
+        /// Weapons hang over a cloak.
+        private const float CloakDepth = 0.04f;
         private const float TuckLength = 0.25f;
 
         /// Seats are given in the character's axes (x right, y up, z forward) from the bone they hang on.
@@ -75,15 +77,14 @@ namespace Game.Scripts.Dungeon
                 weapons[set * 2 + 1] = equipment[(int)(set == 0 ? EquipSlot.Weapon1Off : EquipSlot.Weapon2Off)] as WeaponItemConfig;
             }
 
-            Show(weapons, FindBeltItem(equipment, EquipSlot.Utility1, heldBelt), FindBeltItem(equipment, EquipSlot.Utility4, heldBelt));
+            Show(weapons, FindBeltItem(equipment, EquipSlot.Utility1, heldBelt), FindBeltItem(equipment, EquipSlot.Utility4, heldBelt), equipment[(int)EquipSlot.Back] != null ? CloakDepth : 0f);
         }
 
         /// weapons: main and off hand of the first set, then of the second; null entries carry nothing.
-        private void Show(WeaponItemConfig[] weapons, ItemConfig leftHip, ItemConfig rightHip)
+        private void Show(WeaponItemConfig[] weapons, ItemConfig leftHip, ItemConfig rightHip, float backDepth)
         {
             DestroyInstances();
-            float backDepth = 0f;
-            float lumbarDepth = 0f;
+            float lumbarDepth = backDepth;
 
             // Shields go on last: they cover what lies under them.
             for (int pass = 0; pass < 2; pass++)

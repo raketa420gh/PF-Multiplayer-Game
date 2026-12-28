@@ -150,6 +150,8 @@ namespace Game.Scripts.Dungeon
         public Color IconColor => _iconColor;
         public string IconGlyph => _iconGlyph;
         public StatModifier[] Modifiers => _modifiers;
+        /// The stat the item is made for, at Common; NativeAt scales it with the rarity (DD-042). Zero = none.
+        public StatModifier Native => _native;
         public bool CanRollRarity => _canRollRarity;
         public Sprite Icon => _icon;
         public GameObject WorldModel => _worldModel;
@@ -192,6 +194,9 @@ namespace Game.Scripts.Dungeon
         private StatModifier[] _modifiers = Array.Empty<StatModifier>();
 
         [SerializeField]
+        private StatModifier _native;
+
+        [SerializeField]
         private bool _canRollRarity;
 
         [SerializeField]
@@ -203,7 +208,11 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private WeaponSoundConfig _sounds;
 
+        private static readonly float[] s_nativeScale = { 1f, 1f, 1f, 2f, 3f, 3f, 3f };
+
         public virtual bool CanEquip(EquipSlot slot) => false;
+
+        public StatModifier NativeAt(int rarity) => new(_native.Stat, _native.Value * s_nativeScale[Mathf.Clamp(rarity, 0, s_nativeScale.Length - 1)]);
 
         public AudioClip PickSound(ItemSound sound) => WeaponSoundConfig.Pick(Sounds, sound);
 
@@ -230,7 +239,20 @@ namespace Game.Scripts.Dungeon
         PauperHands,
         PauperLegs,
         PauperFeet,
-        LeatherCoif
+        LeatherCoif,
+        CompanyHead, CompanyChest, CompanyHands, CompanyLegs, CompanyFeet,
+        HewerHead, HewerChest, HewerHands, HewerLegs, HewerFeet,
+        CollegeHead, CollegeChest, CollegeHands, CollegeLegs, CollegeFeet,
+        VaultHead, VaultChest, VaultHands, VaultLegs, VaultFeet,
+        DistillerHead, DistillerChest, DistillerHands, DistillerLegs, DistillerFeet,
+        FumerHead, FumerChest, FumerHands, FumerLegs, FumerFeet,
+        BurierHead, BurierChest, BurierHands, BurierLegs, BurierFeet,
+        PenitentHead, PenitentChest, PenitentHands, PenitentLegs, PenitentFeet,
+        DeadwoodHead, DeadwoodChest, DeadwoodHands, DeadwoodLegs, DeadwoodFeet,
+        BeastskinHead, BeastskinChest, BeastskinHands, BeastskinLegs, BeastskinFeet,
+        GravediggerHead, GravediggerChest, GravediggerHands, GravediggerLegs, GravediggerFeet,
+        ShroudHead, ShroudChest, ShroudHands, ShroudLegs, ShroudFeet,
+        SoldierCloak, ScholarCloak, ForesterCloak, MournerCloak, WaxedCloak
     }
 
     public enum ConsumableEffect : byte

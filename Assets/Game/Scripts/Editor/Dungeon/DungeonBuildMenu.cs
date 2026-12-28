@@ -90,6 +90,13 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonContentBuilder.BuildPauper();
         }
 
+        /// The class sets, the cloaks and the rings (model parts, items, looks, wares, loot), without the full content build.
+        [MenuItem("Tools/Game/Dungeon/Build Wardrobe")]
+        public static void BuildWardrobe()
+        {
+            DungeonContentBuilder.BuildWardrobe();
+        }
+
         /// The leather coif (prefab with cloth straps, item, look, wares, loot), without the full content build.
         [MenuItem("Tools/Game/Dungeon/Build Leather Coif")]
         public static void BuildLeatherCoif()

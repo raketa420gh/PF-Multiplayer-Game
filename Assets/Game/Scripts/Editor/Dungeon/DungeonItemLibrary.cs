@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Game.Scripts.Battle;
 using Game.Scripts.Dungeon;
 using Game.Scripts.Editor.Battle;
@@ -22,6 +23,8 @@ namespace Game.Scripts.Editor.Dungeon
         /// Material whose handling sounds the item plays (CombatSoundBuilder.LoadItemSet); null = none or the weapon's own.
         public string Sounds;
         public List<StatModifier> Modifiers = new();
+        /// Its own stat at Common, scaled by the rarity (DD-042).
+        public StatModifier Native;
 
         public string WeaponPrefix;
         /// Main weapons: the catalog entry fought with per shield in the off hand, by ShieldIndex. Shields: which one they are.
@@ -47,6 +50,8 @@ namespace Game.Scripts.Editor.Dungeon
         public OutfitPart[] Parts;
         public string Material;
         public string Set;
+        /// The mesh of a wardrobe piece in the FBX of its set.
+        public string Mesh;
         public string[] Classes;
         /// Classes that wield a weapon without mastery of its weapon class.
         public string[] OpenTo;
@@ -422,6 +427,8 @@ namespace Game.Scripts.Editor.Dungeon
             items.Add(pitchfork);
             items.Add(Weapon("Quarterstaff", DungeonWeaponLibrary.Quarterstaff, WeaponClass.Staff, 1, 5, 30f, "Qs", s_wood, 15,
                 "A plain pole of hard wood, held in both hands. Four quick blows in a row; no magic in it.", twoHanded: true));
+            // Two sets for each class, the cloaks and the rings.
+            items.AddRange(DungeonWardrobe.Garments.Select(DungeonWardrobe.Item));
 
             return items;
         }

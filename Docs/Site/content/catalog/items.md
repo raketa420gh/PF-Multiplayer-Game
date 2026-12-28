@@ -165,6 +165,9 @@ No weapons, no armour plates, no jewellery, no helmet, no cloak, no text other t
 
 **Источник:** memory equipment-rework-task.md
 
+### Комплекты классов, плащи и кольца
+Двенадцать комплектов, пять плащей и девять колец — на отдельной странице: [Комплекты классов](#/catalog/outfits).
+
 ## Расходники
 
 Время питья (`DrinkTime`) = длина клипа питья, 129 кадров = 2.15 с при базовой скорости действий.

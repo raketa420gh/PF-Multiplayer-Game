@@ -36,7 +36,21 @@ namespace Game.Scripts.Battle
         PauperShirt,
         PauperBreeches,
         RawhideBracers,
-        BastShoes
+        BastShoes,
+        /// Class sets and cloaks (DungeonWardrobe): one renderer for both bodies.
+        CompanyHead, CompanyChest, CompanyHands, CompanyLegs, CompanyFeet,
+        HewerHead, HewerChest, HewerHands, HewerLegs, HewerFeet,
+        CollegeHead, CollegeChest, CollegeHands, CollegeLegs, CollegeFeet,
+        VaultHead, VaultChest, VaultHands, VaultLegs, VaultFeet,
+        DistillerHead, DistillerChest, DistillerHands, DistillerLegs, DistillerFeet,
+        FumerHead, FumerChest, FumerHands, FumerLegs, FumerFeet,
+        BurierHead, BurierChest, BurierHands, BurierLegs, BurierFeet,
+        PenitentHead, PenitentChest, PenitentHands, PenitentLegs, PenitentFeet,
+        DeadwoodHead, DeadwoodChest, DeadwoodHands, DeadwoodLegs, DeadwoodFeet,
+        BeastskinHead, BeastskinChest, BeastskinHands, BeastskinLegs, BeastskinFeet,
+        GravediggerHead, GravediggerChest, GravediggerHands, GravediggerLegs, GravediggerFeet,
+        ShroudHead, ShroudChest, ShroudHands, ShroudLegs, ShroudFeet,
+        SoldierCloak, ScholarCloak, ForesterCloak, MournerCloak, WaxedCloak
     }
 
     /// Modular character: base body regions and skinned outfit parts on one skeleton.

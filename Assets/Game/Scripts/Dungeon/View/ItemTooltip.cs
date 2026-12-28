@@ -107,9 +107,9 @@ namespace Game.Scripts.Dungeon
                     AddBase(StatType.MoveSpeed, -weapon.MoveSpeedPenalty);
                     break;
                 case ArmorItemConfig armor:
-                    Line($"<color=#{rarity}>{stack.RarityValue}</color>  {armor.ArmorType} {armor.Slot}", Muted, 85);
+                    Line($"<color=#{rarity}>{stack.RarityValue}</color>  {(armor.IsRing ? "Ring" : armor.Slot == EquipSlot.Back ? "Cloak" : $"{armor.ArmorType} {armor.Slot}")}", Muted, 85);
                     Classes(armor.Classes);
-                    AddBase(StatType.ArmorRating, armor.ArmorRating + tier * 2f);
+                    AddBase(StatType.ArmorRating, armor.ArmorAt(stack.Rarity));
                     AddBase(StatType.MagicResistance, armor.MagicResistance);
                     AddBase(StatType.MoveSpeed, armor.MoveSpeedPenalty);
                     break;
@@ -144,6 +144,9 @@ namespace Game.Scripts.Dungeon
 
             foreach (StatModifier modifier in config.Modifiers)
                 AddBase(modifier.Stat, modifier.Value);
+
+            StatModifier native = config.NativeAt(stack.Rarity);
+            AddBase(native.Stat, native.Value);
 
             // Base numbers in white.
             if (damage > 0)

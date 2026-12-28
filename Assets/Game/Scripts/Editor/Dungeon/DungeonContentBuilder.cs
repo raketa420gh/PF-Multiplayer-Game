@@ -338,6 +338,54 @@ namespace Game.Scripts.Editor.Dungeon
             AssetDatabase.SaveAssets();
         }
 
+        /// The class sets, the cloaks and the rings alone, without the full build, as BuildPauper does it.
+        public static void BuildWardrobe()
+        {
+            BattleCharacterBuilder.BuildWardrobe();
+            ItemDatabase database = null;
+
+            foreach (DungeonWardrobe.Garment garment in DungeonWardrobe.Garments)
+                database = BuildLateItem(garment.Name, out ItemConfig _);
+
+            SerializedObject so = new SerializedObject(AssetDatabase.LoadAssetAtPath<ArmorPieceSetConfig>($"{ConfigsFolder}/ArmorPieces.asset"));
+            SetOutfits(so);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            BuildMerchants(database);
+            BuildLootTables(database);
+            LayerOutfitParts();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// The figure of a garment for its icon and how it is framed: sleeves are cropped, of a pair of gloves one is shown, a cloak is seen from behind.
+        private static GameObject WardrobeModel(ItemDef def, out float zoom, out Vector3 euler, out Vector3 shift)
+        {
+            GameObject figure = def.Parts == null ? BattleCharacterBuilder.CreateRing(def.Mesh)
+                : BattleCharacterBuilder.CreateOutfitModel("Armor_" + def.Visual, BattleCharacterBuilder.LoadMaterial(def.Material), def.Parts);
+            Vector3 size = figure.GetComponentInChildren<MeshFilter>().sharedMesh.bounds.size;
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(figure, $"{ArmorFolder}/{(def.Parts == null ? def.Mesh : figure.name)}.prefab");
+            Object.DestroyImmediate(figure);
+            // The renderer frames the whole spread of the arms.
+            zoom = def.Slot switch
+            {
+                EquipSlot.Hands => 5.2f,
+                EquipSlot.Chest => size.x * def.Height / def.Width / Mathf.Max(size.y, 0.75f * def.Height / def.Width) * 0.97f,
+                _ => 1f
+            };
+            euler = def.Slot switch
+            {
+                EquipSlot.Head => new Vector3(0f, 25f, 0f),
+                EquipSlot.Back => new Vector3(0f, 180f, 0f),
+                // Fingers down, the back of the hand to the viewer.
+                EquipSlot.Hands => (Quaternion.Euler(0f, 0f, -90f) * Quaternion.Euler(90f, 0f, 0f)).eulerAngles,
+                EquipSlot.Feet => new Vector3(0f, 30f, 0f),
+                EquipSlot.Ring1 => new Vector3(126f, 28f, 0f),
+                _ => Vector3.zero
+            };
+            shift = def.Slot == EquipSlot.Hands ? Vector3.down * 0.76f : Vector3.zero;
+
+            return prefab;
+        }
+
         /// The leather coif alone, without the full build: its prefab and look in the armor piece set, the item with its icon, the
         /// armourer's wares and the loot tables.
         public static void BuildLeatherCoif()
@@ -445,12 +493,14 @@ namespace Game.Scripts.Editor.Dungeon
                 BattleEditorUtility.Set(so, "_iconGlyph", def.Glyph);
                 BattleEditorUtility.Set(so, "_canRollRarity", def.RollsRarity);
                 SetModifiers(so, "_modifiers", def.Modifiers);
+                so.FindProperty("_native.Stat").intValue = (int)def.Native.Stat;
+                so.FindProperty("_native.Value").floatValue = def.Native.Value;
                 GameObject model = ResolveModel(def, weapons, outfitModels, out float zoom, out Vector3 euler, out Vector3 shift);
-                BattleEditorUtility.Set(so, "_worldModel", def.Kind == ItemKind.Armor ? null : model);
+                BattleEditorUtility.Set(so, "_worldModel", def.Kind == ItemKind.Armor && def.Set != DungeonWardrobe.Rings ? null : model);
                 BattleEditorUtility.Set(so, "_sounds", def.Sounds != null ? CombatSoundBuilder.LoadItemSet(def.Sounds) : null);
                 BattleEditorUtility.Set(so, "_icon", model != null ? DungeonIconBuilder.Render(model, Sanitize(def.Name), def.Width, def.Height, zoom, euler, shift,
                     def.Kind == ItemKind.Armor || def.WeaponPrefix == DungeonWeaponLibrary.Spellbook || def.Name == DungeonItemLibrary.SoulHeart,
-                    def.Kind == ItemKind.Armor && def.Parts == null) : null);
+                    def.Kind == ItemKind.Armor && (def.Parts == null || def.Mesh != null)) : null);
 
                 switch (def.Kind)
                 {
@@ -550,6 +600,8 @@ namespace Game.Scripts.Editor.Dungeon
                     }
 
                     return null;
+                case ItemKind.Armor when def.Mesh != null:
+                    return WardrobeModel(def, out zoom, out euler, out shift);
                 case ItemKind.Armor:
                     // The figure stands with its arms spread: sleeves are cropped to the body, of a pair of bracers one is shown.
                     bool hasSleeves = def.Parts != null && System.Array.Exists(def.Parts,
@@ -918,7 +970,7 @@ namespace Game.Scripts.Editor.Dungeon
                 ("Thick Leather", 0.3f, 1, 1), ("Cloth Scraps", 1.2f, 1, 3), ("Simple Cloth", 0.6f, 1, 2), ("Sturdy Cloth", 0.3f, 1, 1),
                 ("Metal Scraps", 1.2f, 1, 3), ("Metal Ingot", 0.3f, 1, 1), ("Empty Bottle", 0.8f, 1, 1), ("Cervelliere", 0.6f, 1, 1), ("Great Bascinet", 0.3f, 1, 1), ("Small Coin Pouch", 0.4f, 1, 1),
                 ("Leather Coif", 0.8f, 1, 1)
-            }.Concat(Pieces(0.9f, "Veinworker", BattleCharacterBuilder.PauperOutfit)).ToArray();
+            }.Concat(Pieces(0.9f, "Veinworker", BattleCharacterBuilder.PauperOutfit)).Concat(Pieces(0.1f, "Class")).Concat(Pieces(0.2f, DungeonWardrobe.Cloaks)).Concat(Pieces(0.12f, DungeonWardrobe.Rings)).ToArray();
             (string name, float weight, int min, int max)[] ornate = new (string, float, int, int)[]
             {
                 ("Gold Coin Purse", 4f, 1, 2), ("Gold Coin Bag", 1f, 1, 1), ("Gold Coins", 3f, 10, 25), ("Diamond", 1.5f, 1, 2), ("Ruby", 2f, 1, 3), ("Emerald", 2f, 1, 3), ("Sapphire", 2f, 1, 3),
@@ -930,7 +982,7 @@ namespace Game.Scripts.Editor.Dungeon
                 ("Silver Jug", 1f, 1, 1), ("Gold Fork", 0.8f, 1, 1), ("Silver Fork", 0.6f, 1, 1), ("Gold Spoon", 0.8f, 1, 1), ("Silver Spoon", 0.6f, 1, 1),
                 ("Tiger's Eye", 1.5f, 1, 3), ("Agate", 1.5f, 1, 3), ("Gold Chain", 1f, 1, 1), ("Silver Chain", 1f, 1, 1), ("Gold Bracelet", 1f, 1, 1), ("Silver Bracelet", 1f, 1, 1),
                 ("Cervelliere", 0.6f, 1, 1), ("Great Bascinet", 0.5f, 1, 1), ("Small Coin Pouch", 0.8f, 1, 1)
-            }.Concat(Pieces(0.6f, "Veinworker")).ToArray();
+            }.Concat(Pieces(0.6f, "Veinworker")).Concat(Pieces(0.15f, "Class")).Concat(Pieces(0.4f, DungeonWardrobe.Cloaks)).Concat(Pieces(0.4f, DungeonWardrobe.Rings)).ToArray();
             (string name, float weight, int min, int max)[] coffin = new (string, float, int, int)[]
             {
                 ("Gold Coins", 5f, 2, 10), ("Ruby", 1f, 1, 1), ("Sapphire", 1f, 1, 1), ("Ancient Scroll", 1f, 1, 1),
@@ -939,7 +991,7 @@ namespace Game.Scripts.Editor.Dungeon
                 ("Gold Chain", 0.5f, 1, 1), ("Silver Chain", 0.5f, 1, 1), ("Gold Bracelet", 0.5f, 1, 1), ("Silver Bracelet", 0.5f, 1, 1), ("Gold Chalice", 0.4f, 1, 1),
                 ("Agate", 0.5f, 1, 1), ("Cloth Scraps", 1f, 1, 3), ("Sturdy Cloth", 0.4f, 1, 1), ("Leather Scraps", 0.6f, 1, 2),
                 ("Leather Coif", 0.6f, 1, 1)
-            }.Concat(Pieces(0.8f, BattleCharacterBuilder.PauperOutfit)).ToArray();
+            }.Concat(Pieces(0.8f, BattleCharacterBuilder.PauperOutfit)).Concat(Pieces(0.04f, "Class")).Concat(Pieces(0.1f, DungeonWardrobe.Cloaks)).Concat(Pieces(0.25f, DungeonWardrobe.Rings)).ToArray();
             (string name, float weight, int min, int max)[] barrel = new (string, float, int, int)[]
             {
                 ("Gold Coins", 4f, 1, 6), ("Bandage", 3f, 1, 2), ("Torch", 2f, 1, 1), ("Potion of Healing", 2f, 1, 1), ("Ale", 2f, 1, 2), ("Throwing Knife", 1f, 1, 2), ("Lockpick", 1f, 1, 1),
@@ -1259,7 +1311,7 @@ namespace Game.Scripts.Editor.Dungeon
         {
             Dictionary<ArmorVisual, GameObject> models = new();
 
-            foreach (ItemDef def in Outfits(defs))
+            foreach (ItemDef def in Outfits(defs).Where(def => def.Mesh == null))
                 models[def.Visual] = BuildOutfitModel(def);
 
             foreach ((ArmorVisual visual, Vector3 _, Vector3 _) in s_helmets)
