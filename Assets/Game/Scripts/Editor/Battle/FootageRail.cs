@@ -190,7 +190,7 @@ namespace Game.Scripts.Editor.Battle
 
         /// The track with the weapon on its way. `raw` is the capture on the clip's grid without the blends; `start` and `rest`
         /// are the poses it is blended from and into, by `into` and `outOf` (0..1 on every frame).
-        private static Sample[] OnRail(MocapFile file, Haft[] way, Sample[] track, Sample[] raw, Sample start, Sample rest, float[] into, float[] outOf, Sample pelvis, bool isStill, (int from, int to)? hit, int peak, out string report)
+        private static Sample[] OnRail(MocapFile file, Haft[] way, Sample[] track, Sample[] raw, Sample start, Sample rest, float[] into, float[] outOf, Sample pelvis, bool isStill, bool isHeld, (int from, int to)? hit, int peak, out string report)
         {
             using BattlePoseRig rig = new BattlePoseRig();
             Bind bind = Read(rig.Animator);
@@ -239,7 +239,8 @@ namespace Game.Scripts.Editor.Battle
             }
 
             Quaternion[] grips = Bell(Array.ConvertAll(holds, hold => hold.Grip)), offs = Bell(Array.ConvertAll(holds, hold => isRound ? Unturned(hold.Off) : hold.Off));
-            bool isWrapped = file.Wrap > 0f && !isOneHanded;
+            // A still hold is one through the whole clip as well, and so is that of the blow it goes over into; the fingers stay as they are.
+            bool isWrapped = (file.Wrap > 0f || isHeld) && !isOneHanded;
 
             if (isWrapped)
             {
@@ -300,8 +301,12 @@ namespace Game.Scripts.Editor.Battle
                 SolveArm(rig.Animator, bind, 0, offWrist + offShift, offShoulder + Quaternion.AngleAxis(offEase.y, offWrist - offShoulder) * offElbow, off);
             }
 
-            if (isWrapped && isStill)
+            if (isStill)
                 LeanIn(rig, bodies, i => Aimed(i, Vector3.zero, Vector3.zero).offWrist, (bind.UpperArm + bind.Forearm) * LeanStretch, pelvis);
+
+            // The body leaves the lean of the still blow before as the weapon does.
+            if (isHeld && !isStill && !isOneHanded)
+                bodies = bodies.Select((body, muscle) => body.Select((value, i) => value + (start.Upper[muscle] - body[0]) * (1f - into[i])).ToArray()).ToArray();
 
             Ease(rig, bind, count, i => Lay(rig, Array.ConvertAll(bodies, body => body[i]), pelvis), (i, ease, offEase) =>
             {
@@ -397,14 +402,17 @@ namespace Game.Scripts.Editor.Battle
 
                 for (int i = 0; i < count; i++)
                 {
-                    Wrap(rig, result[i].Upper, pelvis, new Ray(way[i].Butt, way[i].Forward), file.Wrap);
+                    if (file.Wrap > 0f)
+                        Wrap(rig, result[i].Upper, pelvis, new Ray(way[i].Butt, way[i].Forward), file.Wrap);
+
                     Lay(rig, result[i].Upper, pelvis);
                     socket.SetPositionAndRotation(way[i].Butt + way[i].Forward * file.grip, Aimed(i, eased[i].main, eased[i].off).weapon);
                     result[i].Socket = socket.localPosition;
                     result[i].Grip = socket.localRotation;
                 }
 
-                EvenFingers(result, start, rest, into, outOf);
+                if (file.Wrap > 0f)
+                    EvenFingers(result, start, rest, into, outOf);
             }
 
             report = string.Format(CultureInfo.InvariantCulture, "rail: main fist off {0:F1} cm @{1}, off fist {2:F1} cm @{3}, muscle {4:F2} @{5} ({6}), step {7:F2} @{8} ({9})",
@@ -987,7 +995,7 @@ namespace Game.Scripts.Editor.Battle
                 path[i] = Haft.Lerp(Haft.Lerp(way[frame], way[frame + 1], at - frame), way[^1], outOf[i]);
             }
 
-            return OnRail(file, path, track, raw, rest, rest, into, outOf, pelvis, isStill, null, -1, out report);
+            return OnRail(file, path, track, raw, rest, rest, into, outOf, pelvis, isStill, isStill, null, -1, out report);
         }
     }
 }

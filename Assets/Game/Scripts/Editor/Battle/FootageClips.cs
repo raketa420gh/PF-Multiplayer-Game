@@ -278,7 +278,7 @@ namespace Game.Scripts.Editor.Battle
                             Sample[] raw = track.Select((_, i) => At(take, path.clock != null && i < path.clock.Length ? path.clock[i] : Mathf.Min(i / FrameRate, duration) * FrameRate / DungeonWeaponLibrary.FootagePace)).ToArray();
                             (float[] into, float[] outOf) = Blends(take, track.Length, duration, file.Wrap > 0f);
                             ways[take] = Hafts(path);
-                            track = OnRail(file, ways[take], track, raw, take.Previous != null ? tracks[take.Previous][CutFrame(take)] : start, rest, into, outOf, pelvis, path.still,
+                            track = OnRail(file, ways[take], track, raw, take.Previous != null ? tracks[take.Previous][CutFrame(take)] : start, rest, into, outOf, pelvis, path.still, path.still || take.Previous != null && Array.Find(rail.clips, clip => clip.id == take.Previous.Id).still,
                                 (file.IsEdged || file.Faces > 1) && !take.Motion.IsThrust ? (Mathf.CeilToInt(take.HitStart), Mathf.FloorToInt(take.HitEnd)) : null, path.peak, out string laid);
                             report.AppendLine($"  {upper} {laid}");
                         }
