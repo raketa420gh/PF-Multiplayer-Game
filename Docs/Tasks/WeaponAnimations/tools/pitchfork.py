@@ -74,6 +74,6 @@ fist = (guard[0] + stood * held) * (1 - t) + (butt + ways * held) * t
 butt = fist - turned * held
 slides = [np.array(source[side][cut:]) * t[:, 0] + rail['guardSlides'][i] * (1 - t[:, 0]) for i, side in enumerate(('right', 'left'))]
 riposte = dict(id='rip', frames=len(butt), peak=source['peak'] - cut, butt=butt.round(5).ravel().tolist(), tip=(butt + turned * length).round(5).ravel().tolist(),
-               right=slides[0].round(4).tolist(), left=slides[1].round(4).tolist(), still=False, clock=[max(at - CUT, 0) for at in source['clock'][cut:]])
+               right=slides[0].round(4).tolist(), left=slides[1].round(4).tolist(), still='rip' in rail.get('still', []), clock=[max(at - CUT, 0) for at in source['clock'][cut:]])
 write('fp_path.json', dict(length=length, clips=[clips['a1'], clips['a2'], riposte]))
 print('riposte', riposte['frames'], 'frames, peak', riposte['peak'], 'tip', (butt + turned * length)[::4].round(2).tolist())

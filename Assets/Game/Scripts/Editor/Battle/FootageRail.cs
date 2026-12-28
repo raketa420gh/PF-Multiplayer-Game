@@ -135,12 +135,21 @@ namespace Game.Scripts.Editor.Battle
         private const float PolishMiss = 0.003f;
         private const float PolishSlide = 0.01f;
         private const float PolishOffSlide = 0.04f;
+        /// The same of both hands where the hold is still (fp_rail.json "still"): there they do not slide at all.
+        private const float PolishStill = 0.004f;
         private const float WrapSlant = 25f;
         private const float PolishSlant = 8f;
         private const float PolishApart = 0.035f;
         private const float PolishStay = 0.6f;
         private const float PolishOver = 0.02f;
         private const float PolishLimit = 0.97f;
+        /// A still off hand is carried into a thrust by the shoulder where its arm is too short: how much of its length the arm is
+        /// stretched to, how far the muscles of LeanIn go, how much the back bends, the steps they are tried by and the clip frames they are held either side.
+        private const float LeanStretch = 0.94f;
+        private const float LeanMuscle = 0.9f;
+        private const float LeanBend = 0.25f;
+        private const int LeanSteps = 20;
+        private const int LeanHold = 3;
         /// Half a finger's thickness, metres; how open a finger starts, how closed it may end and the step it closes by.
         private const float FingerHalf = 0.0085f;
         private const float FingerOpen = 0.4f;
@@ -291,6 +300,9 @@ namespace Game.Scripts.Editor.Battle
                 SolveArm(rig.Animator, bind, 0, offWrist + offShift, offShoulder + Quaternion.AngleAxis(offEase.y, offWrist - offShoulder) * offElbow, off);
             }
 
+            if (isWrapped && isStill)
+                LeanIn(rig, bodies, i => Aimed(i, Vector3.zero, Vector3.zero).offWrist, (bind.UpperArm + bind.Forearm) * LeanStretch, pelvis);
+
             Ease(rig, bind, count, i => Lay(rig, Array.ConvertAll(bodies, body => body[i]), pelvis), (i, ease, offEase) =>
             {
                 Reach(i, ease, offEase, Vector3.zero, Vector3.zero);
@@ -378,9 +390,10 @@ namespace Game.Scripts.Editor.Battle
 
             if (isWrapped)
             {
-                result[0].Upper = (float[])start.Upper.Clone();
+                // A bounce begins in the middle of the blow, not in the pose it is given to start from.
+                result[0].Upper = into[0] <= 0f ? (float[])start.Upper.Clone() : result[0].Upper;
                 result[^1].Upper = (float[])rest.Upper.Clone();
-                Polish(rig, result, way, from, to, into, outOf, pelvis);
+                Polish(rig, result, way, from, to, into, outOf, pelvis, isStill);
 
                 for (int i = 0; i < count; i++)
                 {
@@ -518,9 +531,40 @@ namespace Game.Scripts.Editor.Battle
             }
         }
 
+        /// Turns and bends the chest and brings the off shoulder forward on the frames where its arm would not reach its place on the haft.
+        private static void LeanIn(BattlePoseRig rig, float[][] bodies, Func<int, Vector3> wrist, float reach, Sample pelvis)
+        {
+            int[] muscles = Array.ConvertAll(new[] { "Left Shoulder Front-Back", "Chest Twist Left-Right", "UpperChest Twist Left-Right", "Spine Front-Back", "Chest Front-Back" }, name => Array.IndexOf(HumanTrait.MuscleName, name));
+            int count = bodies[0].Length;
+
+            float Gap(int i, float[] by)
+            {
+                float[] pose = Array.ConvertAll(bodies, body => body[i]);
+
+                for (int k = 0; k < muscles.Length; k++)
+                    pose[muscles[k]] = Mathf.Clamp(pose[muscles[k]] + by[k], -LeanMuscle, LeanMuscle);
+
+                Lay(rig, pose, pelvis);
+
+                return Vector3.Distance(wrist(i), rig.GetShoulderPosition(false)) - reach;
+            }
+
+            int far = Enumerable.Range(0, count).OrderByDescending(i => Gap(i, new float[muscles.Length])).First();
+            float[] way = muscles.Select((_, k) => Mathf.Sign(Gap(far, muscles.Select((_, n) => n == k ? -PolishStep : 0f).ToArray()) - Gap(far, new float[muscles.Length])) * (HumanTrait.MuscleName[muscles[k]].Contains("Twist") || k == 0 ? 1f : LeanBend)).ToArray();
+            float[] shares = Enumerable.Range(0, count).Select(i => Enumerable.Range(0, LeanSteps).Select(step => step / (float)LeanSteps).Append(1f)
+                .First(share => share >= 1f || Gap(i, Array.ConvertAll(way, sign => sign * share)) <= 0f)).ToArray();
+            shares = Bell(shares.Select((_, i) => shares.Skip(i - LeanHold).Take(Mathf.Min(i, LeanHold) + LeanHold + 1).Max()).ToArray(), HoldBell);
+
+            for (int i = 0; i < count; i++)
+            {
+                for (int k = 0; k < muscles.Length; k++)
+                    bodies[muscles[k]][i] = Mathf.Clamp(bodies[muscles[k]][i] + way[k] * shares[i], -LeanMuscle, LeanMuscle);
+            }
+        }
+
         /// Goes over the arms muscle by muscle until both palms lie on the haft, it lies across the fists and nothing jumps from frame
         /// to frame: the solve frame by frame loses the palm wherever a joint comes to its end. The first and the last frame are given.
-        private static void Polish(BattlePoseRig rig, Sample[] track, Haft[] way, Hold from, Hold to, float[] into, float[] outOf, Sample pelvis)
+        private static void Polish(BattlePoseRig rig, Sample[] track, Haft[] way, Hold from, Hold to, float[] into, float[] outOf, Sample pelvis, bool isStill)
         {
             Transform[] hands = { rig.Animator.GetBoneTransform(HumanBodyBones.RightHand), rig.Animator.GetBoneTransform(HumanBodyBones.LeftHand) };
             int[][] arms = Array.ConvertAll(new[] { "Right", "Left" }, side => Enumerable.Range(0, BattleAnimationBuilder.BodyMuscleCount).Where(muscle => IsArm(muscle) && HumanTrait.MuscleName[muscle].StartsWith(side)).ToArray());
@@ -537,7 +581,7 @@ namespace Game.Scripts.Editor.Battle
                 Vector3 miss = hands[side].position + hands[side].rotation * palm - way[i].Butt - along * (side == 0 ? way[i].Right : way[i].Left);
                 values[0] = Vector3.Dot(miss, side1) / PolishMiss;
                 values[1] = Vector3.Dot(miss, side2) / PolishMiss;
-                values[2] = Vector3.Dot(miss, along) / (side == 0 ? PolishSlide : PolishOffSlide);
+                values[2] = Vector3.Dot(miss, along) / (isStill ? PolishStill : side == 0 ? PolishSlide : PolishOffSlide);
                 values[3] = Mathf.Max(0f, Vector3.Angle(hands[side].rotation * axis, along) - WrapSlant) / PolishSlant;
             }
 
@@ -918,7 +962,7 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// The bounce off a wall on a way of its own: back along the first attack's way, then into the rest.
-        private static Sample[] BounceOnRail(MocapFile file, float duration, Take first, Sample[] swing, Haft[] way, Sample rest, Sample pelvis, out string report)
+        private static Sample[] BounceOnRail(MocapFile file, float duration, Take first, Sample[] swing, Haft[] way, Sample rest, Sample pelvis, bool isStill, out string report)
         {
             int hit = Mathf.Min(Mathf.CeilToInt(first.HitStart) + 2, swing.Length - 1), back = Mathf.Max(hit - 11, 0);
             Sample[] track = Bounce(duration, swing[hit], swing[back], rest), raw = new Sample[track.Length];
@@ -943,7 +987,7 @@ namespace Game.Scripts.Editor.Battle
                 path[i] = Haft.Lerp(Haft.Lerp(way[frame], way[frame + 1], at - frame), way[^1], outOf[i]);
             }
 
-            return OnRail(file, path, track, raw, rest, rest, into, outOf, pelvis, false, null, -1, out report);
+            return OnRail(file, path, track, raw, rest, rest, into, outOf, pelvis, isStill, null, -1, out report);
         }
     }
 }

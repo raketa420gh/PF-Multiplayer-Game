@@ -297,7 +297,7 @@ namespace Game.Scripts.Editor.Battle
                     Take first = takes.First(take => !take.IsRiposte);
                     float deflect = definition.DeflectDuration;
                     Sample[] bounce = rail != null
-                        ? BounceOnRail(file, deflect, first, tracks[first], ways[first], rest, pelvis, out _)
+                        ? BounceOnRail(file, deflect, first, tracks[first], ways[first], rest, pelvis, Array.Find(rail.clips, clip => clip.id == first.Id).still, out _)
                         : Bounce(deflect, At(first, first.Lead + first.HitFrom + 2f), At(first, first.Lead + Mathf.Max(first.HitFrom - 12f, 0f)), rest);
                     WriteUpper(name + FighterAnimComponent.DeflectSuffix, bounce, deflect, idle, socketPaths, isPair ? shieldPaths : null);
                 }
