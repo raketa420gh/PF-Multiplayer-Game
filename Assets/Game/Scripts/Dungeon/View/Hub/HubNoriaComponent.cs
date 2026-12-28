@@ -45,7 +45,9 @@ namespace Game.Scripts.Dungeon
         [SerializeField]
         private float _linkStep = 0.36f;
 
-        private const int BucketCount = 22;
+        [SerializeField]
+        private int _bucketCount = 22;
+
         /// Angle over the rim at which a bucket spills.
         private const float TipAngle = 1.5f;
 
@@ -62,8 +64,8 @@ namespace Game.Scripts.Dungeon
             _rise = _axle - _depth;
             _arc = Mathf.PI * _radius;
             _length = 2f * _rise + _arc;
-            _bucketPoses = new Matrix4x4[BucketCount];
-            _dustPoses = new Matrix4x4[BucketCount];
+            _bucketPoses = new Matrix4x4[_bucketCount];
+            _dustPoses = new Matrix4x4[_bucketCount];
             _linkPoses = new Matrix4x4[2 * Mathf.RoundToInt(_length / _linkStep / 2f)];
         }
 
@@ -72,9 +74,9 @@ namespace Game.Scripts.Dungeon
             float travel = _speed * _radius * _life.Clock;
             int full = 0;
 
-            for (int i = 0; i < BucketCount; i++)
+            for (int i = 0; i < _bucketCount; i++)
             {
-                _bucketPoses[i] = GetPose(travel + i * _length / BucketCount, out float angle);
+                _bucketPoses[i] = GetPose(travel + i * _length / _bucketCount, out float angle);
 
                 if (angle < TipAngle)
                     _dustPoses[full++] = _bucketPoses[i];
@@ -84,7 +86,7 @@ namespace Game.Scripts.Dungeon
                 _linkPoses[i] = GetPose(travel + i * _length / _linkPoses.Length, out _);
 
             foreach (Part part in _buckets)
-                Draw(part, _bucketPoses, BucketCount, ShadowCastingMode.On);
+                Draw(part, _bucketPoses, _bucketCount, ShadowCastingMode.On);
 
             foreach (Part part in _links)
                 Draw(part, _linkPoses, _linkPoses.Length, ShadowCastingMode.Off);
@@ -128,7 +130,7 @@ namespace Game.Scripts.Dungeon
                 shadowCastingMode = shadows,
                 receiveShadows = true,
                 renderingLayerMask = DungeonLightLayers.Default,
-                worldBounds = new Bounds(transform.position, new Vector3(10f, 40f, 10f))
+                worldBounds = new Bounds(transform.position, new Vector3(10f, 60f, 10f))
             };
             Graphics.RenderMeshInstanced(parameters, part.Mesh, 0, poses, count);
         }
@@ -136,7 +138,7 @@ namespace Game.Scripts.Dungeon
         /// A bucket goes over the top of the wheel.
         private void Clank(float travel)
         {
-            int step = Mathf.FloorToInt((travel - _rise - _arc * 0.5f) / (_length / BucketCount));
+            int step = Mathf.FloorToInt((travel - _rise - _arc * 0.5f) / (_length / _bucketCount));
 
             if (step == _step)
                 return;

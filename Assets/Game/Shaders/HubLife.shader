@@ -8,7 +8,7 @@ Shader "Game/HubLife"
         _Strength ("Strength", Float) = 1
         _Radius ("Radius", Float) = 1
         _Speed ("Speed", Float) = 0
-        [KeywordEnum(Flame, Particles, Smoke, Mist, Rays, Crystal)] _Kind ("Kind", Float) = 0
+        [KeywordEnum(Flame, Particles, Smoke, Mist, Rays, Crystal, Shaft)] _Kind ("Kind", Float) = 0
         _SrcBlend ("Source", Float) = 5
         _DstBlend ("Destination", Float) = 1
         _ZWrite ("Z Write", Float) = 0
@@ -29,7 +29,7 @@ Shader "Game/HubLife"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma shader_feature_local _KIND_FLAME _KIND_PARTICLES _KIND_SMOKE _KIND_MIST _KIND_RAYS _KIND_CRYSTAL
+            #pragma shader_feature_local _KIND_FLAME _KIND_PARTICLES _KIND_SMOKE _KIND_MIST _KIND_RAYS _KIND_CRYSTAL _KIND_SHAFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             float _HubTime;
@@ -158,6 +158,11 @@ Shader "Game/HubLife"
                     float angle = atan2(input.color.z, input.color.x) - _Speed * t, b = smoothstep(0.35, 0.95, 0.5 + 0.5 * cos(angle * 6.0));
                     float n = Fbm(float2(angle * 3.0, v.y * 4.0 - t * 0.25)), f = abs(dot(normalize(input.normal), normalize(input.view)));
                     return half4(float3(0.15, 0.36, 0.8) * (1.0 + 1.6 * q), _Strength * b * (0.5 + n) * pow(saturate(1.0 - v.y), 1.6) * smoothstep(0.0, 0.05, v.y) * f * smoothstep(0.0, 0.35, f));
+                #elif _KIND_SHAFT
+                    // daylight from a window: u runs along the beam, v across it
+                    float3 at = input.color.xyz;
+                    float n = 0.55 + 0.9 * Fbm(at.xy * 0.35 + float2(t * 0.05, at.z * 0.3 - t * 0.03));
+                    return half4(_Color.rgb, _Strength * n * pow(saturate(1.0 - v.x), 1.3) * smoothstep(0.0, 0.12, v.y) * Fall(1.0, 0.88, v.y) * smoothstep(0.0, 0.02, v.x));
                 #else
                     float3 n = normalize(input.normal);
                     float f = pow(1.0 - abs(dot(n, normalize(input.view))), 1.6), k = Fbm(float2(n.x * 3.0 + input.color.y * 5.0, n.z * 3.0 - t * 0.25));

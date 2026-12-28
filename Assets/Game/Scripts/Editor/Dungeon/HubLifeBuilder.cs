@@ -22,6 +22,7 @@ namespace Game.Scripts.Editor.Dungeon
         [Serializable]
         private sealed class Export
         {
+            public Rig rig;
             public Node[] nodes;
             public Geometry[] geos;
             public Paint[] mats;
@@ -32,6 +33,16 @@ namespace Game.Scripts.Editor.Dungeon
             public Dust particles;
             public Fire[] lights;
             public Rat[] rats;
+        }
+
+        /// The mechanism: height of the axle, radii of the wheel and of the lantern gear, buckets of the noria.
+        [Serializable]
+        private sealed class Rig
+        {
+            public float axle;
+            public float wheel;
+            public float gear;
+            public int buckets;
         }
 
         [Serializable]
@@ -84,6 +95,7 @@ namespace Game.Scripts.Editor.Dungeon
         {
             public float[] p;
             public float[] q;
+            public float len;
             public string kind;
             public int phase;
         }
@@ -124,7 +136,8 @@ namespace Game.Scripts.Editor.Dungeon
         private sealed class Fire
         {
             public float[] p;
-            /// The spot of the Shaft: what it looks at.
+            /// The spot of the Shaft and the daylight: what they look at.
+            public int sun;
             public float[] to;
             public float[] c;
             public float i;
@@ -157,9 +170,11 @@ namespace Game.Scripts.Editor.Dungeon
         private const string TexturesFolder = "Assets/Game/Textures/Hub";
         private const string KitFolder = "Assets/Game/Textures/PolyHaven";
         private const string SoundsFolder = "Assets/Game/Audio/Hub";
-        /// Radians a second of the great wheel and of the shaft that drives it (3.4 m wheel, 1.2 m lantern gear).
+        private const string PortalStonePath = "Assets/Game/Models/Environment/Portal/PortalStone.mat";
+        /// Radians a second of the great wheel.
         private const float WheelSpeed = 2f * Mathf.PI / 38f;
-        private const float ShaftSpeed = WheelSpeed * 3.4f / 1.2f;
+        /// The chain runs over the pins of the rim.
+        private const float ChainGap = 0.18f;
         /// The mockup's lamps are candelas over a surface that divides by pi; URP's surface does not.
         private const float LightScale = 1f / Mathf.PI;
         /// The kit's stone is darker than the mockup's: the beams over the vault need more light to read.
@@ -168,6 +183,11 @@ namespace Game.Scripts.Editor.Dungeon
         private const float LampRange = 10f;
         private const float WideRange = 16f;
         private const float WideReach = 18f;
+        /// The daylight is a spot far outside: its cone covers the hall, inverse square makes up for the distance.
+        private const float SunRadius = 24f;
+        private const float SunRange = 140f;
+        /// The beams of the windows are thinner than the mockup's: from inside one the hall must stay clear.
+        private const float DaylightHaze = 0.6f;
         private const float FigureHeight = 1.8f;
         private const float FigureRadius = 0.33f;
         private static readonly Dictionary<string, string> s_textures = new()
@@ -291,7 +311,7 @@ namespace Game.Scripts.Editor.Dungeon
         private static void Animate(HubLifeComponent life, Export data, Func<string, Transform> find)
         {
             Spin("A5", new Vector3(-WheelSpeed, 0f, 0f));
-            Spin("A5.1", new Vector3(0f, ShaftSpeed, 0f));
+            Spin("A5.1", new Vector3(0f, WheelSpeed * data.rig.wheel / data.rig.gear, 0f));
 
             for (int i = 0; i < 4; i++)
                 Sway($"B10.{i}", default, default, new Vector3(1f, 0f, 0.8f), new Vector3(1.25f, 0f, 1.13f), new Vector3(1.7f, 0f, 2.3f) * i);
@@ -302,6 +322,7 @@ namespace Game.Scripts.Editor.Dungeon
             Sway("C2.4", Vector3.right * 0.16f, Vector3.right * 0.16f, default, Vector3.right * 1.7f, default);
             Sway("D11", default, Vector3.right * 0.13f, Vector3.right, Vector3.right * 1.53f, default);
 
+            Add<HubStrollComponent>(life, find("N5.s"));
             BattleEditorUtility.Set(Add<HubScalesComponent>(life, find("B1")), "_pans", new[] { find("pan0"), find("pan1") });
 
             HubCrystalComponent crystal = Add<HubCrystalComponent>(life, find("A4"));
@@ -346,6 +367,9 @@ namespace Game.Scripts.Editor.Dungeon
             SetPart(so.FindProperty("_dust"), data.nodes.First(node => node.n == "dust").meshes[0]);
             SetArray(so.FindProperty("_clanks"), Clip("clank1"), Clip("clank2"), Clip("clank3"));
             BattleEditorUtility.Set(so, "_speed", WheelSpeed);
+            BattleEditorUtility.Set(so, "_axle", data.rig.axle);
+            BattleEditorUtility.Set(so, "_radius", data.rig.wheel + ChainGap);
+            BattleEditorUtility.Set(so, "_bucketCount", data.rig.buckets);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             void Fill(string path, string name)
@@ -402,7 +426,7 @@ namespace Game.Scripts.Editor.Dungeon
         {
             Dictionary<string, Material> cloths = data.bannerTex.ToDictionary(picture => picture.n, BannerMaterial);
             Transform home = BattleEditorUtility.CreateChild("B9", life.transform).transform;
-            Mesh cloth = Save(CreateCloth(), "Banner");
+            Mesh cloth = Save(CreateCloth(data.banners[0].len), "Banner");
             MeshFilter[] filters = new MeshFilter[data.banners.Length];
 
             for (int i = 0; i < filters.Length; i++)
@@ -425,7 +449,7 @@ namespace Game.Scripts.Editor.Dungeon
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// The only shadows are those of the Shaft's own light: the blades of the fan cut it into beams over the vault.
+        /// Two lights cast shadows: the Shaft's own (the blades of the fan cut it into beams over the vault) and the day in the windows.
         private static void BuildLights(HubLifeComponent life, Fire[] fires)
         {
             Transform home = BattleEditorUtility.CreateChild("Lights", life.transform).transform;
@@ -449,6 +473,22 @@ namespace Game.Scripts.Editor.Dungeon
                     light.shadowStrength = 1f;
                     light.shadowNearPlane = 0.5f;
                     light.transform.rotation = Quaternion.LookRotation(ToVector(fire.to) - ToVector(fire.p), Vector3.forward);
+                    BattleEditorUtility.Set(light.GetUniversalAdditionalLightData(), "m_AdditionalLightsShadowResolutionTier", UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierHigh);
+                }
+
+                if (fire.sun != 0)
+                {
+                    Vector3 way = ToVector(fire.to) - ToVector(fire.p);
+                    light.name = "Daylight";
+                    light.type = LightType.Spot;
+                    light.shadows = LightShadows.Soft;
+                    light.shadowStrength = 1f;
+                    light.shadowNearPlane = way.magnitude - SunRadius * 1.5f;
+                    light.range = SunRange;
+                    light.intensity = fire.i * LightScale * way.sqrMagnitude;
+                    light.spotAngle = 2f * Mathf.Atan(SunRadius / way.magnitude) * Mathf.Rad2Deg;
+                    light.innerSpotAngle = light.spotAngle * 0.95f;
+                    light.transform.rotation = Quaternion.LookRotation(way);
                     BattleEditorUtility.Set(light.GetUniversalAdditionalLightData(), "m_AdditionalLightsShadowResolutionTier", UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierHigh);
                 }
 
@@ -482,7 +522,7 @@ namespace Game.Scripts.Editor.Dungeon
             List<AudioSource> loops = new();
             Loop("ambient", default, 0f, 0.2f, 0.9f);
             Loop("ambient", new Vector3(0f, -6f, 0f), 6f, 0.5f, 0.55f);
-            Loop("mech", new Vector3(0f, 8f, 0f), 5f, 0.4f, 1f);
+            Loop("mech", new Vector3(0f, 16f, 0f), 9f, 0.4f, 1f);
             Loop("mech", new Vector3(1.4f, -2f, 0f), 3f, 0.25f, 0.7f);
             Loop("fire", markers["B3"] + Vector3.up, 1.6f, 0.55f, 1f);
             Loop("fire", markers["C2.1"] + Vector3.up, 1.6f, 0.6f, 0.8f);
@@ -497,7 +537,7 @@ namespace Game.Scripts.Editor.Dungeon
             SetArray(so.FindProperty("_loops"), loops.ToArray());
             so.FindProperty("_chances").arraySize = 2;
             SetChance(0, markers["B1"] + new Vector3(1.5f, 1.2f, -2.5f), 5f, 0.4f, 0.35f, new Vector2(0.95f, 1.05f), Clip("coins1"), Clip("coins2"), Clip("coins3"));
-            SetChance(1, new Vector3(5f, 9.8f, 0f), 13f, 0.35f, 0.5f, new Vector2(0.7f, 0.95f), Clip("creak"));
+            SetChance(1, new Vector3(5f, 17f, 0f), 13f, 0.35f, 0.5f, new Vector2(0.7f, 0.95f), Clip("creak"));
             so.ApplyModifiedPropertiesWithoutUndo();
 
             void Loop(string clip, Vector3 position, float near, float volume, float pitch)
@@ -572,6 +612,13 @@ namespace Game.Scripts.Editor.Dungeon
             Vector4[] tangents = mesh.tangents;
             Vertex[] vertices = new Vertex[count];
 
+            // Stone drawn by world axes has no uv: any tangent will do, but it must be one.
+            for (int i = 0; i < count; i++)
+            {
+                if (((Vector3)tangents[i]).sqrMagnitude < 0.5f || uvs[i] == default)
+                    tangents[i] = (Vector4)Vector3.Cross(normals[i], Mathf.Abs(normals[i].y) > 0.9f ? Vector3.right : Vector3.up).normalized + new Vector4(0f, 0f, 0f, 1f);
+            }
+
             for (int i = 0; i < count; i++)
                 vertices[i] = new Vertex { Position = positions[i], Normal = Pack(normals[i]), Tangent = Pack(tangents[i]), Uv = uvs[i] };
 
@@ -630,7 +677,7 @@ namespace Game.Scripts.Editor.Dungeon
         {
             int count = dust.o.Length / 3;
             Mesh mesh = CreateQuads(Enumerable.Range(0, count).Select(i => new Vector3(dust.o[i * 3], dust.o[i * 3 + 1], dust.o[i * 3 + 2])).ToArray(), Four(dust.v), Four(dust.p), Four(dust.c));
-            mesh.bounds = new Bounds(new Vector3(0f, 3f, 0f), new Vector3(60f, 30f, 60f));
+            mesh.bounds = new Bounds(new Vector3(0f, 6f, 0f), new Vector3(60f, 40f, 60f));
 
             return mesh;
 
@@ -656,10 +703,10 @@ namespace Game.Scripts.Editor.Dungeon
             return mesh;
         }
 
-        private static Mesh CreateCloth()
+        private static Mesh CreateCloth(float height)
         {
             const int columns = 6, rows = 14;
-            const float width = 1.35f, height = 4.2f;
+            const float width = 1.35f;
             List<Vector3> vertices = new();
             List<Vector2> uvs = new();
             List<int> triangles = new();
@@ -710,11 +757,23 @@ namespace Game.Scripts.Editor.Dungeon
             {
                 Material effect = Effect($"Life_{paint.n}", char.ToUpperInvariant(paint.kind[0]) + paint.kind.Substring(1));
                 effect.SetColor("_Color", color);
-                effect.SetFloat("_Strength", paint.kind == "crystal" ? 1f : paint.k);
+                effect.SetFloat("_Strength", paint.kind == "crystal" ? 1f : paint.kind == "shaft" ? paint.k * DaylightHaze : paint.k);
                 effect.SetFloat("_Radius", paint.r);
                 effect.SetFloat("_Speed", paint.w);
 
                 return effect;
+            }
+
+            // Hewn blocks are the stone of the module portals: tuning PortalStone and a rebuild reach the hub too.
+            if (paint.n.StartsWith("hew", StringComparison.Ordinal) || paint.n == "mortar")
+            {
+                Material stone = Load($"Life_{paint.n}", "Game/DungeonRock");
+                stone.CopyPropertiesFromMaterial(AssetDatabase.LoadAssetAtPath<Material>(PortalStonePath));
+                // No baked mask here: its grey stand-in would halve the ambient light.
+                stone.SetFloat("_OcclusionStrength", 0f);
+                stone.SetColor("_BaseColor", Color.white * paint.c[1]);
+
+                return stone;
             }
 
             Material material = Load($"Life_{paint.n}", paint.kind == "lit" ? "Universal Render Pipeline/Lit" : "Universal Render Pipeline/Unlit");
@@ -746,7 +805,7 @@ namespace Game.Scripts.Editor.Dungeon
         private static Material Effect(string name, string kind)
         {
             Material material = Load(name, "Game/HubLife");
-            string[] kinds = { "Flame", "Particles", "Smoke", "Mist", "Rays", "Crystal" };
+            string[] kinds = { "Flame", "Particles", "Smoke", "Mist", "Rays", "Crystal", "Shaft" };
 
             foreach (string other in kinds)
                 CoreUtils.SetKeyword(material, $"_KIND_{other.ToUpperInvariant()}", other == kind);

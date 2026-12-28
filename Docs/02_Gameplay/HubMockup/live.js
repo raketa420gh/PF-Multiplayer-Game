@@ -143,7 +143,9 @@ function hb(x0, x1, y0, y1, z0, z1, o = {}) {
     if (o.tx) q[0] *= 1 + (o.tx - 1) * t; if (o.tz) q[2] = back + (q[2] - back) * (1 + (o.tz - 1) * t); if (o.waist) { const k = 1 - o.waist * sin(PI * t) ** 2; q[0] *= k; q[2] = back + (q[2] - back) * k; }
     p.setXYZ(i, ...q);
   }
-  const m = mesh(geo, L['hew' + Math.floor(hr() * 3)], (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, 0, 0, 0, 1); m.userData.nc = 1; return m;
+  // нормали с весом по площади: грани остаются плоскими, фаска скругляет ребро, вершины у блока общие
+  if (!o.n) { const ix = geo.index.array, key = i => [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(4)).join(), acc = {}, A = new V3(), B = new V3(), C = new V3(); for (let i = 0; i < ix.length; i += 3) { A.fromBufferAttribute(p, ix[i]); B.fromBufferAttribute(p, ix[i + 1]).sub(A); C.fromBufferAttribute(p, ix[i + 2]).sub(A); B.cross(C); for (let j = 0; j < 3; j++) { const k = key(ix[i + j]); (acc[k] = acc[k] || new V3()).add(B); } } for (let i = 0; i < p.count; i++) { A.copy(acc[key(i)]).normalize(); geo.attributes.normal.setXYZ(i, A.x, A.y, A.z); } }
+  const m = mesh(geo, L['hew' + Math.floor(hr() * 3)], (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, 0, 0, 0, o.n); m.userData.nc = 1; return m;
 }
 const cuts = (a, b, n, j = 0.14) => { const c = range(n + 1).map(i => a + (b - a) * i / n + (i && i < n ? (hr() - 0.5) * 2 * j * (b - a) / n : 0)); return range(n).map(i => [c[i], c[i + 1]]); };
 const row = (x0, x1, n, y0, y1, f, o) => cuts(x0, x1, n).map(([a, b]) => hb(a, b, y0, y1, WF - 0.1, f - hr() * 0.012, o));
@@ -171,7 +173,7 @@ function portal(w, h, emb, win) {
     // обойма: полоса по косяку и по срезу
     if (!win) { out.push(bx(0.03, h - c, 0.62, L.iron, k * (x - 0.012), (h - c) / 2, WF - 0.14), bx(0.08, h - c, 0.03, L.iron, k * (x + 0.03), (h - c) / 2, WF + 0.145), bx(0.03, c * 1.42, 0.62, L.iron, k * (x - c / 2 - 0.012), h - c / 2 - 0.012, WF - 0.14, 0, 0, k * PI / 4)); for (let y = 0.25; y < h - c; y += 0.42) out.push(rivet(k * (x + 0.035), y, WF + 0.16, 0.022)); }
     const s = k * (x * 0.62); out.push(bx(0.12, 0.56, 0.36, L.iron, s, top + 0.2, WF + 0.17), [0.04, 0.22, 0.38].map(y => rivet(s, top + y, WF + 0.355, 0.03))); });
-  out.push(row(-x + c, x - c, max(2, Math.round((w - 2 * c) / 0.7)), h, top, WF + 0.135), row(-x - 0.72, x + 0.72, max(3, Math.round(w / 0.8) + 1), top, lt, WF + 0.32, { c: 0.05 }));
+  out.push(heart(-x - 0.68, x + 0.68, top + 0.02, lt - 0.02, WF + 0.29), row(-x + c, x - c, max(2, Math.round((w - 2 * c) / 0.7)), h, top, WF + 0.135), row(-x - 0.72, x + 0.72, max(3, Math.round(w / 0.8) + 1), top, lt, WF + 0.32, { c: 0.05 }));
   if (emb) { const s = win ? 0.66 : 0.52, y = lt + 0.09 + s; out.push(hb(-s, s, y - s, y + s, WF - 0.1, WF + 0.12, { c: 0.05 }), [-1, 1].map(k => [bx(0.07, s * 2 + 0.05, 0.05, L.iron, k * (s - 0.07), y, WF + 0.125), [-0.8, 0.8].map(t => rivet(k * (s - 0.07), y + t * s, WF + 0.155, 0.024))]), scaleG(EMB[emb](L.brass), 0, y, WF + 0.19, s * 1.02)); }
   if (win) out.push(row(-x - 0.1, x + 0.1, 3, 0.72, 0.99, WF + 0.22), row(-x, x, 3, 0.02, 0.72, WF + 0.06), [-1, 0, 1].map(k => hb(k * w * 0.36 - 0.1, k * w * 0.36 + 0.1, 0.4, 0.73, WF - 0.1, WF + 0.24, { tz: 1.3 })), bx(w, 0.05, 0.05, L.iron, 0, 2.2, 0.1), range(3).map(i => cy(0.02, 0.02, 0.5, L.iron, (i - 1) * w * 0.3, 1.98, 0.1, 6)));
   return out.flat(3);
@@ -534,8 +536,8 @@ function colliders() {
 }
 function dump(before) {
   root.updateMatrixWorld(true); const nodes = [], geos = [], mats = {}, banners = [], here = new Set(); root.traverse(o => here.add(o));
-  const geo = (o, m) => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, nm = new THREE.Matrix3().getNormalMatrix(m), V = [], I = [], seen = new Map(), a = new V3(), b = new V3();
-    for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i).applyMatrix4(m); b.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); const v = [F4(a.x), F4(a.y), F4(-a.z), +b.x.toFixed(2), +b.y.toFixed(2), +(-b.z).toFixed(2), +u.getX(i).toFixed(3), +u.getY(i).toFixed(3)], k = v.join(); if (!seen.has(k)) { seen.set(k, V.length / 8); V.push(...v); } I.push(seen.get(k)); }
+  const geo = (o, m) => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, rock = /^(hew|mortar)/.test(o.material.userData.key || ''), nm = new THREE.Matrix3().getNormalMatrix(m), V = [], I = [], seen = new Map(), a = new V3(), b = new V3();
+    for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i).applyMatrix4(m); b.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); const v = [F4(a.x), F4(a.y), F4(-a.z), +b.x.toFixed(2), +b.y.toFixed(2), +(-b.z).toFixed(2), rock ? 0 : +u.getX(i).toFixed(3), rock ? 0 : +u.getY(i).toFixed(3)], k = v.join(); if (!seen.has(k)) { seen.set(k, V.length / 8); V.push(...v); } I.push(seen.get(k)); }
     for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; geos.push({ v: b64(new Float32Array(V)), i: b64(new Uint32Array(I)) }); return geos.length - 1; };
   const mat = m => { const d = m.userData, u = m.uniforms || {}, k = d.key || d.kind + Object.keys(mats).length; if (!d.id) { d.id = k; const c = d.kind ? (u.c ? u.c.value : { r: 1, g: 1, b: 1 }) : m.color; mats[k] = { n: k, kind: d.kind || (m.isMeshBasicMaterial ? 'glow' : 'lit'), c: [c.r, c.g, c.b].map(F4), rough: m.roughness ?? 1, metal: m.metalness ?? 0, tex: m.map ? m.map.userData.name.split('_')[0] : '', tile: m.map ? m.map.userData.tile : 1, oy: m.map ? m.map.userData.oy : 0, k: u.k ? u.k.value : 0, r: u.r ? u.r.value : 0, w: u.w ? F4(u.w.value) : 0 }; } return d.id; };
   const node = (n, parent, m, x) => nodes.push({ n, parent, ...PQ(m), meshes: [], flames: [], ...x }) - 1, I4 = () => new THREE.Matrix4(), one = node('Static', -1, I4());
@@ -551,7 +553,7 @@ function dump(before) {
     o.children.forEach(c => walk(c, at, inv));
   })(root, one, I4());
   const A = parts.userData.list, flip = (a, n) => a.map((v, i) => F4(i % n === 2 ? -v : v));
-  const out = { nodes, geos, mats: Object.values(mats), banners, cols, bannerTex: Object.keys(BM).map(k => ({ n: k, png: BM[k].map.image.toDataURL('image/png').split(',')[1] })),
+  const out = { rig: { axle: P_('A5').y, wheel: 3.8, gear: 1.2, buckets: 30 }, nodes, geos, mats: Object.values(mats), banners, cols, bannerTex: Object.keys(BM).map(k => ({ n: k, png: BM[k].map.image.toDataURL('image/png').split(',')[1] })),
     rats: RATS.map(r => ({ from: oc(r[0], r[1], -0.62).map((v, i) => i ? -v : v), to: oc(r[0], r[2], -0.62).map((v, i) => i ? -v : v), phase: r[3] })),
     drop: before.filter(b => !here.has(b.o)).map(b => ({ t: b.t, p: PQ(b.m).p })), particles: { o: flip(A.o, 3), v: flip(A.v, 4), p: A.p.map(F4), c: A.c.map(F4) },
     lights: lights.map(o => ({ p: [F4(o.l.position.x), F4(o.l.position.y), F4(-o.l.position.z)], sun: +!!o.sun, to: o.pit || o.sun ? [o.l.target.position.x, o.l.target.position.y, -o.l.target.position.z] : [], c: [o.l.color.r, o.l.color.g, o.l.color.b].map(F4), i: o.i, d: o.l.distance || 100, fl: o.fl, angle: o.pit ? o.l.angle : 0 })) };

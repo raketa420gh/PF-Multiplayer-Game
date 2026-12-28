@@ -455,6 +455,11 @@ namespace Game.Scripts.Editor.Dungeon
             renderer.sharedMaterial = material;
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.enabled = piece.hid == 0;
+
+            // Vaults and ceilings face inwards: the day outside must not shine through their backs.
+            if (piece.nc != 0)
+                renderer.shadowCastingMode = ShadowCastingMode.TwoSided;
+
             Mesh mesh = go.GetComponent<MeshFilter>().sharedMesh;
             Vector3 size = Vector3.Scale(mesh.bounds.size, go.transform.localScale);
             bool isClutter = Mathf.Max(size.x, size.y, size.z) < ClutterSize || material.IsKeywordEnabled("_EMISSION");
