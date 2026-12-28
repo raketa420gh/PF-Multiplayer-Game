@@ -14,8 +14,8 @@ namespace Game.Scripts.Editor.Battle
 
         private const string Rest = @"# Rest: the spear's hold, the elbows drawn in to the body.
 motion idle thrust frames 1 title Idle
-key 0  0.255 1.08 0.13  -0.63 0.58 0.54   to 0 4 0   el 0.34 1.23 -0.14   le -0.18 1.23 0.17
-key 1  0.255 1.08 0.13  -0.63 0.58 0.54   to 0 4 0   el 0.34 1.23 -0.14   le -0.18 1.23 0.17
+key 0  0.255 1.08 0.13  -0.63 0.58 0.54   to 0 4 0   el 0.40 1.275 -0.105   le -0.18 1.23 0.17
+key 1  0.255 1.08 0.13  -0.63 0.58 0.54   to 0 4 0   el 0.40 1.275 -0.105   le -0.18 1.23 0.17
 
 ";
 
