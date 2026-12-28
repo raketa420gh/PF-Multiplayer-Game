@@ -260,6 +260,12 @@ namespace Game.Scripts.Editor.Dungeon
             return BattleWeaponPrefabBuilder.BuildTripo("Pitchfork", "Pitchfork", BattleWeaponPrefabBuilder.TripoRod * Quaternion.Euler(0f, 90f, 0f), 1f, new Vector3(0f, -NewWeaponMeshes.SpearButt, 0f), Vector3.zero);
         }
 
+        /// The quarterstaff, 1.83 m (Tools/WeaponGen/quarterstaff.py): the right fist 30 cm over the butt.
+        public static GameObject BuildQuarterstaff()
+        {
+            return BattleWeaponPrefabBuilder.BuildTripo("Quarterstaff", "Quarterstaff", BattleWeaponPrefabBuilder.TripoRod, 1f, new Vector3(0f, QuarterstaffMotions.Butt, 0f), Vector3.zero);
+        }
+
         private static GameObject BuildGenerated(string name, System.Action<WeaponMesh> build)
         {
             GameObject root = new GameObject(name);

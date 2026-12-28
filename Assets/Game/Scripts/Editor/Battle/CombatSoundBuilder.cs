@@ -43,10 +43,10 @@ namespace Game.Scripts.Editor.Battle
         };
 
         /// Order is the network id: never reorder, only append.
-        private static readonly string[] s_sets = { "arming", "viking", "axe", "mace", "morning", "staff", "fists", "bow", "dagger", "crossbow", "poniard", "zweihander", "club", "flanged", "warmaul", "spear", "halberd", "pitchfork" };
+        private static readonly string[] s_sets = { "arming", "viking", "axe", "mace", "morning", "staff", "fists", "bow", "dagger", "crossbow", "poniard", "zweihander", "club", "flanged", "warmaul", "spear", "halberd", "pitchfork", "quarterstaff" };
 
         /// A set borrows its parent's takes for the categories it has none of, apart from the parent's own mechanics (a crossbow is not drawn or restocked like a bow).
-        private static readonly Dictionary<string, string> s_parents = new() { ["crossbow"] = "bow", ["poniard"] = "dagger", ["flanged"] = "morning", ["warmaul"] = "morning", ["spear"] = "dagger", ["halberd"] = "zweihander", ["pitchfork"] = "spear" };
+        private static readonly Dictionary<string, string> s_parents = new() { ["crossbow"] = "bow", ["poniard"] = "dagger", ["flanged"] = "morning", ["warmaul"] = "morning", ["spear"] = "dagger", ["halberd"] = "zweihander", ["pitchfork"] = "spear", ["quarterstaff"] = "club" };
         private static readonly HashSet<string> s_unborrowed = new() { "draw", "creak", "hold", "restock" };
 
         /// Item sounds a consumable has no takes of its own for are borrowed from a related material or weapon.
@@ -80,7 +80,8 @@ namespace Game.Scripts.Editor.Battle
             ["bow/bone"] = "bow/woodhard", ["bow/clash"] = "bow/plate", ["bow/shield"] = "bow/woodhard",
             ["dagger/bone"] = "arming/bone", ["dagger/plate"] = "arming/plate",
             ["zweihander/bone"] = "arming/bone", ["zweihander/plate"] = "arming/plate", ["zweihander/shield"] = "viking/shield",
-            ["club/bone"] = "staff/bone", ["club/plate"] = "staff/plate", ["club/shield"] = "staff/shield"
+            ["club/bone"] = "staff/bone", ["club/plate"] = "staff/plate", ["club/shield"] = "staff/shield",
+            ["quarterstaff/bone"] = "staff/bone", ["quarterstaff/plate"] = "staff/plate", ["quarterstaff/shield"] = "staff/shield"
         };
 
         private static readonly Dictionary<string, string> s_weapons = new()
@@ -91,7 +92,7 @@ namespace Game.Scripts.Editor.Battle
             ["Misericorde"] = "dagger", ["MisericordeShield"] = "dagger", ["MisericordeEcu"] = "dagger", ["Poniard"] = "poniard",
             ["Zweihander"] = "zweihander", ["Club"] = "club", ["ClubShield"] = "club", ["ClubEcu"] = "club",
             ["FlangedMace"] = "flanged", ["FlangedMaceShield"] = "flanged", ["FlangedMaceEcu"] = "flanged", ["WarMaul"] = "warmaul", ["Spear"] = "spear",
-            ["Falchion"] = "viking", ["FalchionShield"] = "viking", ["FalchionEcu"] = "viking", ["Halberd"] = "halberd", ["Pitchfork"] = "pitchfork"
+            ["Falchion"] = "viking", ["FalchionShield"] = "viking", ["FalchionEcu"] = "viking", ["Halberd"] = "halberd", ["Pitchfork"] = "pitchfork", ["Quarterstaff"] = "quarterstaff"
         };
 
         private static readonly Dictionary<string, (ImpactSurface Body, ImpactSurface Block, Footwear Feet)> s_prefabs = new()

@@ -390,7 +390,8 @@ namespace Game.Scripts.Editor.Dungeon
                     Node("frugal", TreeNodeKind.Perk, "Frugal Word", 8, 3, "wellread", 3, 2),
                     Soon("meditation", TreeNodeKind.Skill, 8, 5, "frugal", 3, 1, "Meditation", "Spread your arms, raise your head and stand still: while you meditate you cannot move, and spell charges come back twice as fast as by a campfire. Ends on F or once every charge is back. No item in hand needed. Cooldown 180s.", "Meditation"),
                     Node("concentration", TreeNodeKind.Skill, "Concentration", 9, 3, "magic", 3, 1),
-                    Node("shortstep", TreeNodeKind.Spell, "Short Step", 9, 4, "concentration", 3, 2)
+                    Node("shortstep", TreeNodeKind.Spell, "Short Step", 9, 4, "concentration", 3, 2),
+                    Arms("battlestaff", 3, 1, "magic", 3, "Battle Staff", "Mastery of the quarterstaff: a plain pole for both hands. It has no magic in it, so no spell is read with it.", "Quarterstaff", Mask(WeaponClass.Staff))
                 },
                 Branches = new[] { ("Fire", "Flamer", new Color(0.88f, 0.45f, 0.23f)), ("Storm", "Stormcaller", new Color(0.65f, 0.55f, 0.94f)), ("Frost", "Frostbinder", new Color(0.42f, 0.76f, 0.9f)), ("Canon", "", new Color(0.8f, 0.75f, 0.59f)) },
                 Gate = new[] { "fireball", "lightning", "iceshard" },

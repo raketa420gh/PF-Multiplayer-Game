@@ -60,6 +60,8 @@ namespace Game.Scripts.Editor.Battle
         public bool IsOffHand;
         /// Overrides the weapon's strike point for this swing; negative strikes with the butt, behind the grip.
         public float Strike;
+        /// The blow of a staff that lands with its back end: WeaponDefinition.BackBase and BackTip are the part that hits.
+        public bool IsBack;
         /// Poses the weapon passes on its way to the windup pose, which is where the active phase finds it, and after
         /// the active phase on its way back to rest: the first of those is the follow-through, which a swing without
         /// them works out by itself. Flow keys; their rate is a slope, 1 = the pace that takes the weapon from the key
@@ -86,6 +88,9 @@ namespace Game.Scripts.Editor.Battle
         public float BladeBase;
         public float BladeTip;
         public float Strike;
+        /// The part of a staff that hits when it strikes with its back end (AttackDefinition.IsBack), from the grip; negative is behind it.
+        public float BackBase;
+        public float BackTip;
         /// Bare hands and claws: the strike point sits in the hand, too close for its path to steer the roll frame by
         /// frame. The knuckles still lead a punch, turning from key to key.
         public bool IsUnarmed;
@@ -186,7 +191,12 @@ namespace Game.Scripts.Editor.Battle
         /// Distance from the grip to the part of the weapon that meets the crosshair at the peak of a swing.
         public float StrikePoint => Strike > 0f ? Strike : Mathf.Lerp(BladeBase, BladeTip, 0.65f);
 
-        public float StrikeOf(AttackDefinition attack) => attack != null && attack.Strike != 0f ? attack.Strike : StrikePoint;
+        public float StrikeOf(AttackDefinition attack) => attack is { IsBack: true } ? Mathf.Lerp(BackBase, BackTip, 0.65f)
+            : attack != null && attack.Strike != 0f ? attack.Strike : StrikePoint;
+
+        public float BaseOf(bool isBack) => isBack ? BackBase : BladeBase;
+
+        public float TipOf(bool isBack) => isBack ? BackTip : BladeTip;
     }
 
     /// Hand-authored key poses (root space, character faces +Z) and timings shared by clips and weapon configs.

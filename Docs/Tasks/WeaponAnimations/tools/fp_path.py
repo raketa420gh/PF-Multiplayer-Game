@@ -11,6 +11,8 @@ capture itself, smoothed the same way; the recovery of a single attack goes into
   collar: metres from the tip to the mark `wc`; unseen: weight of a mark made with the tip out of the view;
   weights: {id: {frame: weight}} of marks to trust less than 1 (a blended frame of the video);
   guardIn: footage frames in which the riposte comes out of the guard (default 14);
+  clear: {"by": [x, y, z], "at", "wide": footage frames} the riposte of a swung weapon passes this much further off the body on its
+  way out of the guard, where the fist would come against the shoulder;
   slides, guardSlides: metres from the butt to the right and the left fist in those two poses;
   return: {id: {after: frames past the hit, bulge: [x, y, z]}} how a blow that is not followed by the next one goes back into the
   rest: how long it stays in its stop and how far aside the haft passes halfway, metres;
@@ -19,7 +21,8 @@ capture itself, smoothed the same way; the recovery of a single attack goes into
   the first person) are the capture's alone, and so is the way back into the rest. Inside: far: frames of shift at most,
   slow: weight of the capture away from the hit (less = smoother), marks: how evenly the marks move the way (more = smoother);
   still: ids of the motions on which the fists do not slide along the haft, whatever the capture's do;
-  strike: [from, to] metres from the butt, the part of the weapon that has to meet the crosshair (default: all of it);
+  strike: [from, to] metres from the butt, the part of the weapon that has to meet the crosshair (default: all of it), or
+  {id: [from, to]} for a weapon that strikes with either end (a staff);
   follow: {"over": metres, "turn": footage frames} a blow that is stopped dead and thrown back in the footage: here it runs out
   this much further the way it went and turns back gently, that many frames late (default: as the footage has it);
   snap: {id: {"from", "to": footage frames of the blow in the capture, "stroke": how many it takes here, "sharp": how late it gathers
@@ -86,6 +89,9 @@ def main():
         hit = entries[k]['hit']
         near = math.exp(-0.5 * (max(hit[0] + 2 - frame, 0, frame - hit[1] - 4) / 4) ** 2)
         nudge = np.array(own['hold'].get(k, [0, 0])) * near
+        # Only the back end of a staff is in the view: it goes on its pixel as the tip does.
+        back = 'wb' in mark and 'wt' not in mark
+        if back: butt, tip, mark = tip, butt, {**mark, 'wt': mark['wb']}
         line = [np.array(mark[n], float) + nudge for n in ('wt', 'wc', 'h1', 'h2') if n in mark]
         far = max(line, key=lambda p: np.linalg.norm(p - line[0]))
         normal = np.cross(ray(line[0]), ray(far)); normal /= np.linalg.norm(normal)
@@ -97,7 +103,8 @@ def main():
             along = (tip - butt) / np.linalg.norm(tip - butt)
             collar = tip - along * own['collar']
             tip = EYE + ray(line[0]) * (collar[2] - EYE[2]) + along * own['collar']
-        return np.array([tip + (butt - tip) * length / np.linalg.norm(butt - tip), tip])
+        pose = np.array([tip + (butt - tip) * length / np.linalg.norm(butt - tip), tip])
+        return pose[::-1] if back else pose
 
     start = {k: camera['start'][k] - camera['start']['a1'] for k in camera['start']}
     ids = sorted(k for k in entries if k[0] == 'a')
@@ -149,7 +156,7 @@ def main():
         found = [(marks['frames'][f] - camera['start'][k], mark) for f, mark in marks['keys'].items()]
         found += [(entry['frame'] - camera['start'][k], entry['marks']) for entry in marks.get('excluded_keys', {}).values()]
         # A mark without two points of the shaft (only a hand is in view) says nothing of the weapon's way.
-        found = sorted(((f, m) for f, m in found if sum(n in m for n in ('wt', 'wc', 'h1', 'h2')) > 1), key=lambda item: item[0])
+        found = sorted(((f, m) for f, m in found if sum(n in m for n in ('wt', 'wb', 'wc', 'h1', 'h2')) > 1), key=lambda item: item[0])
         late = lambda f: np.clip(f + shift(f) + max(-shift(0), 0) * math.exp(-max(f, 0) / 6), 0, frames - 1)
         shift, move = lambda f: 0.0, lambda f: np.zeros((2, 3))
 
@@ -166,6 +173,7 @@ def main():
                 xy = np.stack([960 + line @ right / np.maximum(depth, 0.08) * focal, 540 - line @ up / np.maximum(depth, 0.08) * focal], -1)
                 out = [np.linalg.norm(xy[seen_part] - np.array(mark[n]), axis=1).min() for n in ('wc', 'h1', 'h2') if n in mark]
                 if 'wt' in mark: out.append(np.linalg.norm(xy[-1] - np.array(mark['wt'])) if seen_part[-1] else 600)
+                if 'wb' in mark: out.append(np.linalg.norm(xy[0] - np.array(mark['wb'])) if seen_part[0] else 600)
                 return min(float(np.mean(out)) / 100, 6.0)
             far = mode.get('far', 6); options = np.arange(-far, far + 0.01, 0.5)
             costs = [[error(f + d, m) + 0.02 * d * d for d in options] for f, m in found]
@@ -288,7 +296,7 @@ def main():
             at = min(i, duration) / PACE
             poses.append(cut(way(at)))
             clocks.append(clock(at)); at = clocks[-1]
-            j = ease((at - lead + 5) / 10) if before else 1
+            j = (ease(at / (lead + 10)) if 'phase' in own and after else ease((at - lead + 5) / 10)) if before else 1
             slides.append([hands(k, at - lead, s) * j + (hands(before, entries[before]['hit'][1] + after + at, s) * (1 - j) if before else 0) for s in 'rl'])
             idle = np.array(own['slides'])
             out = ease((at - lead - hit[1] - 0.35 * (frames - hit[1])) / (0.6 * (frames - hit[1])))
@@ -298,9 +306,11 @@ def main():
         poses, slides = np.array(poses), np.array(slides)
         window = range(math.ceil((lead + hit[0]) * PACE - 1e-3), math.floor((lead + hit[1]) * PACE - 1e-3) + 1)
 
+        reach = own.get('strike', [0, model])
+
         def off(i):
             b, t = poses[i] - EYE; along = (t - b) / model
-            low, high = (model * 0.85, model) if k in mocap_thrusts else own.get('strike', [0, model])
+            low, high = (model * 0.85, model) if k in mocap_thrusts else reach.get(k, [0, model]) if isinstance(reach, dict) else reach
             b, t = b + along * low, b + along * high; d = (t - b)[:2]
             return b[:2] + d * np.clip(-b[:2] @ d / max(d @ d, 1e-9), 0, 1)
 
@@ -345,11 +355,14 @@ def main():
     if 'phase' in own:
         ways = {k: swung(k) for k in ids}
         for n, k in enumerate(ids):
-            lead = max(chain[k] - entries[previous]['hit'][1], 0) if previous else 0
+            gone = cuts.get(k, 0)
+            lead = max(chain[k] - entries[previous]['hit'][1] - gone, 0) if previous else 0
 
             def joined(at):
                 f = at - lead
-                return lay(ways[previous](entries[previous]['hit'][1] + at), ways[k](max(f, 0)), ease((f + 4) / (16 if 'follow' in own else 10))) if previous else ways[k](f)
+                # A clip that takes over in the middle of the way back begins exactly where the one before is.
+                t = ease(at / (lead + 10)) if gone else ease((f + 4) / (16 if 'follow' in own else 10))
+                return lay(ways[previous](entries[previous]['hit'][1] + gone + at), ways[k](max(f, 0)), t) if previous else ways[k](f)
             result[k] = emit(f'Attack{n}', k, lead, previous, joined)
             previous = k
 
@@ -374,6 +387,7 @@ def main():
             a, b = ease(f / own.get('guardIn', 14)), ease((f - 62) / (frames - 62))
             onward = np.array([0, 0, own['push'].get('rip', 0) * math.exp(-0.5 * (max(entries['rip']['hit'][0] - f, 0, f - entries['rip']['hit'][1]) / 7) ** 2)])
             if 'phase' in own:
+                if 'clear' in own: onward = onward + np.array(own['clear']['by']) * math.exp(-0.5 * ((f - own['clear']['at']) / own['clear']['wide']) ** 2)
                 keys.append((f, lay(lay(guard, captured('rip', f) + onward, ease(f / (entries['rip']['hit'][0] * 0.6))), rest, b), 0.25))
                 continue
             if 'guardIn' in own:

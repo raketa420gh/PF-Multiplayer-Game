@@ -20,7 +20,7 @@
 | Роль | Caster |
 | Играбелен | да (`IsPlayable = true`) |
 | Подклассы | Flamer (Пламенник), Frostbinder (Стужник), Stormcaller (Громовник) |
-| Разрешённое оружие (`WeaponClass`) | Staff, Spellbook, Torch — посохи, книга заклинаний, факел |
+| Разрешённое оружие (`WeaponClass`) | Torch с начала; Spellbook и Magic Staff — узел Magic Implements; Quarterstaff — узел Battle Staff |
 | Стартовый набор | Spellbook, Magic Staff, Veinworker Hood, Campfire Kit, Torch; одежда всех классов: Pauper's Shirt, Pauper's Breeches, Bast Shoes |
 | Фокус каста | `CastFocus.Magic` |
 | Навыков / заклинаний / перков | 4 / 14 / 16 |

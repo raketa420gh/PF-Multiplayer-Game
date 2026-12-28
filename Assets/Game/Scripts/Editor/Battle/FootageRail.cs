@@ -199,7 +199,7 @@ namespace Game.Scripts.Editor.Battle
             // At the peak the haft is exactly on its way: nothing done for the arm's sake moves it there.
             float Free(int i) => isOneHanded && peak >= 0 ? Mathf.SmoothStep(0f, 1f, (Mathf.Abs(i - peak) - 1f) / PeakHold) : 1f;
             way = Meet(way, from.Haft(file.grip), to.Haft(file.grip), into, outOf);
-            way = Settle(way, holds, file.length, isStill, Enumerable.Range(0, count).Select(i => into[i] * (1f - outOf[i]) * Free(i)).ToArray(), file.Wrap > 0f ? WrapOffReach : MaxOffReach);
+            way = Settle(way, holds, file.length, isStill, Enumerable.Range(0, count).Select(i => into[i] * (1f - outOf[i]) * Free(i)).ToArray(), file.Wrap > 0f ? WrapOffReach : MaxOffReach, file.SlideLimit, file.OffBehind);
             Vector3[] ups = Ups(way);
 
             // The haft is round: the footage does not say how the fists are turned about it. They keep the turn they start with,
@@ -797,7 +797,7 @@ namespace Game.Scripts.Editor.Battle
         /// The way brought to the arms of the model. The player sees on which line the haft lies and where its tip is, not how
         /// steeply it goes away from the eye: it is turned about its tip along the line of sight to pass by the captured fist, and
         /// the fists take the places on it nearest to where the capture has them.
-        private static Haft[] Settle(Haft[] way, Hold[] holds, float length, bool isStill, float[] weights, float reach)
+        private static Haft[] Settle(Haft[] way, Hold[] holds, float length, bool isStill, float[] weights, float reach, float maxSlide, float offBehind)
         {
             float[] turns = new float[way.Length], rights = new float[way.Length], lefts = new float[way.Length];
             Vector3 Tip(Haft haft) => haft.Butt + haft.Forward * length;
@@ -818,7 +818,7 @@ namespace Game.Scripts.Editor.Battle
             for (int i = 0; i < way.Length; i++)
             {
                 Haft haft = Turned(i, turns[i] * weights[i]);
-                rights[i] = Mathf.Clamp(Vector3.Dot(holds[i].Fist - haft.Butt, haft.Forward), MinSlide, MaxSlide);
+                rights[i] = Mathf.Clamp(Vector3.Dot(holds[i].Fist - haft.Butt, haft.Forward), MinSlide, maxSlide);
                 float left = Vector3.Dot(holds[i].OffFist - haft.Butt, haft.Forward);
                 lefts[i] = Mathf.Max(order > 0 ? Mathf.Max(left, rights[i] + MinSpread) : order < 0 ? Mathf.Min(left, rights[i] - MinUnder) : left, MinSlide);
                 // Not further than the off arm goes.
@@ -828,6 +828,9 @@ namespace Game.Scripts.Editor.Battle
                 // Nor, slid past the main one, so near its shoulder that the elbow has nowhere to go.
                 float near = Mathf.Sqrt(Mathf.Max(0f, MinOffReach * MinOffReach - aside * aside));
                 lefts[i] = order == 0 && lefts[i] > rights[i] && lefts[i] > along - near && lefts[i] < along + near ? Mathf.Max(along - near, MinSlide) : lefts[i];
+                // Nor further behind its shoulder than the arm bends back: there it stays nearer to the main one.
+                float behind = holds[i].OffShoulder.z - offBehind, fist = haft.Butt.z + haft.Forward.z * lefts[i];
+                lefts[i] = offBehind > 0f && fist < behind && haft.Forward.z < -0.3f && lefts[i] > rights[i] ? Mathf.Max((behind - haft.Butt.z) / haft.Forward.z, rights[i] + MinSpread) : lefts[i];
             }
 
             if (isStill)

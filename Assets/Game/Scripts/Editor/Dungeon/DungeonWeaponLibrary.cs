@@ -54,6 +54,7 @@ namespace Game.Scripts.Editor.Dungeon
         public const string FalchionEcu = "FalchionEcu";
         public const string Halberd = "Halberd";
         public const string Pitchfork = "Pitchfork";
+        public const string Quarterstaff = "Quarterstaff";
         /// How much lower than a player a skeleton holds its crossbow.
         private const float SkeletonCrossbowDrop = 0.3f;
         /// The bolt's tip at the front of the tiller groove, in the crossbow's own space (DungeonWeaponPrefabBuilder.BuildCrossbow).
@@ -108,7 +109,7 @@ namespace Game.Scripts.Editor.Dungeon
         public static readonly string[] CatalogOrder =
         {
             SwordShield, Bow, SwordShieldLeft, Fists, ArmingSword, BattleAxe, Crossbow, Staff, MaceShield, Spellbook, RatBite, MorningStar, SwordEcu, MaceEcu, VikingSword, VikingShield, VikingEcu, Torch, Misericorde, MisericordeShield, MisericordeEcu, Poniard,
-            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow, WarMaul, SkeletonStaff, Spear, Falchion, FalchionShield, FalchionEcu, Halberd, Pitchfork
+            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow, WarMaul, SkeletonStaff, Spear, Falchion, FalchionShield, FalchionEcu, Halberd, Pitchfork, Quarterstaff
         };
 
         private static readonly string[] s_drawnOverShoulder = { ArmingSword, BattleAxe, Staff, VikingSword, Misericorde, Poniard };
@@ -162,7 +163,7 @@ namespace Game.Scripts.Editor.Dungeon
             ["Round Shield"] = (1, 4), ["Écu"] = (1, 5), ["Battle Axe"] = (4, 4), ["Bow"] = (3, 3), ["Crossbow"] = (4, 4),
             ["Viking Sword"] = (3, 3), ["Torch"] = (2, 1), ["Misericorde"] = (2, 3), ["Poniard"] = (2, 3), ["Zweihander"] = (4, 4), ["Club"] = (4, 3),
             ["Skeleton Sword"] = (3, 3), ["Flanged Mace"] = (4, 3), ["Skeleton Crossbow"] = (4, 4), ["War Maul"] = (6, 4), ["Skeleton Staff"] = (4, 3),
-            ["Spear"] = (4, 4), ["Falchion"] = (4, 3), ["Halberd"] = (5, 4), ["Pitchfork"] = (4, 3)
+            ["Spear"] = (4, 4), ["Falchion"] = (4, 3), ["Halberd"] = (5, 4), ["Pitchfork"] = (4, 3), ["Quarterstaff"] = (4, 4)
         };
 
         /// Our swings run the clips of Dark and Darker at this share of their length, so its gaps between events are cut the same way.
@@ -186,6 +187,7 @@ namespace Game.Scripts.Editor.Dungeon
             ["War Maul"] = new[] { (0.034f, 0.484f), (0.267f, 0.717f) },
             ["Spear"] = new[] { (0.278f, 0.486f), (0.319f, 0.727f) },
             ["Pitchfork"] = new[] { (0.278f, 0.486f) },
+            ["Quarterstaff"] = new[] { (0.271f, 0.561f), (0.357f, 0.673f), (0.358f, 0.673f) },
             ["Misericorde"] = new[] { (0.115f, 0.322f), (0.230f, 0.450f) },
             ["Poniard"] = new[] { (0.115f, 0.322f), (0.230f, 0.450f) },
             ["Magic Staff"] = new[] { (0.286f, 0.600f) }
@@ -193,7 +195,7 @@ namespace Game.Scripts.Editor.Dungeon
 
         private static readonly Dictionary<string, (float transition, float close)> s_riposteChains = new()
         {
-            ["Spear"] = (0.355f, 0.697f), ["Magic Staff"] = (0.465f, 0.573f), ["Misericorde"] = (0.077f, 0.294f), ["Poniard"] = (0.077f, 0.294f)
+            ["Spear"] = (0.355f, 0.697f), ["Quarterstaff"] = (0.363f, 0.639f), ["Magic Staff"] = (0.465f, 0.573f), ["Misericorde"] = (0.077f, 0.294f), ["Poniard"] = (0.077f, 0.294f)
         };
 
         /// Clip seconds after the hit window before a queued swing takes over and until the button no longer queues it; close 0 = as authored.
@@ -302,7 +304,8 @@ namespace Game.Scripts.Editor.Dungeon
                 CreateSpear(),
                 CreateFalchion(),
                 CreateHalberd(),
-                CreatePitchfork()
+                CreatePitchfork(),
+                CreateQuarterstaff()
             };
 
             // Every weapon of the hands without a draw of its own is taken out from over the shoulder; belt items come up from the
@@ -552,6 +555,36 @@ namespace Game.Scripts.Editor.Dungeon
             pitchfork.BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.6f);
 
             return pitchfork;
+        }
+
+        /// The quarterstaff of Dark and Darker: four quick blows in a row, the first and the third with the front end, the others and
+        /// the riposte with the back one, the hands sliding along the pole (Docs/Tasks/WeaponAnimations/quarterstaff). No magic in it.
+        private static WeaponDefinition CreateQuarterstaff()
+        {
+            WeaponDefinition staff = FromFootage(QuarterstaffMotions.Read(), QuarterstaffMotions.Spec, null, 0, 0f);
+            staff.Prefix = Quarterstaff;
+            FootageMocap.Apply(staff, new[] { 32, 35, 35, 35 }, 48, 0.7f);
+            staff.DisplayName = "Quarterstaff";
+            staff.Kind = WeaponKind.TwoHanded;
+            staff.IsRound = true;
+            staff.Reach = 1.75f;
+            staff.BackBase = 0.57f;
+            staff.BackTip = -QuarterstaffMotions.Butt;
+            // The clips of the series are cut where the game chains them (weapon.json "handover").
+            staff.SwingFade = 0.1f;
+            staff.DeflectDuration = 0.9f;
+
+            foreach (AttackDefinition attack in staff.Attacks)
+                attack.Stagger = 0.25f;
+
+            staff.Riposte.Stagger = 0.4f;
+            staff.BlockImpact = 0.3f;
+            staff.BlockRecovery = 0.45f;
+            staff.BlockMove = 0.65f;
+            staff.BlockBoxCenter = new Vector3(0f, 0f, 0.45f);
+            staff.BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.6f);
+
+            return staff;
         }
 
         /// The falchion of Dark and Darker, a heavy one-handed cutter: the rest and the block keyed (FalchionMotions), the series and

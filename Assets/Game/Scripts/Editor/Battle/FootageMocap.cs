@@ -53,6 +53,12 @@ namespace Game.Scripts.Editor.Battle
             /// The cap of the aim trim, degrees (weapon.json "maxAim", else MaxAim of FootageClips).
             [NonSerialized]
             public float AimLimit;
+            /// How far from the butt the main fist may slide (weapon.json "maxSlide", else MaxSlide of FootageRail), metres.
+            [NonSerialized]
+            public float SlideLimit;
+            /// How far behind its shoulder the off fist may hold the haft (weapon.json "offBehind"; 0 = as captured), metres.
+            [NonSerialized]
+            public float OffBehind;
         }
 
         [Serializable]
@@ -63,10 +69,14 @@ namespace Game.Scripts.Editor.Battle
             public Lunge[] lunge;
             public float maxAim;
             public float wrap;
+            public float maxSlide;
+            public float offBehind;
             /// The length of the model where it is not the footage's, metres.
             public float modelLength;
             /// Ids of the motions that strike with the point: the crosshair is met by the end of the weapon, not by any part of it.
             public string[] thrusts;
+            /// Ids of the motions that strike with the back end.
+            public string[] back;
         }
 
         /// weapon.json "lunge": [{"id": "rip", "deg": 18}] - the trunk of that motion leans this much further forward over its
@@ -109,6 +119,9 @@ namespace Game.Scripts.Editor.Battle
             /// The motion strikes with the point (weapon.json "thrusts").
             [NonSerialized]
             public bool IsThrust;
+            /// The blow lands with the back end of the weapon (weapon.json "back"): a staff turned over in the hands.
+            [NonSerialized]
+            public bool IsBack;
             /// The elbow swing of the frame last posed (Swing), which the next frame starts its search from.
             [NonSerialized]
             public Vector2 Swing;
@@ -434,6 +447,8 @@ namespace Game.Scripts.Editor.Battle
             file.IsEdged = own.edged;
             file.Faces = own.faces;
             file.Wrap = own.wrap;
+            file.SlideLimit = own.maxSlide > 0f ? own.maxSlide : MaxSlide;
+            file.OffBehind = own.offBehind;
             file.length = own.modelLength > 0f ? own.modelLength : file.length;
             file.AimLimit = own.maxAim > 0f ? own.maxAim : MaxAim;
             MotionEntry[] entries = File.Exists(list) ? JsonUtility.FromJson<MotionList>("{\"items\":" + File.ReadAllText(list) + "}").items : Array.Empty<MotionEntry>();
@@ -443,6 +458,7 @@ namespace Game.Scripts.Editor.Battle
                 motion.Hit = Array.Find(entries, entry => entry.id == motion.id)?.hit;
                 motion.Lunge = Array.Find(own.lunge ?? Array.Empty<Lunge>(), lunge => lunge.id == motion.id)?.deg ?? 0f;
                 motion.IsThrust = Array.IndexOf(own.thrusts ?? Array.Empty<string>(), motion.id) >= 0;
+                motion.IsBack = Array.IndexOf(own.back ?? Array.Empty<string>(), motion.id) >= 0;
             }
 
             return file;

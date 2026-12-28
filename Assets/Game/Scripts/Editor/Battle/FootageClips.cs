@@ -179,7 +179,8 @@ namespace Game.Scripts.Editor.Battle
                     Windup = (take.Lead + take.HitFrom) * pace, Active = (take.HitTo - take.HitFrom) * pace, Recovery = (take.Last - take.HitTo) * pace,
                     Damage = take.IsRiposte ? riposteDamage : damage[Mathf.Min(attacks.Count, damage.Length - 1)], MoveMultiplier = move, Launch = 1f,
                     WindupPose = Rough(take.HitFrom), MidPose = Rough((take.HitFrom + take.HitTo) / 2), EndPose = Rough(take.HitTo),
-                    After = take.Previous != null ? attacks[^1] : null, PeakAt = peak != null ? peak.frame / FrameRate : 0f
+                    After = take.Previous != null ? attacks[^1] : null, PeakAt = peak != null ? peak.frame / FrameRate : 0f,
+                    IsBack = take.Motion.IsBack
                 };
                 attack.ComboStart = attack.Windup + attack.Active * 0.5f;
                 attack.ComboEnd = attack.Windup + attack.Active + attack.Recovery * 0.65f;
@@ -290,7 +291,7 @@ namespace Game.Scripts.Editor.Battle
                         WriteLegs(legs, track, duration);
                         report.AppendLine(string.Format(CultureInfo.InvariantCulture, "  {0}: {1:F2} s, from {2} {3:F2}, into the rest {4:F2}, {5}, trace miss at the peak {6:F1} cm",
                             upper, duration, take.Previous != null ? take.Previous.Id + "@" + (take.Previous.HitTo + take.Cut + take.Lead).ToString("F1", CultureInfo.InvariantCulture) : take.IsRiposte ? "guard" : "rest",
-                            Mathf.Max(Gap(track[0].Upper, from.Upper), Gap(track[0].Legs, from.Legs)), Mathf.Max(Gap(track[^1].Upper, rest.Upper), Gap(track[^1].Legs, rest.Legs)), Steps(track), trace.Miss(upper, duration, take.Peak, definition) * 100f));
+                            Mathf.Max(Gap(track[0].Upper, from.Upper), Gap(track[0].Legs, from.Legs)), Mathf.Max(Gap(track[^1].Upper, rest.Upper), Gap(track[^1].Legs, rest.Legs)), Steps(track), trace.Miss(upper, duration, take.Peak, definition, take.Motion.IsBack) * 100f));
                     }
 
                     Take first = takes.First(take => !take.IsRiposte);
@@ -457,14 +458,14 @@ namespace Game.Scripts.Editor.Battle
         {
             int[] window = Enumerable.Range(Mathf.CeilToInt(take.HitStart - 1e-3f), Mathf.Max(1, Mathf.FloorToInt(take.HitEnd - 1e-3f) - Mathf.CeilToInt(take.HitStart - 1e-3f) + 1)).ToArray();
             float Footage(int clipFrame) => clipFrame / DungeonWeaponLibrary.FootagePace - take.Lead;
-            Vector2 Off(int clipFrame) => Miss(probe, Own(take, Footage(clipFrame)), weapon, body, take.Motion.IsThrust, out _);
+            Vector2 Off(int clipFrame) => Miss(probe, Own(take, Footage(clipFrame)), weapon, body, take.Motion.IsThrust, take.Motion.IsBack, out _);
 
             // A thrust peaks at full stretch: the frames where the point is still on its way do not count.
             if (take.Motion.IsThrust)
             {
                 float Reach(int clipFrame)
                 {
-                    Miss(probe, Own(take, Footage(clipFrame)), weapon, body, true, out float reach);
+                    Miss(probe, Own(take, Footage(clipFrame)), weapon, body, true, take.Motion.IsBack, out float reach);
 
                     return reach;
                 }
@@ -586,11 +587,11 @@ namespace Game.Scripts.Editor.Battle
             }
 
             /// How far the blade of a written clip passes the crosshair ray at a frame, metres: the check of Miss.
-            public float Miss(string state, float duration, int frame, WeaponDefinition weapon)
+            public float Miss(string state, float duration, int frame, WeaponDefinition weapon, bool isBack)
             {
                 Play(state, duration, frame);
 
-                return Off(_socket.TransformPoint(0f, 0f, weapon.BladeBase), _socket.TransformPoint(0f, 0f, weapon.BladeTip)).magnitude;
+                return Off(_socket.TransformPoint(0f, 0f, weapon.BaseOf(isBack)), _socket.TransformPoint(0f, 0f, weapon.TipOf(isBack))).magnitude;
             }
 
             private void Play(string state, float duration, int frame)
@@ -628,7 +629,7 @@ namespace Game.Scripts.Editor.Battle
         /// Where the blade passes the crosshair ray in this sample of the upper clip, as the game's trace sees it (the body
         /// where the legs layer has the pelvis, the weapon in its socket): from the eye to the nearest point of the blade,
         /// across the ray. A humanoid pose places the body by its middle, which the muscles move: the pelvis is put back after.
-        private static Vector2 Miss(BattlePoseRig probe, Sample sample, WeaponDefinition weapon, Sample pelvis, bool isThrust, out float reach)
+        private static Vector2 Miss(BattlePoseRig probe, Sample sample, WeaponDefinition weapon, Sample pelvis, bool isThrust, bool isBack, out float reach)
         {
             probe.GetHands(new HumanPose { bodyPosition = pelvis.Root, bodyRotation = Quaternion.identity, muscles = sample.Upper });
             Transform socket = probe.Sockets[(int)WeaponSocket.RightHand];
@@ -637,9 +638,10 @@ namespace Game.Scripts.Editor.Battle
             Quaternion turn = pelvis.RootRotation * Quaternion.Inverse(hips.rotation);
             Vector3 Place(float along) => pelvis.Root + turn * (socket.TransformPoint(0f, 0f, along) - hips.position);
 
-            reach = Place(weapon.BladeTip).z;
+            float start = weapon.BaseOf(isBack), tip = weapon.TipOf(isBack);
+            reach = Place(tip).z;
 
-            return Off(Place(isThrust ? Mathf.Lerp(weapon.BladeBase, weapon.BladeTip, ThrustPart) : weapon.BladeBase), Place(weapon.BladeTip));
+            return Off(Place(isThrust ? Mathf.Lerp(start, tip, ThrustPart) : start), Place(tip));
         }
 
         /// peaks.json for Apply (the peak of every motion: AttackDefinition.PeakAt), the same on the definitions at hand, and

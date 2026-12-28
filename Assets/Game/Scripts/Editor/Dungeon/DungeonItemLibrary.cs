@@ -420,6 +420,8 @@ namespace Game.Scripts.Editor.Dungeon
                 "Three rusty tines on a hazel pole. Two straight thrusts, and anyone who ever pitched hay knows them.", twoHanded: true);
             pitchfork.OpenTo = new[] { Mercenary, Confessor };
             items.Add(pitchfork);
+            items.Add(Weapon("Quarterstaff", DungeonWeaponLibrary.Quarterstaff, WeaponClass.Staff, 1, 5, 30f, "Qs", s_wood, 15,
+                "A plain pole of hard wood, held in both hands. Four quick blows in a row; no magic in it.", twoHanded: true));
 
             return items;
         }

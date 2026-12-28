@@ -132,6 +132,7 @@ namespace Game.Scripts.Editor.Battle
             WarMaulMotions.Bake();
             SpearMotions.Bake();
             PitchforkMotions.Bake();
+            QuarterstaffMotions.Bake();
             FalchionMotions.Bake();
             HalberdMotions.Bake();
             SkeletonSwordMotions.Bake();

@@ -101,6 +101,7 @@ namespace Game.Scripts.Editor.Battle
             GameObject falchion = DungeonWeaponPrefabBuilder.BuildFalchion();
             GameObject halberd = DungeonWeaponPrefabBuilder.BuildHalberd();
             GameObject pitchfork = DungeonWeaponPrefabBuilder.BuildPitchfork();
+            GameObject quarterstaff = DungeonWeaponPrefabBuilder.BuildQuarterstaff();
             arrow = BattleWeaponPrefabBuilder.BuildArrow();
             magicOrb = DungeonWeaponPrefabBuilder.BuildMagicOrb();
 
@@ -130,6 +131,7 @@ namespace Game.Scripts.Editor.Battle
                 [DungeonWeaponLibrary.Falchion] = new[] { (falchion, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.Halberd] = new[] { (halberd, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.Pitchfork] = new[] { (pitchfork, WeaponSocket.RightHand) },
+                [DungeonWeaponLibrary.Quarterstaff] = new[] { (quarterstaff, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.SkeletonSword] = new[] { (sword, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.SkeletonStaff] = new[] { (staff, WeaponSocket.RightHand) },
                 // The torch is the belt item in the hand.
@@ -596,8 +598,8 @@ namespace Game.Scripts.Editor.Battle
                     if (attack.IsOffHand)
                         SocketMirror.Apply(_sockets);
 
-                    traceBase.Add(socket.TransformPoint(0f, 0f, weapon.BladeBase));
-                    traceTip.Add(socket.TransformPoint(0f, 0f, weapon.BladeTip));
+                    traceBase.Add(socket.TransformPoint(0f, 0f, weapon.BaseOf(attack.IsBack)));
+                    traceTip.Add(socket.TransformPoint(0f, 0f, weapon.TipOf(attack.IsBack)));
                     strike[i] = socket.TransformPoint(0f, 0f, weapon.StrikeOf(attack));
                     rotations[i] = socket.rotation;
                 }
