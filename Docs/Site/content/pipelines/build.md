@@ -128,7 +128,7 @@ return Game.Scripts.Editor.RebuildVerify.Run("Verify");
 ## Шум пересборок: что откатывать
 
 - `Configs/Battle/*.asset`: модель боя **не должна меняться** (жёсткое требование пользователя). После любого ребилда или смены тела проверить `git diff`. Смена тела сдвигала числа не больше чем на 0.3 мм.
-- `RebuildFirstPerson` переписывает ~45 FP/equip `.anim` дрейфом float, теряет ручные правки `Hold.anim`, без причины меняет `Misericorde{Ecu,Shield}_Equip.anim`. Откатить все `M *.anim`, которые он оставил, кроме своих целей. `Fighter.controller` и новые клипы оставить.
+- `RebuildFirstPerson` переписывает ~45 FP/equip `.anim` дрейфом float, без причины меняет `Misericorde{Ecu,Shield}_Equip.anim`. Откатить все `M *.anim`, которые он оставил, кроме своих целей. `Fighter.controller` и новые клипы оставить.
 - Полный Battle rebuild переписывает клипы с ручными правками (ArmingSword/VikingSword/Spellbook, MorningStar, BattleAxe_Idle) даже без изменений в коде. В коммит не брать, если они не были целью задачи.
 - В конфигах накопился старый шум: стейджить только свои строки (`git show HEAD:p | sed … | git hash-object -w --stdin` + `git update-index --cacheinfo`).
 - Сохранение `DungeonScene` переписывает две строки `repeatInterval`, их вернуть.

@@ -1260,8 +1260,8 @@ namespace Game.Scripts.Dungeon
                 if (_inventory.GetEquipped((EquipSlot)slot).IsEmpty)
                     continue;
 
-                // One belt item for another: the hand goes down for it again.
-                if (HasBeltItemInHand && BeltSlot != slot)
+                // One belt item for another or into empty hands: the hand goes down for it.
+                if (BeltSlot != slot && (HasBeltItemInHand || _fighter.Combat.Weapon.IsBareHands))
                     _fighter.Combat.Retake();
 
                 BeltSlot = (byte)slot;

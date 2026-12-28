@@ -228,19 +228,27 @@ namespace Game.Scripts.Editor.Battle
         private static Mesh ScaleSections(string model, System.Func<float, float> factorAt)
         {
             MeshFilter filter = AssetDatabase.LoadAssetAtPath<GameObject>($"{TripoFolder}/{model}/{model}.fbx").GetComponentInChildren<MeshFilter>();
+
+            return Reshape(filter, WeaponMesh.Folder, model, point =>
+            {
+                float factor = factorAt(point.y);
+
+                return new Vector3(point.x * factor, point.y, point.z * factor);
+            });
+        }
+
+        /// A copy of an imported mesh with every vertex moved (in the imported frame), saved as {folder}/{model}.asset.
+        public static Mesh Reshape(MeshFilter filter, string folder, string model, System.Func<Vector3, Vector3> move)
+        {
             Quaternion turn = filter.transform.rotation;
             Mesh source = filter.sharedMesh;
             Vector3[] vertices = source.vertices;
 
             for (int i = 0; i < vertices.Length; i++)
-            {
-                Vector3 point = turn * vertices[i];
-                float factor = factorAt(point.y);
-                vertices[i] = Quaternion.Inverse(turn) * new Vector3(point.x * factor, point.y, point.z * factor);
-            }
+                vertices[i] = Quaternion.Inverse(turn) * move(turn * vertices[i]);
 
-            BattleEditorUtility.EnsureFolder(WeaponMesh.Folder);
-            string path = $"{WeaponMesh.Folder}/{model}.asset";
+            BattleEditorUtility.EnsureFolder(folder);
+            string path = $"{folder}/{model}.asset";
             Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             bool isNew = mesh == null;
 

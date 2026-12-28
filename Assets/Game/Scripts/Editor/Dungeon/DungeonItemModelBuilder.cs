@@ -25,11 +25,14 @@ namespace Game.Scripts.Editor.Dungeon
         private const float SerumBarrel = 0.07f;
         private const float SerumAxis = 0.14f;
         private const float SerumGrip = 0.05f;
-        private const float BandageLength = 0.1f;
+        private const float BandageLength = 0.12f;
         private const float BandageRadius = 0.25f;
         private const float FranciscaLength = 0.45f;
         private const float ThrowingKnifeLength = 0.3f;
-        private const float CampfireKitLength = 0.45f;
+        private const float CampfireKitLength = 0.32f;
+        /// The francisca's haft comes as thick as a wrist: its share kept, and its middle on the model.
+        private const float FranciscaSlim = 0.55f;
+        private const float FranciscaHaft = -0.225f;
 
         public static GameObject Build(ItemDef def)
         {
@@ -82,14 +85,22 @@ namespace Game.Scripts.Editor.Dungeon
                 case ConsumableEffect.HealInstant when def.Magnitude >= 100f:
                     Seat(HandItem.GripName, ModelOnFloor("MarrowSerum", parent, SerumLength, Vector3.zero), new Vector3(0f, SerumAxis - SerumBarrel, SerumGrip), Vector3.back, Vector3.right);
                     break;
-                // A linen roll lying on its side (Tripo model: roll axis along Y), held upright in the fist like a bottle.
+                // A linen roll lying on its side (Tripo model: roll axis along Y), held upright in the fist, its end out by the thumb.
                 case ConsumableEffect.HealInstant:
-                    Seat(HandItem.GripName, ModelOnFloor("Bandage", parent, BandageLength, new Vector3(0f, 0f, 90f)), new Vector3(BandageRadius, 0.5f, 0f), Vector3.up, Vector3.forward);
+                    Seat(HandItem.GripName, ModelOnFloor("Bandage", parent, BandageLength, new Vector3(0f, 0f, 90f)), new Vector3(BandageRadius, 0.35f, 0.07f), Vector3.up, Vector3.forward);
                     break;
                 case ConsumableEffect.Haste:
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Mug", parent, new Vector3(0f, 0.08f, 0f), Vector3.zero, new Vector3(0.12f, 0.08f, 0.12f), BattleEditorUtility.GetMaterial("DarkWood", new Color(0.22f, 0.14f, 0.08f)));
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Foam", parent, new Vector3(0f, 0.17f, 0f), Vector3.zero, new Vector3(0.11f, 0.015f, 0.11f), cloth);
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Handle", parent, new Vector3(0.08f, 0.08f, 0f), Vector3.zero, new Vector3(0.03f, 0.1f, 0.03f), BattleEditorUtility.GetMaterial("DarkWood", new Color(0.22f, 0.14f, 0.08f)));
+                    // A tankard held by its handle, the fingers between the handle and the mug.
+                    Material wood = BattleEditorUtility.GetMaterial("DarkWood", new Color(0.22f, 0.14f, 0.08f));
+                    Transform tankard = BattleEditorUtility.CreateChild("Model", parent, Vector3.zero).transform;
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Mug", tankard, new Vector3(0f, 0.07f, 0f), Vector3.zero, new Vector3(0.09f, 0.07f, 0.09f), wood);
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Foam", tankard, new Vector3(0f, 0.142f, 0f), Vector3.zero, new Vector3(0.082f, 0.007f, 0.082f), cloth);
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Handle", tankard, new Vector3(0.083f, 0.07f, 0f), Vector3.zero, new Vector3(0.018f, 0.066f, 0.018f), wood);
+
+                    foreach (float y in new[] { 0.01f, 0.13f })
+                        BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "HandleArm", tankard, new Vector3(0.06f, y, 0f), new Vector3(0f, 0f, 90f), new Vector3(0.014f, 0.023f, 0.014f), wood);
+
+                    Seat(HandItem.GripName, tankard, new Vector3(0.091f, 0.07f, 0.009f), Vector3.up, Vector3.left);
                     break;
                 case ConsumableEffect.Light:
                     // The wall torch cut to a hand length and slimmed, sunk so the hand grips its lower third; it carries its own
@@ -114,9 +125,13 @@ namespace Game.Scripts.Editor.Dungeon
                     BattleEditorUtility.Set(light.GetUniversalAdditionalLightData(), "m_AdditionalLightsShadowResolutionTier", UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierLow);
                     break;
                 default:
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Sphere, "Flask", parent, new Vector3(0f, 0.07f, 0f), Vector3.zero, new Vector3(0.13f, 0.13f, 0.13f), glass);
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Neck", parent, new Vector3(0f, 0.15f, 0f), Vector3.zero, new Vector3(0.05f, 0.03f, 0.05f), glass);
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Cork", parent, new Vector3(0f, 0.19f, 0f), Vector3.zero, new Vector3(0.04f, 0.015f, 0.04f), cork);
+                    // The round body fills the fist, the neck comes out between the thumb and the forefinger.
+                    Transform flask = BattleEditorUtility.CreateChild("Model", parent, Vector3.zero).transform;
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Sphere, "Flask", flask, new Vector3(0f, 0.04f, 0f), Vector3.zero, Vector3.one * 0.08f, glass);
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Neck", flask, new Vector3(0f, 0.094f, 0f), Vector3.zero, new Vector3(0.03f, 0.022f, 0.03f), glass);
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Lip", flask, new Vector3(0f, 0.114f, 0f), Vector3.zero, new Vector3(0.037f, 0.004f, 0.037f), glass);
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cylinder, "Cork", flask, new Vector3(0f, 0.124f, 0f), Vector3.zero, new Vector3(0.025f, 0.009f, 0.025f), cork);
+                    Seat(HandItem.GripName, flask, new Vector3(0.036f, 0.045f, 0.01f), Vector3.up, Vector3.forward);
                     break;
             }
         }
@@ -133,23 +148,27 @@ namespace Game.Scripts.Editor.Dungeon
                 // Francisca: haft at x -0.225, bit to +X with its edge at x 0.3 between y 0.45 and 0.95.
                 case UtilityKind.ThrowingWeapon when def.Name.Contains("Axe"):
                     model = ModelOnFloor("Francisca", parent, FranciscaLength, new Vector3(90f, 0f, 0f));
-                    Seat(HandItem.GripName, model, new Vector3(-0.225f, 0.2f, -0.07f), Vector3.up, Vector3.right);
+                    model.GetComponentInChildren<MeshFilter>().sharedMesh = SlimFrancisca();
+                    Seat(HandItem.GripName, model, new Vector3(FranciscaHaft, 0.2f, -0.035f), Vector3.up, Vector3.right);
                     Seat(WorldItemComponent.TipName, model, new Vector3(0.3f, 0.72f, 0f), Vector3.right, Vector3.up);
                     break;
                 // Throwing knife: ring pommel at y 0, wrapped grip y 0.1–0.45, double-edged leaf blade to the point at y 1.
                 case UtilityKind.ThrowingWeapon:
                     model = ModelOnFloor("ThrowingKnife", parent, ThrowingKnifeLength, new Vector3(90f, 0f, 0f));
-                    Seat(HandItem.GripName, model, new Vector3(0f, 0.28f, -0.025f), Vector3.up, Vector3.right);
+                    Seat(HandItem.GripName, model, new Vector3(-0.03f, 0.28f, -0.025f), Vector3.up, Vector3.right);
                     Seat(WorldItemComponent.TipName, model, new Vector3(0f, 1f, 0f), Vector3.up, Vector3.right);
                     break;
-                // A bundle of sticks tied round the middle (Tripo model: along Z), carried by the rope from above.
+                // A bundle of sticks tied round the middle (Tripo model: along Z), held by the waist above the rope.
                 case UtilityKind.Campfire:
                     model = ModelOnFloor("CampfireKit", parent, CampfireKitLength, Vector3.zero);
-                    Seat(HandItem.GripName, model, new Vector3(0f, 0.373f, 0f), Vector3.forward, Vector3.right);
+                    Seat(HandItem.GripName, model, new Vector3(0.06f, 0.33f, 0.05f), Vector3.forward, Vector3.right);
                     break;
                 case UtilityKind.Lockpick:
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Pick", parent, new Vector3(0f, 0.02f, 0f), new Vector3(0f, 30f, 0f), new Vector3(0.006f, 0.006f, 0.22f), steel);
-                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Hook", parent, new Vector3(0.03f, 0.02f, 0.11f), new Vector3(0f, 30f, 0f), new Vector3(0.04f, 0.006f, 0.006f), steel);
+                    model = BattleEditorUtility.CreateChild("Model", parent, new Vector3(0f, 0.003f, 0f)).transform;
+                    model.localRotation = Quaternion.Euler(0f, 30f, 0f);
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Pick", model, Vector3.zero, Vector3.zero, new Vector3(0.005f, 0.005f, 0.16f), steel);
+                    BattleEditorUtility.CreatePrimitive(PrimitiveType.Cube, "Hook", model, new Vector3(0.01f, 0f, 0.0775f), Vector3.zero, new Vector3(0.02f, 0.005f, 0.005f), steel);
+                    Seat(HandItem.GripName, model, new Vector3(-0.016f, -0.01f, -0.03f), Vector3.forward, Vector3.up);
                     break;
             }
         }
@@ -166,6 +185,19 @@ namespace Game.Scripts.Editor.Dungeon
             model.localPosition = new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
 
             return model;
+        }
+
+        /// The francisca's mesh with a haft a hand closes round: slim up to the bit, easing into the eye of the head.
+        private static Mesh SlimFrancisca()
+        {
+            MeshFilter filter = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelsFolder}/Francisca/Francisca.fbx").GetComponentInChildren<MeshFilter>();
+
+            return BattleWeaponPrefabBuilder.Reshape(filter, MeshesFolder, "Francisca", point =>
+            {
+                float factor = point.x < -0.13f ? Mathf.Lerp(FranciscaSlim, 1f, Mathf.InverseLerp(0.4f, 0.58f, point.y)) : 1f;
+
+                return new Vector3(FranciscaHaft + (point.x - FranciscaHaft) * factor, point.y, point.z * factor);
+            });
         }
 
         /// A child of the item beside its model at `point` on the model, its z and y along the model's `forward` and `up`: the Grip

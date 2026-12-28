@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Game.Scripts.Battle
 {
     /// A belt item as it is carried: the model sits in the weapon socket of the right hand, so a clip that moves the socket
-    /// (see AnimationEditConfig) carries the item along. A model with a Grip child is held by it (the grip's z out of the
-    /// thumb side, y to the knuckles); otherwise a drink stands upright in the palm, mouth to the thumb, anything else lies on the hand.
+    /// (see AnimationEditConfig) carries the item along. A model with a Grip child is held by it (the grip lies on the palm, its z
+    /// out of the thumb side, y to the knuckles, the item on its +x side); otherwise a drink stands upright in the palm, mouth to the thumb, anything else lies on the hand.
     [Serializable]
     public sealed class HandItem
     {
@@ -19,6 +19,8 @@ namespace Game.Scripts.Battle
         [SerializeField]
         private bool _isDrink;
 
+        /// The palm inside the closed fist; the socket itself lies out at the finger joints.
+        private static readonly Vector3 s_palm = new(0.004f, -0.03f, 0f);
         private static readonly Pose s_drinkSeat = new(new Vector3(0.065f, -0.01f, -0.07f), Quaternion.Euler(0f, 90f, 90f));
         /// A torch stands like a drink, its shaft through the closed fist.
         private static readonly Pose s_torchSeat = new(new Vector3(0.035f, -0.08f, 0.03f), Quaternion.Euler(0f, 90f, 90f));
@@ -34,7 +36,7 @@ namespace Game.Scripts.Battle
         {
             Transform grip = prefab.transform.Find(GripName);
             Quaternion gripRotation = grip != null ? Quaternion.Inverse(grip.localRotation) : Quaternion.identity;
-            Pose seat = grip != null ? new Pose(-(gripRotation * grip.localPosition), gripRotation) : isTorch ? s_torchSeat : isDrink ? s_drinkSeat : s_flatSeat;
+            Pose seat = grip != null ? new Pose(s_palm - gripRotation * grip.localPosition, gripRotation) : isTorch ? s_torchSeat : isDrink ? s_drinkSeat : s_flatSeat;
             bool isLeft = isTorch;
             Quaternion rotation = seat.rotation;
             GameObject item = UnityEngine.Object.Instantiate(prefab, HandGrip.GetSocket(animator, isLeft ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand), false);

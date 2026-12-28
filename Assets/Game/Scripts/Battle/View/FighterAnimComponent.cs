@@ -103,6 +103,8 @@ namespace Game.Scripts.Battle
         private const float RiposteFadeTime = 0.15f;
         /// A weak block is taken softly: the slower fade leaves little of the knock in the clip.
         private const float WeakBlockFadeTime = 0.2f;
+        /// The hands come up from where they let the put-away weapon go into the empty-handed rest.
+        private const float PutAwayFadeTime = 0.2f;
         /// A blocked blow throws the arms up this far (degrees) by its BlockReaction and this fast; they come back with the reaction.
         private static readonly float[] s_knockAngles = { 0f, 2f, 7f, 15f };
         private const float KnockTime = 0.08f;
@@ -488,6 +490,7 @@ namespace Game.Scripts.Battle
 
             bool wasInAir = _baseState == s_air || _baseState == s_jump;
             bool isRising = !move.IsGrounded && move.Velocity.y > _jumpSpeed;
+            bool isStill = Mathf.Abs(velocity.x) + Mathf.Abs(velocity.z) < RestSpeed;
             float fadeTime = FadeTime;
             float time = 0f;
             int token = 0;
@@ -502,21 +505,21 @@ namespace Game.Scripts.Battle
                 // The push-off plays once on the way up; from the top of the jump, or when walking off a ledge, the legs hang.
                 state = move.Velocity.y > 0f && (isRising || _baseState == s_jump) ? s_jump : s_air;
             }
-            else if (wasInAir)
+            // One who lands on the run runs on at once: the landing is for those who stand.
+            else if (wasInAir && isStill)
             {
                 state = s_land;
                 _landLeft = LandTime;
             }
-            else if (_baseState == s_land && _landLeft > 0f)
+            else if (_baseState == s_land && _landLeft > 0f && isStill)
             {
                 state = s_land;
             }
             else
             {
                 CombatComponent combat = _fighter.Combat;
-                bool isStill = Mathf.Abs(velocity.x) + Mathf.Abs(velocity.z) < RestSpeed;
                 state = _isSeated ? s_rest : s_locomotion;
-                fadeTime = _baseState == s_land ? LandFadeTime : state == s_rest || _baseState == s_rest ? FighterMoveComponent.SitTime : FadeTime;
+                fadeTime = _baseState == s_land && isStill ? LandFadeTime : state == s_rest || _baseState == s_rest ? FighterMoveComponent.SitTime : FadeTime;
 
                 // One who strikes without walking steps into the swing.
                 if (isStill && combat.State == CombatState.Attack)
@@ -641,7 +644,8 @@ namespace Game.Scripts.Battle
             _animator.SetFloat(s_actionSpeed, combat.TimeScale * pace);
             float fadeTime = combat.State == CombatState.Attack && _upperCombatState == CombatState.Attack ? weapon.SwingFade > 0f ? weapon.SwingFade : SwingFadeTime
                 : combat.State == CombatState.Attack && combat.IsRiposte ? RiposteFadeTime
-                : combat.State == CombatState.BlockImpact && combat.Reaction == BlockReaction.Weak ? WeakBlockFadeTime : FadeTime;
+                : combat.State == CombatState.BlockImpact && combat.Reaction == BlockReaction.Weak ? WeakBlockFadeTime
+                : combat.IsRisingEmpty ? PutAwayFadeTime : FadeTime;
             _upperCombatState = combat.State;
 
             if (state == _upperState && token == _upperToken)

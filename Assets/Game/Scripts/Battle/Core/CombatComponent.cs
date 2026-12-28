@@ -102,7 +102,9 @@ namespace Game.Scripts.Battle
         /// The first part of an Equip: the weapon in the hand is being put away, the chosen one is taken out after it.
         public bool IsUnequipping => State == CombatState.Equip && StateTime < _stateDuration;
         /// Seconds into the clip of the part of an Equip under way.
-        public float EquipClipTime => IsUnequipping ? StateTime : StateTime - _stateDuration;
+        public float EquipClipTime => IsUnequipping ? StateTime : StateTime - _stateDuration + (IsRisingEmpty ? Weapon.EquipShown : 0f);
+        /// The hands have just put a weapon away along its clip and are down already: they skip the sink of their own take-out.
+        public bool IsRisingEmpty => State == CombatState.Equip && _stateDuration > 0f && !IsUnequipping && _loadout[_unequipWeapon].UnequipTime > 0f;
         /// The weapon is in the hand, not yet taken out or already put away.
         public bool IsWeaponOut => State != CombatState.Equip || (IsUnequipping
             ? Weapon.UnequipTime <= 0f || StateTime < Weapon.UnequipHidden
@@ -545,7 +547,7 @@ namespace Game.Scripts.Battle
 
                     WeaponSlot = _pendingSlot;
 
-                    if (time >= _stateDuration + GetEquipTime(Weapon.EquipTime))
+                    if (EquipClipTime >= GetEquipTime(Weapon.EquipTime))
                         SetState(CombatState.Idle);
                     break;
 
@@ -813,14 +815,14 @@ namespace Game.Scripts.Battle
         }
 
         /// Another weapon or item is taken out straight away; only when the hands are left empty is the one in them
-        /// put away first, along its own clip or in half the plain equip time.
+        /// put away first, along its own clip until it leaves them or in half the plain equip time.
         private void StartEquip(int slot, int previousWeapon, bool canPutAway)
         {
             WeaponConfig previous = _loadout[previousWeapon];
             bool isPutAway = canPutAway && _loadout[GetWeaponIndex(slot)].IsBareHands && !previous.IsBareHands;
             _pendingSlot = (byte)slot;
             _unequipWeapon = (byte)previousWeapon;
-            SetState(CombatState.Equip, isPutAway ? GetEquipTime(previous.UnequipTime) : 0f);
+            SetState(CombatState.Equip, isPutAway ? GetEquipTime(previous.UnequipTime > 0f ? previous.UnequipHidden : 0f) : 0f);
         }
 
         private float GetEquipTime(float clipTime)
