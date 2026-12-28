@@ -8,7 +8,7 @@ const $ = s => document.querySelector(s), V = HUB;
 const HASH = {}; location.hash.slice(1).split('&').forEach(s => { const [k, val] = s.split('='); if (k) HASH[k] = val === undefined ? '1' : val; });
 const EXPORT = 'export' in HASH;
 let live = !EXPORT && !HASH.raw && !!window.LIVE;   // слой «Оживление» (live.js): в выгрузку блокаута не идёт, у него своя — #exportlive
-const GC = { A: '#5fa8ff', B: '#e8a23c', C: '#d4b25e', D: '#e6dfcc', E: '#e0604a', F: '#86c070', G: '#aab3bd', M: '#f4f1e8' };
+const GC = { A: '#5fa8ff', B: '#e8a23c', C: '#d4b25e', D: '#e6dfcc', E: '#e0604a', F: '#86c070', G: '#aab3bd', N: '#5fb3a3', M: '#f4f1e8' };
 const ROUTES = [['G2', 'A3', 'Прибытие → спуск'], ['F1', 'A3', 'Койка → спуск'], ['A4', 'C1.1', 'Из рейда → скупка'], ['A4', 'F2', 'Из рейда → сундук'], ['D2', 'A3', 'Лазарет → спуск']];
 const LOOP = ['A4', 'C1.1', 'F2', 'C3.4', 'M2', 'C4.1', 'M4', 'E7', 'A3'];
 
@@ -16,7 +16,7 @@ const LOOP = ['A4', 'C1.1', 'F2', 'C3.4', 'M2', 'C4.1', 'M4', 'E7', 'A3'];
 const inPoly = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 const segDist = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
 const crosses = (p, q, a, b) => { const d = (q[0] - p[0]) * (b[1] - a[1]) - (q[1] - p[1]) * (b[0] - a[0]); if (Math.abs(d) < 1e-9) return false; const t = ((a[0] - p[0]) * (b[1] - a[1]) - (a[1] - p[1]) * (b[0] - a[0])) / d, u = ((a[0] - p[0]) * (q[1] - p[1]) - (a[1] - p[1]) * (q[0] - p[0])) / d; return t > 0 && t < 0.93 && u >= 0 && u <= 1; };
-const groundY = (x, z) => { for (let i = V.rooms.length - 1; i >= 0; i--) if (inPoly(V.rooms[i].p, x, z)) return V.rooms[i].y || 0; return null; };
+const groundY = (x, z) => { for (let i = V.levels.length - 1; i >= 0; i--) { const l = V.levels[i]; if (inPoly(l.p, x, z) && !(l.hole && inPoly(l.hole, x, z))) return l.y; } for (let i = V.rooms.length - 1; i >= 0; i--) if (inPoly(V.rooms[i].p, x, z)) return V.rooms[i].y || 0; return null; };
 const gy = (x, z) => groundY(x, z) ?? 0;
 const bbox = () => { const b = [1e9, 1e9, -1e9, -1e9]; V.rooms.forEach(r => r.p.forEach(p => { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); })); return b; };
 
@@ -37,12 +37,12 @@ function pieces() {
   return PC;
 }
 // Что не обойти в прогулке и в расчёте маршрутов: круги вокруг реквизита.
-const BR = { scales: 1.1, forge: 1, altar: 0.9, anvil: 0.5, deck: 1.2 };
+const BR = { scales: 1, forge: 1, altar: 0.9, anvil: 0.5, deck: 1.2 };
 function circles() {
   if (CI) return CI;
   CI = [];
   V.props.forEach(o => { const r = o.t === 'pit' ? o.r + 0.4 : o.t === 'anchor' ? 0.6 : BR[o.t]; if (r) CI.push([o.x, o.z, r]); });
-  for (const id in V.st) { const t = ST[id].t, s = V.st[id], r = t === 'fire' ? 0.8 : t === 'anchor' ? 0.6 : t === 'dummy' ? 0.45 : 0; if (r) CI.push([s[0], s[1], r]); }
+  for (const id in V.st) { const t = ST[id].t, s = V.st[id], r = t === 'fire' ? 0.8 : t === 'anchor' ? 0.6 : t === 'dummy' ? 0.45 : t === 'book' ? 0.35 : 0; if (r) CI.push([s[0], s[1], r]); }
   if (live) CI.push(...LIVE.circles);
 
   return CI;
@@ -84,6 +84,8 @@ function check() {
   const g = grid(), walls = pieces().filter(s => s.kind === 'wall'), near = (x, z) => { let best = -1, bd = 1e9; for (let k = 0; k < g.ok.length; k++) if (g.ok[k]) { const p = g.pos(k), dd = Math.hypot(p[0] - x, p[1] - z); if (dd < bd) { bd = dd; best = k; } } return best; };
   const d0 = dijkstra(g, near(V.st.G2[0], V.st.G2[1])), acc = {}, bad = [];
   let leak = 0; for (let k = 0; k < d0.length; k++) if (d0[k] < Infinity) { const p = g.pos(k); if (groundY(p[0], p[1]) === null) leak++; }
+  // перепад пола на шаге сетки: ступени 0,18 м по 0,35–0,4 м, больше двух ступеней разом быть не должно
+  let cliff = 0; for (let k = 0; k < d0.length; k++) if (d0[k] < Infinity) { const p = g.pos(k); [[g.S, 0], [0, g.S]].forEach(e => { if (free(p[0] + e[0], p[1] + e[1], 0.45)) cliff = Math.max(cliff, Math.abs(gy(...p) - gy(p[0] + e[0], p[1] + e[1]))); }); } if (cliff > 0.39) bad.push('перепад пола ' + cliff.toFixed(2));
   for (const id in ST) {
     if (!V.st[id]) { bad.push(id + ': нет'); continue; }
     if (ST[id].skip) continue;
@@ -106,9 +108,12 @@ function plan() {
   let s = '';
   V.rooms.forEach(r => { s += `<polygon points="${P(r.p)}" fill="#2d2c30"/>`; if (r.ff) s += `<polygon points="${P(r.p)}" fill="#e0604a" opacity=".1"/>`;
     if (r.hole) s += `<circle cx="${r.hole[0]}" cy="${r.hole[1]}" r="${r.hole[2]}" fill="#07090d" stroke="#5fa8ff" stroke-width=".25"/>`; });
+  V.levels.forEach(l => { s += `<g><title>${l.id}: уровень ${l.y > 0 ? '+' : ''}${l.y} м</title><polygon points="${P(l.p)}" fill="${l.y < 0 ? '#1d1c20' : '#ffffff'}" fill-opacity="${l.y < 0 ? 0.6 : 0.05}" stroke="#77726a" stroke-width=".08"/></g>`; });
+  V.rooms.filter(r => r.hole).forEach(r => { s += `<circle cx="${r.hole[0]}" cy="${r.hole[1]}" r="${r.hole[2]}" fill="#07090d" stroke="#5fa8ff" stroke-width=".25"/>`; });
   pieces().forEach(c => {
     if (c.kind === 'wall') s += `<line x1="${f(c.a[0])}" y1="${f(c.a[1])}" x2="${f(c.b[0])}" y2="${f(c.b[1])}" stroke="#d6cdb9" stroke-width=".5" stroke-linecap="square"/>`;
     if (c.kind === 'win') s += `<line x1="${f(c.a[0])}" y1="${f(c.a[1])}" x2="${f(c.b[0])}" y2="${f(c.b[1])}" stroke="#d4b25e" stroke-width=".7" stroke-dasharray=".35 .2"/>`; });
+  V.lites.forEach(l => { s += `<g><title>Окно верхнего света: ${l[3]}–${l[4]} м</title><circle cx="${l[0]}" cy="${l[1]}" r=".4" fill="#bcd3ea"/></g>`; });
   const K = Math.max(1, Math.max(b[2] - b[0], b[3] - b[1]) / 42);
   V.props.forEach(o => { let g = '';
     const box = (w, d, fill) => `<rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="${fill}" transform="translate(${o.x} ${o.z}) rotate(${-(o.a || 0)})"/>`;
@@ -120,7 +125,7 @@ function plan() {
     if (o.t === 'mirror') g = box(0.95, 0.12, '#8fb4d6');
     if (o.t === 'deck') g = box(2.6, 2.2, '#a8804a');
     if (o.t === 'anchor') g = `<circle cx="${o.x}" cy="${o.z}" r=".55" fill="none" stroke="#5fa8ff" stroke-width=".2" stroke-dasharray=".25 .2"/>`;
-    if (o.t === 'wheel') g = `<line x1="${-OA}" y1="${o.z}" x2="${OA}" y2="${o.z}" stroke="#a8804a" stroke-width=".3" stroke-dasharray=".8 .5" opacity=".6"/><line x1="${o.x}" y1="${o.z - 3.4}" x2="${o.x}" y2="${o.z + 3.4}" stroke="#a8804a" stroke-width=".4" opacity=".8"/>`;
+    if (o.t === 'wheel') g = `<line x1="${-DA}" y1="${o.z}" x2="${DA}" y2="${o.z}" stroke="#a8804a" stroke-width=".3" stroke-dasharray=".8 .5" opacity=".6"/><line x1="${o.x}" y1="${o.z - 3.4}" x2="${o.x}" y2="${o.z + 3.4}" stroke="#a8804a" stroke-width=".4" opacity=".8"/>`;
     if (o.t === 'torch') g = `<circle cx="${o.x}" cy="${o.z}" r=".22" fill="${o.c === 'candle' ? '#ffd9a0' : '#ff8a3c'}"/>`;
     if (!g) return;
     const lab = o.t === 'torch' ? '' : `<text x="${o.x}" y="${f(o.z + (o.t === 'wheel' ? -3.9 : 1.5) * K)}" class="pid" style="font-size:${f(0.72 * K)}px">${o.id}</text>`;
@@ -178,7 +183,7 @@ function grp(x, y, z, a, kids) { const g = new THREE.Group(); g.position.set(x, 
 // Плоскость по контуру: после поворота смотрит вниз — так нужен потолок; пол выворачивается флагом inv.
 function flatMesh(p, y, m, hole, u) {
   const s = new THREE.Shape(p.map(q => new THREE.Vector2(q[0], q[1])));
-  if (hole) { const h = new THREE.Path(); h.absarc(hole[0], hole[1], hole[2], 0, Math.PI * 2, true); s.holes.push(h); }
+  if (hole) { const h = new THREE.Path(); h.absarc(hole[0], hole[1], hole[2], 0, Math.PI * 2, true); s.holes.push(h); V.holes.forEach(p => s.holes.push(new THREE.Path(p.map(q => new THREE.Vector2(q[0], q[1]))))); }
   const g = new THREE.ShapeGeometry(s, 32), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) / 2, uv.getY(k) / 2);
   g.rotateX(Math.PI / 2); root.add(mk(g, m, 0, y, 0, u));
 }
@@ -197,6 +202,12 @@ function slab(c, y0, y1, m, th, ext) {
   if (y1 - y0 < 0.05) return;
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]); root.add(turn(box(L, y1 - y0, th, m, (a[0] + b[0]) / 2, (y0 + y1) / 2, (a[1] + b[1]) / 2), 'y', -Math.atan2(uz, ux)));
 }
+// Стена с окнами верхнего света: l = [от начала до середины, ширина, низ, верх]
+function panel(c, y0, y1, m, th, ext, list) {
+  const L = Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]), at = t => [c.a[0] + (c.b[0] - c.a[0]) * t / L, c.a[1] + (c.b[1] - c.a[1]) * t / L], part = (s, e, a, b) => slab({ a: at(s), b: at(e), ea: c.ea && s === 0, eb: c.eb && e === L }, a, b, m, th, ext);
+  let t0 = 0; list.filter(l => l[2] < y1).sort((p, q) => p[0] - q[0]).forEach(l => { const s = l[0] - l[1] / 2, e = l[0] + l[1] / 2; part(t0, s, y0, y1); part(s, e, y0, l[2]); part(s, e, l[3], y1); t0 = e; }); part(t0, L, y0, y1);
+}
+const lites = c => { const L = Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]), ux = (c.b[0] - c.a[0]) / L, uz = (c.b[1] - c.a[1]) / L; return V.lites.map(l => { const t = (l[0] - c.a[0]) * ux + (l[1] - c.a[1]) * uz, d = Math.abs((l[0] - c.a[0]) * uz - (l[1] - c.a[1]) * ux); return d < 0.3 && t > 0 && t < L && [t, l[2], l[3], l[4]]; }).filter(Boolean); };
 function build() {
   if (root) scene.remove(root);
   root = new THREE.Group(); scene.add(root); flick = [];
@@ -210,14 +221,18 @@ function build() {
     const y = r.y || 0; TAG = r.id;
     flatMesh(r.p, y + ri * 0.004, M.flag, r.hole, { inv: 1 });
     if (cut) return;
-    // гранёный свод: вершины конуса встают на углы правильного многоугольника с центром в нуле
-    if (r.dome) root.add(mk(new THREE.ConeGeometry(Math.hypot(...r.p[0]), r.dome, r.p.length, 1, true).rotateY(Math.atan2(r.p[0][0], r.p[0][1])), M.ceil, 0, y + r.h + r.dome / 2, 0, { inv: 1, nc: 1, flat: 1 }));
+    // скат, барабан с окнами и гранёный свод: вершины встают на углы правильного многоугольника с центром в нуле
+    if (r.dome) { const n = r.p.length, k = Math.cos(Math.PI / n), [ap, vy] = r.vault, a0 = Math.atan2(r.p[0][0], r.p[0][1]), u = { inv: 1, nc: 1, flat: 1 }, w = V.drumWin, R8 = (ap + 0.25) / k, q = r.p.map(p => { const f = R8 / Math.hypot(...p); return [p[0] * f, p[1] * f]; }), L = 2 * R8 * Math.sin(Math.PI / n);
+      root.add(mk(new THREE.CylinderGeometry(ap / k, Math.hypot(...r.p[0]), vy - r.h, n, 1, true).rotateY(a0), M.ceil, 0, (r.h + vy) / 2, 0, u));
+      q.forEach((a, i) => panel({ a, b: q[(i + 1) % n], ea: true, eb: true }, vy - 0.1, r.drum, M.stone, 0.5, true, w.u.map(x => [L / 2 + x, w.w, ...w.y])));
+      root.add(mk(new THREE.ConeGeometry((ap + 0.1) / k, r.dome, n, 1, true).rotateY(a0), M.ceil, 0, r.drum + r.dome / 2, 0, u)); }
     else flatMesh(r.p, y + r.h - ri * 0.004, M.ceil, null, { nc: 1 });
   });
+  V.levels.forEach(l => { TAG = l.id; const V2 = q => new THREE.Vector2(q[0], q[1]), s = new THREE.Shape(l.p.map(V2)); if (l.hole) s.holes.push(new THREE.Path(l.hole.map(V2))); root.add(mk(new THREE.ExtrudeGeometry(s, { depth: l.y - l.b, bevelEnabled: false }).rotateX(Math.PI / 2), M.flag, 0, l.y, 0, { flat: 1 })); });
   pieces().forEach(c => {
     const r = c.r, th = 0.5 + c.ri * 0.014, y0 = r.y || 0, full = y0 + r.h, top = cut ? Math.min(full, y0 + CUT) : full, w = Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]); TAG = r.id;
-    if (c.kind === 'wall') slab(c, y0, top, M.stone, th, true);
-    else if (c.kind === 'door') { if (!cut) slab(c, y0 + (w < 2 ? 2.3 : Math.min(3.4, r.h - 0.7)), full, M.stone, th); }
+    if (c.kind === 'wall') panel(c, y0, top, M[r.m || 'stone'], th, true, lites(c));
+    else if (c.kind === 'door') { if (!cut) slab(c, c.id || y0 + Math.min(3.4, r.h - 0.7), full, M.stone, th); }
     else { slab(c, y0, y0 + 1, M.stone, th); if (!cut) slab(c, y0 + 2.3, full, M.stone, th);
       // доска прилавка — модель станции окна; ребро общее у зала и комнаты, доска одна
       if (c.ri) { TAG = c.id; slab(c, y0 + 1, y0 + 1.08, M.wood, 0.95); } }
@@ -226,14 +241,14 @@ function build() {
   for (const id in V.st) { TAG = id; station(id); }
   TAG = '';
   const before = HASH.exportlive ? [] : null; if (before) { root.updateMatrixWorld(true); root.traverse(o => o.isMesh && before.push({ o, t: o.userData.t, m: o.matrixWorld.clone() })); }
-  if (live) LIVE.build({ root, M, R, cam, mode, label });
+  if (live) LIVE.build({ root, M, R, cam, mode, label, gy });
   if (before) LIVE.dump(before);
   frame();
 }
 function station(id) {
   const q = V.st[id], t = ST[id].t, x = q[0], z = q[1], a = q[2], y = gy(x, z), big = id === 'F3' ? 1.35 : 1;
   let top = 2.1;
-  if (t === 'book') grp(x, y, z, a, [box(0.6, 1.05, 0.45, M.wood, 0, 0.52, 0), turn(box(0.72, 0.07, 0.52, M.paper, 0, 1.13, 0.02), 'x', 0.35)]);
+  if (t === 'book') grp(x, y, z, a, [box(0.7, 0.14, 0.6, M.stone, 0, 0.07, 0), box(0.34, 0.86, 0.3, M.wood, 0, 0.55, -0.02), turn(box(0.86, 0.06, 0.62, M.wood, 0, 1.04, 0.02), 'x', 0.42), turn(box(0.86, 0.09, 0.04, M.wood, 0, 0.94, 0.31), 'x', 0.42), ...[-1, 1].map(k => { const p = turn(box(0.36, 0.05, 0.48, M.paper, k * 0.18, 1.1, 0.02), 'x', 0.42); p.rotation.z = k * 0.09; return p; })]);
   if (t === 'board') grp(x, y, z, a, [box(0.1, 2.2, 0.1, M.wood, -0.85, 1.1, 0), box(0.1, 2.2, 0.1, M.wood, 0.85, 1.1, 0), box(1.8, 1.15, 0.07, M.wood, 0, 1.55, 0), box(0.34, 0.44, 0.02, M.paper, -0.45, 1.6, 0.05), box(0.3, 0.36, 0.02, M.paper, 0.1, 1.5, 0.05), box(0.3, 0.4, 0.02, M.paper, 0.55, 1.65, 0.05)]);
   if (t === 'fire') { grp(x, y, z, a, [cyl(0.65, 0.45, 0.5, M.iron, 0, 0.55, 0), cyl(0.08, 0.08, 0.4, M.iron, 0, 0.2, 0), cyl(0.55, 0.55, 0.1, M.eFire, 0, 0.82, 0), cone(0.34, 0.9, 6, M.eFire, 0, 1.3, 0)]); light(x, y + 1.9, z, 'fire', 1.5, 22, true); }
   if (t === 'npc') { const m = id === 'M4' ? M.nun : M.robe; grp(x, y, z, a, [cyl(0.26, 0.33, 1.45, m, 0, 0.72, 0), ball(0.16, M.skin, 0, 1.62, 0), box(0.62, 0.18, 0.3, m, 0, 1.32, 0)]); top = 2; }
@@ -258,23 +273,23 @@ function prop(o) {
   const x = o.x, z = o.z, y = gy(x, z), a = o.a || 0, cut = mode === 'cut';
   if (o.t === 'torch') { const c = o.c || 'warm', h = c === 'candle' ? 1.5 : 2.1; grp(x, y, z, 0, [box(0.08, h, 0.08, M.iron, 0, h / 2, 0), ball(0.11, M.eFire, 0, h + 0.12, 0)]); light(x, y + h + 0.3, z, c, c === 'candle' ? 0.8 : 1, c === 'candle' ? 10 : 13, true); }
   if (o.t === 'light') light(x, o.y, z, o.c, o.i, o.r);
-  if (o.t === 'scales') grp(x, y, z, a, [box(1.6, 0.3, 1.6, M.stone, 0, 0.15, 0), box(0.25, 3.4, 0.25, M.wood, 0, 1.9, 0), box(3, 0.15, 0.15, M.wood, 0, 3.4, 0), box(0.03, 1.6, 0.03, M.iron, -1.35, 2.6, 0), box(0.03, 1.6, 0.03, M.iron, 1.35, 2.6, 0), cyl(0.6, 0.5, 0.08, M.brass, -1.35, 1.8, 0, 14), cyl(0.6, 0.5, 0.08, M.brass, 1.35, 1.8, 0, 14)]);
+  if (o.t === 'scales') grp(x, y, z, a, [box(1.6, 0.9, 1.4, M.stone, 0, 0.45, 0), cyl(0.34, 0.5, 2.6, M.stone, 0, 2.2, 0), box(3.4, 0.15, 0.15, M.wood, 0, 4.3, 0), box(0.03, 1.6, 0.03, M.iron, -1.55, 3.5, 0), box(0.03, 1.6, 0.03, M.iron, 1.55, 3.5, 0), cyl(0.6, 0.5, 0.08, M.brass, -1.55, 2.6, 0, 14), cyl(0.6, 0.5, 0.08, M.brass, 1.55, 2.6, 0, 14)]);
   if (o.t === 'forge') { grp(x, y, z, a, [box(1.8, 1, 1.3, M.stone, 0, 0.5, 0), box(1.1, 0.1, 0.8, M.eFire, 0, 1.03, 0), cut ? null : box(2, 1.1, 1.5, M.stone, 0, 2.7, 0), cut ? null : box(0.7, 2, 0.7, M.stone, 0, 4, 0)]); light(x, y + 1.6, z, 'fire', 1.3, 13, true); }
   if (o.t === 'anvil') grp(x, y, z, a, [box(0.5, 0.6, 0.38, M.wood, 0, 0.3, 0), box(0.75, 0.22, 0.26, M.iron, 0, 0.71, 0)]);
   if (o.t === 'counter') grp(x, y, z, a, [box(o.w, 1, 0.6, M.wood, 0, 0.5, 0), box(0.18, 0.24, 0.18, M.eBlue, -0.5, 1.12, 0), box(0.18, 0.3, 0.18, M.eFire, 0.3, 1.15, 0)]);
   if (o.t === 'altar') grp(x, y, z, a, [box(2, 0.3, 1.3, M.stone, 0, 0.15, 0), box(1.7, 0.9, 0.8, M.pale, 0, 0.75, 0), box(0.12, 1.5, 0.12, M.brass, 0, 1.95, 0), box(0.7, 0.12, 0.12, M.brass, 0, 2.3, 0), ball(0.07, M.eFire, -0.6, 1.3, 0), ball(0.07, M.eFire, 0.6, 1.3, 0)]);
   // зеркало в игре ставит HubSceneBuilder (MirrorComponent) по месту и повороту из выгрузки; меши — только для страницы
   if (o.t === 'mirror') grp(x, y, z, a, [box(0.95, 2, 0.07, M.wood, 0, 1.05, 0.035, { skip: 1 }), box(0.78, 1.8, 0.02, M.eMirror, 0, 1.05, 0.075, { skip: 1 })]);
-  if (o.t === 'deck') grp(x, y, z, a, [box(2.6, 0.2, 2.2, M.wood, 0, 0.9, 0), box(0.1, 1, 0.1, M.iron, -1.2, 1.5, -1), box(0.1, 1, 0.1, M.iron, 1.2, 1.5, -1)]);
+  if (o.t === 'deck') grp(x, y, z, a, [box(2.4, 0.12, 2.2, M.wood, 0, 1.2, 0), box(0.1, 1, 0.1, M.iron, -1.1, 1.7, 1), box(0.1, 1, 0.1, M.iron, 1.1, 1.7, 1)]);
   if (o.t === 'anchor') anchor(x, y, z, o.dim);
   if (o.t === 'pit') {
-    const r = o.r, tube = (rad, h, m, yc, u) => root.add(mk(new THREE.CylinderGeometry(rad, rad, h, 32, 1, true), m, x, yc, z, u));
-    tube(r, 40, M.rock, -20, { inv: 1, nc: 1 }); tube(r + 0.35, 1, M.stoneD, 0.5); tube(r, 1, M.stoneD, 0.5, { inv: 1, nc: 1 });
-    root.add(turn(mk(new THREE.RingGeometry(r, r + 0.35, 32), M.stoneD, x, 1, z), 'x', -Math.PI / 2));
+    const r = o.r, b = RISE, tube = (rad, h, m, yc, u) => root.add(mk(new THREE.CylinderGeometry(rad, rad, h, 32, 1, true), m, x, yc, z, u));
+    tube(r, 40, M.rock, -20, { inv: 1, nc: 1 }); tube(r + 0.35, 1 + b, M.stoneD, (1 + b) / 2); tube(r, 1 + b, M.stoneD, (1 + b) / 2, { inv: 1, nc: 1 });
+    root.add(turn(mk(new THREE.RingGeometry(r, r + 0.35, 32), M.stoneD, x, 1 + b, z), 'x', -Math.PI / 2));
     [-4, -9, -16, -26].forEach((d, i) => root.add(turn(mk(new THREE.CircleGeometry(r, 32), M['pit' + i], x, d, z, { nc: 1 }), 'x', -Math.PI / 2)));
   }
   if (o.t === 'wheel') { if (cut) return; const L = o.y + 14;
-    grp(x, o.y, z, 0, [turn(mk(new THREE.TorusGeometry(3.4, 0.22, 6, 20), M.wood, 0, 0, 0, { nc: 1 }), 'y', Math.PI / 2), box(0.3, 6.8, 0.3, M.wood), turn(box(0.3, 6.8, 0.3, M.wood), 'x', Math.PI / 2), box(2 * OA + 0.4, 0.5, 0.5, M.wood),
+    grp(x, o.y, z, 0, [turn(mk(new THREE.TorusGeometry(3.4, 0.22, 6, 20), M.wood, 0, 0, 0, { nc: 1 }), 'y', Math.PI / 2), box(0.3, 6.8, 0.3, M.wood), turn(box(0.3, 6.8, 0.3, M.wood), 'x', Math.PI / 2), box(2 * DA + 0.4, 0.5, 0.5, M.wood),
       box(0.07, L, 0.07, M.dark, 0, -L / 2, 3.4, { nc: 1 }), box(0.07, L, 0.07, M.dark, 0, -L / 2, -3.4, { nc: 1 })]); }
 }
 
@@ -341,7 +356,7 @@ function setMode(m) {
 function tables() {
   const m = check(), row = (id, n, d) => `<tr><td style="color:${GC[id[0]] || '#8d8a82'}"><b>${id}</b></td><td>${n}</td><td>${d || ''}</td></tr>`;
   $('#stations').innerHTML = Object.keys(ST).map(id => row(id, ST[id].n, ST[id].d)).join('');
-  $('#elements').innerHTML = V.rooms.map(r => row(r.id, r.n, `комната, высота ${r.h} м${r.dome ? ', свод ещё ' + r.dome + ' м' : ''}${r.ff ? '; зона friendly fire' : ''}`)).join('') + V.props.filter(o => !/\.[2-9]$/.test(o.id) || o.t !== 'torch' || !o.id.startsWith('B5')).map(o => row(o.id.replace(/^B5\.1$/, 'B5.1–8'), o.n, o.d)).join('');
+  $('#elements').innerHTML = V.rooms.map(r => row(r.id, r.n, `комната, высота ${r.h} м${r.dome ? `, над ней барабан с окнами до ${r.drum} м и свод до ${r.drum + r.dome} м` : ''}${r.y ? `; пол +${r.y} м` : ''}${r.ff ? '; зона friendly fire' : ''}`)).join('') + V.props.filter(o => !/\.[2-9]$/.test(o.id) || o.t !== 'torch' || !o.id.startsWith('B5')).map(o => row(o.id.replace(/^B5\.1$/, 'B5.1–8'), o.n, o.d)).join('');
   $('#livelist').innerHTML = window.LIVE ? LIVE.ITEMS.map(i => row(i[0], i[1], i[2])).join('') : '';
   $('#routes').innerHTML = `<p>${ROUTES.map((r, i) => `${r[2]}: <b>${Math.round(m.routes[i])} м</b>`).join(' · ')} · Полный круг между рейдами: <b>${Math.round(m.loop)} м</b></p>
     <p class="dim">Габарит ${Math.round(m.size[0])} × ${Math.round(m.size[1])} м. Проверка: ${m.bad.length ? '<span class="err">' + m.bad.join('; ') + '</span>' : 'все станции достижимы от G2, точки появления свободны'}${m.leak ? ', <span class="err">выход за контур: ' + m.leak + '</span>' : ', выхода за контур нет'}.</p>`;
@@ -381,7 +396,7 @@ function init() {
   if (live && HASH.quake) LIVE.shake();
   tables(); plan(); setMode(mode);
   if (EXPORT) exportJson();
-  if (HASH.check) { const m = check(); document.title = `CHECK bad=[${m.bad.join('|')}] leak=${m.leak} size=${m.size.map(Math.round).join('x')} routes=${m.routes.map(Math.round).join(',')} loop=${Math.round(m.loop)}`; }
+  if (HASH.check) { const m = check(); document.title = `CHECK bad=[${m.bad.join('|')}] leak=${m.leak} size=${m.size.map(Math.round).join('x')} routes=${m.routes.map(Math.round).join(',')} loop=${Math.round(m.loop)}${live ? ' clash=[' + LIVE.clashes().join('|') + ']' : ''}`; }
   requestAnimationFrame(tick);
 }
 try { init(); } catch (e) { document.title = 'ERROR ' + e.message + ' @' + (e.stack || '').split('\n')[1]; throw e; }
