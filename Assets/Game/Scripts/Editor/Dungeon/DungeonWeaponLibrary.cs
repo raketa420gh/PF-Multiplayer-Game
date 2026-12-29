@@ -635,7 +635,9 @@ namespace Game.Scripts.Editor.Dungeon
             FootageMocap.Apply(halberd, new[] { 49, 54, 59 }, 61, 0.65f);
             halberd.DisplayName = "Halberd";
             halberd.Kind = WeaponKind.TwoHanded;
-            halberd.Reach = 2.85f;
+            halberd.Reach = 2.22f;
+            // The clips of the series are cut where the game chains them (weapon.json "handover").
+            halberd.SwingFade = 0.1f;
             halberd.DeflectDuration = 0.9f;
             halberd.Attacks[0].Stagger = 0.3f;
             halberd.Attacks[1].Stagger = 0.3f;

@@ -13,7 +13,7 @@ namespace Game.Scripts.Editor.Battle
         public const float Butt = 0.3f;
 
         private const float Tip = 1.53f;
-        private const float OffHand = -0.52f;
+        private const float OffHand = -0.6f;
 
         private const string Rest = @"# Rest, as the footage has it: the right fist by the hip, the left one before the chest, the end up, ahead and to the left.
 motion idle thrust frames 1 title Idle

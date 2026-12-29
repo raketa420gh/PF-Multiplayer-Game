@@ -109,11 +109,11 @@ namespace Game.Scripts.Editor.Dungeon
             mesh.Revolve(iron, WeaponParts.Ball(-FalchionGripBack - 0.024f * 1.85f, 0.005f), 6);
         }
 
-        /// Halberd, 2.50 m (the capture's solve): the butt 22 cm behind the right fist, the left fist ~1 m from the butt; a slender
+        /// Halberd, 1.87 m, to the spear as Dark and Darker's is (2.50 m to 2.35 m in the capture): the butt 22 cm behind the right fist, the left fist ~1 m from the butt; a slender
         /// axe blade 9.5 cm on the shaft (HalberdBlade..HalberdBladeTop), its edge 18 cm long reaching 15-22 cm out to an upswept
-        /// horn, a hooked fluke behind it, a 35 cm spike on top; the socket and langets clad the shaft 1.25 m down from the tip.
+        /// horn, a hooked fluke behind it, a 35 cm spike on top; the socket and langets clad the shaft 0.85 m down from the tip.
         public const float HalberdButt = -0.22f;
-        public const float HalberdTip = 2.28f;
+        public const float HalberdTip = 1.65f;
         public const float HalberdBladeTop = HalberdTip - 0.35f;
         public const float HalberdBlade = HalberdBladeTop - 0.095f;
         public const float HalberdHead = 1.25f;
@@ -138,7 +138,7 @@ namespace Game.Scripts.Editor.Dungeon
                 new Vector2(HalberdButt + 0.072f, shaft + 0.0005f)
             }, 8);
             WeaponParts.Box(mesh, iron, socket, top, new Vector2(0.0175f, 0.0175f), new Vector2(0.0155f, 0.0155f));
-            Langets(mesh, iron, socket - 0.6f, socket, shaft - 0.003f, 0.011f);
+            Langets(mesh, iron, socket - 0.2f, socket, shaft - 0.003f, 0.011f);
             WeaponParts.Band(mesh, iron, socket - 0.004f, shaft + 0.004f, 0.006f, 0.0015f);
 
             // The axe on the leading edge: short on the socket, a hollow edge slanting out and up to a swept horn. Axe and fluke are

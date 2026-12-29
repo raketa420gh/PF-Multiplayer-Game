@@ -28,6 +28,8 @@ capture itself, smoothed the same way; the recovery of a single attack goes into
   snap: {id: {"from", "to": footage frames of the blow in the capture, "stroke": how many it takes here, "sharp": how late it gathers
   its speed (2 = evenly), "draw": metres it is drawn back before, "over": metres it runs on by its own weight after}} a blow that is
   slow to start and whips: its way is the same, the frames before it wait. The body keeps the footage's time and so leads the weapon;
+  grips: {id: [[footage frame, right, left], ...]} the places of the fists on the haft (metres from the butt) as the footage shows them:
+  they stay where they are and go over to the next place smoothly between two entries that differ, nowhere else;
   push: {id: metres} the hit goes this much deeper along the player's line of sight than the capture has it.
 weapon.json: "modelLength": the weapon of the game is this long (the tip stays on the marks, the fists where they are); "handover":
 footage frames after the hit of each attack at which the next clip takes over.
@@ -113,6 +115,7 @@ def main():
         after = entries[before]['hit'][1]
         chain.setdefault(k, after + int(((points[before][after:] - points[k][0]) ** 2).sum((1, 2)).argmin()))
         start.setdefault(k, start[before] + chain[k])
+    clocks_of = {}
     first, last = -12, int(start[ids[-1]] + motions[ids[-1]]['frames'] + 6)
 
     def lay(a, b, t):
@@ -205,6 +208,8 @@ def main():
         way = followed(k, way)
         first_pose, begin = way(0), hit[1] + 0.4 * (frames - hit[1])
 
+        clocks_of[k] = late
+
         def done(f):
             pose = way(f)
             if k == 'a1': pose = pose + (rest - first_pose) * (1 - ease(f / 16))
@@ -282,6 +287,13 @@ def main():
     cuts = {k: handover[n] for n, k in enumerate(ids[1:]) if n < len(handover)}
 
     def hands(k, frame, side):
+        if k in own.get('grips', {}):
+            # The marks shift the capture in time (`late`): the fists go by the same clock as the haft.
+            frame = clocks_of[k](frame) if k in clocks_of else frame
+            held = own['grips'][k]; n = max(sum(entry[0] <= frame for entry in held), 1)
+            a, b = held[n - 1], held[min(n, len(held) - 1)]
+            t = np.clip((frame - a[0]) / max(b[0] - a[0], 1), 0, 1); index = 1 if side == 'r' else 2
+            return a[index] + (b[index] - a[index]) * t * t * (3 - 2 * t)
         if side not in motions[k].get('hands', {}): return mocap['grip']
         a = np.array(motions[k]['hands'][side]['at']); kernel = np.exp(-0.5 * (np.arange(-9, 10) / 3) ** 2); kernel /= kernel.sum()
         return float(np.interp(frame, np.arange(len(a)), np.convolve(np.pad(a, 9, 'edge'), kernel, 'valid')))
@@ -298,6 +310,7 @@ def main():
             clocks.append(clock(at)); at = clocks[-1]
             j = (ease(at / (lead + 10)) if 'phase' in own and after else ease((at - lead + 5) / 10)) if before else 1
             slides.append([hands(k, at - lead, s) * j + (hands(before, entries[before]['hit'][1] + after + at, s) * (1 - j) if before else 0) for s in 'rl'])
+            if k in own.get('grips', {}): continue
             idle = np.array(own['slides'])
             out = ease((at - lead - hit[1] - 0.35 * (frames - hit[1])) / (0.6 * (frames - hit[1])))
             slides[-1] = np.array(slides[-1]) * (1 - out) + idle * out
@@ -323,7 +336,7 @@ def main():
         for _ in range(3):
             poses = poses - np.append(off(peak), 0) * np.exp(-0.5 * ((np.arange(count) - peak) / 5) ** 2)[:, None, None]
         print(f'{name}: {count} frames, window {window[0]}-{window[-1]}, peak {peak}, corrected {first_miss:.4f}, miss {miss(peak):.4f}, tip z {poses[peak][1][2]:.2f}')
-        clips.append(dict(id=k, frames=count, peak=peak, butt=poses[:, 0].round(5).ravel().tolist(), tip=poses[:, 1].round(5).ravel().tolist(), right=slides[:, 0].round(4).tolist(), left=slides[:, 1].round(4).tolist(), still=k in own.get('still', []), **(dict(clock=np.round(clocks, 3).tolist()) if k in own.get('snap', {}) else {})))
+        clips.append(dict(id=k, frames=count, peak=peak, butt=poses[:, 0].round(5).ravel().tolist(), tip=poses[:, 1].round(5).ravel().tolist(), right=slides[:, 0].round(4).tolist(), left=slides[:, 1].round(4).tolist(), still=k in own.get('still', []) or k in own.get('grips', {}), given=k in own.get('grips', {}), **(dict(clock=np.round(clocks, 3).tolist()) if k in own.get('snap', {}) else {})))
         return poses
 
     mocap_thrusts = read('weapon.json').get('thrusts', [])

@@ -46,10 +46,10 @@ idle 20";
         private static readonly Color s_iron = new Color(0.3f, 0.3f, 0.32f);
         private static readonly Color s_wood = new Color(0.3f, 0.2f, 0.14f);
 
-        /// 2.5 m from the butt to the spike's point, 2.28 m of it ahead of the right fist; the strike point is the axe on the haft.
+        /// 1.87 m from the butt to the spike's point, 1.65 m of it ahead of the right fist; the strike point is the axe on the haft.
         private static readonly SwordSpec s_spec = new SwordSpec
         {
-            Prefix = "Halberd", Base = "ArmingSword", Strike = 1.89f, BladeBase = 1.08f, BladeTip = NewWeaponMeshes.HalberdTip, OffHand = -NewWeaponMeshes.HalberdOffHand, MaxLean = 60f, LeanEase = 0.6f,
+            Prefix = "Halberd", Base = "ArmingSword", Strike = 1.26f, BladeBase = 0.75f, BladeTip = NewWeaponMeshes.HalberdTip, OffHand = -NewWeaponMeshes.HalberdOffHand, MaxLean = 60f, LeanEase = 0.6f,
             Keys = Keys, Model = "Halberd", Pace = DungeonWeaponLibrary.FootagePace,
             Mock = new[]
             {

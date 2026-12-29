@@ -247,7 +247,7 @@ namespace Game.Scripts.Editor.Dungeon
             return BuildGenerated("Falchion", NewWeaponMeshes.Falchion);
         }
 
-        /// Dark and Darker's halberd, 2.5 m (generated, NewWeaponMeshes.Halberd): the right fist 22 cm over the butt, the axe's edge leading.
+        /// Dark and Darker's halberd cut to 1.87 m as the spear is (generated, NewWeaponMeshes.Halberd): the right fist 22 cm over the butt, the axe's edge leading.
         public static GameObject BuildHalberd()
         {
             return BuildGenerated("Halberd", NewWeaponMeshes.Halberd);

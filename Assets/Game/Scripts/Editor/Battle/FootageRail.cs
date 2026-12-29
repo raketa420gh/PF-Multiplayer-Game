@@ -36,6 +36,8 @@ namespace Game.Scripts.Editor.Battle
             public float[] left;
             /// The fists keep the places the clip starts and ends with, whatever the capture's do.
             public bool still;
+            /// The fists' places are the footage's own (fp_rail.json "grips"): they are taken as they are, the capture's are not looked at.
+            public bool given;
             /// The footage frame (from the start of the clip) the hands are at on each clip frame, where a blow has its own run of speed.
             public float[] clock;
         }
@@ -206,7 +208,7 @@ namespace Game.Scripts.Editor.Battle
 
         /// The track with the weapon on its way. `raw` is the capture on the clip's grid without the blends; `start` and `rest`
         /// are the poses it is blended from and into, by `into` and `outOf` (0..1 on every frame).
-        private static Sample[] OnRail(MocapFile file, Haft[] way, Sample[] track, Sample[] raw, Sample start, Sample rest, float[] into, float[] outOf, Sample pelvis, bool isStill, bool isHeld, (int from, int to)? hit, int peak, out string report)
+        private static Sample[] OnRail(MocapFile file, Haft[] way, Sample[] track, Sample[] raw, Sample start, Sample rest, float[] into, float[] outOf, Sample pelvis, bool isStill, bool isHeld, (int from, int to)? hit, int peak, out string report, bool isGiven = false)
         {
             using BattlePoseRig rig = new BattlePoseRig();
             Bind bind = Read(rig.Animator);
@@ -223,7 +225,7 @@ namespace Game.Scripts.Editor.Battle
             bool isOneHanded = IsOneHanded(file);
             // At the peak the haft is exactly on its way: nothing done for the arm's sake moves it there.
             float Free(int i) => isOneHanded && peak >= 0 ? Mathf.SmoothStep(0f, 1f, (Mathf.Abs(i - peak) - 1f) / PeakHold) : 1f;
-            way = Meet(way, from.Haft(file.grip), to.Haft(file.grip), into, outOf);
+            way = Meet(way, from.Haft(file.grip), to.Haft(file.grip), into, outOf, isGiven);
             way = Settle(way, holds, file.length, isStill, Enumerable.Range(0, count).Select(i => into[i] * (1f - outOf[i]) * Free(i)).ToArray(), file.Wrap > 0f ? WrapOffReach : MaxOffReach, file.SlideLimit, file.OffBehind);
             Vector3[] ups = Ups(way);
 
@@ -919,7 +921,7 @@ namespace Game.Scripts.Editor.Battle
         }
 
         /// The way led out of the haft of the pose it starts from and into the haft of the one it ends in.
-        private static Haft[] Meet(Haft[] way, Haft start, Haft end, float[] into, float[] outOf)
+        private static Haft[] Meet(Haft[] way, Haft start, Haft end, float[] into, float[] outOf, bool isGiven)
         {
             Vector3 shift = start.Butt - way[0].Butt, last = end.Butt - way[^1].Butt;
             Quaternion turn = Quaternion.FromToRotation(way[0].Forward, start.Forward), lastTurn = Quaternion.FromToRotation(way[^1].Forward, end.Forward);
@@ -929,7 +931,10 @@ namespace Game.Scripts.Editor.Battle
                 Vector3 butt = haft.Butt + shift * (1f - into[i]) + last * outOf[i];
                 Vector3 forward = Quaternion.Slerp(Quaternion.identity, turn, 1f - into[i]) * Quaternion.Slerp(Quaternion.identity, lastTurn, outOf[i]) * haft.Forward;
 
-                return new Haft(butt, butt + forward, Mathf.Lerp(start.Right, end.Right, outOf[i]), Mathf.Lerp(start.Left, end.Left, outOf[i]));
+                // Places of its own only meet those of the poses at its ends.
+                float Place(float own, float first, float final, float from, float to) => isGiven ? own + (from - first) * (1f - into[i]) + (to - final) * outOf[i] : Mathf.Lerp(from, to, outOf[i]);
+
+                return new Haft(butt, butt + forward, Place(haft.Right, way[0].Right, way[^1].Right, start.Right, end.Right), Place(haft.Left, way[0].Left, way[^1].Left, start.Left, end.Left));
             }).ToArray();
         }
 
