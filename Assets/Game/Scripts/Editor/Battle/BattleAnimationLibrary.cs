@@ -133,6 +133,8 @@ namespace Game.Scripts.Editor.Battle
         public List<PoseKey> BlockVia = new();
         /// Seconds the guard takes to come down when the block is let go, through BlockLowerVia (seconds from the release); 0 = a crossfade.
         public float BlockLower;
+        /// The part of an attack's recovery a held block waits out (BlockConfig.AttackRecovery).
+        public float BlockAfter = 0.5f;
         public List<PoseKey> BlockLowerVia = new();
         public BodyPose BlockHit;
         public BodyPose BlockLowered;

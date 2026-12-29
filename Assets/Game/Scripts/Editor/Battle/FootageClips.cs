@@ -30,6 +30,10 @@ namespace Game.Scripts.Editor.Battle
             /// Footage frames after the hit of each attack at which the game lets the next one take over (DungeonWeaponLibrary.Chain
             /// at the footage's pace): the next clip sets off from there. None: from the end of the hit.
             public float[] handover;
+            /// How much faster than in the footage the weapon arm goes through the peak (0.7 = 1.7 times), and the footage frames either
+            /// side of it over which that is made up for: it hangs back behind the chest before the blow and runs on past it. 0 = as captured.
+            public float whip;
+            public float whipSpan;
         }
 
         [Serializable]
@@ -60,6 +64,10 @@ namespace Game.Scripts.Editor.Battle
             public float Lead;
             /// Footage frames after the hit of the attack before at which this clip begins (weapon.json "handover").
             public float Cut;
+            public float Whip;
+            public float WhipSpan;
+            /// With a whip: the frame of the capture the weapon hand is at on each frame (WhipClock).
+            public float[] Clock;
             public bool IsRiposte;
             public MocapMotion Motion;
             public float[][] Upper;
@@ -121,6 +129,15 @@ namespace Game.Scripts.Editor.Battle
         private const float BlendOutShare = 0.6f;
         /// Footage frames on either side of the cut between two attacks of a series over which one take fades into the other.
         private const float Join = 5f;
+        /// Footage frames past the lead over which a clip with a handover leaves the way back of the attack before.
+        private const float HandoverBlend = 12f;
+        /// How much of the whip the shoulder and the upper arm have; the forearm and the hand have all of it.
+        private const float WhipShoulder = 0.7f;
+        /// Footage frames the speed of a whipped weapon is smoothed over, each pass.
+        private const float EvenBell = 1.8f;
+        private const int EvenPasses = 3;
+        private const float WhipBell = 1f;
+        private const int WhipPasses = 3;
         /// The aim trim: at most this many degrees of the upper body (weapon.json "maxAim" gives a weapon its own), and no trim at all for a blade that passes this close.
         /// What the player aims at is what the swing hits (BattleContentBuilder.CheckPeak allows 1 cm).
         private const float MaxAim = 6f;
@@ -136,6 +153,12 @@ namespace Game.Scripts.Editor.Battle
         private const float SpikeStep = 0.6f;
         private const int MaxSpike = 3;
 
+        /// The weapon arm from the shoulder to the elbow, from the elbow to the hand.
+        private static readonly int[][] s_whipMuscles =
+        {
+            Muscles("Right Shoulder Down-Up", "Right Shoulder Front-Back", "Right Arm Down-Up", "Right Arm Front-Back", "Right Arm Twist In-Out"),
+            Muscles("Right Forearm Stretch", "Right Forearm Twist In-Out", "Right Hand Down-Up", "Right Hand In-Out")
+        };
         private static readonly string[] s_rootCurves = { "RootT.x", "RootT.y", "RootT.z", "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w" };
         private static readonly string[] s_socketCurves = { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
 
@@ -270,7 +293,9 @@ namespace Game.Scripts.Editor.Battle
                         attack += take.IsRiposte ? 0 : 1;
                         Sample start = take.IsRiposte ? guard : rest;
                         float duration = (take.Lead + take.Last) * DungeonWeaponLibrary.FootagePace / FrameRate;
-                        Sample[] track = Track(take, duration, start, rest, stance);
+                        // Without a way of its own a clip that takes over in the middle of the way back goes on from the one before.
+                        Sample[] before = rail == null && take.Previous != null && take.Cut > 0f ? tracks[take.Previous] : null;
+                        Sample[] track = Track(take, duration, start, rest, stance, before);
 
                         if (rail != null)
                         {
@@ -317,7 +342,8 @@ namespace Game.Scripts.Editor.Battle
         private static List<Take> Takes(string folder, MocapFile file)
         {
             MotionEntry[] entries = JsonUtility.FromJson<MotionList>("{\"items\":" + File.ReadAllText($"{folder}/motions.json") + "}").items;
-            float[] handover = JsonUtility.FromJson<WeaponFile>(File.ReadAllText($"{folder}/weapon.json")).handover;
+            WeaponFile settings = JsonUtility.FromJson<WeaponFile>(File.ReadAllText($"{folder}/weapon.json"));
+            float[] handover = settings.handover;
             List<Take> takes = new();
             Take previous = null;
 
@@ -326,7 +352,7 @@ namespace Game.Scripts.Editor.Battle
                 bool isRiposte = entry.id == "rip";
                 Take take = new Take
                 {
-                    Id = entry.id, Frames = entry.frames, HitFrom = entry.hit[0], HitTo = entry.hit[1], IsRiposte = isRiposte,
+                    Id = entry.id, Frames = entry.frames, HitFrom = entry.hit[0], HitTo = entry.hit[1], IsRiposte = isRiposte, Whip = settings.whip, WhipSpan = settings.whipSpan,
                     Motion = Array.Find(file.motions, motion => motion.id == entry.id) ?? throw new ArgumentException($"{folder}/mocap.json has no motion '{entry.id}'")
                 };
                 float chain = isRiposte || previous == null ? float.NaN : Chain(folder, file, previous, take);
@@ -410,6 +436,9 @@ namespace Game.Scripts.Editor.Battle
                     Aim(rig, probe, bind, file, take, plan, weapon, body);
 
                 Despike(take);
+
+                if (take.Whip > 0f)
+                    WhipClock(probe, take, weapon, body);
             }
         }
 
@@ -631,17 +660,23 @@ namespace Game.Scripts.Editor.Battle
         /// across the ray. A humanoid pose places the body by its middle, which the muscles move: the pelvis is put back after.
         private static Vector2 Miss(BattlePoseRig probe, Sample sample, WeaponDefinition weapon, Sample pelvis, bool isThrust, bool isBack, out float reach)
         {
+            Func<float, Vector3> place = Placed(probe, sample, pelvis);
+            float start = weapon.BaseOf(isBack), tip = weapon.TipOf(isBack);
+            reach = place(tip).z;
+
+            return Off(place(isThrust ? Mathf.Lerp(start, tip, ThrustPart) : start), place(tip));
+        }
+
+        /// Lays the sample on the probe: where a point of the weapon, that far along it, is then.
+        private static Func<float, Vector3> Placed(BattlePoseRig probe, Sample sample, Sample pelvis)
+        {
             probe.GetHands(new HumanPose { bodyPosition = pelvis.Root, bodyRotation = Quaternion.identity, muscles = sample.Upper });
             Transform socket = probe.Sockets[(int)WeaponSocket.RightHand];
             Transform hips = probe.Animator.GetBoneTransform(HumanBodyBones.Hips);
             socket.SetLocalPositionAndRotation(sample.Socket, sample.Grip);
             Quaternion turn = pelvis.RootRotation * Quaternion.Inverse(hips.rotation);
-            Vector3 Place(float along) => pelvis.Root + turn * (socket.TransformPoint(0f, 0f, along) - hips.position);
 
-            float start = weapon.BaseOf(isBack), tip = weapon.TipOf(isBack);
-            reach = Place(tip).z;
-
-            return Off(Place(isThrust ? Mathf.Lerp(start, tip, ThrustPart) : start), Place(tip));
+            return along => pelvis.Root + turn * (socket.TransformPoint(0f, 0f, along) - hips.position);
         }
 
         /// peaks.json for Apply (the peak of every motion: AttackDefinition.PeakAt), the same on the definitions at hand, and
@@ -724,7 +759,7 @@ namespace Game.Scripts.Editor.Battle
 
         /// The clip on the 60 Hz grid: footage frames at the game's pace, the lead of a chained attack first; one that starts
         /// from the rest or the guard sets off from the game's own pose, and every one ends in the game's rest.
-        private static Sample[] Track(Take take, float duration, Sample start, Sample rest, Sample stance)
+        private static Sample[] Track(Take take, float duration, Sample start, Sample rest, Sample stance, Sample[] before = null)
         {
             int count = Mathf.CeilToInt(duration * FrameRate - 1e-3f) + 1;
             Sample[] track = new Sample[count];
@@ -734,8 +769,9 @@ namespace Game.Scripts.Editor.Battle
             for (int i = 0; i < count; i++)
             {
                 float at = Mathf.Min(i / FrameRate, duration) * FrameRate / DungeonWeaponLibrary.FootagePace;
-                Sample sample = At(take, at);
                 float own = at - take.Lead;
+                Sample sample = before == null ? At(take, at)
+                    : Mix(before[Mathf.Min(CutFrame(take) + i, before.Length - 1)], Whipped(take, own), Mathf.SmoothStep(0f, 1f, at / (take.Lead + HandoverBlend)), stance);
 
                 if (take.Previous == null && blendIn > 0f)
                     sample = Mix(start, sample, Mathf.SmoothStep(0f, 1f, own / blendIn), stance);
@@ -751,12 +787,99 @@ namespace Game.Scripts.Editor.Battle
         private static Sample At(Take take, float at)
         {
             if (take.Previous == null)
-                return Own(take, at);
+                return Whipped(take, at);
 
             float join = Mathf.SmoothStep(0f, 1f, (at - take.Lead + Join) / (2f * Join));
-            Sample before = Own(take.Previous, take.Previous.HitTo + take.Cut + at), after = Own(take, at - take.Lead);
+            Sample before = Own(take.Previous, take.Previous.HitTo + take.Cut + at), after = Whipped(take, at - take.Lead);
 
             return join <= 0f ? before : join >= 1f ? after : Mix(before, after, join, after);
+        }
+
+        /// The clock of the weapon hand: behind the chest until the peak, through it faster and ahead of it after. At the peak it stands on
+        /// the peak's frame.
+        private static void WhipClock(BattlePoseRig probe, Take take, WeaponDefinition weapon, Sample pelvis)
+        {
+            float peak = take.Peak / DungeonWeaponLibrary.FootagePace - take.Lead;
+            take.Clock = Enumerable.Range(0, take.Frames).Select(frame => (float)frame).ToArray();
+            EvenClock(probe, take, weapon, pelvis, peak, EvenBell, EvenPasses);
+
+            float[] steady = take.Clock;
+            take.Clock = Enumerable.Range(0, take.Frames).Select(frame =>
+                Along(steady, frame + take.Whip * (frame - peak) * Mathf.Exp(-0.5f * (frame - peak) * (frame - peak) / (take.WhipSpan * take.WhipSpan)))).ToArray();
+            // The shoulder and the hand are now at different frames of the capture, each with its own error.
+            EvenClock(probe, take, weapon, pelvis, peak, WhipBell, WhipPasses);
+        }
+
+        /// The capture is off by up to half a frame between its cameras, so the point of the weapon spurts in the middle of a blow: the
+        /// clock takes that out, the weapon goes the same way with its speed smoothed. The chest keeps its own time, so what the arm has to
+        /// make up for is found again on the pose that comes out of each pass.
+        private static void EvenClock(BattlePoseRig probe, Take take, WeaponDefinition weapon, Sample pelvis, float peak, float bell, int passes)
+        {
+            // Never quite still, or a frame of a pause could not be told from the next.
+            const float creep = 0.005f;
+
+            for (int pass = 0; pass < passes; pass++)
+            {
+                Vector3[] tips = Enumerable.Range(0, take.Frames).Select(frame => Placed(probe, Whipped(take, frame), pelvis)(weapon.TipOf(take.Motion.IsBack))).ToArray();
+                float[] steps = Enumerable.Range(0, take.Frames).Select(frame => (tips[Mathf.Max(frame, 1)] - tips[Mathf.Max(frame, 1) - 1]).magnitude + creep).ToArray();
+                float[] way = Summed(steps), even = Summed(Bell(steps, bell)), clock = new float[take.Frames];
+                float offset = Along(way, peak) - Along(even, peak);
+
+                for (int frame = 0, at = 0; frame < take.Frames; frame++)
+                {
+                    float target = Mathf.Clamp(even[frame] + offset, way[0], way[^1]);
+
+                    while (at < take.Last - 1 && way[at + 1] < target)
+                        at++;
+
+                    clock[frame] = Along(take.Clock, at + Mathf.InverseLerp(way[at], way[at + 1], target));
+                }
+
+                take.Clock = clock;
+            }
+        }
+
+        private static float Along(float[] values, float at)
+        {
+            at = Mathf.Clamp(at, 0f, values.Length - 1);
+            int from = Mathf.Min((int)at, values.Length - 2);
+
+            return Mathf.Lerp(values[from], values[from + 1], at - from);
+        }
+
+        private static float[] Summed(float[] steps)
+        {
+            float[] sums = new float[steps.Length];
+
+            for (int i = 1; i < steps.Length; i++)
+                sums[i] = sums[i - 1] + steps[i];
+
+            return sums;
+        }
+
+        /// The capture with the weapon arm on its own clock (WhipClock), the hand more than the shoulder. At the peak every joint is where
+        /// the capture has it, so the aim stays.
+        private static Sample Whipped(Take take, float frame)
+        {
+            Sample body = Own(take, frame);
+
+            if (take.Clock == null)
+                return body;
+
+            float shift = Along(take.Clock, frame) - Mathf.Clamp(frame, 0f, take.Last);
+            Sample hand = Own(take, frame + shift), shoulder = Own(take, frame + shift * WhipShoulder);
+            body.Upper = (float[])body.Upper.Clone();
+
+            for (int i = 0; i < s_whipMuscles.Length; i++)
+            {
+                foreach (int muscle in s_whipMuscles[i])
+                    body.Upper[muscle] = (i == 0 ? shoulder : hand).Upper[muscle];
+            }
+
+            body.Socket = hand.Socket;
+            body.Grip = hand.Grip;
+
+            return body;
         }
 
         /// The capture at a frame of the motion itself.
@@ -773,6 +896,8 @@ namespace Game.Scripts.Editor.Battle
                 Root = Vector3.Lerp(take.Roots[from], take.Roots[to], t), RootRotation = Quaternion.Slerp(take.RootRotations[from], take.RootRotations[to], t)
             };
         }
+
+        private static int[] Muscles(params string[] names) => Array.ConvertAll(names, name => Array.IndexOf(HumanTrait.MuscleName, name));
 
         /// From a toward b by t; legs a pose has none of (a clip of the upper body) come from the stance.
         private static Sample Mix(Sample a, Sample b, float t, Sample stance)

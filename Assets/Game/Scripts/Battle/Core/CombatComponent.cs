@@ -685,10 +685,10 @@ namespace Game.Scripts.Battle
 
             if (_comboQueued && time >= Mathf.Min(attack.ActiveEnd + attack.ChainDelay, attack.Duration))
                 StartAttack(IsRiposte ? 0 : AttackIndex + 1, IsOffAttack);
+            else if (_isBlockHeld && weapon.Block.CanBlock && time >= attack.ActiveEnd + attack.RecoveryTime * weapon.Block.AttackRecovery)
+                EndAttack(weapon, isLast, CombatState.BlockRaise);
             else if (time >= attack.Duration)
                 EndAttack(weapon, isLast, CombatState.Idle);
-            else if (_isBlockHeld && weapon.Block.CanBlock && time >= attack.ActiveEnd + attack.RecoveryTime * 0.5f)
-                EndAttack(weapon, isLast, CombatState.BlockRaise);
         }
 
         private void EndAttack(WeaponConfig weapon, bool isLast, CombatState state)

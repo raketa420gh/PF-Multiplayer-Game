@@ -229,6 +229,7 @@ namespace Game.Scripts.Editor.Battle
                 BattleEditorUtility.Set(so, "_block._impactDuration", definition.BlockImpact);
                 BattleEditorUtility.Set(so, "_block._recoveryDuration", definition.BlockRecovery);
                 BattleEditorUtility.Set(so, "_block._lowerTime", definition.BlockLower);
+                BattleEditorUtility.Set(so, "_block._attackRecovery", definition.BlockAfter);
             }
 
             BattleEditorUtility.Set(so, "_ranged._fullDrawTime", definition.DrawTime > 0f ? definition.DrawTime : BattleAnimationLibrary.FullDrawTime);

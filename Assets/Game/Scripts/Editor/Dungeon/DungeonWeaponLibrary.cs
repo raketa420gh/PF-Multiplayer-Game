@@ -551,6 +551,7 @@ namespace Game.Scripts.Editor.Dungeon
             spear.Riposte.Stagger = 0.4f;
             spear.BlockImpact = 0.3f;
             spear.BlockRecovery = 0.45f;
+            spear.BlockAfter = 1f;
 
             return spear;
         }
@@ -572,6 +573,7 @@ namespace Game.Scripts.Editor.Dungeon
             pitchfork.Riposte.Stagger = 0.4f;
             pitchfork.BlockImpact = 0.3f;
             pitchfork.BlockRecovery = 0.45f;
+            pitchfork.BlockAfter = 1f;
 
             return pitchfork;
         }
@@ -618,6 +620,8 @@ namespace Game.Scripts.Editor.Dungeon
             falchion.Riposte.Stagger = 0.4f;
             falchion.BlockImpact = 0.28f;
             falchion.BlockRecovery = 0.4f;
+            // The clips of the series are cut where the game chains them (weapon.json "handover").
+            falchion.SwingFade = 0.1f;
 
             return falchion;
         }

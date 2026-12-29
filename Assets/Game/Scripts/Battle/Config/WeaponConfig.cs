@@ -189,6 +189,8 @@ namespace Game.Scripts.Battle
         public float ReactionMoveMultiplier => _reactionMoveMultiplier;
         /// Seconds of the clip that brings the guard down after the block is let go; 0 = none, a crossfade does it.
         public float LowerTime => _lowerTime;
+        /// The part of an attack's recovery a held block waits out before the guard may go up; 1 = the blow has to come to rest.
+        public float AttackRecovery => _attackRecovery;
 
         [SerializeField]
         private bool _canBlock = true;
@@ -224,6 +226,9 @@ namespace Game.Scripts.Battle
 
         [SerializeField]
         private float _lowerTime;
+
+        [SerializeField, Range(0f, 1f), Tooltip("Part of an attack's recovery a held block waits out before the guard goes up")]
+        private float _attackRecovery = 0.5f;
 
         public BlockReaction GetReaction(int impact)
         {
