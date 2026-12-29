@@ -19,6 +19,13 @@ namespace Game.Scripts.Dungeon
             public float Reduction;
         }
 
+        [Serializable]
+        private sealed class Striker
+        {
+            public Transform Point;
+            public NetworkObject Prefab;
+        }
+
         private sealed class Resident
         {
             public PlayerSessionComponent Session;
@@ -50,6 +57,9 @@ namespace Game.Scripts.Dungeon
 
         [SerializeField]
         private Dummy[] _dummies = Array.Empty<Dummy>();
+
+        [SerializeField, Tooltip("Stands of the fencing hall that strike when their lever is pulled")]
+        private Striker[] _strikers = Array.Empty<Striker>();
 
         [SerializeField, Tooltip("Fencing hall: party members hit each other only while both stand inside")]
         private BoxCollider _hall;
@@ -223,6 +233,9 @@ namespace Game.Scripts.Dungeon
 
                 foreach (Dummy dummy in _dummies)
                     runner.Spawn(_dummyPrefab, dummy.Point.position, dummy.Point.rotation, PlayerRef.None, (_, obj) => obj.GetComponent<TrainingDummyComponent>().Setup(dummy.Reduction));
+
+                foreach (Striker striker in _strikers)
+                    runner.Spawn(striker.Prefab, striker.Point.position, striker.Point.rotation);
             }
 
             NetworkObject session = runner.Spawn(_sessionPrefab, Vector3.zero, Quaternion.identity, player);

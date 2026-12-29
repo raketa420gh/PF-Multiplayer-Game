@@ -23,6 +23,9 @@ namespace Game.Scripts.Editor.Dungeon
         /// Share of physical and magical damage each dummy of the fencing hall ignores, by its spot in the blockout.
         private static readonly (string id, float reduction)[] s_dummies = { ("E2", 0f), ("E3", 0.5f) };
 
+        /// Striking stands along the left wall of the fencing hall, facing the mirror: metres along the hall from its middle.
+        private static readonly (string prefab, float along)[] s_strikers = { (TrainingStrikerBuilder.Side, -2.7f), (TrainingStrikerBuilder.Overhead, 1.1f) };
+
         public static void Build()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -82,6 +85,7 @@ namespace Game.Scripts.Editor.Dungeon
                 dummyList.GetArrayElementAtIndex(i).FindPropertyRelative("Reduction").floatValue = s_dummies[i].reduction;
             }
 
+            PlaceStrikers(so.FindProperty("_strikers"), Child(blockout, HubBlockoutBuilder.FencingHall).GetComponent<BoxCollider>());
             so.ApplyModifiedPropertiesWithoutUndo();
 
             DungeonUiBuilder.BuildHubScene(new DungeonUiBuilder.Inputs
@@ -133,6 +137,21 @@ namespace Game.Scripts.Editor.Dungeon
             EditorUtility.SetDirty(profile);
 
             return DungeonSceneBuilder.BuildCamera();
+        }
+
+        private static void PlaceStrikers(SerializedProperty list, BoxCollider hall)
+        {
+            const float wall = 0.9f;
+            Transform root = new GameObject("[Strikers]").transform;
+            list.arraySize = s_strikers.Length;
+
+            for (int i = 0; i < s_strikers.Length; i++)
+            {
+                Transform point = BattleEditorUtility.CreateChild(s_strikers[i].prefab, root).transform;
+                point.SetPositionAndRotation(hall.transform.TransformPoint(new Vector3(wall - hall.size.x * 0.5f, 0f, s_strikers[i].along)), hall.transform.rotation * Quaternion.Euler(0f, 90f, 0f));
+                list.GetArrayElementAtIndex(i).FindPropertyRelative("Point").objectReferenceValue = point;
+                list.GetArrayElementAtIndex(i).FindPropertyRelative("Prefab").objectReferenceValue = DungeonSceneBuilder.LoadNetworkObject(s_strikers[i].prefab);
+            }
         }
 
         /// A mirror over half of the fencing hall's right wall, to see one's own swings from the side. The hall's box runs to the

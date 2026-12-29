@@ -2133,7 +2133,7 @@ namespace Game.Scripts.Editor.Dungeon
             ItemDatabase database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(DatabasePath);
             BuildSession(database, DungeonSceneBuilder.LoadClasses(), AssetDatabase.LoadAssetAtPath<DungeonConfig>(DungeonConfigPath), BuildMerchants(database));
             BuildTrainingDummy();
-            AssetDatabase.SaveAssets();
+            TrainingStrikerBuilder.Build();
         }
 
         private static void BuildSession(ItemDatabase database, ClassConfig[] classes, DungeonConfig config, MerchantConfig[] merchants)
@@ -2303,6 +2303,22 @@ namespace Game.Scripts.Editor.Dungeon
         internal static GameObject BuildTrainingDummy()
         {
             GameObject root = new GameObject("TrainingDummy");
+            Material linen = BattleEditorUtility.GetMaterial("Mannequin", new Color(0.78f, 0.7f, 0.56f), 0f, 0.15f);
+            AnimationClip clip = BattleEditorUtility.LoadLibraryClip("Idle_Loop");
+            BattleCharacterBuilder.CreateFigure("TrainingDummy", false, clip, 0f, linen, linen).transform.SetParent(root.transform, false);
+            MakeTrainingTarget(root, (hitboxes, hitboxRoot, layer) =>
+            {
+                BattleContentBuilder.CreateSphereHitbox(hitboxes, hitboxRoot, "Head", HitZone.Head, new Vector3(0f, 1.66f, 0.06f), 0.14f, layer);
+                BattleContentBuilder.CreateBoxHitbox(hitboxes, hitboxRoot, "Torso", HitZone.Torso, new Vector3(0f, 1.22f, 0f), new Vector3(0.22f, 0.3f, 0.15f), layer);
+                BattleContentBuilder.CreateBoxHitbox(hitboxes, hitboxRoot, "Legs", HitZone.Legs, new Vector3(0f, 0.48f, 0f), new Vector3(0.15f, 0.47f, 0.15f), layer);
+            });
+
+            return BattleContentBuilder.SavePrefab(root, Prefab("TrainingDummy"));
+        }
+
+        /// Everything that makes an object a training target: it takes blows, shows their numbers and dots, never dies and stops bodies.
+        internal static DamageReceiverComponent MakeTrainingTarget(GameObject root, System.Action<Transform, HitboxRoot, int> addHitboxes)
+        {
             root.AddComponent<NetworkObject>();
             root.AddComponent<NetworkTransform>();
             HealthComponent health = root.AddComponent<HealthComponent>();
@@ -2318,15 +2334,10 @@ namespace Game.Scripts.Editor.Dungeon
             mark.SetActive(false);
             BattleEditorUtility.Set(dummy, "_markTemplate", mark);
             dummy.ApplyModifiedPropertiesWithoutUndo();
-            Material linen = BattleEditorUtility.GetMaterial("Mannequin", new Color(0.78f, 0.7f, 0.56f), 0f, 0.15f);
-            AnimationClip clip = BattleEditorUtility.LoadLibraryClip("Idle_Loop");
-            BattleCharacterBuilder.CreateFigure("TrainingDummy", false, clip, 0f, linen, linen).transform.SetParent(root.transform, false);
 
             int hitboxLayer = LayerMask.NameToLayer(BattleEditorUtility.HitboxLayer);
             Transform hitboxes = BattleEditorUtility.CreateChild("Hitboxes", root.transform).transform;
-            BattleContentBuilder.CreateSphereHitbox(hitboxes, hitboxRoot, "Head", HitZone.Head, new Vector3(0f, 1.66f, 0.06f), 0.14f, hitboxLayer);
-            BattleContentBuilder.CreateBoxHitbox(hitboxes, hitboxRoot, "Torso", HitZone.Torso, new Vector3(0f, 1.22f, 0f), new Vector3(0.22f, 0.3f, 0.15f), hitboxLayer);
-            BattleContentBuilder.CreateBoxHitbox(hitboxes, hitboxRoot, "Legs", HitZone.Legs, new Vector3(0f, 0.48f, 0f), new Vector3(0.15f, 0.47f, 0.15f), hitboxLayer);
+            addHitboxes(hitboxes, hitboxRoot, hitboxLayer);
             hitboxRoot.InitHitboxes();
             hitboxRoot.BroadRadius = 1.5f;
             hitboxRoot.Offset = Vector3.up;
@@ -2340,7 +2351,7 @@ namespace Game.Scripts.Editor.Dungeon
             body.radius = 0.3f;
             root.layer = LayerMask.NameToLayer(BattleEditorUtility.CharacterLayer);
 
-            return BattleContentBuilder.SavePrefab(root, Prefab("TrainingDummy"));
+            return receiver;
         }
 
         /// The noose breaks the neck to one side and drops the head forward.
