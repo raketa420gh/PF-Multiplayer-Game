@@ -166,6 +166,19 @@ namespace Game.Scripts.Editor.Dungeon
             ["Spear"] = (4, 4), ["Falchion"] = (4, 3), ["Halberd"] = (5, 4), ["Pitchfork"] = (4, 3), ["Quarterstaff"] = (4, 4)
         };
 
+        /// Pace on foot during any riposte (Id_MovementModifier_<Weapon>RiposteAttack).
+        public const float RiposteMove = 0.85f;
+
+        /// Weapons not listed keep a one-handed sword's.
+        private static readonly Dictionary<string, (float guard, float reaction)> s_guardMove = new()
+        {
+            ["Bare Hands"] = (0.9f, 0.9f), ["Club"] = (0.75f, 0.9f), ["Morning Star"] = (0.75f, 0.9f), ["Flanged Mace"] = (0.75f, 0.9f),
+            ["Misericorde"] = (0.8f, 0.99f), ["Poniard"] = (0.8f, 0.99f), ["Zweihander"] = (0.7f, 0.85f), ["War Maul"] = (0.7f, 0.85f),
+            ["Battle Axe"] = (0.7f, 0.85f), ["Halberd"] = (0.7f, 0.85f), ["Magic Staff"] = (0.7f, 0.85f), ["Spear"] = (0.65f, 0.65f),
+            ["Pitchfork"] = (0.65f, 0.65f), ["Quarterstaff"] = (0.65f, 0.65f), ["Bow"] = (0.7f, 0.97f), ["Crossbow"] = (0.7f, 0.97f),
+            ["Spellbook"] = (0.7f, 0.9f), ["Round Shield"] = (0.75f, 0.97f), ["Écu"] = (0.65f, 0.97f)
+        };
+
         /// Our swings run the clips of Dark and Darker at this share of their length, so its gaps between events are cut the same way.
         private const float ClipShare = 0.75f;
         /// The index of the riposte in the chain table.
@@ -217,6 +230,20 @@ namespace Game.Scripts.Editor.Dungeon
         public static Vector3 BlockReactions(string displayName)
         {
             return displayName.EndsWith("Round Shield") ? new Vector3(0.4f, 0.8f, 1.2f) : new Vector3(0.45f, 0.9f, 1.3f);
+        }
+
+        /// DaD's pace on foot with the guard up and while a blow drives it away (Id_MovementModifier_<Weapon>DefenseMode and
+        /// BlockReaction); a pair walks at its shield's.
+        public static (float guard, float reaction) GuardMove(string displayName)
+        {
+            return s_guardMove.TryGetValue(displayName.Split(" & ")[^1].Replace("Skeleton Staff", "Magic Staff").Replace("Skeleton ", ""), out (float, float) move)
+                ? move : (0.75f, 0.97f);
+        }
+
+        /// Real seconds one whose blow a guard stopped is out of the fight (AM_<Weapon>_Deflected); 0 = as off a wall.
+        public static float BlockedTime(string displayName)
+        {
+            return displayName.StartsWith("Skeleton") || displayName is "Rat Bite" or "Torch" ? 0f : displayName is "Zweihander" or "Halberd" ? 1.133f : 1.267f;
         }
 
         /// A weapon with a shield hits with the weapon's Impact and blocks with the shield's Stability.
@@ -444,7 +471,6 @@ namespace Game.Scripts.Editor.Dungeon
             sword.Riposte.Stagger = 0.45f;
             sword.BlockImpact = 0.3f;
             sword.BlockRecovery = 0.45f;
-            sword.BlockMove = 0.5f;
 
             return sword;
         }
@@ -463,7 +489,6 @@ namespace Game.Scripts.Editor.Dungeon
             club.DeflectDuration = 0.6f;
             club.BlockImpact = 0.28f;
             club.BlockRecovery = 0.4f;
-            club.BlockMove = 0.6f;
 
             return club;
         }
@@ -495,7 +520,7 @@ namespace Game.Scripts.Editor.Dungeon
         {
             WeaponDefinition maul = FromFootage(WarMaulMotions.Read(), WarMaulMotions.Spec, null, 0, 0f);
             maul.Prefix = WarMaul;
-            FootageMocap.Apply(maul, new[] { 56, 64, 64 }, 84, 0.6f);
+            FootageMocap.Apply(maul, new[] { 56, 64, 64 }, 70, 0.6f);
             maul.DisplayName = "War Maul";
             maul.Kind = WeaponKind.TwoHanded;
             maul.IsRound = true;
@@ -526,9 +551,6 @@ namespace Game.Scripts.Editor.Dungeon
             spear.Riposte.Stagger = 0.4f;
             spear.BlockImpact = 0.3f;
             spear.BlockRecovery = 0.45f;
-            spear.BlockMove = 0.65f;
-            spear.BlockBoxCenter = new Vector3(0f, 0f, 0.5f);
-            spear.BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.6f);
 
             return spear;
         }
@@ -550,9 +572,6 @@ namespace Game.Scripts.Editor.Dungeon
             pitchfork.Riposte.Stagger = 0.4f;
             pitchfork.BlockImpact = 0.3f;
             pitchfork.BlockRecovery = 0.45f;
-            pitchfork.BlockMove = 0.65f;
-            pitchfork.BlockBoxCenter = new Vector3(0f, 0f, 0.5f);
-            pitchfork.BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.6f);
 
             return pitchfork;
         }
@@ -580,9 +599,6 @@ namespace Game.Scripts.Editor.Dungeon
             staff.Riposte.Stagger = 0.4f;
             staff.BlockImpact = 0.3f;
             staff.BlockRecovery = 0.45f;
-            staff.BlockMove = 0.65f;
-            staff.BlockBoxCenter = new Vector3(0f, 0f, 0.45f);
-            staff.BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.6f);
 
             return staff;
         }
@@ -602,7 +618,6 @@ namespace Game.Scripts.Editor.Dungeon
             falchion.Riposte.Stagger = 0.4f;
             falchion.BlockImpact = 0.28f;
             falchion.BlockRecovery = 0.4f;
-            falchion.BlockMove = 0.6f;
 
             return falchion;
         }
@@ -624,9 +639,6 @@ namespace Game.Scripts.Editor.Dungeon
             halberd.Riposte.Stagger = 0.45f;
             halberd.BlockImpact = 0.3f;
             halberd.BlockRecovery = 0.45f;
-            halberd.BlockMove = 0.5f;
-            halberd.BlockBoxCenter = new Vector3(0f, 0f, 0.55f);
-            halberd.BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.6f);
 
             return halberd;
         }
@@ -678,10 +690,6 @@ namespace Game.Scripts.Editor.Dungeon
                 weapon.Block = guard;
                 weapon.BlockHit = Shifted(guard, new Vector3(0f, -0.03f, 0f));
                 weapon.BlockLowered = Shifted(guard, new Vector3(0f, -0.02f, 0f));
-                weapon.BlockAngle = 80f;
-                weapon.BlockSocket = WeaponSocket.RightHand;
-                weapon.BlockBoxCenter = new Vector3(0f, 0f, (spec.BladeBase + spec.BladeTip) * 0.5f);
-                weapon.BlockBoxExtents = new Vector3(0.08f, 0.08f, (spec.BladeTip - spec.BladeBase) * 0.5f);
             }
 
             return weapon;
@@ -954,8 +962,6 @@ namespace Game.Scripts.Editor.Dungeon
                 Attacks = new[] { chop, backhand, slant },
                 Riposte = riposte,
                 DeflectPose = At(Cm(34f, 1.62f, 10f), 45f, 63f, 12f, -6f, Cm(42f, 1.35f, 0f), Cm(-30f, 1f, 5f), 50f),
-                BlockBoxCenter = new Vector3(0f, 0f, 0.3f),
-                BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.35f)
             };
             HaftGuard(star, 0.2f, 0.39f);
 
@@ -993,7 +999,6 @@ namespace Game.Scripts.Editor.Dungeon
             SetGuard(weapon, raise, Held(new(0.2f, 1.78f, 0.415f), new(-0.909f, -0.393f, 0.147f)), lower);
             weapon.BlockImpact = 0.28f;
             weapon.BlockRecovery = 0.4f;
-            weapon.BlockMove = 0.6f;
             weapon.BlockVia = new()
             {
                 Up(0.33f, Haft(new(0.24f, 1.36f, 0.4f), new(-0.55f, 0.8f, 0.2f), new(0.36f, 1.16f, 0.12f), new(-0.24f, 1.26f, 0.34f), 0.8f)),
@@ -1035,7 +1040,6 @@ namespace Game.Scripts.Editor.Dungeon
             SetGuard(weapon, raise, Haft(new(0.22f, 1.785f, 0.46f), new(0.93f, 0.366f, 0f), 0.58f, -0.06f, new(0.27f, 1.45f, 0.26f), new(-0.37f, 1.3f, 0.15f)), lower);
             weapon.BlockImpact = 0.3f;
             weapon.BlockRecovery = 0.45f;
-            weapon.BlockMove = 0.5f;
             weapon.BlockVia = new()
             {
                 Up(0.3f, Haft(new(0.17f, 1.55f, 0.49f), new(0.75f, 0.42f, 0.5f), 0.14f, -0.21f, new(0.2f, 1.33f, 0.22f), new(-0.17f, 1.21f, 0.1f))),
@@ -1052,20 +1056,12 @@ namespace Game.Scripts.Editor.Dungeon
         private static void SetGuard(WeaponDefinition weapon, float raise, BodyPose guard, float lower)
         {
             weapon.CanBlock = true;
-            weapon.BlockAngle = 80f;
-            weapon.BlockSocket = WeaponSocket.RightHand;
             weapon.BlockPalm = 0.085f;
             weapon.BlockRaise = raise;
             weapon.BlockLower = lower;
             weapon.Block = guard;
             weapon.BlockHit = Shifted(guard, new(0f, -0.03f, -0.04f));
             weapon.BlockLowered = Shifted(guard, new(0f, -0.03f, -0.01f));
-
-            if (weapon.BlockBoxExtents != Vector3.zero)
-                return;
-
-            weapon.BlockBoxCenter = new Vector3(0f, 0f, (weapon.BladeBase + weapon.BladeTip) * 0.5f);
-            weapon.BlockBoxExtents = new Vector3(0.08f, 0.08f, (weapon.BladeTip - weapon.BladeBase) * 0.5f);
         }
 
         /// A burning torch from the belt, struck with LMB in the left hand that carries it (RMB throws it): two short vertical
@@ -1162,8 +1158,7 @@ namespace Game.Scripts.Editor.Dungeon
             BodyPose idle = Dagger(0.71f, 0.87f, 0.26f, 0.63f, 0.17f, lowElbow, offRaised);
             // The three thrusts and the riposte: timings and rough poses of the footage keys, the clips are written from them.
             (AttackDefinition[] attacks, AttackDefinition riposte) = FootageAttacks(MisericordeAttacks.Read(), MisericordeAttacks.Spec, idle, new[] { damage, damage + 1, damage + 1 },
-                Mathf.RoundToInt(damage * 1.5f), 0.85f);
-            riposte.MoveMultiplier = 0.6f;
+                Mathf.RoundToInt(damage * 1.75f), 0.85f);
             riposte.Stagger = 0.3f;
 
             // The footage's hold: the blade across the face just under the crosshair, the point left and a little low, the fist
@@ -1207,15 +1202,10 @@ namespace Game.Scripts.Editor.Dungeon
                 },
                 BlockImpact = 0.25f,
                 BlockRecovery = 0.35f,
-                BlockAngle = 70f,
-                BlockMove = 0.7f,
                 Block = block,
                 BlockHit = Across(Dagger(0.605f, 0.46f, 0.4f, 0.375f, 0.625f, blockElbow, offLow, blockLean, -12f)),
                 BlockLowered = Across(Dagger(0.605f, 0.45f, 0.4f, 0.375f, 0.615f, blockElbow, offLow, blockLean, -12f)),
                 DeflectPose = Dagger(0.8f, 0.6f, 0.36f, 0.75f, 0.1f, Cm(40f, 1.35f, 5f), offLow),
-                BlockSocket = WeaponSocket.RightHand,
-                BlockBoxCenter = new Vector3(0f, 0f, (bladeBase + bladeTip) * 0.5f),
-                BlockBoxExtents = new Vector3(0.05f, 0.05f, (bladeTip - bladeBase) * 0.5f)
             };
         }
 
@@ -1284,9 +1274,8 @@ namespace Game.Scripts.Editor.Dungeon
             BodyPose breath = At(0.32f, 0.83f, 0.3f, 0.45f, 1.16f, lowElbow);
 
             // The three stabs and the riposte: timings and rough poses of the footage keys, the clips are written from them.
-            (AttackDefinition[] attacks, AttackDefinition riposte) = FootageAttacks(PoniardAttacks.Read(), PoniardAttacks.Spec, idle, damage, Mathf.RoundToInt(damage[0] * 1.5f), 0.85f);
+            (AttackDefinition[] attacks, AttackDefinition riposte) = FootageAttacks(PoniardAttacks.Read(), PoniardAttacks.Spec, idle, damage, Mathf.RoundToInt(damage[0] * 1.75f), 0.85f);
             attacks[^1].MoveMultiplier = 0.8f;
-            riposte.MoveMultiplier = 0.6f;
             riposte.Stagger = 0.3f;
             riposte.Launch = 0.5f;
 
@@ -1332,15 +1321,10 @@ namespace Game.Scripts.Editor.Dungeon
                 },
                 BlockImpact = 0.25f,
                 BlockRecovery = 0.35f,
-                BlockAngle = 70f,
-                BlockMove = 0.7f,
                 Block = block,
                 BlockHit = At(0.27f, 0.23f, 0.34f, 0.65f, 0.67f, blockElbow, -12f, false),
                 BlockLowered = At(0.265f, 0.21f, 0.35f, 0.65f, 0.65f, blockElbow, -12f, false),
                 DeflectPose = At(0.2f, 0.3f, 0.32f, 0.55f, 0.75f, Cm(32f, 1.4f, 15f)),
-                BlockSocket = WeaponSocket.RightHand,
-                BlockBoxCenter = new Vector3(0f, 0f, (bladeBase + bladeTip) * 0.5f),
-                BlockBoxExtents = new Vector3(0.04f, 0.04f, (bladeBase - bladeTip) * 0.5f)
             };
         }
 
@@ -1439,15 +1423,10 @@ namespace Game.Scripts.Editor.Dungeon
                 BlockLower = 18 * Footage,
                 BlockImpact = 0.25f,
                 BlockRecovery = 0.3f,
-                BlockAngle = 80f,
-                BlockMove = 0.6f,
                 Block = block,
                 BlockHit = ShutBook(new(0.085f, 1.72f, 0.405f), across, new(0f, 1f, -0.12f), -4f),
                 BlockLowered = ShutBook(new(0.085f, 1.68f, 0.435f), across, Vector3.up, 0f),
                 DeflectPose = ShutBook(new(0.085f, 1.54f, 0.395f), across, new(0f, 1f, -0.2f), -4f),
-                BlockSocket = WeaponSocket.RightHand,
-                BlockBoxCenter = new Vector3(0f, -0.03f, BookWidth * 0.5f),
-                BlockBoxExtents = new Vector3(0.04f, 0.13f, BookWidth * 0.5f)
             };
         }
 
@@ -1634,15 +1613,10 @@ namespace Game.Scripts.Editor.Dungeon
                 },
                 BlockImpact = 0.25f,
                 BlockRecovery = 0.3f,
-                BlockAngle = 80f,
-                BlockMove = 0.7f,
                 Block = hold,
                 BlockHit = Shifted(hold, new(0f, 0f, -0.05f)),
                 BlockLowered = Shifted(hold, new(0f, 0f, -0.02f)),
                 DeflectPose = idle,
-                BlockSocket = WeaponSocket.LeftHand,
-                BlockBoxCenter = Vector3.zero,
-                BlockBoxExtents = new Vector3(0.14f, 0.14f, 0.08f)
             };
         }
 
@@ -1923,16 +1897,11 @@ namespace Game.Scripts.Editor.Dungeon
                 },
                 BlockImpact = 0.28f,
                 BlockRecovery = 0.4f,
-                BlockAngle = 80f,
-                BlockMove = 0.6f,
                 // The footage's hold: the blade level across the view at eye height, its flat to the eye with the crossguard
                 // upright, the tip left of the crosshair.
                 Block = Sword(0.765f, 0.46f, 0.45f, 0.29f, 0.505f, -1f, -10f, blockElbow, offHand),
                 BlockHit = Sword(0.765f, 0.49f, 0.45f, 0.29f, 0.535f, -1f, -10f, blockElbow, offHand),
                 BlockLowered = Sword(0.765f, 0.48f, 0.45f, 0.29f, 0.525f, -1f, -10f, blockElbow, offHand),
-                BlockSocket = WeaponSocket.RightHand,
-                BlockBoxCenter = new Vector3(0f, 0f, (bladeBase + bladeTip) * 0.5f),
-                BlockBoxExtents = new Vector3(0.08f, 0.08f, (bladeTip - bladeBase) * 0.5f)
             };
             return sword;
         }
@@ -2033,17 +2002,12 @@ namespace Game.Scripts.Editor.Dungeon
             weapon.BlockRaise = shield.BlockRaise;
             weapon.BlockImpact = shield.BlockImpact;
             weapon.BlockRecovery = shield.BlockRecovery;
-            weapon.BlockAngle = shield.BlockAngle;
-            weapon.BlockMove = shield.BlockMove;
             weapon.Block = shield.Block;
             weapon.BlockVia = shield.BlockVia;
             weapon.BlockLower = shield.BlockLower;
             weapon.BlockLowerVia = shield.BlockLowerVia;
             weapon.BlockHit = shield.BlockHit;
             weapon.BlockLowered = shield.BlockLowered;
-            weapon.BlockSocket = shield.BlockSocket;
-            weapon.BlockBoxCenter = shield.BlockBoxCenter;
-            weapon.BlockBoxExtents = shield.BlockBoxExtents;
 
             // Let go, the weapon comes back up into its own rest once the shield is on its way down.
             for (int i = 1; i < weapon.BlockLowerVia.Count; i++)
@@ -2271,16 +2235,11 @@ namespace Game.Scripts.Editor.Dungeon
                 BlockRaise = 0.25f,
                 BlockImpact = 0.3f,
                 BlockRecovery = 0.45f,
-                BlockAngle = 80f,
-                BlockMove = 0.5f,
                 // The haft held level across the shoulders, hands wide, the head to the right: where the riposte sets off.
                 Block = PoseAt(new(0.3f, 1.55f, 0.25f), 90f, 10f, 10f, offHand: -0.6f, elbow: new(0.35f, 1.3f, 0.05f), offElbow: new(-0.35f, 1.15f, 0.05f)),
                 BlockHit = PoseAt(new(0.28f, 1.5f, 0.2f), 90f, 10f, 10f, -5f, -0.6f, new(0.35f, 1.27f, 0.03f), new(-0.35f, 1.12f, 0.03f)),
                 BlockLowered = PoseAt(new(0.28f, 1.45f, 0.22f), 90f, 8f, 10f, offHand: -0.6f, elbow: new(0.35f, 1.25f, 0.03f), offElbow: new(-0.35f, 1.1f, 0.03f)),
                 DeflectPose = Axe(new(0.24f, 1.62f, 0.22f), new(0.35f, 0.9f, 0.1f), 15f, -8f),
-                BlockSocket = WeaponSocket.RightHand,
-                BlockBoxCenter = new Vector3(0f, 0f, 0.25f),
-                BlockBoxExtents = new Vector3(0.08f, 0.08f, 0.7f)
             };
         }
 
@@ -2472,16 +2431,11 @@ namespace Game.Scripts.Editor.Dungeon
                 },
                 BlockImpact = 0.3f,
                 BlockRecovery = 0.45f,
-                BlockAngle = 80f,
-                BlockMove = 0.5f,
                 // The parry hold the riposte sets off from: across the chest, head up to the right.
                 Block = parry,
                 BlockHit = Clenched(PoseAt(new(0.235f, 1.685f, 0.365f), 90f, 13.5f, pitch: -5f, offHand: StaffBlockHands, elbow: new(0.22f, 1.31f, 0.2f), offElbow: new(-0.34f, 1.31f, 0.14f))),
                 BlockLowered = Clenched(PoseAt(new(0.245f, 1.645f, 0.415f), 90f, 6.5f, offHand: StaffBlockHands, elbow: new(0.23f, 1.27f, 0.25f), offElbow: new(-0.34f, 1.27f, 0.19f))),
                 DeflectPose = PoseAt(new(0.3f, 1.55f, 0.15f), 20f, 75f, 15f, -8f),
-                BlockSocket = WeaponSocket.RightHand,
-                BlockBoxCenter = new Vector3(0f, 0f, (StaffButtEnd + 0.4f) * 0.5f),
-                BlockBoxExtents = new Vector3(0.05f, 0.05f, (0.4f - StaffButtEnd) * 0.5f)
             };
         }
 
@@ -2539,8 +2493,6 @@ namespace Game.Scripts.Editor.Dungeon
             definition.BlockLower = 26 * Footage;
             definition.BlockImpact = 0.3f;
             definition.BlockRecovery = 0.4f;
-            definition.BlockAngle = 70f;
-            definition.BlockMove = 0.5f;
             definition.Block = BowPose(OnScreen(0.255f, 0.669f, 0.32f), 61f, 14f, default, blockElbow, blockOffElbow, 0.5f);
             definition.BlockHit = BowPose(OnScreen(0.255f, 0.69f, 0.3f), 61f, 14f, default, blockElbow, blockOffElbow, 0.5f);
             definition.BlockLowered = BowPose(OnScreen(0.26f, 0.7f, 0.31f), 61f, 14f, default, blockElbow, blockOffElbow, 0.5f);
@@ -2556,9 +2508,6 @@ namespace Game.Scripts.Editor.Dungeon
                 PoseKey.Flow(10 * Footage, BowPose(OnScreen(0.459f, 0.861f, 0.43f), 24.5f, 15f, rest, default, low), 1f),
                 PoseKey.Flow(18 * Footage, BowPose(OnScreen(0.447f, 0.866f, 0.377f), 45f, 16f, rest, default, low), 0.5f)
             };
-            definition.BlockSocket = WeaponSocket.LeftHand;
-            definition.BlockBoxCenter = new Vector3(0f, -0.05f, 0.2f);
-            definition.BlockBoxExtents = new Vector3(0.15f, 0.15f, 0.5f);
             definition.DrawPose = drawn;
             definition.ReleasePose = loosed;
             definition.DrawVia = new()
@@ -2670,8 +2619,6 @@ namespace Game.Scripts.Editor.Dungeon
             definition.BlockLower = 18 * Footage;
             definition.BlockImpact = 0.3f;
             definition.BlockRecovery = 0.4f;
-            definition.BlockAngle = 70f;
-            definition.BlockMove = 0.5f;
             definition.Block = P(new(0.15f, 1.52f, 0.37f), -78f, 22f, -90f, 0.42f, default, new(-0.25f, 1.45f, 0.35f));
             definition.BlockHit = P(new(0.15f, 1.48f, 0.33f), -78f, 20f, -90f, 0.42f, default, new(-0.25f, 1.42f, 0.32f));
             definition.BlockLowered = P(new(0.15f, 1.45f, 0.35f), -78f, 18f, -90f, 0.42f, default, new(-0.25f, 1.4f, 0.33f));
@@ -2679,9 +2626,6 @@ namespace Game.Scripts.Editor.Dungeon
             BodyPose rising = P(new(0.11f, 1.47f, 0.36f), -40f, 12f, -45f, 0.3f, default, new(-0.25f, 1.3f, 0.3f));
             rising.Off.Up = Vector3.ProjectOnPlane(new Vector3(0f, 0.3f, 1f), rising.Off.Forward).normalized;
             definition.BlockVia = new() { PoseKey.Flow(8 * Footage, rising, 1.2f) };
-            definition.BlockSocket = WeaponSocket.RightHand;
-            definition.BlockBoxCenter = new Vector3(0f, 0.175f, -0.1f);
-            definition.BlockBoxExtents = new Vector3(0.25f, 0.3f, 0.25f);
             definition.ReleaseVia = new()
             {
                 new(0f, idle),

@@ -49,8 +49,8 @@ BlockImpact -> Attack : рипост
 | Attack → Attack (комбо) | атака зажата внутри `[ComboWindowStart, ComboWindowEnd]` → `_comboQueued`; на `ActiveEnd + ChainDelay` стартует `StartAttack(AttackIndex + 1)` (`SimulateAttack`) |
 | Attack → Idle | прошла `Duration`; после последнего удара серии — кулдаун `ComboCooldown` |
 | Attack → BlockRaise | блок зажат: восстановление обрезается с `ActiveEnd + RecoveryTime × 0.5` |
-| Attack → Deflected | удар заблокирован, цель жёсткая (`IsRigid`) или задета геометрия при `weapon.IsStoppedByWorld` (`ResolveTallies`) |
-| BlockRaise → Block | прошло `Block.RaiseTime` |
+| Attack → Deflected | удар заблокирован, цель жёсткая (`IsRigid`) или задета геометрия при `weapon.IsStoppedByWorld` (`ResolveTallies`); длина — `BlockedDuration` от блока, `DeflectDuration` от стены |
+| BlockRaise → Block | прошло `Block.RaiseTime`; атака, нажатая раньше, ждёт в `_comboQueued` |
 | Block → BlockImpact | принят удар в блок: `BlockConfig.GetReaction(impact)` → `Reaction` (Weak / Mid / Heavy), длина `GetReactionTime` (`IOwner.OnHitReceived`) |
 | BlockImpact → Attack (рипост) | заново нажат `weapon.BlockButton`, `weapon.HasRiposte && !weapon.HasShield` → `StartRiposte`, данные из `WeaponConfig.Riposte` |
 | любое → Stagger | пропущенный удар со `staggerDuration > 0`, но **не** во время своей атаки |
@@ -93,8 +93,8 @@ all : FighterAnim: CrossFade по StateTick | HitFeedback → BattleFeedback: з
 ### Урон (`DamageReceiverComponent.ApplyHit(in HitRequest)`)
 
 1. `BaseDamage` уже умножен на `ICombatStats.GetDamageMultiplier` (`CombatComponent.ScaleDamage`).
-2. Блок действителен, если у владельца есть `ActiveBlock` и угол между `BlockDirection` и атакующим в пределах `AngleTolerance`. Лучи в недействительный блок считаются попаданиями в тело.
-3. Результат «заблокировано» — только когда в тело не попал ни один луч: клинок, задевший и блок, и тело, наносит полный урон.
+2. Блок действителен, если владелец `IsGuarding` (`BlockRaise` или `Block`). Лучи в недействительный блок считаются попаданиями в тело.
+3. Результат «заблокировано» — только когда в тело не попал ни один луч: клинок, задевший и блок, и тело, наносит полный урон. Тик атаки делится на части по 5 см пути острия (`TraceStep`); блок, встреченный раньше тела, останавливает клинок (`Tally.IsStopped`).
 4. `IHitModifier.ModifyOutgoingHit` атакующего (перки, баффы, «следующий удар»).
 5. Урон = `BaseDamage × множитель зоны` (0 при блоке).
 6. `IHitModifier.ModifyIncomingDamage` жертвы — здесь броня и сопротивления; `IgnoreArmor` — флаг, который модификатор обязан уважать сам.
@@ -116,7 +116,7 @@ all : FighterAnim: CrossFade по StateTick | HitFeedback → BattleFeedback: з
 
 ## Данные оружия
 
-`WeaponConfig` (`Battle/Config/WeaponConfig.cs`): `Kind`, `MainHand`, `AnimationPrefix`, `Attachments` (префабы с `WeaponVisual`), `Attacks[]` (`MeleeAttackConfig`: тайминги, окно комбо, урон, трассы), `Riposte`, `Block` (`RaiseTime`, `Stability`, `AngleTolerance`, длительности), `Ranged`, `Sounds`, `Impact` (блок, пропы, двери), `EquipTime`. Ассеты `Configs/Battle/*.asset` генерирует `BattleContentBuilder.BuildWeapons` из `DungeonWeaponLibrary`; порядок каталога (`CatalogOrder`) = индекс оружия в `CombatComponent._loadout`, им же пользуются мобы.
+`WeaponConfig` (`Battle/Config/WeaponConfig.cs`): `Kind`, `MainHand`, `AnimationPrefix`, `Attachments` (префабы с `WeaponVisual`), `Attacks[]` (`MeleeAttackConfig`: тайминги, окно комбо, урон, трассы), `Riposte`, `Block` (`RaiseTime`, `Stability`, ход в блоке и в реакции, длительности), `Ranged`, `Sounds`, `Impact` (блок, пропы, двери), `EquipTime`. Ассеты `Configs/Battle/*.asset` генерирует `BattleContentBuilder.BuildWeapons` из `DungeonWeaponLibrary`; порядок каталога (`CatalogOrder`) = индекс оружия в `CombatComponent._loadout`, им же пользуются мобы.
 
 ## Точки расширения
 
@@ -134,6 +134,7 @@ all : FighterAnim: CrossFade по StateTick | HitFeedback → BattleFeedback: з
 - Слоты оружия хранят индекс каталога **+ 1** (ноль — «пусто»). `SetSlotWeapon` с оружием, которого нет в каталоге, молча ставит запись 0.
 - Кольца событий по 8: больше восьми попаданий по одной цели между двумя кадрами клиента или больше восьми живых снарядов стрелка — часть потеряется или перезапишется. Урон в событиях — `short`.
 - Удар не обрывает чужой взмах и не замедляет: прервать атаку можно только блоком с отбитием или станом.
-- Хитбокс блока активен только в `State == Block` и только у текущего оружия; в `BlockRaise` блока ещё нет.
+- Хитбокс блока активен в `BlockRaise` и `Block` и только у текущего оружия. Fusion берёт под один `HitboxRoot` не больше 31 хитбокса и молча отбрасывает остальные, поэтому оружие с одинаковым блоком (все связки с одним щитом) делит один хитбокс: `BattleContentBuilder.CreateBlockHitboxes`, сейчас 27; при переполнении билдер пишет ошибку.
+- Меню `Tools/Game/Battle/Refit Guards` за секунды пересобирает хитбоксы блока у Fighter и Adventurer и числа блока и рипоста у всего оружия, без полного билда.
 - Комментарий у `FighterComponent.OnDied` обещает вызов на хосте до обработки ввода — по коду событие поднимается только в `Render`.
 - Команды (`DamageReceiverComponent.CanBeHitBy`): 0 — бьют все; одинаковая ненулевая команда — свои, урон не проходит, кроме спарринга. Искатель получает команду из `DungeonAdmission.TeamOf` (пати — id пати, одиночка — `-1 - PlayerId`), у мобов одна общая.

@@ -133,6 +133,10 @@ namespace Game.Scripts.Battle
         public ProjectileComponent Projectiles => _projectiles;
         public FighterBodyComponent Body => _body;
         public bool IsBlocking => State == CombatState.Block;
+        /// As in DaD the guard stops blows from the moment it starts to rise: what the weapon covers on its way is covered.
+        public bool IsGuarding => State is CombatState.BlockRaise or CombatState.Block;
+        /// Real seconds the bounce under way lasts: longer off a guard than off a wall.
+        public float DeflectTime => State == CombatState.Deflected ? _stateDuration : 0f;
         public bool IsPeaceful => _isPeaceful;
         /// A weapon loaded by hand has a bolt on the string.
         public bool IsLoaded => (_loadedSlots & (1 << WeaponSlot)) != 0;
@@ -162,7 +166,8 @@ namespace Game.Scripts.Battle
                 return State switch
                 {
                     CombatState.Attack => Mathf.Lerp(Attack.MoveMultiplier, 1f, _attackSlowRelief),
-                    CombatState.BlockRaise or CombatState.Block or CombatState.BlockImpact => Mathf.Lerp(Weapon.Block.MoveMultiplier, 1f, _blockSlowRelief),
+                    CombatState.BlockRaise or CombatState.Block => Mathf.Lerp(Weapon.Block.MoveMultiplier, 1f, _blockSlowRelief),
+                    CombatState.BlockImpact => Mathf.Lerp(Weapon.Block.ReactionMoveMultiplier, 1f, _blockSlowRelief),
                     CombatState.Draw => Weapon.Ranged.DrawMoveMultiplier,
                     CombatState.Deflected => _config.DeflectedMoveMultiplier,
                     // Taken damage does not slow: only a stun does.
@@ -235,6 +240,10 @@ namespace Game.Scripts.Battle
         /// Metres between the two arrows of a double shot.
         private const float TwinGap = 0.12f;
         private const int TracePoints = 5;
+        /// Metres the tip travels between two parts of a tick, and the most parts: a fast tip covers 40 cm a tick, so a guard
+        /// and the body behind it would be met at once and a thin guard passed over.
+        private const float TraceStep = 0.05f;
+        private const int MaxTraceSteps = 10;
         private const int MaxSlots = 4;
 
         [Networked]
@@ -299,6 +308,8 @@ namespace Game.Scripts.Battle
             public HitboxRoot Root;
             public int BodyRays;
             public int BlockRays;
+            /// The guard was met in an earlier part of the tick than the body: the blade stops there.
+            public bool IsStopped;
             public HitZone Zone;
             public Vector3 Point;
             public Vector3 Normal;
@@ -587,7 +598,11 @@ namespace Game.Scripts.Battle
 
                 case CombatState.BlockRaise:
                 case CombatState.Block:
+                    // No blow leaves a guard still on its way up: one asked for then waits for it to stand, or to be let go.
                     if (isAttackPressed && IsSeriesReady)
+                        _comboQueued = true;
+
+                    if (_comboQueued && (State == CombatState.Block || time >= weapon.Block.RaiseTime || !isBlockHeld))
                         StartAttack(0);
                     else if (!isBlockHeld)
                         SetState(CombatState.Idle);
@@ -843,14 +858,13 @@ namespace Game.Scripts.Battle
 
         private void UpdateBlockHitboxes()
         {
-            int weaponIndex = WeaponIndex;
+            // Weapons with the same guard (every pair with one shield) share its hitbox.
+            Hitbox guard = IsGuarding ? _blockHitboxes[WeaponIndex] : null;
 
-            for (int i = 0; i < _blockHitboxes.Length; i++)
+            foreach (Hitbox hitbox in _blockHitboxes)
             {
-                Hitbox hitbox = _blockHitboxes[i];
-
                 if (hitbox != null && IsRegistered(hitbox))
-                    _hitboxRoot.SetHitboxActive(hitbox, State == CombatState.Block && i == weaponIndex);
+                    _hitboxRoot.SetHitboxActive(hitbox, hitbox == guard);
             }
         }
 
@@ -870,20 +884,31 @@ namespace Game.Scripts.Battle
 
             if (to <= from ||
                 !attack.EvaluateTrace(from, isMirrored, out Vector3 baseFrom, out Vector3 tipFrom) ||
-                !attack.EvaluateTrace(to, isMirrored, out Vector3 baseTo, out Vector3 tipTo))
+                !attack.EvaluateTrace(to, isMirrored, out Vector3 _, out Vector3 tipEnd))
                 return;
 
             s_tallies.Clear();
             _hasWorldHit = false;
             _worldHitReach = 0f;
 
-            for (int i = 0; i < TracePoints; i++)
+            int steps = Mathf.Clamp(Mathf.CeilToInt(Vector3.Distance(tipFrom, tipEnd) / TraceStep), 1, MaxTraceSteps);
+
+            for (int step = 1; step <= steps; step++)
             {
-                float alpha = i / (TracePoints - 1f);
-                CastRay(Vector3.Lerp(baseFrom, tipFrom, alpha), Vector3.Lerp(baseTo, tipTo, alpha), alpha);
+                attack.EvaluateTrace(Mathf.Lerp(from, to, step / (float)steps), isMirrored, out Vector3 baseTo, out Vector3 tipTo);
+
+                for (int i = 0; i < TracePoints; i++)
+                {
+                    float alpha = i / (TracePoints - 1f);
+                    CastRay(Vector3.Lerp(baseFrom, tipFrom, alpha), Vector3.Lerp(baseTo, tipTo, alpha), alpha);
+                }
+
+                CastRay(baseTo, tipTo, -1f);
+                StopAtGuards();
+                baseFrom = baseTo;
+                tipFrom = tipTo;
             }
 
-            CastRay(baseTo, tipTo, -1f);
             ResolveTallies(weapon, attack);
         }
 
@@ -924,11 +949,24 @@ namespace Game.Scripts.Battle
             }
         }
 
+        private static void StopAtGuards()
+        {
+            for (int i = 0; i < s_tallies.Count; i++)
+            {
+                Tally tally = s_tallies[i];
+                tally.IsStopped = tally.BlockRays > 0 && tally.BodyRays == 0;
+                s_tallies[i] = tally;
+            }
+        }
+
         private static void AddToTally(HitboxRoot root, in LagCompensatedHit hit, float reach)
         {
             int index = FindTally(root);
             Tally tally = index >= 0 ? s_tallies[index] : new Tally { Root = root, Zone = HitZone.Legs };
             HitZone zone = hit.Hitbox is ZoneHitbox zoneHitbox ? zoneHitbox.Zone : HitZone.Torso;
+
+            if (tally.IsStopped)
+                return;
 
             if (zone == HitZone.Block)
             {
@@ -984,7 +1022,7 @@ namespace Game.Scripts.Battle
 
         private void ResolveTallies(WeaponConfig weapon, MeleeAttackConfig attack)
         {
-            bool isDeflected = false;
+            float bounce = 0f;
             int damage = ScaleDamage(attack.Damage, weapon.DamageType);
 
             foreach (Tally tally in s_tallies)
@@ -1013,7 +1051,10 @@ namespace Game.Scripts.Battle
                 }, out BlockReaction reaction);
 
                 // A blow heavier than the guard drives it away and swings on, so the series goes on too.
-                isDeflected |= result == HitResult.Blocked && reaction != BlockReaction.Heavy || receiver.IsRigid && weapon.IsStoppedByWorld;
+                if (result == HitResult.Blocked && reaction != BlockReaction.Heavy)
+                    bounce = weapon.BlockedDuration;
+                else if (receiver.IsRigid && weapon.IsStoppedByWorld)
+                    bounce = Mathf.Max(bounce, weapon.DeflectDuration);
             }
 
             if (_hasWorldHit && weapon.IsStoppedByWorld)
@@ -1022,19 +1063,15 @@ namespace Game.Scripts.Battle
                 _worldHitNormal = _worldHit.Normal;
                 _worldHitSurface = WorldSurface.Of(_worldHit.GameObject, _worldHit.Point);
                 _worldHitCount++;
-                isDeflected = true;
+                bounce = Mathf.Max(bounce, weapon.DeflectDuration);
 
                 if (HasStateAuthority && _worldHit.GameObject.GetComponentInParent<IWorldHitReceiver>() is { } struck)
                     struck.OnWorldHit(weapon, weapon.Sounds != null && _worldHitReach < weapon.Sounds.HandleShare);
             }
 
-            if (isDeflected)
-                SetState(CombatState.Deflected, weapon.DeflectDuration);
+            if (bounce > 0f)
+                SetState(CombatState.Deflected, bounce);
         }
-
-        BlockConfig DamageReceiverComponent.IOwner.ActiveBlock => State == CombatState.Block ? Weapon.Block : null;
-
-        Vector3 DamageReceiverComponent.IOwner.BlockDirection => transform.forward;
 
         BlockReaction DamageReceiverComponent.IOwner.GetBlockReaction(int impact)
         {
@@ -1048,8 +1085,9 @@ namespace Game.Scripts.Battle
                 SetState(CombatState.BlockImpact, Weapon.Block.GetReactionTime(reaction));
                 Reaction = reaction;
             }
-            // A hit does not cut a swing short: the attack plays out, as in Dark and Darker.
-            else if (staggerDuration > 0f && State != CombatState.Attack)
+            // A hit does not cut a swing short: the attack plays out, as in Dark and Darker. Nor does it free one thrown back by
+            // a guard sooner: the riposte would.
+            else if (staggerDuration > 0f && State is not (CombatState.Attack or CombatState.Deflected))
             {
                 SetState(CombatState.Stagger, staggerDuration);
                 IsHitStagger = true;

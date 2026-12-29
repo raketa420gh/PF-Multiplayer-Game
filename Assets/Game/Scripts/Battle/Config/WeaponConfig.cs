@@ -185,8 +185,8 @@ namespace Game.Scripts.Battle
         public bool CanBlock => _canBlock;
         public float RaiseTime => _raiseTime;
         public int Stability => _stability;
-        public float AngleTolerance => _angleTolerance;
         public float MoveMultiplier => _moveMultiplier;
+        public float ReactionMoveMultiplier => _reactionMoveMultiplier;
         /// Seconds of the clip that brings the guard down after the block is let go; 0 = none, a crossfade does it.
         public float LowerTime => _lowerTime;
 
@@ -216,11 +216,11 @@ namespace Game.Scripts.Battle
         [SerializeField]
         private float _heavyReaction = 1.3f;
 
-        [SerializeField, Range(0f, 180f)]
-        private float _angleTolerance = 100f;
-
         [SerializeField]
         private float _moveMultiplier = 0.55f;
+
+        [SerializeField, Tooltip("Pace on foot while a blocked blow drives the guard away")]
+        private float _reactionMoveMultiplier = 0.97f;
 
         [SerializeField]
         private float _lowerTime;
@@ -324,6 +324,8 @@ namespace Game.Scripts.Battle
     {
         /// Every riposte strikes with this Impact, as in Dark and Darker.
         public const int RiposteImpact = 4;
+        /// Clip seconds by which the weapon of a bounce is thrown back.
+        private const float DeflectBounce = 0.12f;
 
         public string DisplayName => _displayName;
         public WeaponKind Kind => _kind;
@@ -333,6 +335,8 @@ namespace Game.Scripts.Battle
         public string AnimationPrefix => _animationPrefix;
         public WeaponAttachment[] Attachments => _attachments;
         public float DeflectDuration => _deflectDuration;
+        /// Real seconds the weapon is out of play after a guard stopped it.
+        public float BlockedDuration => _blockedDuration > 0f ? _blockedDuration : _deflectDuration;
         public bool IsStoppedByWorld => !_ignoresWorld;
         public bool IsBareHands => _isBareHands;
         public float EquipTime => _equipTime;
@@ -361,6 +365,12 @@ namespace Game.Scripts.Battle
         public byte SoundId => _sounds != null ? _sounds.Id : (byte)0;
         public bool HasShield => Array.Exists(_attachments, attachment => attachment.Socket is WeaponSocket.RightShield or WeaponSocket.LeftShield);
 
+        /// How fast the bounce clip runs at this time of a bounce: the weapon is thrown back at once, its way back fills the rest.
+        public float GetDeflectPace(float duration, float time)
+        {
+            return time < DeflectBounce ? 1f : (_deflectDuration - DeflectBounce) / Mathf.Max(duration - DeflectBounce, 0.05f);
+        }
+
         /// A weapon in the left hand alone strikes with the right button; one held in both hands keeps the left.
         public PlayerInputButtons AttackButton => IsLeftButtonAttack ? PlayerInputButtons.Primary : PlayerInputButtons.Secondary;
         public PlayerInputButtons BlockButton => IsLeftButtonAttack ? PlayerInputButtons.Secondary : PlayerInputButtons.Primary;
@@ -384,6 +394,9 @@ namespace Game.Scripts.Battle
 
         [SerializeField]
         private float _deflectDuration = 0.6f;
+
+        [SerializeField, Tooltip("Real seconds after a blow stopped by a guard, 0 = as off a wall")]
+        private float _blockedDuration;
 
         [SerializeField, Tooltip("Walls neither deflect the trace nor sound: the body just comes up against them (a ramming head)")]
         private bool _ignoresWorld;

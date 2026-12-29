@@ -640,7 +640,8 @@ namespace Game.Scripts.Battle
 
             _animator.SetBool(s_mirror, weapon.IsMirrored);
             float pace = combat.State == CombatState.Attack ? combat.Attack.GetClipPace(combat.StateTime)
-                : combat.State == CombatState.BlockImpact ? weapon.Block.GetClipPace(combat.Reaction, combat.StateTime) : 1f;
+                : combat.State == CombatState.BlockImpact ? weapon.Block.GetClipPace(combat.Reaction, combat.StateTime)
+                : combat.State == CombatState.Deflected ? weapon.GetDeflectPace(combat.DeflectTime, combat.StateTime) : 1f;
             _animator.SetFloat(s_actionSpeed, combat.TimeScale * pace);
             float fadeTime = combat.State == CombatState.Attack && _upperCombatState == CombatState.Attack ? weapon.SwingFade > 0f ? weapon.SwingFade : SwingFadeTime
                 : combat.State == CombatState.Attack && combat.IsRiposte ? RiposteFadeTime

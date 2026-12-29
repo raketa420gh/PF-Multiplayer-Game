@@ -16,22 +16,10 @@ namespace Game.Scripts.Editor.Battle
         public const string FighterPath = BattleEditorUtility.PrefabsFolder + "/Fighter.prefab";
         public const string BotPath = BattleEditorUtility.PrefabsFolder + "/BotFighter.prefab";
 
-        /// Block hitbox riding on the animated weapon socket; Center/Rotation are the body-space block pose for static dummies.
-        internal sealed class BlockBox
-        {
-            public WeaponSocket Socket;
-            public Vector3 LocalCenter;
-            public Vector3 Extents;
-            public Vector3 Center;
-            public Quaternion Rotation;
-            public bool IsRound;
-        }
-
         internal sealed class Loadout
         {
             public string Name;
             public WeaponConfig Config;
-            public BlockBox Block;
         }
 
         /// Everything the fighter prefab is made of, so other builders can add components before saving.
@@ -190,7 +178,6 @@ namespace Game.Scripts.Editor.Battle
         {
             WeaponConfig config = BattleEditorUtility.LoadOrCreate<WeaponConfig>($"{BattleEditorUtility.ConfigsFolder}/{assetName}.asset");
             SerializedObject so = new SerializedObject(config);
-            bool isMirrored = mainHand == HandSide.Left;
 
             BattleEditorUtility.Set(so, "_displayName", assetName == DungeonWeaponLibrary.SwordShieldLeft ? definition.DisplayName + " (left hand)" : definition.DisplayName);
             BattleEditorUtility.Set(so, "_kind", definition.Kind);
@@ -213,6 +200,8 @@ namespace Game.Scripts.Editor.Battle
             BattleEditorUtility.Set(so, "_block._midReaction", reactions.y);
             BattleEditorUtility.Set(so, "_block._heavyReaction", reactions.z);
 
+            SetGuardMove(so, definition.DisplayName);
+
             so.FindProperty("_attachments").arraySize = attachments.Length;
 
             for (int i = 0; i < attachments.Length; i++)
@@ -231,6 +220,7 @@ namespace Game.Scripts.Editor.Battle
             if (definition.Riposte != null)
                 SetAttack(sampler, so, "_riposte.", assetName, definition, definition.Riposte, FighterAnimComponent.RiposteSuffix, DungeonWeaponLibrary.RiposteChain);
 
+            BattleEditorUtility.Set(so, "_riposte._moveMultiplier", DungeonWeaponLibrary.RiposteMove);
             BattleEditorUtility.Set(so, "_block._canBlock", definition.CanBlock);
 
             if (definition.CanBlock)
@@ -238,8 +228,6 @@ namespace Game.Scripts.Editor.Battle
                 BattleEditorUtility.Set(so, "_block._raiseTime", definition.BlockRaise);
                 BattleEditorUtility.Set(so, "_block._impactDuration", definition.BlockImpact);
                 BattleEditorUtility.Set(so, "_block._recoveryDuration", definition.BlockRecovery);
-                BattleEditorUtility.Set(so, "_block._angleTolerance", definition.BlockAngle);
-                BattleEditorUtility.Set(so, "_block._moveMultiplier", definition.BlockMove);
                 BattleEditorUtility.Set(so, "_block._lowerTime", definition.BlockLower);
             }
 
@@ -266,8 +254,7 @@ namespace Game.Scripts.Editor.Battle
             return new Loadout
             {
                 Name = assetName,
-                Config = config,
-                Block = definition.CanBlock && definition.Prefix != DungeonWeaponLibrary.Fists ? sampler.SampleBlock(definition, isMirrored, attachments) : null
+                Config = config
             };
         }
 
@@ -386,22 +373,8 @@ namespace Game.Scripts.Editor.Battle
             };
             CreateBoxHitbox(hitboxes, hitboxRoot, "Shins", HitZone.Legs, new Vector3(0f, 0.24f, 0.02f), new Vector3(0.17f, 0.24f, 0.13f), hitboxLayer);
 
-            Hitbox[] blockHitboxes = new Hitbox[loadouts.Length];
-            WeaponConfig[] configs = new WeaponConfig[loadouts.Length];
-
-            for (int i = 0; i < loadouts.Length; i++)
-            {
-                configs[i] = loadouts[i].Config;
-                BlockBox block = loadouts[i].Block;
-
-                if (block == null)
-                    continue;
-
-                blockHitboxes[i] = CreateBoxHitbox(sockets[(int)block.Socket], hitboxRoot, "Block" + i, HitZone.Block, block.LocalCenter, block.Extents, hitboxLayer);
-                BattleEditorUtility.Set(blockHitboxes[i], "_isRound", block.IsRound);
-            }
-
-            hitboxRoot.InitHitboxes();
+            WeaponConfig[] configs = Array.ConvertAll(loadouts, loadout => loadout.Config);
+            Hitbox[] blockHitboxes = CreateBlockHitboxes(hitboxRoot, configs, sockets, hitboxLayer);
             hitboxRoot.BroadRadius = 2.2f;
             hitboxRoot.Offset = new Vector3(0f, 1f, 0f);
 
@@ -492,6 +465,143 @@ namespace Game.Scripts.Editor.Battle
                 HitboxRoot = hitboxRoot,
                 Sockets = sockets
             };
+        }
+
+        /// The guard of every weapon: a box around the model held in the block (the shield, else the weapon itself), as its physics
+        /// asset is in DaD, riding on the socket. Weapons with the same guard share a hitbox: Fusion takes no more than
+        /// MAX_HITBOXES under one root and drops the rest without a word.
+        private static Hitbox[] CreateBlockHitboxes(HitboxRoot root, WeaponConfig[] configs, Transform[] sockets, int layer)
+        {
+            Dictionary<(GameObject, WeaponSocket), Hitbox> shared = new();
+            Hitbox[] hitboxes = new Hitbox[configs.Length];
+
+            for (int i = 0; i < configs.Length; i++)
+            {
+                WeaponAttachment held = Array.Find(configs[i].Attachments, attachment => attachment.Socket is WeaponSocket.LeftShield or WeaponSocket.RightShield)
+                    ?? (configs[i].Attachments.Length > 0 ? configs[i].Attachments[0] : null);
+
+                if (!configs[i].Block.CanBlock || held == null)
+                    continue;
+
+                if (!shared.TryGetValue((held.Prefab, held.Socket), out Hitbox hitbox))
+                {
+                    Bounds bounds = GetGuardBounds(held.Prefab, out Quaternion rotation);
+                    ZoneHitbox box = CreateBoxHitbox(sockets[(int)held.Socket], root, "Block" + held.Prefab.name, HitZone.Block, rotation * bounds.center,
+                        Vector3.Max(bounds.extents, Vector3.one * 0.02f), layer);
+                    box.transform.localRotation = rotation;
+                    // A round shield is as wide as it is high about the axis of its socket.
+                    BattleEditorUtility.Set(box, "_isRound", configs[i].HasShield && Mathf.Abs(bounds.extents.x - bounds.extents.y) < 0.01f);
+                    shared[(held.Prefab, held.Socket)] = hitbox = box;
+                }
+
+                hitboxes[i] = hitbox;
+            }
+
+            root.InitHitboxes();
+            int count = root.GetComponentsInChildren<Hitbox>(true).Length;
+
+            if (count > HitboxRoot.MAX_HITBOXES)
+                Debug.LogError($"[{nameof(BattleContentBuilder)}] {root.name}: {count} hitboxes, Fusion registers only {HitboxRoot.MAX_HITBOXES}: the rest never block");
+
+            return hitboxes;
+        }
+
+        /// The bounds of the model (of the shut book) along the axes of the socket, or along the model's own where it is held at an
+        /// angle and the socket's would leave air around it.
+        private static Bounds GetGuardBounds(GameObject prefab, out Quaternion rotation)
+        {
+            MeshFilter[] filters = prefab.GetComponentsInChildren<MeshFilter>(true);
+            MeshFilter shut = Array.Find(filters, filter => filter.name == "Closed");
+            filters = shut != null ? new[] { shut } : filters;
+            Quaternion tilted = Quaternion.Inverse(prefab.transform.rotation) * filters[0].transform.rotation;
+            Bounds straight = GetBounds(prefab, filters, Quaternion.identity);
+            Bounds own = GetBounds(prefab, filters, tilted);
+            bool isTilted = own.size.x * own.size.y * own.size.z < straight.size.x * straight.size.y * straight.size.z * 0.8f;
+            rotation = isTilted ? tilted : Quaternion.identity;
+
+            return isTilted ? own : straight;
+        }
+
+        private static Bounds GetBounds(GameObject prefab, MeshFilter[] filters, Quaternion axes)
+        {
+            Bounds bounds = default;
+            bool hasBounds = false;
+
+            foreach (MeshFilter filter in filters)
+            {
+                Matrix4x4 matrix = Matrix4x4.Rotate(Quaternion.Inverse(axes)) * prefab.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                Bounds local = filter.sharedMesh.bounds;
+
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 corner = matrix.MultiplyPoint3x4(local.center + Vector3.Scale(local.extents,
+                        new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f)));
+
+                    if (!hasBounds)
+                        bounds = new Bounds(corner, Vector3.zero);
+                    else
+                        bounds.Encapsulate(corner);
+
+                    hasBounds = true;
+                }
+            }
+
+            return bounds;
+        }
+
+        private static void SetGuardMove(SerializedObject so, string displayName)
+        {
+            (float guard, float reaction) = DungeonWeaponLibrary.GuardMove(displayName);
+            BattleEditorUtility.Set(so, "_block._moveMultiplier", guard);
+            BattleEditorUtility.Set(so, "_block._reactionMoveMultiplier", reaction);
+            BattleEditorUtility.Set(so, "_blockedDuration", DungeonWeaponLibrary.BlockedTime(displayName));
+        }
+
+        /// Guards alone, in seconds: the hitboxes of the players' prefabs and the block and riposte numbers of the weapons, without
+        /// the clips, traces and models a full build makes again.
+        [MenuItem("Tools/Game/Battle/Refit Guards")]
+        public static void RefitGuards()
+        {
+            WeaponDefinition[] definitions = DungeonWeaponLibrary.CreateAll();
+
+            foreach (string path in new[] { FighterPath, BattleEditorUtility.PrefabsFolder.Replace("Battle", "Dungeon") + "/Adventurer.prefab" })
+            {
+                GameObject root = PrefabUtility.LoadPrefabContents(path);
+                CombatComponent combat = root.GetComponent<CombatComponent>();
+                HitboxRoot hitboxRoot = root.GetComponent<HitboxRoot>();
+                SerializedProperty sockets = new SerializedObject(root.GetComponent<WeaponViewComponent>()).FindProperty("_sockets");
+                Transform[] sources = new Transform[sockets.arraySize];
+
+                for (int i = 0; i < sources.Length; i++)
+                    sources[i] = (Transform)sockets.GetArrayElementAtIndex(i).objectReferenceValue;
+
+                foreach (ZoneHitbox hitbox in root.GetComponentsInChildren<ZoneHitbox>(true))
+                {
+                    if (hitbox.Zone == HitZone.Block)
+                        Object.DestroyImmediate(hitbox.gameObject);
+                }
+
+                BattleEditorUtility.Set(combat, "_blockHitboxes", CreateBlockHitboxes(hitboxRoot, combat.Catalog, sources, LayerMask.NameToLayer(BattleEditorUtility.HitboxLayer)));
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+
+            foreach (string name in DungeonWeaponLibrary.CatalogOrder)
+            {
+                WeaponDefinition definition = FindDefinition(definitions, name);
+                WeaponConfig config = AssetDatabase.LoadAssetAtPath<WeaponConfig>($"{BattleEditorUtility.ConfigsFolder}/{name}.asset");
+                SerializedObject so = new SerializedObject(config);
+                SetGuardMove(so, definition.DisplayName);
+
+                if (definition.Riposte != null)
+                {
+                    BattleEditorUtility.Set(so, "_riposte._moveMultiplier", DungeonWeaponLibrary.RiposteMove);
+                    BattleEditorUtility.Set(so, "_riposte._damage", definition.Riposte.Damage);
+                }
+
+                so.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssetIfDirty(config);
+            }
         }
 
         private static void BuildBot(GameObject fighterPrefab)
@@ -669,83 +779,6 @@ namespace Game.Scripts.Editor.Battle
                 Play(weapon.Prefix + FighterAnimComponent.CastReleaseFirstPersonState, weapon.CastEmit / weapon.CastReleaseVia[^1].Time);
 
                 return _sockets[(int)(weapon.IsLeftHanded ? WeaponSocket.LeftHand : WeaponSocket.RightHand)].TransformPoint(0f, 0f, weapon.CastTip);
-            }
-
-            /// The box wraps the mesh of the attachment held in the block socket, so it matches the visible weapon exactly.
-            public BlockBox SampleBlock(WeaponDefinition weapon, bool isMirrored, (GameObject prefab, WeaponSocket socket)[] attachments)
-            {
-                WeaponSocket socketId = isMirrored || weapon.IsLeftHanded ? Mirror(weapon.BlockSocket) : weapon.BlockSocket;
-                Bounds bounds = new Bounds(weapon.BlockBoxCenter, weapon.BlockBoxExtents * 2f);
-
-                foreach ((GameObject prefab, WeaponSocket socket) attachment in attachments)
-                {
-                    if (attachment.socket == socketId && TryGetMeshBounds(attachment.prefab, out Bounds meshBounds))
-                        bounds = meshBounds;
-                }
-
-                Play(weapon.Prefix + FighterAnimComponent.BlockSuffix, 1f);
-                Transform sampled = _sockets[(int)(weapon.IsLeftHanded ? socketId : weapon.BlockSocket)];
-                Vector3 center = sampled.TransformPoint(bounds.center);
-                Quaternion rotation = sampled.rotation;
-
-                if (isMirrored)
-                {
-                    center.x = -center.x;
-                    rotation = new Quaternion(rotation.x, -rotation.y, -rotation.z, rotation.w);
-                }
-
-                return new BlockBox
-                {
-                    Socket = socketId,
-                    LocalCenter = bounds.center,
-                    Extents = Vector3.Max(bounds.extents, Vector3.one * 0.02f),
-                    Center = center,
-                    Rotation = rotation,
-                    IsRound = socketId is WeaponSocket.LeftShield or WeaponSocket.RightShield
-                };
-            }
-
-            private static WeaponSocket Mirror(WeaponSocket socket)
-            {
-                return socket switch
-                {
-                    WeaponSocket.RightHand => WeaponSocket.LeftHand,
-                    WeaponSocket.LeftHand => WeaponSocket.RightHand,
-                    WeaponSocket.RightShield => WeaponSocket.LeftShield,
-                    _ => WeaponSocket.RightShield
-                };
-            }
-
-            /// Mesh bounds in the prefab root space, which is the socket space once attached.
-            private static bool TryGetMeshBounds(GameObject prefab, out Bounds bounds)
-            {
-                bounds = default;
-                bool hasBounds = false;
-                Matrix4x4 toRoot = prefab.transform.worldToLocalMatrix;
-
-                foreach (MeshFilter filter in prefab.GetComponentsInChildren<MeshFilter>(true))
-                {
-                    if (filter.sharedMesh == null)
-                        continue;
-
-                    Bounds local = filter.sharedMesh.bounds;
-                    Matrix4x4 matrix = toRoot * filter.transform.localToWorldMatrix;
-
-                    for (int i = 0; i < 8; i++)
-                    {
-                        Vector3 corner = matrix.MultiplyPoint3x4(local.center + Vector3.Scale(local.extents,
-                            new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f)));
-
-                        if (!hasBounds)
-                            bounds = new Bounds(corner, Vector3.zero);
-                        else
-                            bounds.Encapsulate(corner);
-
-                        hasBounds = true;
-                    }
-                }
-
-                return hasBounds;
             }
 
             private void Play(string state, float normalizedTime)

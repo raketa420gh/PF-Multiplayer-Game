@@ -80,8 +80,7 @@ namespace Game.Scripts.Battle
     {
         public interface IOwner
         {
-            BlockConfig ActiveBlock { get; }
-            Vector3 BlockDirection { get; }
+            bool IsGuarding { get; }
             BlockReaction GetBlockReaction(int impact);
             void OnHitReceived(BlockReaction reaction, float staggerDuration);
         }
@@ -203,11 +202,10 @@ namespace Game.Scripts.Battle
         public HitResult ApplyHit(in HitRequest request, out BlockReaction reaction)
         {
             HitRequest hit = request;
-            BlockConfig block = _owner?.ActiveBlock;
             int blockRays = hit.BlockRays;
             int bodyRays = hit.BodyRays;
 
-            if (blockRays > 0 && !IsBlockValid(block, hit.AttackerPosition))
+            if (blockRays > 0 && _owner is not { IsGuarding: true })
             {
                 bodyRays += blockRays;
                 blockRays = 0;
@@ -255,19 +253,6 @@ namespace Game.Scripts.Battle
                 hit.Attacker.OnHitDealt?.Invoke(this, result, damage, hit);
 
             return result;
-        }
-
-        private bool IsBlockValid(BlockConfig block, Vector3 attackerPosition)
-        {
-            if (block == null)
-                return false;
-
-            Vector3 toAttacker = attackerPosition - transform.position;
-            toAttacker.y = 0f;
-            Vector3 blockDirection = _owner.BlockDirection;
-            blockDirection.y = 0f;
-
-            return Vector3.Angle(blockDirection, toAttacker) <= block.AngleTolerance;
         }
     }
 }

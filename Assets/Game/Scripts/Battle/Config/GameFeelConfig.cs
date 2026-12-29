@@ -179,7 +179,8 @@ namespace Game.Scripts.Battle
             if (weapon.Attacks.Length > 0)
             {
                 own.Add(FeelParameter.Field(key + "Cooldown", weapon, "_comboCooldown", "Pause after series", "Real seconds after the last swing before a new series may start", 0f, 4f));
-                own.Add(FeelParameter.Field(key + "Deflect", weapon, "_deflectDuration", "Deflect recovery", "Real seconds the weapon is out of play after it bounced off", 0f, 2f));
+                own.Add(FeelParameter.Field(key + "Deflect", weapon, "_deflectDuration", "Deflect recovery", "Real seconds the weapon is out of play after it bounced off a wall", 0f, 2f));
+                own.Add(FeelParameter.Field(key + "Blocked", weapon, "_blockedDuration", "Blocked recovery", "Real seconds the weapon is out of play after a guard stopped it, 0 = as off a wall", 0f, 2f));
             }
 
             if (weapon.IsRanged)

@@ -20,6 +20,7 @@ MonoBehaviour:
   - _prefab: {fileID: 3099463734571793736, guid: f96021c8eda794a45b8857a0f857cbe4, type: 3}
     _socket: 0
   _deflectDuration: 0.6
+  _blockedDuration: 0
   _ignoresWorld: 0
   _isBareHands: 0
   _equipTime: 0.5
@@ -430,8 +431,8 @@ MonoBehaviour:
     _weakReaction: 0.45
     _midReaction: 0.9
     _heavyReaction: 1.3
-    _angleTolerance: 100
-    _moveMultiplier: 0.55
+    _moveMultiplier: 0.75
+    _reactionMoveMultiplier: 0.97
     _lowerTime: 0
   _ranged:
     _minDrawTime: 0.35

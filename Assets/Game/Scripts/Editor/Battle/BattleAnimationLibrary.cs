@@ -126,8 +126,6 @@ namespace Game.Scripts.Editor.Battle
         public float BlockRaise;
         public float BlockImpact;
         public float BlockRecovery;
-        public float BlockAngle;
-        public float BlockMove;
         public BodyPose Block;
         /// How deep both fists close on the haft in the block (see PalmDepth), the off hand's on its way there too; 0 = as in every other pose.
         public float BlockPalm;
@@ -139,9 +137,6 @@ namespace Game.Scripts.Editor.Battle
         public BodyPose BlockHit;
         public BodyPose BlockLowered;
         public BodyPose DeflectPose;
-        public WeaponSocket BlockSocket;
-        public Vector3 BlockBoxCenter;
-        public Vector3 BlockBoxExtents;
 
         public BodyPose DrawPose;
         public BodyPose ReleasePose;
@@ -325,17 +320,12 @@ namespace Game.Scripts.Editor.Battle
                 BlockRaise = 0.18f,
                 BlockImpact = 0.25f,
                 BlockRecovery = 0.35f,
-                BlockAngle = 100f,
-                BlockMove = 0.6f,
                 Block = block,
                 BlockHit = SwordShield(lowGrip, lowBlade,
                     new(-0.1f, 1.4f, 0.26f), new(-0.25f, 0.35f, 0.9f), 8f, -4f),
                 BlockLowered = SwordShield(lowGrip, lowBlade,
                     new(-0.14f, 1.34f, 0.3f), new(-0.2f, 0.15f, 0.95f), 8f),
                 DeflectPose = SwordShield(new(0.34f, 1.62f, 0.2f), new(0.3f, 0.85f, 0.3f), s_shieldRest, s_shieldRestNormal, 12f, -6f),
-                BlockSocket = WeaponSocket.LeftShield,
-                BlockBoxCenter = Vector3.zero,
-                BlockBoxExtents = new Vector3(0.34f, 0.34f, 0.06f)
             };
         }
 

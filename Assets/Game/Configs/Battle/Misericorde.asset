@@ -20,6 +20,7 @@ MonoBehaviour:
   - _prefab: {fileID: 2879027646337818661, guid: 8584739c1c2d35d418f3242d1f660fa6, type: 3}
     _socket: 0
   _deflectDuration: 0.5
+  _blockedDuration: 1.267
   _ignoresWorld: 0
   _isBareHands: 0
   _equipTime: 0.5
@@ -424,8 +425,8 @@ MonoBehaviour:
     _comboWindowStart: 0.20000002
     _comboWindowEnd: 0.4705
     _chainDelay: 0.05775
-    _damage: 30
-    _moveMultiplier: 0.6
+    _damage: 35
+    _moveMultiplier: 0.85
     _staggerDuration: 0.3
     _traceSampleRate: 60
     _traceBase:
@@ -507,8 +508,8 @@ MonoBehaviour:
     _weakReaction: 0.45
     _midReaction: 0.9
     _heavyReaction: 1.3
-    _angleTolerance: 70
-    _moveMultiplier: 0.7
+    _moveMultiplier: 0.8
+    _reactionMoveMultiplier: 0.99
     _lowerTime: 0.16250001
   _ranged:
     _minDrawTime: 0.35

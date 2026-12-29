@@ -97,7 +97,7 @@ namespace Game.Scripts.Battle
             if (!isLocal && weapon.Block.CanBlock && weaponIndex < blocks.Length && blocks[weaponIndex] != null)
             {
                 Hitbox block = blocks[weaponIndex];
-                Color color = combat.State == CombatState.Block ? _blockActiveColor : _blockIdleColor;
+                Color color = combat.IsGuarding ? _blockActiveColor : _blockIdleColor;
 
                 if (block is ZoneHitbox { IsRound: true })
                     DrawDisc(block.Position, block.transform.rotation, Mathf.Min(block.BoxExtents.x, block.BoxExtents.y), color);
