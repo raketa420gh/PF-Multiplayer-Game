@@ -87,10 +87,10 @@ Spawn → Low Risk → Medium Risk → High Risk → Boss/High Value → Extract
 | Оссуарий (`Ossuary`) | ✔ | ✔ | ☐ |
 | Зал колонн (`PillaredHall`) | ✔ | ✔ | ☐ |
 | Коридоры маятников (`BladeCorridors`) | ✔ | ✔ | ☐ |
-| Галерея шипов (`SpikeGallery`) | ✔ | ☐ | ☐ |
-| Караульная (`GuardRoom`) | ✔ | ☐ | ☐ |
-| Часовня (`Chapel`) | ✔ | ☐ | ☐ |
-| Провал (`SunkenPit`) | ✔ | ☐ | ☐ |
+| Галерея шипов (`SpikeGallery`) | ✔ | ✔ | ☐ |
+| Караульная (`GuardRoom`) | ✔ | ✔ | ☐ |
+| Часовня (`Chapel`) | ✔ | ✔ | ☐ |
+| Провал (`SunkenPit`) | ✔ | ✔ | ☐ |
 | Четыре палаты (`FourChambers`) | ✔ | ☐ | ☐ |
 | Тюремный блок (`PrisonBlock`) | ✔ | ☐ | ☐ |
 | Затопленная цистерна (`FloodedCistern`) | ✔ | ☐ | ☐ |

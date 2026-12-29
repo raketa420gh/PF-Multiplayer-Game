@@ -17,6 +17,11 @@
 - `DungeonRockShard` — тот же камень с ранними LOD, для узких столбов (< 1,5 м).
 - Сборка: форма — `Tools/RockGen/rock.py` (Blender, ~3 мин), префабы — `Tools/Game/Art/Build Dungeon Rock` (перезаписывает три примера; материал не трогает).
 
+### Каменные столбы
+Готовая модель `StonePillar`, целая и сломанная, с тремя LOD (`Prefabs/Dungeon/Pillars`): `PillarWhole` 6 м, обломки `PillarStumpLow/Mid/High` 1,4 / 2,2 / 3,1 м, упавшие стволы `PillarFallenTop/Long/Shaft` 3,4 / 4,9 / 3,3 м. LOD0 2,5–4,6 тыс. треугольников, LOD2 250–460. Скол вырезан в Blender (`Tools/PillarGen/pillar.py`), карты и UV — от исходной модели.
+- В модулях: блоки макета с полем `model` (`r.model`). Первый модуль — Зал колонн: 36 стволов с обломками, завалы там из `DungeonRock`.
+- Сборка префабов — `Tools/Game/Art/Build Dungeon Pillars`.
+
 ### Портал межмодульной двери
 Одет каждый проём между модулями и низ всех стен-сторон (`CatacombSide0..3`, объект `Wall Dressing`). Облик — вариант C из `Docs/References/No Sorted/dungeon_design_ref_2.webp`: тёсаный камень на железных стяжках. Префабы — `Prefabs/Dungeon/Portal`.
 

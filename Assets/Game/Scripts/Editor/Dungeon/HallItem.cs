@@ -38,6 +38,8 @@ namespace Game.Scripts.Editor.Dungeon
         public string m;
         /// A natural boulder: the game puts a turned DungeonRock of the block's size in its place.
         public bool boulder;
+        /// A ready model: the game puts this piece of DungeonPillarBuilder in the block's place.
+        public string model;
         /// The mockup draws this prop of detail pieces: its block body is not drawn.
         public bool hide;
 

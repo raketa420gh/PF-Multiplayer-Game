@@ -93,6 +93,8 @@ class Room {
   mat(m, fn) { const prev = this.m; this.m = m; fn(); this.m = prev; return this; }
   /// Стены, которые добавит fn, в игре — природные глыбы: на место блока встаёт DungeonRock того же габарита.
   boulders(fn) { this.boulder = true; fn(); this.boulder = false; return this; }
+  /// Готовая модель: на место каждого объекта, который добавит fn, игра ставит префаб name, растянутый до его габарита (PlaceModels в Unity).
+  model(name, fn) { this.ready = name; fn(); this.ready = undefined; return this; }
   desc(text) { this.text = text; return this; }
 
   /// Ярус с полом на высоте y. h по умолчанию — до пола следующего яруса (минус плита 0,6), у верхнего 6 м.
@@ -108,6 +110,7 @@ class Room {
     if (o.m === undefined && this.m) o.m = this.m;
     if (cat === 'light' && this.role) o.role = this.role;
     if (cat === 'wall' && this.boulder) o.boulder = true;
+    if (this.ready) o.model = this.ready;
     this.items.push(o);
     return o;
   }

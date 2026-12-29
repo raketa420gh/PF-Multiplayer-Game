@@ -167,6 +167,7 @@ namespace Game.Scripts.Editor.Dungeon
 
             Texture2D map = isHall ? RenderHallMap(room.Root) : DungeonMinimapBuilder.Render(room.Root, Workshop, Pitch * 0.5f, MapPixels, $"Catacomb{layout.Name}", true);
             PlaceBoulders(room.Root, items, placed);
+            PlaceModels(room.Root, items, placed);
             CatacombDetailBuilder.Dress(layout.Name, room.Root, items, placed);
             SerializedObject so = new SerializedObject(room.Root.gameObject.AddComponent<CatacombRoomComponent>());
             BattleEditorUtility.Set(so, "_title", layout.Title);
@@ -190,6 +191,20 @@ namespace Game.Scripts.Editor.Dungeon
                 // Nobody walks on top: the NavMesh knows it by the name.
                 rock.name = "Wall Rock";
                 parts.Add(rock);
+            }
+        }
+
+        /// Blocks with a ready model give way to it, like the boulders.
+        private static void PlaceModels(Transform root, List<HallItem> items, Dictionary<string, List<GameObject>> placed)
+        {
+            foreach (HallItem item in items.Where(item => !string.IsNullOrEmpty(item.model)))
+            {
+                List<GameObject> parts = placed[$"{item.cat}:{item.id}"];
+                parts.ForEach(UnityEngine.Object.DestroyImmediate);
+                parts.Clear();
+                GameObject piece = DungeonPillarBuilder.Fill(root, item.model, item.Position, item.Size, item.ry);
+                piece.name = "Wall Pillar";
+                parts.Add(piece);
             }
         }
 
