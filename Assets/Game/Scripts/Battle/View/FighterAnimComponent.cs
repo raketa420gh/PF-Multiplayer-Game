@@ -272,6 +272,7 @@ namespace Game.Scripts.Battle
         private bool _isFirstPerson;
         private bool _isSeated;
         private bool _isDeathSkipped;
+        private bool _isHeld;
         private bool _isHolding;
         private bool _isHoldingTorch;
         private bool _isSocketsFlipped;
@@ -357,6 +358,9 @@ namespace Game.Scripts.Battle
 
         public override void Render()
         {
+            if (_isHeld)
+                return;
+
             float deltaTime = Time.deltaTime;
             bool isAlive = _fighter.Health.IsAlive;
 
@@ -386,6 +390,13 @@ namespace Game.Scripts.Battle
             _isDeathSkipped = isSkipped;
         }
 
+        /// While set, the body keeps the pose it is in and costs nothing: the animator and everything laid over it stand still.
+        public void SetHeld(bool isHeld)
+        {
+            _isHeld = isHeld;
+            _animator.enabled = !isHeld;
+        }
+
         /// While set, a monster stands and roams slack instead of in its fighting stance.
         public void SetCalm(bool isCalm)
         {
@@ -413,6 +424,9 @@ namespace Game.Scripts.Battle
 
         private void LateUpdate()
         {
+            if (_isHeld)
+                return;
+
             if (Object != null && Object.IsValid && _fighter.Combat.Weapon.IsMirrored != _isSocketsFlipped)
                 SocketMirror.Apply(_sockets);
 

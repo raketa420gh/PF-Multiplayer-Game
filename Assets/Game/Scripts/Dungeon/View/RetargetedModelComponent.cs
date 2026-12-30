@@ -44,6 +44,7 @@ namespace Game.Scripts.Dungeon
         private Transform[] _limpBones;
         private Transform _leftToeTip;
         private Transform _rightToeTip;
+        private bool _isStill;
 
         private void Awake()
         {
@@ -63,6 +64,11 @@ namespace Game.Scripts.Dungeon
 
         private void LateUpdate()
         {
+            // A rig whose animator is off stands still: its last pose is copied once and kept.
+            if (_isStill && !_source.enabled)
+                return;
+
+            _isStill = !_source.enabled;
             _sourceHandler.GetHumanPose(ref _pose);
             _targetHandler.SetHumanPose(ref _pose);
 

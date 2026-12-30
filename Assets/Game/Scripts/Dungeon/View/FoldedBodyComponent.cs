@@ -16,6 +16,8 @@ namespace Game.Scripts.Dungeon
         /// How far the bones rattle while they come together, in muscle range, and how fast.
         private const float Rattle = 0.05f;
         private const float RattleRate = 34f;
+        /// A heap lies this long before its pose is held: the weapon it spawned with is in the hand by then.
+        private const float HoldDelay = 1.5f;
 
         [SerializeField]
         private MonsterComponent _monster;
@@ -47,12 +49,21 @@ namespace Game.Scripts.Dungeon
         private float _stand = 1f;
         private float _deathStand;
         private float _deathTime = float.NegativeInfinity;
+        private float _foldedTime;
         private bool _wasAlive;
+        private bool _isHeld;
 
         private void LateUpdate()
         {
-            if (_stand < 1f && Object != null && Object.IsValid)
-                Pose(_stand, _wasAlive && _stand > 0f);
+            if (_isHeld || _stand >= 1f || Object == null || !Object.IsValid)
+                return;
+
+            Pose(_stand, _wasAlive && _stand > 0f);
+            _foldedTime = _stand > 0f ? 0f : _foldedTime + Time.deltaTime;
+
+            // A heap does not move: with the animator off the rig keeps the pose it has just been put in.
+            if (_foldedTime >= HoldDelay)
+                SetHeld(true);
         }
 
         private void OnDestroy()
@@ -78,6 +89,9 @@ namespace Game.Scripts.Dungeon
 
             _wasAlive = isAlive;
             _stand = isAlive ? _monster.Rise : _deathStand * (1f - Mathf.Clamp01((Time.time - _deathTime) / _collapseTime));
+
+            if (_isHeld && _stand > 0f)
+                SetHeld(false);
         }
 
         /// Puts the rig between the folded pose (0) and the pose it is in (1).
@@ -106,6 +120,13 @@ namespace Game.Scripts.Dungeon
             // Muscles know nothing of the floor: on the way up the hips are set so that the lower foot stands on it.
             float lowest = Mathf.Min(_leftFoot.position.y, _rightFoot.position.y) - _rig.transform.position.y;
             _hips.position += Vector3.up * ((_footHeight - lowest) * Mathf.Clamp01(legs * 3f));
+        }
+
+        private void SetHeld(bool isHeld)
+        {
+            _isHeld = isHeld;
+            _foldedTime = 0f;
+            _anim.SetHeld(isHeld);
         }
 
         private void Bind()
