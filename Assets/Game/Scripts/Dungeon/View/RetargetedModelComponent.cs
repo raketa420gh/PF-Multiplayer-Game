@@ -42,6 +42,8 @@ namespace Game.Scripts.Dungeon
         private Transform _leftFoot;
         private Transform _rightFoot;
         private Transform[] _limpBones;
+        private Transform _leftToeTip;
+        private Transform _rightToeTip;
 
         private void Awake()
         {
@@ -55,6 +57,8 @@ namespace Game.Scripts.Dungeon
             _rightFoot = _source.GetBoneTransform(HumanBodyBones.RightFoot);
             _limpBones = System.Array.ConvertAll(new[] { HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.Spine,
                 HumanBodyBones.Head, HumanBodyBones.LeftFoot }, FindModelBone);
+            _leftToeTip = FindToeTip(HumanBodyBones.LeftToes);
+            _rightToeTip = FindToeTip(HumanBodyBones.RightToes);
         }
 
         private void LateUpdate()
@@ -92,6 +96,13 @@ namespace Game.Scripts.Dungeon
             return System.Array.Find(_model.GetComponentsInChildren<Transform>(true), child => child.name == boneName);
         }
 
+        private Transform FindToeTip(HumanBodyBones toes)
+        {
+            Transform bone = FindModelBone(toes);
+
+            return bone.childCount > 0 ? bone.GetChild(0) : bone;
+        }
+
         private static Vector3 Center(Transform[] bones)
         {
             Vector3 sum = Vector3.zero;
@@ -116,7 +127,9 @@ namespace Game.Scripts.Dungeon
             Transform shin = _limpBones[1];
             Transform foot = _limpBones[2];
             Quaternion footRotation = foot.rotation;
-            float floor = _limpBones[5].position.y + 0.02f;
+            // The foot keeps its turn, so its toes stay this far under the ankle: they have to clear the floor too.
+            float toes = foot.position.y - _rightToeTip.position.y;
+            float floor = Mathf.Max(_limpBones[5].position.y, _leftToeTip.position.y + toes) + 0.02f;
 
             thigh.rotation = Quaternion.AngleAxis(14f * swing, forward) * thigh.rotation;
             Quaternion shinRotation = shin.rotation;

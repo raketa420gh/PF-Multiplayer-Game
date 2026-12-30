@@ -17,6 +17,8 @@ namespace Game.Scripts.Editor.Dungeon
         private const string SkullFolder = ModelsFolder + "/FlyingSkull";
         // Tripo exports the body about 1 m tall: scaled to the fighter rig's height.
         private const float BodyScale = 1.75f;
+        // Standing on its whole feet (Tools/SkeletonRetarget/fbx.mjs) the common body is shorter than Tripo's tiptoe pose.
+        private const float SkeletonScale = 1.83f;
 
         /// The heap a dormant skeleton lies in: on its knees, doubled over them, the skull on the floor, the arms limp along the body.
         /// Muscles by their HumanTrait names; the rest are 0.
@@ -39,7 +41,7 @@ namespace Game.Scripts.Editor.Dungeon
         public static Transform Attach(GameObject root, Animator rig, string body, float limp = 0f)
         {
             string path = $"{ModelsFolder}/{body}/{body}.fbx";
-            Avatar avatar = Import(path, BodyScale);
+            Avatar avatar = Import(path, body == "Skeleton" ? SkeletonScale : BodyScale);
             GameObject model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), rig.transform.parent);
             PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             Object.DestroyImmediate(model.GetComponent<Animator>());

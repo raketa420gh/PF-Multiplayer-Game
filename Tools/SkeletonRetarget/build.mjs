@@ -4,7 +4,7 @@ const [,,SC,PR]=process.argv,OUT=PR+'/Docs/Tasks/SkeletonAnimations/data/',FPS=3
 globalThis.document={createElementNS:()=>({addEventListener(){},removeEventListener(){},set src(v){}})};globalThis.window=globalThis;console.warn=()=>{};
 const b64=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString('base64');
 // ---- target: our skeleton, every bone re-based to an identity rest rotation
-const fb=fs.readFileSync(PR+'/Assets/Game/Models/Monsters/Skeleton/Skeleton.fbx'),g=new FBXLoader().parse(fb.buffer.slice(fb.byteOffset,fb.byteOffset+fb.length),'');g.updateMatrixWorld(true);
+const fb=fs.readFileSync(PR+'/Tools/SkeletonRetarget/Skeleton.source.fbx'),g=new FBXLoader().parse(fb.buffer.slice(fb.byteOffset,fb.byteOffset+fb.length),'');g.updateMatrixWorld(true);
 let mesh;g.traverse(o=>{if(o.isSkinnedMesh)mesh=o});const bones=mesh.skeleton.bones,BN=bones.map(b=>b.name),par=bones.map(b=>BN.indexOf(b.parent?.name)),rest=bones.map(b=>b.getWorldPosition(new V));
 const at=n=>rest[BN.indexOf(n)];
 let geo=mesh.geometry.clone();geo.applyMatrix4(mesh.matrixWorld);geo=mergeVertices(geo,1e-5);const pos=geo.attributes.position,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight;
