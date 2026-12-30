@@ -30,6 +30,8 @@
   #box header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; } #box header b { font: 600 19px var(--serif); color: var(--bone); } #box header span { color: var(--muted); font-size: 13px; } #box header button { margin-left: auto; }
   #stage { width: 100%; height: 100%; min-height: 0; display: block; cursor: grab; touch-action: none; } #box footer { padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } #seek { flex: 1; min-width: 160px; accent-color: var(--gold); } #time { font: 12.5px var(--mono); min-width: 92px; }
   details { margin: 14px 0 0; max-width: 900px; } summary { cursor: pointer; color: var(--gold); } table { border-collapse: collapse; margin: 8px 0; } td, th { text-align: left; padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 13px; }
+  body.pair .grid { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); } body.pair .card .v { height: 270px; position: relative; } body.pair .card .v::before, body.pair .card .v::after { position: absolute; top: 6px; z-index: 3; font-size: 12px; color: #c9bfa9; } body.pair .card .v::before { content: "Оригинал"; left: 10px; } body.pair .card .v::after { content: "Наш скелет"; left: calc(50% + 10px); }
+  #wrap { position: relative; min-height: 0; } #cap { position: absolute; inset: 8px 14px auto; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; color: #c9bfa9; } #cap[hidden] { display: none; }
   .empty { color: var(--muted); padding: 30px 0; }
 </style>
 </head>
@@ -39,7 +41,7 @@
   <div class="row"><span class="lab">Моб</span><span class="row" id="mobs"></span></div>
   <div class="row"><span class="lab">Показать</span><span class="row" id="stat"></span>
     <select id="src" aria-label="Источник"></select>
-    <button id="weap">Оружие в руках</button><button id="copy">Скопировать список</button><span id="state"></span><span id="sum"></span></div>
+    <button id="check">Сверка с оригиналом</button><button id="pair">Оригинал рядом</button><button id="weap">Оружие в руках</button><button id="copy">Скопировать список</button><span id="state"></span><span id="sum"></span></div>
 </div>
 <main>
   <details><summary>Источники, лицензии и что отсеяно</summary><div id="about"></div></details>
@@ -48,8 +50,8 @@
 <canvas id="gl"></canvas>
 <div id="big" role="dialog" aria-modal="true"><div id="box">
   <header><b id="bt"></b><span id="bm"></span><button id="close">Закрыть</button></header>
-  <canvas id="stage"></canvas>
-  <footer><button id="play">Пауза</button><input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Кадр"><span id="time"></span>
+  <div id="wrap"><canvas id="stage"></canvas><div id="cap"><span>Оригинал</span><span>Наш скелет</span></div></div>
+  <footer><button id="bp" class="on">Оригинал рядом</button><button id="play">Пауза</button><input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Кадр"><span id="time"></span>
     <span class="row" id="rates"></span><button id="prev">←</button><button id="next">→</button><button id="by" class="y">Беру</button><button id="bx" class="x">Убрать</button></footer>
 </div></div>
 <script src="three.min.js"></script>
@@ -59,6 +61,11 @@
 <script src="data/clips-m2m.js"></script>
 <script src="data/clips-ual.js"></script>
 <script src="data/clips-out.js"></script>
+<script src="data/orig-kk.js"></script>
+<script src="data/orig-kkl.js"></script>
+<script src="data/orig-m2m.js"></script>
+<script src="data/orig-ual.js"></script>
+<script src="data/orig-out.js"></script>
 <script src="data/tex.js"></script>
 <script src="app.js"></script>
 </body>

@@ -160,7 +160,7 @@ window.LIST=[{"id":"kk-skeletons-idle","src":"KK","file":"Medium_Special","clip"
 {"id":"kk-skeletons-awaken-standing","src":"KK","file":"Medium_Special","clip":"Skeletons_Awaken_Standing","cat":"rise","title":"Оживает стоя, спрыгивает","w":"","loop":false,"pose":false,"note":"Для скелетов. Высота прыжка уменьшена вдвое","dur":1},
 {"id":"kk-skeletons-death-resurrect","src":"KK","file":"Medium_Special","clip":"Skeletons_Death_Resurrect","cat":"rise","title":"Собирается после смерти","w":"","loop":false,"pose":false,"note":"Продолжает клип «Скелет рассыпается»","dur":2.7},
 {"id":"kk-skeletons-spawn-ground","src":"KK","file":"Medium_Special","clip":"Skeletons_Spawn_Ground","cat":"rise","title":"Вылезает из земли","w":"","loop":false,"pose":false,"note":"Сделана автором именно для скелетов","dur":3.57},
-{"id":"m2m-zombie-rise","src":"M2M","file":"zombie-rise","clip":"","cat":"rise","title":"Зомби: поднимается","w":"","loop":false,"pose":false,"note":"","dur":3.75},
+{"id":"m2m-zombie-rise","src":"M2M","file":"zombie-rise","clip":"","cat":"rise","title":"Зомби: вылезает из земли","w":"","loop":false,"pose":false,"note":"","dur":3.75},
 {"id":"ual2-laytoidle","src":"UAL2","file":"","clip":"LayToIdle","cat":"rise","title":"Встаёт из положения лёжа","w":"","loop":false,"pose":false,"note":"","dur":1.53},
 {"id":"m2m-sit-ground-idle","src":"M2M","file":"sit-ground-idle","clip":"","cat":"rise","title":"Сидит на земле","w":"","loop":true,"pose":false,"note":"Спящий скелет у стены","dur":2.96},
 {"id":"kk-skeletons-taunt","src":"KK","file":"Medium_Special","clip":"Skeletons_Taunt","cat":"taunt","title":"Скелет дразнит, подпрыгивает","w":"s","loop":false,"pose":false,"note":"Для скелетов. Высота прыжка уменьшена вдвое","dur":1.03},

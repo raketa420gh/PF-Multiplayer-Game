@@ -10,16 +10,16 @@ const MOBS = { sword: ['Мечник', c => c.cat === 'one' || (c.cat === 'shiel
   xbow: ['Арбалетчик', c => c.cat === 'range' && c.w === 'xbow'], mage: ['Маг', c => c.cat === 'magic'], heavy: ['Тяжёлый / новый моб', c => c.cat === 'two' || c.cat === 'claw' || c.id.startsWith('kkl-')] };
 const FITS = { sword: ['', 's'], warrior: ['', 's', 'ss'], archer: ['', 'bow'], xbow: ['', 'xbow'], mage: ['', 'staff'], heavy: ['', '2h', 'spear'] };
 const FILE = 'Tasks/SkeletonAnimations/picks.json', KEY = 'skeleton-anim-picks', served = location.protocol.startsWith('http');
-const F = { cat: 'all', mob: 'all', stat: 'active', src: 'all', weapons: true }, args = new URLSearchParams(location.hash.slice(1).replace(/^([\w-]+)$/, 'id=$1')), freeze = args.has('t') ? +args.get('t') : null;
+const F = { cat: 'all', mob: 'all', stat: 'active', src: 'all', weapons: true, pair: false }, args = new URLSearchParams(location.hash.slice(1).replace(/^([\w-]+)$/, 'id=$1')), freeze = args.has('t') ? +args.get('t') : null;
 if (CATS[args.get('cat')]) F.cat = args.get('cat');
 let picks = {};
 
 // ---------- 3D ----------
 const bin = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer, SK = window.SKELETON;
-const geo = new THREE.BufferGeometry();
-geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bin(SK.pos)), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bin(SK.nor)), 3, true));
-geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(bin(SK.uv)), 2)); geo.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(bin(SK.si)), 4));
-geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(bin(SK.sw)), 4, true)); geo.setIndex(new THREE.BufferAttribute(new Uint32Array(bin(SK.idx)), 1));
+const body = k => { const g = new THREE.BufferGeometry(), B = (n, a) => g.setAttribute(n, a);
+  B('position', new THREE.BufferAttribute(new Float32Array(bin(k.pos)), 3)); B('normal', new THREE.BufferAttribute(new Int8Array(bin(k.nor)), 3, true)); if (k.uv) B('uv', new THREE.BufferAttribute(new Float32Array(bin(k.uv)), 2));
+  B('skinIndex', new THREE.BufferAttribute(new Uint8Array(bin(k.si)), 4)); B('skinWeight', new THREE.BufferAttribute(new Uint8Array(bin(k.sw)), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(bin(k.idx)), 1)); return g; };
+const geo = body(SK), RIG = {}, origs = {}, orig = id => origs[id] || (origs[id] = (c => ({ ...c, q: new Int16Array(bin(c.q)), p: new Float32Array(bin(c.p)) }))(window.ORIG[id]));
 const clips = {}, clip = id => clips[id] || (clips[id] = (c => ({ ...c, q: new Int16Array(bin(c.q)), p: new Float32Array(bin(c.p)) }))(window.CLIPS[id]));
 
 function weapon(kind) {
@@ -41,28 +41,41 @@ function stage(canvas, alpha) {
   scene.add(new THREE.HemisphereLight(0xdfe6ee, 0x4a3f33, .95)); const sun = new THREE.DirectionalLight(0xfff0d8, .95); sun.position.set(1.5, 3, 2.5); scene.add(sun);
   const grid = new THREE.GridHelper(4, 16, 0x4a4136, 0x2b2621); scene.add(grid);
   const map = new THREE.TextureLoader().load(SK.tex); map.encoding = THREE.sRGBEncoding; map.flipY = true;
-  const bones = SK.bones.map((n, i) => { const b = new THREE.Bone(); b.name = n; return b; }), V = a => new THREE.Vector3(...a);
-  bones.forEach((b, i) => { const p = SK.parent[i]; b.position.copy(V(SK.rest[i])); if (p >= 0) { b.position.sub(V(SK.rest[p])); bones[p].add(b); } });
-  const inv = SK.rest.map(p => new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2])), mesh = new THREE.SkinnedMesh(geo, new THREE.MeshStandardMaterial({ map, roughness: .85, skinning: true }));
-  mesh.frustumCulled = false; mesh.add(bones.find((b, i) => SK.parent[i] < 0)); mesh.bind(new THREE.Skeleton(bones, inv), new THREE.Matrix4()); scene.add(mesh);
-  const props = { R: {}, L: {} }, hand = { R: bones[SK.bones.indexOf('Right_Hand')], L: bones[SK.bones.indexOf('Left_Hand')] };
-  const arm = (side, kind) => { for (const k in props[side]) props[side][k].visible = false; if (!kind) return; let g = props[side][kind]; if (!g) { g = props[side][kind] = weapon(kind); g.position.set(side === 'R' ? -.05 : .05, -.02, 0); hand[side].add(g); } g.visible = true; };
+  const V = a => new THREE.Vector3(...a), rig = (k, g, mat) => { const bones = k.bones.map(n => { const b = new THREE.Bone(); b.name = n; return b; }), root = new THREE.Group(), all = new THREE.Group();
+    bones.forEach((b, i) => { const p = k.parent[i]; b.position.copy(V(k.rest[i])); if (p >= 0) { b.position.sub(V(k.rest[p])); bones[p].add(b); } else root.add(b); });
+  const inv = k.rest.map(p => new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2])), mesh = new THREE.SkinnedMesh(g, mat);
+  mesh.frustumCulled = false; all.add(root, mesh); root.scale.setScalar(k.scale || 1); mesh.bindMode = 'detached'; mesh.bind(new THREE.Skeleton(bones, inv), new THREE.Matrix4()); scene.add(all); return { bones, root: all }; };
+  const ours = rig(SK, geo, new THREE.MeshStandardMaterial({ map, roughness: .85, skinning: true })), bones = ours.bones, natives = {};
+  const armer = (hands, seats, scale, turn) => { const props = [{}, {}]; return (side, kind) => { for (const k in props[side]) props[side][k].visible = false; if (!kind) return; let g = props[side][kind];
+    if (!g) { g = props[side][kind] = weapon(kind); g.position.set(...seats[side]).divideScalar(scale); g.scale.setScalar(1 / scale); if (turn && kind === 'bow') g.rotation.x = -Math.PI / 2; hands[side].add(g); } g.visible = true; }; };
+  const arm = armer(['Right_Hand', 'Left_Hand'].map(n => bones[SK.bones.indexOf(n)]), [[-.05, -.02, 0], [.05, -.02, 0]], 1);
   const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), hips = new THREE.Vector3(), root = bones.findIndex((b, i) => SK.parent[i] < 0);
   const pose = (c, u) => { // u = 0..1 of the clip
     const d = clip(c.id), f = Math.min(u, 1) * (d.n - 1), i = Math.min(Math.floor(f), d.n - 1), j = Math.min(i + 1, d.n - 1), k = f - i, n = d.an.length, S = 1 / 32767;
     bones.forEach(b => b.quaternion.identity()); for (const b in d.st) bones[b].quaternion.fromArray(d.st[b]);
     d.an.forEach((b, x) => { const a = (i * n + x) * 4, e = (j * n + x) * 4; q1.set(d.q[a] * S, d.q[a + 1] * S, d.q[a + 2] * S, d.q[a + 3] * S); q2.set(d.q[e] * S, d.q[e + 1] * S, d.q[e + 2] * S, d.q[e + 3] * S); bones[b].quaternion.copy(q1.slerp(q2, k)); });
     hips.set(0, 0, 0); for (let a = 0; a < 3; a++) hips.setComponent(a, d.p[i * 3 + a] * (1 - k) + d.p[j * 3 + a] * k); bones[root].position.copy(hips);
-    const w = F.weapons ? HANDS[c.w] || [] : []; arm('R', w[0]); arm('L', w[1]);
+    const w = F.weapons ? HANDS[c.w] || [] : []; arm(0, w[0]); arm(1, w[1]);
+    ours.root.visible = true; for (const k in natives) natives[k].root.visible = false;
   };
-  return { r, scene, cam, pose, hips };
+  const poseOrig = (c, u) => { // the pack's own mannequin, the author's untouched motion
+    const d = orig(c.id), K = window.RIGS[d.rig], N = natives[d.rig] || (natives[d.rig] = (x => ({ ...x, arm: armer(K.hand.map(b => x.bones[b]), K.grip || [[-.06, -.02, 0], [.06, -.02, 0]], K.scale, d.rig.startsWith('kk')) }))(rig(K, RIG[d.rig] || (RIG[d.rig] = body(K)), new THREE.MeshStandardMaterial({ color: 0x7f97a8, roughness: .75, skinning: true }))));
+    const f = Math.min(u, 1) * (clip(c.id).n - 1), i = Math.floor(f), j = Math.min(i + 1, clip(c.id).n - 1), k = f - i, S = 1 / 32767, n = d.an.length, m = d.pa.length;
+    N.bones.forEach(b => b.quaternion.identity()); for (const b in d.st) N.bones[b].quaternion.fromArray(d.st[b]);
+    d.an.forEach((b, x) => { const a = (i * n + x) * 4, e = (j * n + x) * 4; q1.set(d.q[a] * S, d.q[a + 1] * S, d.q[a + 2] * S, d.q[a + 3] * S); q2.set(d.q[e] * S, d.q[e + 1] * S, d.q[e + 2] * S, d.q[e + 3] * S); N.bones[b].quaternion.copy(q1.slerp(q2, k)); });
+    d.pa.forEach((b, x) => { const a = (i * m + x) * 3, e = (j * m + x) * 3; N.bones[b].position.set(...[0, 1, 2].map(y => d.p[a + y] * (1 - k) + d.p[e + y] * k)); });
+    const w = F.weapons ? HANDS[c.w] || [] : []; N.arm(0, w[0]); N.arm(1, w[1]); ours.root.visible = false; for (const k in natives) natives[k].root.visible = natives[k] === N;
+    N.root.updateMatrixWorld(true); hips.setFromMatrixPosition(N.bones[K.hip].matrixWorld);
+  };
+  return { r, scene, cam, pose, poseOrig, hips };
 }
 const HOLD = .6, phase = (c, t) => c.pose ? 0 : freeze !== null ? freeze : c.loop ? (t / c.dur) % 1 : Math.min(1, (t % (c.dur + HOLD)) / c.dur);
 const look = (cam, h, yaw, pitch, dist) => { const y = .46 + Math.max(0, h.y - .66); cam.position.set(h.x + Math.sin(yaw) * Math.cos(pitch) * dist, y + Math.sin(pitch) * dist, h.z + Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(h.x, y, h.z); };
 
 // ---------- catalogue ----------
-const visible = c => (F.cat === 'all' || c.cat === F.cat) && (F.src === 'all' || c.src === F.src) && (F.mob === 'all' || MOBS[F.mob][1](c) || (ALL.includes(c.cat) && FITS[F.mob].includes(c.w)))
+const visible = c => F.check ? CHECK.includes(c.id) : (F.cat === 'all' || c.cat === F.cat) && (F.src === 'all' || c.src === F.src) && (F.mob === 'all' || MOBS[F.mob][1](c) || (ALL.includes(c.cat) && FITS[F.mob].includes(c.w)))
   && (F.stat === 'all' || (F.stat === 'active' ? picks[c.id] !== 'no' : F.stat === 'new' ? !picks[c.id] : picks[c.id] === F.stat));
+const CHECK = ['kk-skeletons-walking', 'ual2-zombie-walk-fwd-loop', 'm2m-walk-injured', 'out-walk00', 'ual1-jog-fwd-loop', 'kk-skeletons-idle', 'ual2-idle-shield-loop', 'kk-1h-attack-slice-diagonal', 'ual2-sword-regular-combo', 'out-attack00', 'm2m-two-handed-overhead-slam', 'kk-2h-attack-chop', 'kk-bow-draw', 'm2m-death-b', 'kk-skeletons-awaken-floor', 'm2m-turn-left-90'];
 const cards = new Map(), seen = new Set(), io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target.dataset.id) : seen.delete(e.target.dataset.id)), { rootMargin: '40px' });
 const LIST = window.LIST, byId = Object.fromEntries(LIST.map(c => [c.id, c])), secs = c => c.pose ? 'поза' : c.dur.toFixed(1).replace('.', ',') + ' с' + (c.loop ? ', цикл' : '');
 let shown = [];
@@ -90,7 +103,7 @@ function save() {
 const state = (t, bad) => { $('#state').textContent = t; $('#state').classList.toggle('bad', !!bad); };
 
 // ---------- big view ----------
-let big, cur, t0 = 0, u = 0, play = true, rate = 1, yaw = .6, pitch = .16, dist = 2.7;
+let bigPair = true, big, cur, t0 = 0, u = 0, play = true, rate = 1, yaw = .6, pitch = .16, dist = 2.7;
 function open(c) { cur = c; u = 0; t0 = 0; play = true; big = big || stage($('#stage')); $('#big').classList.add('on'); $('#bt').textContent = c.title; $('#bm').textContent = `${SRC[c.src][0]} · ${c.clip || c.file} · ${secs(c)}`; $('#play').textContent = 'Пауза'; marks(); $('#play').focus(); }
 const close = () => { $('#big').classList.remove('on'); cur = null; }, step = d => { const i = shown.indexOf(cur); if (shown.length) open(shown[(i + d + shown.length) % shown.length]); };
 $('#close').onclick = close; $('#big').onclick = e => { if (e.target.id === 'big') close(); }; $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
@@ -104,12 +117,12 @@ addEventListener('keydown', e => { if (!cur) return; if (e.code === 'Escape') cl
 const small = stage($('#gl'), true); small.r.setClearColor(0, 0); let last = 0, prev = 0;
 function frame(now) {
   requestAnimationFrame(frame); now /= 1000; const dt = Math.min(.1, now - prev); prev = now;
-  if (cur) { const w = st.clientWidth, h = st.clientHeight; if (play) t0 += dt * rate; u = play ? phase(cur, t0) : u; const s = big.r.getSize(new THREE.Vector2()); if (s.x !== w || s.y !== h) big.r.setSize(w, h, false); big.cam.aspect = w / h; big.cam.updateProjectionMatrix(); big.pose(cur, u); look(big.cam, big.hips, yaw, pitch, dist); big.r.render(big.scene, big.cam); $('#seek').value = u; $('#time').textContent = `${(u * cur.dur).toFixed(2)} / ${cur.dur.toFixed(2)} с`; return; }
+  if (cur) { const w = st.clientWidth, h = st.clientHeight; if (play) t0 += dt * rate; u = play ? phase(cur, t0) : u; const s = big.r.getSize(new THREE.Vector2()); if (s.x !== w || s.y !== h) big.r.setSize(w, h, false); const n = bigPair ? 2 : 1; big.r.setScissorTest(true); for (let k = 0; k < n; k++) { const x = k * w / n; big.r.setViewport(x, 0, w / n, h); big.r.setScissor(x, 0, w / n, h); big.cam.aspect = w / n / h; big.cam.updateProjectionMatrix(); bigPair && !k ? big.poseOrig(cur, u) : big.pose(cur, u); look(big.cam, big.hips, yaw, pitch, dist); big.r.render(big.scene, big.cam); } $('#seek').value = u; $('#time').textContent = `${(u * cur.dur).toFixed(2)} / ${cur.dur.toFixed(2)} с`; return; }
   if (now - last < 1 / 34) return; last = now;
   const W = document.documentElement.clientWidth, H = document.documentElement.clientHeight, s = small.r.getSize(new THREE.Vector2()), top = $('#bar').offsetHeight; if (s.x !== W || s.y !== H) small.r.setSize(W, H, false);
   small.r.setScissorTest(false); small.r.clear(); small.r.setScissorTest(true);
   for (const id of seen) { const c = byId[id], card = cards.get(id); if (!card) continue; const b = card.v.getBoundingClientRect(), y0 = Math.max(b.top, top), y1 = Math.min(b.bottom, H); if (y1 <= y0) continue;
-    small.r.setViewport(b.left, H - b.bottom, b.width, b.height); small.r.setScissor(b.left, H - y1, b.width, y1 - y0); small.cam.aspect = b.width / b.height; small.cam.updateProjectionMatrix(); small.pose(c, phase(c, now)); look(small.cam, small.hips, .6, .16, 2.75); small.r.render(small.scene, small.cam); }
+    const n = F.pair ? 2 : 1, w = b.width / n, u = phase(c, now); for (let k = 0; k < n; k++) { const x = b.left + k * w; small.r.setViewport(x, H - b.bottom, w, b.height); small.r.setScissor(x, H - y1, w, y1 - y0); small.cam.aspect = w / b.height; small.cam.updateProjectionMatrix(); F.pair && !k ? small.poseOrig(c, u) : small.pose(c, u); look(small.cam, small.hips, .6, .16, 2.75); small.r.render(small.scene, small.cam); } }
 }
 
 // ---------- filters ----------
@@ -117,6 +130,9 @@ function chips(host, items, key) { items.forEach(([k, t]) => $(host).append(el('
 chips('#cats', [['all', 'Все'], ...Object.entries(CATS)], 'cat'); chips('#mobs', [['all', 'Все'], ...Object.entries(MOBS).map(([k, v]) => [k, v[0]])], 'mob'); chips('#stat', [['active', 'Без убранных'], ['new', 'Не решено'], ['yes', 'Беру'], ['no', 'Убранные'], ['all', 'Все']], 'stat');
 $('#src').append(el('option', { value: 'all', textContent: 'Все источники' }), ...Object.entries(SRC).map(([k, v]) => el('option', { value: k, textContent: v[0] }))); $('#src').onchange = e => { F.src = e.target.value; render(); };
 $('#weap').classList.add('on'); $('#weap').onclick = e => { F.weapons = !F.weapons; e.target.classList.toggle('on', F.weapons); };
+const setPair = v => { F.pair = v; document.body.classList.toggle('pair', v); $('#pair').classList.toggle('on', v); };
+$('#pair').onclick = () => setPair(!F.pair); $('#check').onclick = e => { F.check = !F.check; e.target.classList.toggle('on', F.check); setPair(F.check || F.pair); render(); scrollTo(0, 0); }; $('#bp').onclick = e => { bigPair = !bigPair; e.target.classList.toggle('on', bigPair); $('#cap').hidden = !bigPair; };
+if (args.has('check')) { F.check = true; $('#check').classList.add('on'); setPair(true); } if (args.has('pair')) setPair(true);
 $('#copy').onclick = async () => { const t = Object.keys(CATS).map(k => [CATS[k], LIST.filter(c => c.cat === k && picks[c.id] === 'yes')]).filter(g => g[1].length).map(g => g[0] + '\n' + g[1].map(c => `- ${c.title} (${c.id})`).join('\n')).join('\n\n'); if (!t) return state('Пока ничего не отмечено «Беру»', true); try { await navigator.clipboard.writeText(t); state('Список скопирован'); } catch (e) { state('Браузер не дал доступ к буферу обмена', true); } };
 $('#about').innerHTML = `<table><tr><th>Источник</th><th>Клипов</th><th>Подтверждение CC0</th></tr>${Object.entries(SRC).map(([k, v]) => `<tr><td><a href="${v[1]}" target="_blank" rel="noopener">${v[0]}</a></td><td>${LIST.filter(c => c.src === k).length}</td><td>${{ KK: 'License.txt в архиве и страница itch.io', OUT: 'Поле лицензии на OpenGameArt', M2M: 'LICENSE-CC0 в репозитории: модели, риги, анимации', UAL1: 'Страница пака; пак уже лежит в проекте', UAL2: 'Страница пака; пак уже лежит в проекте' }[k]}</td></tr>`).join('')}</table>
 <p><b>Не вошли из-за лицензии.</b> Male City Zombie на OpenGameArt помечен CC0, но внутри клипы Mixamo. RancidMilk (мокап CMU) — своя лицензия, не CC0. 100STYLE и ACCAD в KinemIQ — CC BY, нужна подпись автора. Ultimate Animation Library — своя коммерческая лицензия.</p>
