@@ -93,6 +93,7 @@ namespace Game.Scripts.Dungeon
 
             // A heap of bones on the floor is nothing to strike at.
             IsDormant = _config.IsDormant;
+            _fighter.SetResting(IsDormant);
             _fighter.Receiver.HitboxRoot.HitboxRootActive = !IsDormant;
         }
 
@@ -129,6 +130,7 @@ namespace Game.Scripts.Dungeon
                 return;
 
             IsDormant = false;
+            _fighter.SetResting(false);
             _riseTimer = TickTimer.CreateFromSeconds(Runner, RiseTime);
             _fighter.Receiver.HitboxRoot.HitboxRootActive = true;
         }

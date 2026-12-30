@@ -78,6 +78,7 @@ namespace Game.Scripts.Battle
         private IInputSource _inputSource;
         private ICombatStats _stats;
         private bool _wasAlive = true;
+        private bool _isResting;
 
         public override void Spawned()
         {
@@ -190,6 +191,12 @@ namespace Game.Scripts.Battle
             _isRooted = isRooted;
         }
 
+        /// A body that only lies there (a folded monster) is not simulated while nothing moves it. State authority only.
+        public void SetResting(bool isResting)
+        {
+            _isResting = isResting;
+        }
+
         public void SetLook(Vector2 look)
         {
             _look = look;
@@ -225,6 +232,9 @@ namespace Game.Scripts.Battle
 
         private void SimulateAlive(PlayerInputData input, NetworkButtons buttons)
         {
+            if (_isResting && _combat.State == CombatState.Idle && _move.IsAtRest)
+                return;
+
             bool isWalk = buttons.IsSet(PlayerInputButtons.Sprint);
             bool isJump = !_isRooted && buttons.WasPressed(_previousButtons, PlayerInputButtons.Jump);
             float speed = _combat.MoveMultiplier * (_stats?.MoveSpeedMultiplier ?? 1f);

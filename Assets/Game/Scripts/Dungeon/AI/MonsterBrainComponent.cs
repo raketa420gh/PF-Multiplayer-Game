@@ -56,6 +56,8 @@ namespace Game.Scripts.Dungeon
         /// Seconds a patrolling monster lingers at each point, and gives up on one it cannot reach.
         private static readonly Vector2 s_patrolPause = new(1.5f, 4f);
         private const float PatrolGiveUp = 15f;
+        /// A folded monster looks for someone to wake for once in this many ticks.
+        private const int DormantLookTicks = 8;
 
         private NavMeshPath _path;
         private Vector3 _home;
@@ -106,7 +108,7 @@ namespace Game.Scripts.Dungeon
             MonsterConfig config = _monster.Config;
             input.LookRotation = _look;
 
-            if (_monster.IsDormant && FindTarget(config.AggroRange) != null)
+            if (_monster.IsDormant && (Runner.Tick + (int)Object.Id.Raw) % DormantLookTicks == 0 && FindTarget(config.AggroRange) != null)
                 _monster.Wake();
 
             // Folded on the floor or getting up: it neither turns nor walks nor strikes.

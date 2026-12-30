@@ -20,6 +20,9 @@ namespace Game.Scripts.Battle
         [Networked]
         public float CrouchAmount { get; private set; }
 
+        /// Stood still on a floor that does not move at the last simulated tick. Now and then it is false for a tick, so that a body
+        /// left unsimulated notices the floor going from under it.
+        public bool IsAtRest => _isAtRest && (Runner.Tick + (int)Object.Id.Raw) % RestCheckTicks != 0;
         public bool IsDashing => !_dashTimer.ExpiredOrNotRunning(Runner);
         /// Crouch amount of one sitting on the ground: the eyes come down to about a metre.
         public const float SitCrouch = 1.65f;
@@ -58,11 +61,15 @@ namespace Game.Scripts.Battle
 
         private const float SnapDistance = 0.35f;
         private const float WaterProbe = 0.2f;
+        private const float RestSpeed = 0.1f;
+        private const int RestCheckTicks = 32;
 
         private static readonly Collider[] s_water = new Collider[1];
         private float _fall;
         private float _speedShare = 1f;
         private bool _isSettled;
+        private bool _isAtRest;
+        private bool _isOnPlatform;
         private BodyConfig _body;
 
         public override void Spawned()
@@ -83,6 +90,8 @@ namespace Game.Scripts.Battle
         public void Simulate(Vector2 move, Vector2 look, bool isWalk, bool isCrouch, bool isJump, float speedMultiplier, bool isSeated = false, bool isInSeat = false)
         {
             _isSettled = false;
+            _isAtRest = false;
+            _isOnPlatform = false;
             ApplyConfig();
             SetBodyActive(true);
             Pitch = Mathf.Clamp(look.x, -MaxPitch, MaxPitch);
@@ -122,6 +131,7 @@ namespace Game.Scripts.Battle
                 SnapToGround();
 
             TrackFall(wasGrounded);
+            _isAtRest = _controller.Grounded && !_isOnPlatform && move == Vector2.zero && _controller.Velocity.sqrMagnitude < RestSpeed * RestSpeed;
         }
 
         /// A dead body falls to the ground, then leaves physics for good: nobody pushes it or bumps into it.
@@ -142,6 +152,7 @@ namespace Game.Scripts.Battle
             _controller.Velocity = Vector3.zero;
             _controller.Teleport(position, Quaternion.Euler(0f, yaw, 0f));
             _airborneTop = position.y;
+            _isAtRest = false;
         }
 
         /// Height of the last fall that ended on the ground, once; 0 when the body has not landed since the last call.
@@ -176,6 +187,7 @@ namespace Game.Scripts.Battle
         public void AddImpulse(Vector3 impulse)
         {
             _controller.Velocity += impulse;
+            _isAtRest = false;
         }
 
         /// Every tick: the config may be tuned while the game runs.
@@ -220,6 +232,7 @@ namespace Game.Scripts.Battle
                 || hit.collider.GetComponentInParent<IMovingPlatform>() is not { } platform)
                 return;
 
+            _isOnPlatform = true;
             Vector3 step = platform.GetStep(Runner.Tick);
 
             if (step == Vector3.zero)
