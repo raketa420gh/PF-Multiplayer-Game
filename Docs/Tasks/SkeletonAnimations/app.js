@@ -48,7 +48,7 @@ function stage(canvas, alpha) {
   const ours = rig(SK, geo, new THREE.MeshStandardMaterial({ map, roughness: .85, skinning: true })), bones = ours.bones, natives = {};
   const armer = (hands, seats, scale, turn) => { const props = [{}, {}]; return (side, kind) => { for (const k in props[side]) props[side][k].visible = false; if (!kind) return; let g = props[side][kind];
     if (!g) { g = props[side][kind] = weapon(kind); g.position.set(...seats[side]).divideScalar(scale); g.scale.setScalar(1 / scale); if (turn && kind === 'bow') g.rotation.x = -Math.PI / 2; hands[side].add(g); } g.visible = true; }; };
-  const arm = armer(['Right_Hand', 'Left_Hand'].map(n => bones[SK.bones.indexOf(n)]), [[-.05, -.02, 0], [.05, -.02, 0]], 1);
+  const arm = armer(['Right_Hand', 'Left_Hand'].map(n => bones[SK.bones.indexOf(n)]), [[-.054, -.024, 0], [.054, -.024, 0]], 1);
   const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), hips = new THREE.Vector3(), root = bones.findIndex((b, i) => SK.parent[i] < 0);
   const pose = (c, u) => { // u = 0..1 of the clip
     const d = clip(c.id), f = Math.min(u, 1) * (d.n - 1), i = Math.min(Math.floor(f), d.n - 1), j = Math.min(i + 1, d.n - 1), k = f - i, n = d.an.length, S = 1 / 32767;
@@ -67,7 +67,8 @@ function stage(canvas, alpha) {
     const w = F.weapons ? HANDS[c.w] || [] : []; N.arm(0, w[0]); N.arm(1, w[1]); ours.root.visible = false; for (const k in natives) natives[k].root.visible = natives[k] === N;
     N.root.updateMatrixWorld(true); hips.setFromMatrixPosition(N.bones[K.hip].matrixWorld);
   };
-  return { r, scene, cam, pose, poseOrig, hips };
+  const grip = new THREE.Vector3(), hand = (c, side, native) => { const K = native && window.RIGS[orig(c.id).rig], b = native ? natives[orig(c.id).rig].bones[K.hand[side]] : bones[SK.bones.indexOf(side ? 'Left_Hand' : 'Right_Hand')]; b.updateWorldMatrix(true, false); return b.localToWorld(grip.set(side ? .05 : -.05, -.01, 0).divideScalar(native ? K.scale : 1)); };
+  return { r, scene, cam, pose, poseOrig, hips, hand };
 }
 const HOLD = .6, phase = (c, t) => c.pose ? 0 : freeze !== null ? freeze : c.loop ? (t / c.dur) % 1 : Math.min(1, (t % (c.dur + HOLD)) / c.dur);
 const look = (cam, h, yaw, pitch, dist) => { const y = .46 + Math.max(0, h.y - .66); cam.position.set(h.x + Math.sin(yaw) * Math.cos(pitch) * dist, y + Math.sin(pitch) * dist, h.z + Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(h.x, y, h.z); };
@@ -103,21 +104,21 @@ function save() {
 const state = (t, bad) => { $('#state').textContent = t; $('#state').classList.toggle('bad', !!bad); };
 
 // ---------- big view ----------
-let bigPair = true, big, cur, t0 = 0, u = 0, play = true, rate = 1, yaw = .6, pitch = .16, dist = 2.7;
+let focus = -1, bigPair = true, big, cur, t0 = 0, u = 0, play = true, rate = 1, yaw = .6, pitch = .16, dist = 2.7;
 function open(c) { cur = c; u = 0; t0 = 0; play = true; big = big || stage($('#stage')); $('#big').classList.add('on'); $('#bt').textContent = c.title; $('#bm').textContent = `${SRC[c.src][0]} · ${c.clip || c.file} · ${secs(c)}`; $('#play').textContent = 'Пауза'; marks(); $('#play').focus(); }
 const close = () => { $('#big').classList.remove('on'); cur = null; }, step = d => { const i = shown.indexOf(cur); if (shown.length) open(shown[(i + d + shown.length) % shown.length]); };
 $('#close').onclick = close; $('#big').onclick = e => { if (e.target.id === 'big') close(); }; $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
 $('#by').onclick = () => pick(cur, 'yes'); $('#bx').onclick = () => pick(cur, 'no'); const toggle = () => { play = !play; $('#play').textContent = play ? 'Пауза' : 'Пуск'; }; $('#play').onclick = toggle;
 $('#seek').oninput = e => { if (play) toggle(); u = +e.target.value; t0 = u * cur.dur; };
 const RATES = [.25, .5, 1]; RATES.forEach(x => $('#rates').append(el('button', { textContent: '×' + String(x).replace('.', ','), onclick: () => setRate(x) }))); const setRate = x => { rate = x; [...$('#rates').children].forEach((b, i) => b.classList.toggle('on', RATES[i] === x)); }; setRate(1);
-const st = $('#stage'); st.onpointerdown = e => { st.setPointerCapture(e.pointerId); st.onpointermove = m => { yaw -= m.movementX * .008; pitch = Math.max(-.1, Math.min(1.45, pitch + m.movementY * .006)); }; }; st.onpointerup = st.onpointercancel = () => st.onpointermove = null; st.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(1.2, Math.min(6, dist * (1 + e.deltaY * .001))); }, { passive: false });
+const st = $('#stage'); st.onpointerdown = e => { st.setPointerCapture(e.pointerId); st.onpointermove = m => { yaw -= m.movementX * .008; pitch = Math.max(-.1, Math.min(1.45, pitch + m.movementY * .006)); }; }; st.onpointerup = st.onpointercancel = () => st.onpointermove = null; st.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(.9, Math.min(6, dist * (1 + e.deltaY * .001))); }, { passive: false });
 addEventListener('keydown', e => { if (!cur) return; if (e.code === 'Escape') close(); else if (e.target.id !== 'seek' && e.code === 'ArrowLeft') step(-1); else if (e.target.id !== 'seek' && e.code === 'ArrowRight') step(1); else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); } });
 
 // ---------- loop ----------
 const small = stage($('#gl'), true); small.r.setClearColor(0, 0); let last = 0, prev = 0;
 function frame(now) {
   requestAnimationFrame(frame); now /= 1000; const dt = Math.min(.1, now - prev); prev = now;
-  if (cur) { const w = st.clientWidth, h = st.clientHeight; if (play) t0 += dt * rate; u = play ? phase(cur, t0) : u; const s = big.r.getSize(new THREE.Vector2()); if (s.x !== w || s.y !== h) big.r.setSize(w, h, false); const n = bigPair ? 2 : 1; big.r.setScissorTest(true); for (let k = 0; k < n; k++) { const x = k * w / n; big.r.setViewport(x, 0, w / n, h); big.r.setScissor(x, 0, w / n, h); big.cam.aspect = w / n / h; big.cam.updateProjectionMatrix(); bigPair && !k ? big.poseOrig(cur, u) : big.pose(cur, u); look(big.cam, big.hips, yaw, pitch, dist); big.r.render(big.scene, big.cam); } $('#seek').value = u; $('#time').textContent = `${(u * cur.dur).toFixed(2)} / ${cur.dur.toFixed(2)} с`; return; }
+  if (cur) { const w = st.clientWidth, h = st.clientHeight; if (play) t0 += dt * rate; u = play ? phase(cur, t0) : u; const s = big.r.getSize(new THREE.Vector2()); if (s.x !== w || s.y !== h) big.r.setSize(w, h, false); const n = bigPair ? 2 : 1; big.r.setScissorTest(true); for (let k = 0; k < n; k++) { const x = k * w / n; big.r.setViewport(x, 0, w / n, h); big.r.setScissor(x, 0, w / n, h); big.cam.aspect = w / n / h; big.cam.updateProjectionMatrix(); bigPair && !k ? big.poseOrig(cur, u) : big.pose(cur, u); if (focus < 0) look(big.cam, big.hips, yaw, pitch, dist); else { const h = big.hand(cur, focus, bigPair && !k), d = dist * .17; big.cam.position.set(h.x + Math.sin(yaw) * Math.cos(pitch) * d, h.y + Math.sin(pitch) * d, h.z + Math.cos(yaw) * Math.cos(pitch) * d); big.cam.lookAt(h); } big.r.render(big.scene, big.cam); } $('#seek').value = u; $('#time').textContent = `${(u * cur.dur).toFixed(2)} / ${cur.dur.toFixed(2)} с`; return; }
   if (now - last < 1 / 34) return; last = now;
   const W = document.documentElement.clientWidth, H = document.documentElement.clientHeight, s = small.r.getSize(new THREE.Vector2()), top = $('#bar').offsetHeight; if (s.x !== W || s.y !== H) small.r.setSize(W, H, false);
   small.r.setScissorTest(false); small.r.clear(); small.r.setScissorTest(true);
@@ -132,6 +133,7 @@ $('#src').append(el('option', { value: 'all', textContent: 'Все источн�
 $('#weap').classList.add('on'); $('#weap').onclick = e => { F.weapons = !F.weapons; e.target.classList.toggle('on', F.weapons); };
 const setPair = v => { F.pair = v; document.body.classList.toggle('pair', v); $('#pair').classList.toggle('on', v); };
 $('#pair').onclick = () => setPair(!F.pair); $('#check').onclick = e => { F.check = !F.check; e.target.classList.toggle('on', F.check); setPair(F.check || F.pair); render(); scrollTo(0, 0); }; $('#bp').onclick = e => { bigPair = !bigPair; e.target.classList.toggle('on', bigPair); $('#cap').hidden = !bigPair; };
+const FOCUS = ['Кисть крупно', 'Правая кисть', 'Левая кисть']; $('#bh').onclick = e => { focus = focus === 1 ? -1 : focus + 1; e.target.textContent = FOCUS[focus + 1]; e.target.classList.toggle('on', focus >= 0); };
 if (args.has('check')) { F.check = true; $('#check').classList.add('on'); setPair(true); } if (args.has('pair')) setPair(true);
 $('#copy').onclick = async () => { const t = Object.keys(CATS).map(k => [CATS[k], LIST.filter(c => c.cat === k && picks[c.id] === 'yes')]).filter(g => g[1].length).map(g => g[0] + '\n' + g[1].map(c => `- ${c.title} (${c.id})`).join('\n')).join('\n\n'); if (!t) return state('Пока ничего не отмечено «Беру»', true); try { await navigator.clipboard.writeText(t); state('Список скопирован'); } catch (e) { state('Браузер не дал доступ к буферу обмена', true); } };
 $('#about').innerHTML = `<table><tr><th>Источник</th><th>Клипов</th><th>Подтверждение CC0</th></tr>${Object.entries(SRC).map(([k, v]) => `<tr><td><a href="${v[1]}" target="_blank" rel="noopener">${v[0]}</a></td><td>${LIST.filter(c => c.src === k).length}</td><td>${{ KK: 'License.txt в архиве и страница itch.io', OUT: 'Поле лицензии на OpenGameArt', M2M: 'LICENSE-CC0 в репозитории: модели, риги, анимации', UAL1: 'Страница пака; пак уже лежит в проекте', UAL2: 'Страница пака; пак уже лежит в проекте' }[k]}</td></tr>`).join('')}</table>

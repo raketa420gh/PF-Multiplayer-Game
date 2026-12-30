@@ -33,23 +33,29 @@ function source(c){
 }
 const CH={UpperArm:'LowerArm',LowerArm:'Hand',UpperLeg:'LowerLeg',LowerLeg:'Foot'},X=new V(1,0,0),Z=new V(0,0,1);
 const HEAVY=n=>n.replace(/^(Left|Right)_/,'');
-const rep=[],data=[];
+const rep=[],data=[];let wrist=0,wristId;const big={},armJump={};
 for(const c of L){
   const s=source(c),m=s.map,R=s.rest,has=!!R[m.Left_IndexProximal],sp=n=>R[Array.isArray(m[n])?m[n][0]:m[n]]?.p,inv={};for(const k in R)inv[k]=R[k].q.clone().invert();
   for(const k in m)for(const n of[m[k]].flat())if(!R[n])throw Error(c.id+' bone '+n);
   // rest alignment
   const D={};for(const S of['Left_','Right_']){for(const k in CH)D[S+k]=new Q().setFromUnitVectors(at(S+CH[k]).clone().sub(at(S+k)).normalize(),sp(S+CH[k]).clone().sub(sp(S+k)).normalize());
-    D[S+'Hand']=has?new Q().setFromUnitVectors(at(S+'MiddleProximal').clone().sub(at(S+'Hand')).normalize(),sp(S+'MiddleProximal').clone().sub(sp(S+'Hand')).normalize()):D[S+'LowerArm'];
-    if(has)for(const f of F)FS.forEach((k,i)=>{const n=S+f+k;D[n]=i<2?new Q().setFromUnitVectors(at(S+f+FS[i+1]).clone().sub(at(n)).normalize(),sp(S+f+FS[i+1]).clone().sub(sp(n)).normalize()):D[S+f+FS[1]]});}
+    // palm: heading and roll from the knuckles, then every phalanx by its own direction on top of the palm
+    const frame=(g)=>{const f=g('MiddleProximal').clone().sub(g('Hand')).normalize(),c=g('IndexProximal').clone().sub(g('PinkyProximal'));c.addScaledVector(f,-c.dot(f)).normalize();return new Q().setFromRotationMatrix(new T.Matrix4().makeBasis(f,new V().crossVectors(c,f),c))};
+    D[S+'Hand']=has?frame(n=>sp(S+n)).multiply(frame(n=>at(S+n)).invert()):D[S+'LowerArm'];
+    if(has)for(const f of F)FS.forEach((k,i)=>{const n=S+f+k,h=D[S+'Hand'];D[n]=i<2?new Q().setFromUnitVectors(at(S+f+FS[i+1]).clone().sub(at(n)).normalize().applyQuaternion(h),sp(S+f+FS[i+1]).clone().sub(sp(n)).normalize()).multiply(h):D[S+f+FS[1]]});}
   const mid=(w)=>w[m.Left_UpperLeg].p.clone().add(w[m.Right_UpperLeg].p).multiplyScalar(.5),sm=mid(R),tm=at('Left_UpperLeg').clone().add(at('Right_UpperLeg')).multiplyScalar(.5),legS=sp('Left_UpperLeg').distanceTo(sp('Left_LowerLeg'))+sp('Left_LowerLeg').distanceTo(sp('Left_Foot')),legT=at('Left_UpperLeg').distanceTo(at('Left_LowerLeg'))+at('Left_LowerLeg').distanceTo(at('Left_Foot')),ratio=legT/legS,hipOff=tm.clone().sub(at('Hips'));
-  const dur=s.t1-s.t0,N=c.f.includes('p')?1:Math.max(2,Math.round(dur*FPS)+1),W=[],P=[],origW=[];
+  const dur=s.t1-s.t0,N=c.f.includes('p')?1:Math.max(2,Math.round(dur*FPS)+1),W=[],P=[],origW=[],roll={};
   for(let i=0;i<N;i++){const w=s.at(N===1?s.t0:s.t0+dur*i/(N-1)),dl=n=>w[n].q.clone().multiply(inv[n]),out=[];
     BN.forEach((n,b)=>{const k=m[n];let q;if(k)q=Array.isArray(k)?dl(k[0]).slerp(dl(k[1]),.5):dl(k);
       else q=out[par[b]]?out[par[b]].clone():new Q();
       if(k&&D[n])q.multiply(D[n]);
-      if(!has){const x=n.match(/^(Left|Right)_(Thumb|Index|Middle|Ring|Pinky)(Proximal|Intermediate|Distal)$/);if(x){const l=x[1]==='Left',grip=l?/ss|dd|2h|bow|xbow|spear/.test(c.w):!!c.w;const z=x[2]==='Thumb'?(grip?.45:.15):(grip?[1.15,1.45,.9]:[.3,.35,.25])[FS.indexOf(x[3])];q=out[par[b]].clone().multiply(new Q().setFromAxisAngle(Z,l?-z:z));}}
+      if(!has){const x=n.match(/^(Left|Right)_(Thumb|Index|Middle|Ring|Pinky)(Proximal|Intermediate|Distal)$/);if(x){const l=x[1]==='Left',grip=l?/ss|dd|2h|bow|xbow|spear/.test(c.w):!!c.w;const k=FS.indexOf(x[3]);
+        if(x[2]==='Thumb')q=out[par[b]].clone().multiply(new Q().setFromAxisAngle(X,grip?[.75,.35,.3][k]:.1)).multiply(new Q().setFromAxisAngle(Z,(l?-1:1)*(grip?[-.1,.1,.5][k]:.1)));
+        else q=out[par[b]].clone().multiply(new Q().setFromAxisAngle(Z,(l?-1:1)*(grip?[1.2,1.5,.8]:[.25,.4,.25])[k]));}}
       if(c.src==='KK'&&c.w==='bow'){if(n==='Left_LowerArm')q.multiply(new Q().setFromAxisAngle(X,-.6));if(n==='Left_Hand')q.multiply(new Q().setFromAxisAngle(X,-Math.PI/2));} // the author's hand holds the bow palm down
       out[b]=q;});
+    // wrist roll: most of it belongs to the forearm, otherwise the carpals wring
+    for(const S of['Left_','Right_']){const l=BN.indexOf(S+'LowerArm'),h=BN.indexOf(S+'Hand'),ax=rest[h].clone().sub(rest[l]).normalize(),d=out[l].clone().invert().multiply(out[h]),t=ax.x*d.x+ax.y*d.y+ax.z*d.z;let an=2*Math.atan2(t,d.w);if(an>Math.PI)an-=2*Math.PI;if(an<-Math.PI)an+=2*Math.PI;if(roll[S]!==undefined)an+=2*Math.PI*Math.round((roll[S]-an)/2/Math.PI);roll[S]=an;out[l].multiply(new Q().setFromAxisAngle(ax,an*.7));if(Math.abs(an)>wrist){wrist=Math.abs(an);wristId=c.id}if(Math.abs(an)>1.9)(big[c.id]=Math.max(big[c.id]||0,Math.round(Math.abs(an)*57.3)))}
     const p=mid(w).sub(sm).multiplyScalar(ratio).add(tm).sub(hipOff.clone().applyQuaternion(out[0]));
     // feet: the ankle goes where the author put it, scaled by leg length; the knee keeps the author's direction
     for(const S of['Left_','Right_']){const u=BN.indexOf(S+'UpperLeg'),l=BN.indexOf(S+'LowerLeg'),f=BN.indexOf(S+'Foot'),h=rest[u].clone().sub(rest[0]).applyQuaternion(out[0]).add(p),t=rest[l].clone().sub(rest[u]),k=rest[f].clone().sub(rest[l]),A=t.length(),C=k.length(),
@@ -73,6 +79,7 @@ for(const c of L){
   P.forEach((p,i)=>p.y+=fix[i]);
   if(c.src==='KK'&&c.f.includes('a')){const y0=low.map((l,i)=>l+fix[i]);P.forEach((p,i)=>p.y-=Math.max(0,y0[i])*.5);} // short-legged rig: hops scale up twice
   const X0=c.f.includes('w')?P[0]:P[0];const cx=X0.x,cz=X0.z;P.forEach(p=>{p.x-=cx;p.z-=cz});
+  for(const n of['Left_LowerArm','Right_LowerArm']){const b=BN.indexOf(n);for(let i=1;i<N;i++){const a=W[i][b].angleTo(W[i-1][b])*57.3;const o=origW[i][m[n]].q.angleTo(origW[i-1][m[n]].q)*57.3,h=origW[i][m[n.replace('LowerArm','Hand')]].q.angleTo(origW[i-1][m[n.replace('LowerArm','Hand')]].q)*57.3;if(a>Math.max(o,h)+15)armJump[c.id]=[Math.round(a),Math.round(o),Math.round(h)]}}
   // pack locals
   const an=[],st={},qs=[];let jump=0;BN.forEach((_,b)=>{const l=W.map(o=>par[b]<0?o[b].clone():o[par[b]].clone().invert().multiply(o[b]));for(let i=1;i<N;i++){if(l[i].dot(l[i-1])<0)l[i].set(-l[i].x,-l[i].y,-l[i].z,-l[i].w);if(!/Thumb|Index|Middle|Ring|Pinky/.test(BN[b]))jump=Math.max(jump,l[i].angleTo(l[i-1]));}
     const same=l.every(q=>q.angleTo(l[0])<.002);if(same){if(l[0].angleTo(new Q())>.001)st[b]=l[0].toArray().map(x=>+x.toFixed(4))}else{an.push(b);qs.push(l)}});
@@ -99,3 +106,5 @@ for(const k in rigs){const g=rigs[k],H=.97/g.height;fs.writeFileSync(OUT+`orig-$
 for(const k in data)fs.writeFileSync(OUT+`clips-${k}.js`,'Object.assign(window.CLIPS??={},'+JSON.stringify(data[k])+');\n');
 fs.writeFileSync(OUT+'list.js','window.LIST='+JSON.stringify(L.map(({id,src,file,clip,cat,title,w,f,note,dur})=>({id,src,file,clip,cat,title,w,loop:f.includes('l'),pose:f.includes('p'),note,dur})),null,0).replace(/\},\{/g,'},\n{')+';\n');
 fs.writeFileSync(SC+'/w/report.txt',rep.join('\n'));
+
+console.log('max wrist roll before sharing',(wrist*57.3).toFixed(0),wristId,'over 110:',JSON.stringify(big),'forearm jumps:',JSON.stringify(armJump));
