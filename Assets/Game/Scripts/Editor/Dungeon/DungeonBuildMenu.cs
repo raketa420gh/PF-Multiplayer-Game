@@ -104,6 +104,13 @@ namespace Game.Scripts.Editor.Dungeon
             DungeonContentBuilder.BuildLeatherCoif();
         }
 
+        /// The skeleton monsters (clips, controllers, weapons, prefabs), without the full content build.
+        [MenuItem("Tools/Game/Dungeon/Build Skeletons")]
+        public static void BuildSkeletons()
+        {
+            DungeonContentBuilder.RebuildSkeletons();
+        }
+
         [MenuItem("Tools/Game/Dungeon/Build Scene")]
         public static void BuildScene()
         {

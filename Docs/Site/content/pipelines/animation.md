@@ -72,6 +72,6 @@
 - **Предмет пояса в кулаке.** Дочерний `Grip` лежит на ладони (z — к большому пальцу, y — к костяшкам, предмет со стороны +x), `HandItem` сам сдвигает его от сокета к ладони. Сокет во всех клипах с предметом стоит одинаково: правка сокета в одном `Hold` даёт рывок на стыках. Проверка: `ClipPreview.Sides`.
 - FP busy-состояния и equip/unequip: `RebuildFirstPerson()` за секунды (что откатить после — [Сборка и пересборка](#/pipelines/build)).
 - Ноги игрока: Mixamo/UAL через `RecordLegs` ([3D и арт](#/pipelines/art)). В игре `HoldUpperBody` ставит таз в rest − `IdleDrop` и заново ставит стопы IK.
-- Мобы-скелеты используют своё оружие каталога и свои клипы (`SkeletonSwordMotions`). Монстры без гуманоидного рига получают свой аниматор или риг в коде ([Контент подземелья](#/pipelines/dungeon-content)).
+- Мобы-скелеты используют своё оружие каталога и свои клипы на всё тело (`SkeletonClipBuilder`, `IsWholeBody`). Монстры без гуманоидного рига получают свой аниматор или риг в коде ([Контент подземелья](#/pipelines/dungeon-content)).
 
 **Источники:** [Видео → анимация](#/pipelines/video-to-anim), `tools/video_to_animation/BRIEF.md`; memory: `animation-design-rules.md`, `animation-rig-gotchas.md`, `battle-asset-pipeline.md`, `footage-reference.md`, `footage-solver-notes.md`, `video-to-animation-task.md`, `new-weapon-pipeline-quirks.md`, `mixamo-locomotion-import.md`, `play-test-recipes.md`, `spider-nest-task.md`.

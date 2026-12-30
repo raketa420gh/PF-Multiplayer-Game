@@ -92,19 +92,7 @@ namespace Game.Scripts.Editor.Dungeon
             BuildPreviewRig(pieceSet);
 
             BuildAdventurer(loadouts, arrow, orb, database, classes, config, weapons, worldItem, corpse, campfire, pieceSet, zone, vfx);
-            BuildMonster(new MonsterDef { Name = "SkeletonSwordsman", IsDormant = true, DisplayName = "Skeleton Swordsman", Health = 117, Damage = 1.5f, MoveSpeed = 220f, ActionSpeed = 1f, Aggro = 10f, PicksAttack = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonSword), Experience = 25, Scale = 1f, Limp = 0.8f, IsBursting = true, IsDirect = true },
-                loadouts, arrow, orb, database, pieceSet);
-            BuildMonster(new MonsterDef { Name = "SkeletonArcher", IsDormant = true, DisplayName = "Skeleton Archer", Health = 70, Damage = 1f, MoveSpeed = 210f, ActionSpeed = 0.85f, Aggro = 14f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.Bow), Experience = 25, Loot = loot["Monster"], Scale = 1f, IsBursting = true },
-                loadouts, arrow, orb, database, pieceSet);
-            BuildMonster(new MonsterDef { Name = "SkeletonCrossbowman", IsDormant = true, DisplayName = "Skeleton Crossbowman", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 0.8f, Aggro = 15f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonCrossbow), Experience = 30, Loot = loot["Monster"], Scale = 1f, IsBursting = true },
-                loadouts, arrow, orb, database, pieceSet);
-            BuildMonster(new MonsterDef { Name = "SkeletonWarrior", IsDormant = true, DisplayName = "Skeleton Warrior", Health = 165, Damage = 1.3f, MoveSpeed = 200f, ActionSpeed = 0.65f, Aggro = 10f, CanBlock = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SwordEcu), Experience = 40, Loot = loot["Warrior"], Scale = 1f,
-                Armor = 0.15f, IsBursting = true }, loadouts, arrow, orb, database, pieceSet);
-            // Caster: patrols a small area at a walk, turns to the target, casts for 3 s, then holds a dark beam on its chest (MonsterSpellComponent).
-            BuildMonster(new MonsterDef { Name = "SkeletonMage", Model = "SkeletonMage", DisplayName = "Skeleton Mage", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 1f, Aggro = 13f,
-                WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonStaff), Experience = 35, Loot = loot["Mage"], Scale = 1f, IsDirect = true, Patrol = 3.5f,
-                Spell = new MonsterSpell { Range = 12f, CastTime = 3f, TickInterval = 0.5f, TickDamage = 5, StartAngle = 10f, BackAngle = 100f, TrackSpeed = 45f } },
-                loadouts, arrow, orb, database, pieceSet);
+            BuildSkeletons(loadouts, arrow, orb, database, loot, pieceSet);
             // Living statue (DD-032): a guardian statue of the decor that walks while nobody looks at it and punches fast and light.
             BuildStatue(new MonsterDef { Name = "LivingStatue", DisplayName = "Living Statue", Health = 150, Damage = 1f, MoveSpeed = 250f, ActionSpeed = 1.2f, Aggro = 12f,
                 WeaponIndex = Catalog(DungeonWeaponLibrary.Fists), Experience = 40, Scale = 1f, IsDirect = true, Armor = 0.3f, Pause = new Vector2(0.15f, 0.45f) },
@@ -1633,6 +1621,35 @@ namespace Game.Scripts.Editor.Dungeon
             return config;
         }
 
+        /// The skeleton monsters alone, without the full build: their clips, controllers, weapons and prefabs.
+        public static void RebuildSkeletons()
+        {
+            SkeletonClipBuilder.Build();
+            BattleContentBuilder.Loadout[] loadouts = BattleContentBuilder.BuildWeapons(out GameObject arrow, out GameObject orb);
+            ItemDatabase database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(DatabasePath);
+            BuildSkeletons(loadouts, arrow, orb, database, BuildLootTables(database), AssetDatabase.LoadAssetAtPath<ArmorPieceSetConfig>($"{ConfigsFolder}/ArmorPieces.asset"));
+            CombatSoundBuilder.Build();
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void BuildSkeletons(BattleContentBuilder.Loadout[] loadouts, GameObject arrow, GameObject orb, ItemDatabase database,
+            Dictionary<string, LootTableConfig> loot, ArmorPieceSetConfig pieceSet)
+        {
+            BuildMonster(new MonsterDef { Name = "SkeletonSwordsman", IsDormant = true, DisplayName = "Skeleton Swordsman", Health = 117, Damage = 1.5f, MoveSpeed = 220f, ActionSpeed = 1f, Aggro = 10f, PicksAttack = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonSword), Experience = 25, Scale = 1f, IsBursting = true, IsDirect = true, Patrol = 3.5f },
+                loadouts, arrow, orb, database, pieceSet);
+            BuildMonster(new MonsterDef { Name = "SkeletonArcher", IsDormant = true, Patrol = 3.5f, DisplayName = "Skeleton Archer", Health = 70, Damage = 1f, MoveSpeed = 210f, ActionSpeed = 0.85f, Aggro = 14f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.Bow), Experience = 25, Loot = loot["Monster"], Scale = 1f, IsBursting = true },
+                loadouts, arrow, orb, database, pieceSet);
+            BuildMonster(new MonsterDef { Name = "SkeletonCrossbowman", IsDormant = true, Patrol = 3.5f, DisplayName = "Skeleton Crossbowman", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 0.8f, Aggro = 15f, IsRanged = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonCrossbow), Experience = 30, Loot = loot["Monster"], Scale = 1f, IsBursting = true },
+                loadouts, arrow, orb, database, pieceSet);
+            BuildMonster(new MonsterDef { Name = "SkeletonWarrior", IsDormant = true, Patrol = 3.5f, PicksAttack = true, DisplayName = "Skeleton Warrior", Health = 165, Damage = 1.3f, MoveSpeed = 200f, ActionSpeed = 0.85f, Aggro = 10f, CanBlock = true, WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonSwordEcu), Experience = 40, Loot = loot["Warrior"], Scale = 1f,
+                Armor = 0.15f, IsBursting = true }, loadouts, arrow, orb, database, pieceSet);
+            // Caster: patrols a small area at a walk, turns to the target, casts for 3 s, then holds a dark beam on its chest (MonsterSpellComponent).
+            BuildMonster(new MonsterDef { Name = "SkeletonMage", Model = "SkeletonMage", DisplayName = "Skeleton Mage", Health = 80, Damage = 1f, MoveSpeed = 200f, ActionSpeed = 1f, Aggro = 13f,
+                WeaponIndex = Catalog(DungeonWeaponLibrary.SkeletonStaff), Experience = 35, Loot = loot["Mage"], Scale = 1f, IsDirect = true, Patrol = 3.5f,
+                Spell = new MonsterSpell { Range = 12f, CastTime = 3f, TickInterval = 0.5f, TickDamage = 5, StartAngle = 10f, BackAngle = 100f, TrackSpeed = 45f } },
+                loadouts, arrow, orb, database, pieceSet);
+        }
+
         private static void BuildMonster(MonsterDef def, BattleContentBuilder.Loadout[] loadouts, GameObject arrow, GameObject orb, ItemDatabase database,
             ArmorPieceSetConfig pieceSet)
         {
@@ -1642,6 +1659,7 @@ namespace Game.Scripts.Editor.Dungeon
             BattleEditorUtility.Set(parts.Fighter, "_respawnDelay", 0f);
             parts.Animator.transform.localScale = Vector3.one * def.Scale;
             DungeonSkeletonBuilder.Attach(root, parts.Animator, def.Model, def.Limp);
+            SkeletonClipBuilder.Attach(root, parts.Animator, def.Name);
 
             root.GetComponent<CharacterController>().radius = 0.3f * def.Scale;
             root.GetComponent<CharacterController>().height = 1.85f * def.Scale;
@@ -1659,6 +1677,11 @@ namespace Game.Scripts.Editor.Dungeon
 
             // The dead skeleton is a heap at its feet: the loot trigger covers the heap.
             MonsterComponent monster = AddMonsterLogic(parts, def, config, database, pieceSet, new Vector3(0f, 0.4f, 0f) * def.Scale, new Vector3(1.4f, 0.8f, 1.6f) * def.Scale);
+
+            SerializedObject calm = new SerializedObject(root.AddComponent<MonsterCalmComponent>());
+            BattleEditorUtility.Set(calm, "_monster", monster);
+            BattleEditorUtility.Set(calm, "_anim", root.GetComponent<FighterAnimComponent>());
+            calm.ApplyModifiedPropertiesWithoutUndo();
 
             if (def.IsDormant)
                 DungeonSkeletonBuilder.AddFold(root, parts.Animator, monster);

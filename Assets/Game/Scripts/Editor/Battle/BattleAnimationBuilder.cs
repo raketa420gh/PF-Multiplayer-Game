@@ -96,6 +96,7 @@ namespace Game.Scripts.Editor.Battle
         {
             BattleEditorUtility.EnsureFolder(BattleEditorUtility.AnimationsFolder);
             BattleCharacterBuilder.Build();
+            weapons = weapons.Where(weapon => !weapon.IsWholeBody).ToArray();
 
             using BattlePoseRig rig = new BattlePoseRig();
 
@@ -135,7 +136,6 @@ namespace Game.Scripts.Editor.Battle
             QuarterstaffMotions.Bake();
             FalchionMotions.Bake();
             HalberdMotions.Bake();
-            SkeletonSwordMotions.Bake();
             BakeShieldSwings(weapons);
             // Weapons captured whole-body from the footage (Docs/Tasks/WeaponAnimations/<weapon>/weapon.json "game"): their swings,
             // footwork and deflect, the shield pairs' too, over whatever was made of them above.
@@ -143,6 +143,7 @@ namespace Game.Scripts.Editor.Battle
             // Over all of them: how the shield is carried through the pairs' swings.
             Debug.Log($"[{nameof(FootageMocap)}] {FootageMocap.BakeShields(weapons)}");
             StoreMarkers(weapons);
+            Dungeon.SkeletonClipBuilder.Build();
 
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();

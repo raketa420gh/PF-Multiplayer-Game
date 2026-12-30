@@ -44,7 +44,7 @@ Build Content дополнительно собирает medieval-пропы (`
 ### Как добавить монстра
 
 1. **Модель.** Tripo → `Assets/Game/Models/Monsters/<Name>/` (см. [3D и арт](#/pipelines/art)). Гуманоид садится на скелет через `DungeonSkeletonBuilder.Attach`. Всё остальное получает свой аниматор (`CreatureAnimComponent` + билдер монстра) или риг в коде, как паук.
-2. **Атаки.** Если монстр держит оружие, в каталог добавляется новое оружие (как `SkeletonStaff`, добавлен **последним**) со своими позами в `DungeonWeaponLibrary`. Дальше Battle rebuild. Свои атаки мобов: `SkeletonSwordMotions.cs` как пример.
+2. **Атаки.** Если монстр держит оружие, в каталог добавляется новое оружие (как `SkeletonStaff`, добавлен **последним**) со своими позами в `DungeonWeaponLibrary`. Дальше Battle rebuild. Свои атаки мобов: `SkeletonClipBuilder.cs` как пример.
 3. **Конфиг и префаб.** Вызов `BuildMonster(new MonsterDef { … })` (или свой `BuildX`) в `DungeonContentBuilder.Build`, таблица лута в `BuildLootTables`.
 4. **Тело и хитбоксы.** Мелкому монстру нужен свой body-конфиг без spine pivots, как `SpiderBody.asset`: на стандартном `Body` луч атаки поворачивается вокруг человеческого позвоночника в пол. Хитбоксы на костях, Animator `AlwaysAnimate`. Правило блокеров: `playerCC 0.36 + monsterBlocker ≥ playerBlocker 0.528 + monsterCC`, иначе игрок толкает монстра.
 5. **Бюджет хитбоксов Fusion.** `HitboxDefaultCapacity` 4096 в `NetworkProjectConfig.fusion` фиксирован. Если его превысить, **все** мили-трейсы молча перестают попадать. Пересчитать `FighterComponent.All × HitboxRoot.Hitboxes.Length` (гуманоид = 27, летающая голова = 1).

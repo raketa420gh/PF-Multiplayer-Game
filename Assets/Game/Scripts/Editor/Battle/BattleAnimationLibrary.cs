@@ -102,6 +102,8 @@ namespace Game.Scripts.Editor.Battle
         /// How far (degrees) a weapon laid over by BodyPose.Lean may turn in the closed fist; the wrist and the arm take the
         /// rest, so the fingers stay wrapped round the grip. 0 = the whole lean turns in the palm.
         public float PalmLean;
+        /// Its motions are clips of the whole body made apart from the pose library (SkeletonClipBuilder); the poses here are not played.
+        public bool IsWholeBody;
         /// How far from the wrist (metres) the main fist closes on the grip; 0 = BattlePoseRig.PalmOffset, at the fingertips of a
         /// short grip. Deeper takes it into the middle of the fist, the fingers round it.
         public float PalmDepth;

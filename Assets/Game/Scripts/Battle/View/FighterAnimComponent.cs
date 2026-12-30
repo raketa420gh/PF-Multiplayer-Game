@@ -91,6 +91,12 @@ namespace Game.Scripts.Battle
         public const float AbilityTime = 40f / 60f;
         /// The skill takes effect here, with the hands at the top of the view.
         public const float AbilityPeak = 16f / 60f;
+        /// Only in the controllers of monsters whose clips carry the whole body: standing and roaming slack while nobody is noticed, a shake
+        /// of the bones, and the number a monster picks its share of the variants with.
+        public const string CalmState = "Calm";
+        public const string CalmShakeState = "CalmShake";
+        public const string VariantParam = "Variant";
+        public const int VariantCount = 3;
         public const string HitChestState = "HitChest";
         public const string HitHeadState = "HitHead";
         public const string HitStaggerState = "HitStagger";
@@ -153,12 +159,18 @@ namespace Game.Scripts.Battle
         [SerializeField, Tooltip("Upward speed that counts as a jump: the legs push off at once instead of waiting for the air delay")]
         private float _jumpSpeed = 2f;
 
+        [SerializeField, Tooltip("The clips carry the whole body (skeleton monsters): at rest the base layer plays all of it, a standing action plays on both layers")]
+        private bool _isWholeBody;
+
         private const int BaseLayer = 0;
         private const int UpperLayer = 1;
         private const int HitLayer = 2;
         /// The pick-up layer fades in and out this fast; its clip starts and ends with the hand below the view.
         private const float PickUpFade = 0.06f;
         private const float RestSpeed = 0.3f;
+        private const float CalmShakeTime = 2.4f;
+        /// A monster drops its fighting stance and takes it up again this slowly.
+        private const float CalmFadeTime = 0.35f;
         /// The rocking of a carried weapon comes in and goes out with the run this fast, per second.
         private const float SwayRise = 4f;
         /// The weapon at rest while its owner stands: the share of its run sway and the seconds of one slow swing.
@@ -177,6 +189,9 @@ namespace Game.Scripts.Battle
         private static readonly int s_land = Animator.StringToHash(LandState);
         private static readonly int s_rest = Animator.StringToHash(RestState);
         private static readonly int s_death = Animator.StringToHash(DeathState);
+        private static readonly int s_calm = Animator.StringToHash(CalmState);
+        private static readonly int s_calmShake = Animator.StringToHash(CalmShakeState);
+        private static readonly int s_variant = Animator.StringToHash(VariantParam);
         private static readonly int s_actionSpeed = Animator.StringToHash(ActionSpeedParam);
         private static readonly int s_hitStagger = Animator.StringToHash(HitStaggerState);
         private static readonly int s_hold = Animator.StringToHash(HoldState);
@@ -231,6 +246,8 @@ namespace Game.Scripts.Battle
             public int Stance;
         }
 
+        private bool IsAtRest => _fighter.Combat.State is CombatState.Idle or CombatState.Stagger or CombatState.Equip;
+
         private WeaponStates[] _weaponStates;
         private int[] _stances;
         private Transform[] _sockets;
@@ -245,6 +262,11 @@ namespace Game.Scripts.Battle
         private Vector3 _lean;
         private float _hitTime;
         private float _upperWeight = 1f;
+        private float _aliveWeight = 1f;
+        private float _upperTime;
+        private float _upperFade;
+        private bool _isCalm;
+        private float _shakeLeft;
         private float _lowerLeft;
         private float _landLeft;
         private bool _isFirstPerson;
@@ -315,6 +337,9 @@ namespace Game.Scripts.Battle
 
             _stances = _weaponStates.Select(states => states.Stance).Where(stance => stance != 0).Distinct().ToArray();
 
+            if (_isWholeBody)
+                _animator.SetFloat(s_variant, Object.Id.Raw % VariantCount);
+
             _isFirstPerson = HasInputAuthority;
             _fighter.Receiver.OnHitEvent += OnHitEvent;
 
@@ -335,8 +360,8 @@ namespace Game.Scripts.Battle
             float deltaTime = Time.deltaTime;
             bool isAlive = _fighter.Health.IsAlive;
 
-            UpdateLocomotion(isAlive, deltaTime);
             UpdateUpperBody(isAlive, deltaTime);
+            UpdateLocomotion(isAlive, deltaTime);
             float pickUp = UpdatePickUp(isAlive);
             UpdateArms(pickUp, deltaTime);
             UpdatePitch();
@@ -361,6 +386,18 @@ namespace Game.Scripts.Battle
             _isDeathSkipped = isSkipped;
         }
 
+        /// While set, a monster stands and roams slack instead of in its fighting stance.
+        public void SetCalm(bool isCalm)
+        {
+            _isCalm = isCalm;
+        }
+
+        /// A calm monster that stands shakes its bones once.
+        public void PlayCalmShake()
+        {
+            _shakeLeft = CalmShakeTime;
+        }
+
         /// Seconds since the fighter last took something from the floor: the left hand plays the pick-up over the rest for PickUpTime.
         public void SetPickUp(float time)
         {
@@ -382,14 +419,15 @@ namespace Game.Scripts.Battle
             if (_spineBones.Length == 0)
                 return;
 
-            HoldChest(transform, _hips, _hipsRest, _spineBones, _upperWeight);
+            if (!_isWholeBody)
+                HoldChest(transform, _hips, _hipsRest, _spineBones, _upperWeight);
 
             // The flinch kicks in at once and fades; the lean chases it, so the torso eases away from the blow instead of snapping.
             _flinch = Vector3.Lerp(_flinch, Vector3.zero, _flinchDecay * Time.deltaTime);
             _lean = Vector3.Lerp(_lean, _flinch, _leanRise * Time.deltaTime);
 
             Vector3 axis = transform.right;
-            Quaternion step = Quaternion.AngleAxis(_pitch * _upperWeight / _spineBones.Length, axis);
+            Quaternion step = Quaternion.AngleAxis(_pitch * _aliveWeight / _spineBones.Length, axis);
 
             foreach (Transform bone in _spineBones)
                 bone.rotation = step * bone.rotation;
@@ -401,7 +439,9 @@ namespace Game.Scripts.Battle
 
             SwayWeapon();
             KnockArms();
-            HoldUpperBody();
+
+            if (!_isWholeBody)
+                HoldUpperBody();
         }
 
         /// A stance may turn the pelvis along with the legs. The turn is taken back evenly up the spine: the chest, the arms and
@@ -487,6 +527,7 @@ namespace Game.Scripts.Battle
 
             _airTime = move.IsGrounded ? 0f : _airTime + deltaTime;
             _landLeft -= deltaTime;
+            _shakeLeft -= deltaTime;
 
             bool wasInAir = _baseState == s_air || _baseState == s_jump;
             bool isRising = !move.IsGrounded && move.Velocity.y > _jumpSpeed;
@@ -521,8 +562,28 @@ namespace Game.Scripts.Battle
                 state = _isSeated ? s_rest : s_locomotion;
                 fadeTime = _baseState == s_land && isStill ? LandFadeTime : state == s_rest || _baseState == s_rest ? FighterMoveComponent.SitTime : FadeTime;
 
+                if (_isWholeBody)
+                {
+                    // Standing, the body plays the action of the upper layer from head to foot.
+                    if (isStill && !IsAtRest && _animator.HasState(BaseLayer, _upperState))
+                    {
+                        state = _upperState;
+                        time = _upperTime;
+                        token = _upperToken;
+                        fadeTime = _upperFade;
+                    }
+                    else if (_isCalm && IsAtRest)
+                    {
+                        state = _shakeLeft > 0f && isStill ? s_calmShake : s_calm;
+                        fadeTime = CalmFadeTime;
+                    }
+                    else if (_baseState == s_calm || _baseState == s_calmShake)
+                    {
+                        fadeTime = CalmFadeTime;
+                    }
+                }
                 // One who strikes without walking steps into the swing.
-                if (isStill && combat.State == CombatState.Attack)
+                else if (isStill && combat.State == CombatState.Attack)
                 {
                     WeaponStates states = _weaponStates[combat.IsOffAttack ? combat.OffWeaponIndex : combat.WeaponIndex];
                     state = combat.IsRiposte ? states.RiposteLegs : states.AttackLegs[Mathf.Min(combat.AttackIndex, states.AttackLegs.Length - 1)];
@@ -542,11 +603,13 @@ namespace Game.Scripts.Battle
 
         private void UpdateUpperBody(bool isAlive, float deltaTime)
         {
-            _upperWeight = Mathf.MoveTowards(_upperWeight, isAlive ? 1f : 0f, deltaTime * 5f);
+            _aliveWeight = Mathf.MoveTowards(_aliveWeight, isAlive ? 1f : 0f, deltaTime * 5f);
+            // At rest a whole-body monster is all on the base layer, arms and all.
+            _upperWeight = !_isWholeBody ? _aliveWeight : Mathf.MoveTowards(_upperWeight, isAlive && !IsAtRest ? 1f : 0f, deltaTime / FadeTime);
             _animator.SetLayerWeight(UpperLayer, _upperWeight);
 
             _hitTime = Mathf.Max(0f, _hitTime - deltaTime);
-            _animator.SetLayerWeight(HitLayer, Mathf.Clamp01(_hitTime / FadeTime) * _hitReactionWeight * _upperWeight);
+            _animator.SetLayerWeight(HitLayer, Mathf.Clamp01(_hitTime / FadeTime) * _hitReactionWeight * _aliveWeight);
 
             CombatComponent combat = _fighter.Combat;
             WeaponConfig weapon = combat.Weapon;
@@ -662,6 +725,8 @@ namespace Game.Scripts.Battle
 
             _upperState = state;
             _upperToken = token;
+            _upperTime = time;
+            _upperFade = fadeTime;
             _animator.CrossFadeInFixedTime(state, fadeTime, UpperLayer, time);
         }
 

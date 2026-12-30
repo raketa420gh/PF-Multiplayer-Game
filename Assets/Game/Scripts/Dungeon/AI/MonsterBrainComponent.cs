@@ -49,8 +49,8 @@ namespace Game.Scripts.Dungeon
         private const float HomeRadius = 0.8f;
         private const float WaypointRadius = 0.5f;
         private const int ReachSamples = 24;
-        /// How close the blade has to pass the target's eyes to count as reaching the head.
-        private const float HeadRadius = 0.18f;
+        /// How close the blade has to pass the target's eyes or chest to count as reaching it.
+        private const float BlowRadius = 0.18f;
         /// A caster that lost its target walks back in this much nearer than its beam reaches before it starts again.
         private const float CastRangeMargin = 1.5f;
         /// Seconds a patrolling monster lingers at each point, and gives up on one it cannot reach.
@@ -352,7 +352,7 @@ namespace Game.Scripts.Dungeon
             int attack = config.PicksAttack ? _nextAttack % weapon.Attacks.Length : 0;
             // Up close it swings anyway: a crouched target's head may be under every arc.
             bool isInReach = config.LungeImpulse > 0f ? distance <= reach * 1.6f
-                : distance <= reach * 0.5f || ReachesHead(weapon, weapon.Attacks[attack], distance <= reach);
+                : distance <= reach * 0.5f || ReachesBody(weapon, weapon.Attacks[attack], distance <= reach);
 
             // Out of reach it walks straight at the target: strafing on the way in only circles it.
             if (!isInReach)
@@ -410,14 +410,15 @@ namespace Game.Scripts.Dungeon
                 _spell.Channel();
         }
 
-        /// Whether the blade of this swing, as it would sweep from where the monster stands now, passes through the target's head;
+        /// Whether the blade of this swing, as it would sweep from where the monster stands now, passes through the target's head or chest;
         /// a weapon without baked traces falls back to its nominal reach.
-        private bool ReachesHead(WeaponConfig weapon, MeleeAttackConfig attack, bool fallback)
+        private bool ReachesBody(WeaponConfig weapon, MeleeAttackConfig attack, bool fallback)
         {
             if (!attack.EvaluateTrace(0f, weapon.IsMirrored, out _, out _))
                 return fallback;
 
             Vector3 head = _target.Fighter.Body.EyePosition;
+            Vector3 chest = _target.Fighter.Body.ChestPosition;
             FighterBodyComponent body = _fighter.Body;
 
             for (int i = 0; i <= ReachSamples; i++)
@@ -425,18 +426,19 @@ namespace Game.Scripts.Dungeon
                 attack.EvaluateTrace(Mathf.Lerp(attack.ActiveStart, attack.ActiveEnd, i / (float)ReachSamples), weapon.IsMirrored, out Vector3 basePoint, out Vector3 tipPoint);
                 Vector3 from = body.UpperToWorld(basePoint);
                 Vector3 to = body.UpperToWorld(tipPoint);
-                Vector3 closest = from + Vector3.Project(head - from, to - from);
 
-                if (Vector3.Dot(closest - from, to - from) < 0f)
-                    closest = from;
-                else if ((closest - from).sqrMagnitude > (to - from).sqrMagnitude)
-                    closest = to;
-
-                if ((closest - head).sqrMagnitude <= HeadRadius * HeadRadius)
+                if (IsNear(head, from, to) || IsNear(chest, from, to))
                     return true;
             }
 
             return false;
+        }
+
+        private static bool IsNear(Vector3 point, Vector3 from, Vector3 to)
+        {
+            float along = Mathf.Clamp01(Vector3.Dot(point - from, to - from) / Mathf.Max((to - from).sqrMagnitude, 1e-6f));
+
+            return (Vector3.Lerp(from, to, along) - point).sqrMagnitude <= BlowRadius * BlowRadius;
         }
 
         /// Flying heads screech through the windup, then ram the spot where the target stood when the screech began.

@@ -38,8 +38,9 @@ namespace Game.Scripts.Editor.Dungeon
         public const string Club = "Club";
         public const string ClubShield = "ClubShield";
         public const string ClubEcu = "ClubEcu";
-        /// Monster weapon: the arming sword as a skeleton swings it (SkeletonSwordMotions).
+        /// Monster weapon: the arming sword as a skeleton swings it (SkeletonClipBuilder), alone and with an écu.
         public const string SkeletonSword = "SkeletonSword";
+        public const string SkeletonSwordEcu = "SkeletonSwordEcu";
         public const string FlangedMace = "FlangedMace";
         public const string FlangedMaceShield = "FlangedMaceShield";
         public const string FlangedMaceEcu = "FlangedMaceEcu";
@@ -109,7 +110,7 @@ namespace Game.Scripts.Editor.Dungeon
         public static readonly string[] CatalogOrder =
         {
             SwordShield, Bow, SwordShieldLeft, Fists, ArmingSword, BattleAxe, Crossbow, Staff, MaceShield, Spellbook, RatBite, MorningStar, SwordEcu, MaceEcu, VikingSword, VikingShield, VikingEcu, Torch, Misericorde, MisericordeShield, MisericordeEcu, Poniard,
-            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow, WarMaul, SkeletonStaff, Spear, Falchion, FalchionShield, FalchionEcu, Halberd, Pitchfork, Quarterstaff
+            FistsShield, FistsEcu, Zweihander, Club, ClubShield, ClubEcu, SkeletonSword, FlangedMace, FlangedMaceShield, FlangedMaceEcu, SkeletonCrossbow, WarMaul, SkeletonStaff, Spear, Falchion, FalchionShield, FalchionEcu, Halberd, Pitchfork, Quarterstaff, SkeletonSwordEcu
         };
 
         private static readonly string[] s_drawnOverShoulder = { ArmingSword, BattleAxe, Staff, VikingSword, Misericorde, Poniard };
@@ -323,7 +324,8 @@ namespace Game.Scripts.Editor.Dungeon
                 CreatePoniard(),
                 CreateZweihander(),
                 CreateClub(),
-                CreateSkeletonSword(),
+                CreateSkeletonSword(false),
+                CreateSkeletonSword(true),
                 CreateFlangedMace(),
                 CreateCrossbow(SkeletonCrossbow, "Skeleton Crossbow", SkeletonCrossbowDrop),
                 CreateWarMaul(),
@@ -746,15 +748,22 @@ namespace Game.Scripts.Editor.Dungeon
             return (attacks, Get("riposte") is SwordMotion riposte ? Attack(riposte, riposteDamage, null) : null);
         }
 
-        /// The arming sword in a skeleton's hand (Dark and Darker's Skeleton Footman, SkeletonSwordMotions): hunched over the
-        /// point dragged on the floor, it either cuts down the slant from over the right shoulder or straight down from over
-        /// the head. Each cut starts from the rest (MonsterConfig.PicksAttack); there is no block and no riposte.
-        private static WeaponDefinition CreateSkeletonSword()
+        /// The arming sword in a skeleton's hand, alone or with an écu: a cut from over the head or a lunging stab, each from the rest
+        /// (MonsterConfig.PicksAttack). Its motions are clips of the whole body (SkeletonClipBuilder); there is no riposte.
+        private static WeaponDefinition CreateSkeletonSword(bool hasShield)
         {
-            WeaponDefinition sword = FromFootage(SkeletonSwordMotions.Read(), SkeletonSwordMotions.Spec, new[] { 27, 27 }, 0, 0.7f);
-            sword.Prefix = SkeletonSword;
+            WeaponDefinition sword = CreateArmingSword();
             sword.DisplayName = "Skeleton Sword";
-            sword.Kind = WeaponKind.OneHanded;
+
+            if (hasShield)
+                sword = WithShield(sword, CreateEcu(), SkeletonSwordEcu, "Écu");
+            else
+                sword.CanBlock = false;
+
+            sword.Prefix = hasShield ? SkeletonSwordEcu : SkeletonSword;
+            sword.IsWholeBody = true;
+            sword.Attacks = SkeletonClipBuilder.Attacks(27);
+            sword.Riposte = null;
             sword.Reach = 1.4f;
             sword.DeflectDuration = 0.6f;
 

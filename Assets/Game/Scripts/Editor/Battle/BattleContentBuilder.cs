@@ -121,6 +121,7 @@ namespace Game.Scripts.Editor.Battle
                 [DungeonWeaponLibrary.Pitchfork] = new[] { (pitchfork, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.Quarterstaff] = new[] { (quarterstaff, WeaponSocket.RightHand) },
                 [DungeonWeaponLibrary.SkeletonSword] = new[] { (sword, WeaponSocket.RightHand) },
+                [DungeonWeaponLibrary.SkeletonSwordEcu] = new[] { (sword, WeaponSocket.RightHand), (ecu, WeaponSocket.LeftShield) },
                 [DungeonWeaponLibrary.SkeletonStaff] = new[] { (staff, WeaponSocket.RightHand) },
                 // The torch is the belt item in the hand.
                 [DungeonWeaponLibrary.Torch] = Array.Empty<(GameObject, WeaponSocket)>()
@@ -263,7 +264,10 @@ namespace Game.Scripts.Editor.Battle
             AttackDefinition attack, string suffix, int index)
         {
             sampler.SampleTrace(definition, attack, definition.Prefix + suffix, out List<Vector3> traceBase, out List<Vector3> traceTip);
-            CheckPeak(assetName + suffix, attack, traceBase, traceTip);
+
+            // The crosshair is the player's: a monster's blow goes where its clip takes it.
+            if (!definition.IsWholeBody)
+                CheckPeak(assetName + suffix, attack, traceBase, traceTip);
 
             BattleEditorUtility.Set(so, path + "_windupTime", attack.Windup);
             BattleEditorUtility.Set(so, path + "_activeTime", attack.Active);
@@ -703,7 +707,12 @@ namespace Game.Scripts.Editor.Battle
 
                 for (int i = 0; i <= samples; i++)
                 {
-                    Play(state, Mathf.Min(i / BattleAnimationBuilder.FrameRate, attack.Duration) / attack.Duration);
+                    float time = Mathf.Min(i / BattleAnimationBuilder.FrameRate, attack.Duration);
+
+                    if (weapon.IsWholeBody)
+                        SkeletonClipBuilder.Pose(_animator, _sockets, weapon, Array.IndexOf(weapon.Attacks, attack), time);
+                    else
+                        Play(state, time / attack.Duration);
 
                     // An off-hand swing plays flipped, its socket curves follow it the way the fighter mirrors them.
                     if (attack.IsOffHand)
@@ -714,6 +723,9 @@ namespace Game.Scripts.Editor.Battle
                     strike[i] = socket.TransformPoint(0f, 0f, weapon.StrikeOf(attack));
                     rotations[i] = socket.rotation;
                 }
+
+                if (weapon.IsWholeBody)
+                    return;
 
                 CheckSwing(state, attack, BattleAnimationLibrary.IsCut(weapon, attack) && !weapon.IsUnarmed && !weapon.IsRound, !weapon.IsHeldAcross, strike,
                     rotations, weapon.IsEdgeBack ? Vector3.down : Vector3.up);
