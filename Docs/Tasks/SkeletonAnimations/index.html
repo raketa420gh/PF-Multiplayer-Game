@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анимации скелетов — каталог CC0</title>
+<style>
+  :root { --bg: #0f0e0d; --panel: #161412; --panel2: #1c1a17; --line: #2c2823; --line2: #3a342c; --text: #d8cfbd; --bone: #e9e0cc; --muted: #9a907d;
+    --gold: #c4a265; --ok: #5fb86b; --no: #d64545; --cyan: #6cc6dc; --serif: "Palatino Linotype", Palatino, Georgia, serif; --mono: Consolas, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  button, select { font: inherit; font-size: 13px; color: var(--text); background: var(--panel2); border: 1px solid var(--line2); border-radius: 3px; padding: 4px 10px; cursor: pointer; }
+  button:hover { border-color: var(--gold); } button.on { border-color: var(--gold); background: #2b2419; color: #ffe9bd; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  a { color: var(--cyan); }
+  #bar { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px 14px; display: grid; gap: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .row .lab { color: var(--muted); font-size: 12.5px; min-width: 58px; }
+  #cats, #mobs { flex: 1; } #sum { margin-left: auto; color: var(--muted); font-size: 13px; } #state { color: var(--muted); font-size: 12.5px; } #state.bad { color: #ffb08a; }
+  #gl { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  main { padding: 4px 14px 60px; } h2 { font: 600 20px/1.25 var(--serif); color: var(--bone); margin: 22px 0 8px; } h2 small { font: 13px "Segoe UI", sans-serif; color: var(--muted); margin-left: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; display: flex; flex-direction: column; }
+  .card .v { height: 232px; cursor: zoom-in; border-radius: 4px 4px 0 0; background: #1a1815; border: 0; padding: 0; width: 100%; display: block; }
+  .card .t { padding: 7px 10px 2px; color: var(--bone); font-weight: 600; font-size: 13.5px; } .card .m { padding: 0 10px; color: var(--muted); font-size: 12px; } .card .n { padding: 2px 10px 0; font-size: 12px; color: var(--gold); }
+  .card .b { margin-top: auto; padding: 8px 10px 10px; display: flex; gap: 6px; } .card .b button { flex: 1; }
+  .card.yes { border-color: var(--ok); } .card.no { border-color: #6b2f2f; opacity: .55; }
+  button.y.on { background: #1f3a24; border-color: var(--ok); color: #c9f2cf; } button.x.on { background: #3d1d1d; border-color: var(--no); color: #ffc9c9; }
+  #big { position: fixed; inset: 0; background: rgba(6, 6, 5, .72); z-index: 10; display: none; align-items: center; justify-content: center; } #big.on { display: flex; }
+  #box { width: min(1100px, 94vw); height: min(760px, 92vh); background: var(--panel); border: 1px solid var(--line2); border-radius: 5px; display: grid; grid-template-rows: auto 1fr auto; }
+  #box header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; } #box header b { font: 600 19px var(--serif); color: var(--bone); } #box header span { color: var(--muted); font-size: 13px; } #box header button { margin-left: auto; }
+  #stage { width: 100%; height: 100%; min-height: 0; display: block; cursor: grab; touch-action: none; } #box footer { padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } #seek { flex: 1; min-width: 160px; accent-color: var(--gold); } #time { font: 12.5px var(--mono); min-width: 92px; }
+  details { margin: 14px 0 0; max-width: 900px; } summary { cursor: pointer; color: var(--gold); } table { border-collapse: collapse; margin: 8px 0; } td, th { text-align: left; padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 13px; }
+  .empty { color: var(--muted); padding: 30px 0; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <div class="row"><span class="lab">Раздел</span><span class="row" id="cats"></span></div>
+  <div class="row"><span class="lab">Моб</span><span class="row" id="mobs"></span></div>
+  <div class="row"><span class="lab">Показать</span><span class="row" id="stat"></span>
+    <select id="src" aria-label="Источник"></select>
+    <button id="weap">Оружие в руках</button><button id="copy">Скопировать список</button><span id="state"></span><span id="sum"></span></div>
+</div>
+<main>
+  <details><summary>Источники, лицензии и что отсеяно</summary><div id="about"></div></details>
+  <div id="list"></div>
+</main>
+<canvas id="gl"></canvas>
+<div id="big" role="dialog" aria-modal="true"><div id="box">
+  <header><b id="bt"></b><span id="bm"></span><button id="close">Закрыть</button></header>
+  <canvas id="stage"></canvas>
+  <footer><button id="play">Пауза</button><input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Кадр"><span id="time"></span>
+    <span class="row" id="rates"></span><button id="prev">←</button><button id="next">→</button><button id="by" class="y">Беру</button><button id="bx" class="x">Убрать</button></footer>
+</div></div>
+<script src="three.min.js"></script>
+<script src="data/skeleton.js"></script>
+<script src="data/list.js"></script>
+<script src="data/clips-kk.js"></script>
+<script src="data/clips-m2m.js"></script>
+<script src="data/clips-ual.js"></script>
+<script src="data/clips-out.js"></script>
+<script src="data/tex.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
