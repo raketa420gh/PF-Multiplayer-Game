@@ -103,6 +103,8 @@ namespace Game.Scripts.Battle
         public event System.Action<ProjectileData, Vector3, Vector3> OnImpact;
 
         public NetworkArray<ProjectileData> Projectiles => _projectiles;
+        /// Grows with every shot: while it stands and nothing is in the air, there is nothing new to show.
+        public int FireCount => _fireCount;
         public LayerMask HitMask => _hitMask;
 
         [SerializeField]

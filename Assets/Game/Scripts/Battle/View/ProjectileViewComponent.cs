@@ -59,6 +59,8 @@ namespace Game.Scripts.Battle
         private Func<short, ItemConfig> _items;
         /// The knives of a fan carry no item but the middle one: they all look like it.
         private short _lastThrownItem;
+        /// The shot count at which every slot had been played out and hidden; -1 while something is still to be shown.
+        private int _finishedCount = -1;
 
         /// An item by its id, for the models of thrown weapons; without it they fly as arrows.
         public void SetItems(Func<short, ItemConfig> items)
@@ -117,7 +119,13 @@ namespace Game.Scripts.Battle
 
         public override void Render()
         {
+            int fireCount = _projectiles.FireCount;
+
+            if (_finishedCount == fireCount)
+                return;
+
             float renderTick = Runner.Tick + Runner.LocalAlpha;
+            bool isFinished = true;
 
             for (int i = 0; i < _arrows.Length; i++)
             {
@@ -143,6 +151,7 @@ namespace Game.Scripts.Battle
                 }
 
                 bool isVisible = UpdateProjectile(data, visual, renderTick, isMagic);
+                isFinished &= !isVisible && !data.IsFlying;
 
                 if (isVisible && isMagic && _spinners[i] != null)
                     Spin(_spinners[i], data.KindValue, Mathf.Max(0f, (renderTick - data.FireTick) * Runner.DeltaTime));
@@ -179,6 +188,8 @@ namespace Game.Scripts.Battle
                         PlayStuck(data);
                 }
             }
+
+            _finishedCount = isFinished ? fireCount : -1;
         }
 
         /// A spear leaves the hands with the sound of its swing, everything else with a shot.
